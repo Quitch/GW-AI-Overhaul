@@ -92,7 +92,7 @@ Chosen when you create a war, from the Game Options panel, and applied for its d
 
 ## Races
 
-With [GW Server Mods](https://github.com/Quitch/GW-Server-Mods) active, a war can be fought as a unit faction from a server mod, and every enemy faction fields one too. Legion Expansion, Bug Faction and Exiles are supported. Choose your race in the war setup; every installed race is in play for the enemy, so disable a race mod to keep it out of a war. Your tech cards apply to your race's units, your Sub Commanders follow your race, and each race is fought by the AI brains that know it (see the AI button in the war setup).
+With [GW Server Mods](https://github.com/Quitch/GW-Server-Mods) active, a war can be fought as a unit faction from a server mod, and every enemy faction fields one too. Legion Expansion, Bug Faction and Exiles are supported. Choose your race in the war setup. Every installed race is in play for the enemy; to keep one out of a war, switch it off in the Opponent column behind the AI button. The Co-op column's switches do the same for the AI players a co-op host adds under **Separate races**. Your tech cards apply to your race's units, your Sub Commanders follow your race, and each race is fought by the AI brains that know it (see the AI button in the war setup).
 
 In co-op, **Separate races** lets every player pick their own race and commander when they choose their loadout. It needs Separate loadout & tech, and offers the races the war was created with that the host still runs.
 
@@ -102,7 +102,7 @@ A war remembers the race mods it was created with. Remove one and the war cannot
 
 The **Seed Value** field in the war setup panel controls galaxy generation. Entering the
 same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number
-of players, faction, difficulty, game options, and installed mods match. Planet names
+of players, faction, difficulty, game options, AI settings, and installed mods match. Planet names
 still vary.
 
 A war's seed is shown in its Galactic War Overhaul panel, so a galaxy worth replaying can

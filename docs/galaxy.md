@@ -409,7 +409,10 @@ clicked" per click.
 When generation gives up, the seed is put back to `<base>`, and a message appears
 above Go To War. For a spawn shortage it says to choose a larger galaxy or to turn
 on Faction Scaling. For Shared Systems for Galactic War sources that gave nothing to
-build from, it says to choose other sources (see above). Anything else is a bug, so
+build from, it says to choose other sources (see above). For an enemy left no
+active race by the AI modal's switches, which `start` finds before it creates a
+game, it says to switch a race on ([`races.md`](races.md), "Assignment and
+persistence"). Anything else is a bug, so
 the message asks the player to report it with the seed and the PA log. The steps run
 on `shared/gwo_promise.js`'s `steps`, so a throw in any step reaches that message.
 Code that runs in a callback of its own, such as the start card's deal, Shared
@@ -700,6 +703,10 @@ of the race's commanders from `warRng.stream("race", faction)`, keyed by spawn
 order. A minion, an FFA foe, or an ally draws its commander from its own stream
 under `ai.<team>`. The boss keeps its Pumpkin and the Guardians keep the
 Unicorn, retagged at launch.
+
+The pool is MLA and every installed race, less those the AI modal's Opponent
+switches leave off, so a seed reproduces a war only with the same switches. See
+[`races.md`](races.md), "Assignment and persistence".
 
 Cluster draws a race like any other faction, and takes a Unique Races slot. Under
 Unique Races the first pass through the pool is seeded with the player's race

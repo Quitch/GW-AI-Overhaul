@@ -713,6 +713,11 @@ coercion fires only for a save or hand-edit that bypassed it. It also fires for
 an old save whose war-wide brain never supported a race. There it reproduces
 the pre-table fallback.
 
+The Opponent and Co-op cells each lead with an ON/OFF switch. A race switched
+off is one that side may not field, and its dropdown is disabled while its
+brain stays stored. The last switch on in a column is locked, so the player
+cannot switch a whole column off. See "Assignment and persistence".
+
 ## Commanders
 
 A race army fields one of the race's commanders, drawn at war creation
@@ -758,8 +763,31 @@ does not know reads as MLA. So a Cluster record of a race whose mod is gone defa
 ## Assignment and persistence
 
 `gw_start/race_picker.js` offers the races GW Server Mods lists as active. The
-player picks one. The enemy pool is every installed race plus MLA. To exclude a
-race from a war, disable its mod.
+player picks one. The enemy pool is MLA plus every installed race, less the
+races the AI modal's Opponent switches leave off.
+
+The switches store what they exclude, not what they allow:
+`gwoDifficultySettings.enemyRacesExcluded` for the enemy factions and
+`coopAiRacesExcluded` for the AI players a co-op host adds. A newly installed
+race is therefore allowed until it is switched off. An excluded id whose mod is
+not active stays stored, as a stale `aiByRace` row does, and takes nothing from
+the war (`races.excludedAfter`). `races.allowedRaces` matches ids as written. It
+never goes through `byId` or `isMla`, which read an unknown id as MLA and would
+take MLA out with every uninstalled race. With nothing excluded it returns the
+pool in the same order, so a seed from before the switches reproduces its war.
+
+MLA can be switched off like any race. An enemy Cluster faction that cannot
+draw MLA is then an ordinary faction ("Cluster"). The Guardians mirror the
+player's race, so the Opponent switches do not reach them. The Ally column has
+no switch: Sub Commanders and the star ally share the player's spec tag and AI
+tree, so they field the player's race.
+
+The modal cannot switch a whole column off, but the enemy can still be left no
+race: the allowed races' mods may have been disabled since. `races.assign`
+reads an empty pool as MLA, so `war_generation.js` stops before it draws. Go To
+War shows a message that says to switch a race on, and no war is created
+([`galaxy.md`](galaxy.md), "Retries"). It never falls back to MLA or to the
+whole pool.
 
 `races.assign` draws one race per faction from the `teams` stream. By default
 each draw is independent. Under **Unique Races** it draws without replacement
@@ -787,6 +815,15 @@ The war records `global:playerRace` on the inventory, `race` on every AI, and
 identifier and version of each race server mod installed when the war was made.
 It covers every installed race, not only the ones drawn, so on its own it is
 not the list of what the war needs.
+
+A side that loses an active race adds its allowed races to that record
+(`races.restrictionRecord`): `enemyAllowed`, and `coopAiAllowed` for the AI
+players a host adds. `coopAiAllowed` is recorded only with `perPlayerRace`,
+since an AI player picks a race nowhere else. A war without a key restricts
+nothing on that side, as on every save from before the switches. `byFaction` stays the record of what the
+enemy fields; `enemyAllowed` is there for the war panel and the bug report.
+`coopAiAllowed` is read when an AI player picks its race
+([`coop.md`](coop.md), "AI players' tech").
 
 On resume `gw_play/races.js` asks `race_check.warRaces` what the war actually
 fields. That is `player`, the values of `byFaction`, every star's `ai().race`
