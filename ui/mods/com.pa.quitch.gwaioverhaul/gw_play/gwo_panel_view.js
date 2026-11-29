@@ -95,22 +95,19 @@ define([
   };
 
   // The panel's option entries for a war that restricts races: one per
-  // restricted side, naming the races it may field. labels: enemy and coopAi,
-  // already localised.
+  // restricted side, naming the races it may field. labels: enemy, coopAi
+  // and none, already localised.
   var raceRestrictionOptions = function (gwoSettings, labels) {
     var recorded = gwoSettings.races || {};
     var entry = function (label, allowed) {
       if (!_.isArray(allowed)) {
         return undefined;
       }
-      return (
-        label +
-        " " +
-        _.map(allowed, function (id) {
-          var descriptor = gwoRaces.byId(id);
-          return descriptor ? loc(descriptor.name) : id;
-        }).join(", ")
-      );
+      var names = _.map(allowed, function (id) {
+        var descriptor = gwoRaces.byId(id);
+        return descriptor ? loc(descriptor.name) : id;
+      });
+      return label + " " + (names.length ? names.join(", ") : labels.none);
     };
     return _.compact([
       entry(labels.enemy, recorded.enemyAllowed),

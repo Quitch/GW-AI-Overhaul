@@ -171,6 +171,7 @@
               gwoPanelView.raceRestrictionOptions(model.gwoSettings, {
                 enemy: loc("!LOC:Enemy races:"),
                 coopAi: loc("!LOC:Co-op AI races:"),
+                none: loc("!LOC:None"),
               })
             )
           );

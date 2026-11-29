@@ -207,7 +207,11 @@ describe("brainSummaryFor", () => {
 });
 
 describe("raceRestrictionOptions", () => {
-  const RACE_LABELS = { enemy: "Enemy races:", coopAi: "Co-op AI races:" };
+  const RACE_LABELS = {
+    enemy: "Enemy races:",
+    coopAi: "Co-op AI races:",
+    none: "None",
+  };
 
   it("adds nothing for a war without a restriction", () => {
     assert.deepEqual(view.raceRestrictionOptions({}, RACE_LABELS), []);
@@ -234,6 +238,17 @@ describe("raceRestrictionOptions", () => {
         RACE_LABELS
       ),
       ["Enemy races: zeta"]
+    );
+  });
+
+  // The allowed races' mods were all disabled before the war was made.
+  it("says so when a side is left no race", () => {
+    assert.deepEqual(
+      view.raceRestrictionOptions(
+        { races: { coopAiAllowed: [] } },
+        RACE_LABELS
+      ),
+      ["Co-op AI races: None"]
     );
   });
 });
