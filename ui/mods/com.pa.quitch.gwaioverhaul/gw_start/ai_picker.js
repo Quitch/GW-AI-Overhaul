@@ -11,6 +11,7 @@
     // clicks, which cannot arrive before the scene has rendered.
     var races;
     var brainTable;
+    var warRecord;
 
     var buildRows = function () {
       if (!races) {
@@ -41,10 +42,11 @@
         });
       };
       // A side's switch for one race. The last one on in its column is
-      // locked, since a side needs a race to field. Off is bound as a
-      // dropdown's disable, which stock selectPicker follows only as an
-      // observable.
-      var addSwitch = function (entry, side, excludedIds, count) {
+      // locked, since a side needs a race to field. So is every switch of a
+      // side the war will not restrict, and its dropdowns then stay usable.
+      // Off is bound as a dropdown's disable, which stock selectPicker
+      // follows only as an observable.
+      var addSwitch = function (entry, side, excludedIds, count, applies) {
         var on = ko.observable(
           !_.includes(
             _.map(excludedIds, races.normalizeId),
@@ -53,14 +55,22 @@
         );
         entry[side + "On"] = on;
         entry[side + "Locked"] = ko.pureComputed(function () {
-          return entry.stale || (on() && count() === 1);
+          return entry.stale || !applies() || (on() && count() === 1);
         });
         entry[side + "Off"] = ko.pureComputed(function () {
-          return entry.stale || !on();
+          return entry.stale || (applies() && !on());
         });
       };
       var enemyOnCount = onCount("enemyOn");
       var coopOnCount = onCount("coopOn");
+      // An AI player picks a race only under Separate races, as the war
+      // records it; anywhere else it fields the host's.
+      var coopApplies = ko.pureComputed(function () {
+        return warRecord.separateRaces(
+          settings,
+          model.newGamePerPlayerTechCards()
+        );
+      });
 
       _.forEach(rows, function (row) {
         var descriptor = races.byId(row.id);
@@ -103,8 +113,20 @@
           }),
           coopFollows: coopFollows,
         };
-        addSwitch(entry, "enemy", settings.enemyRacesExcluded(), enemyOnCount);
-        addSwitch(entry, "coop", settings.coopAiRacesExcluded(), coopOnCount);
+        addSwitch(
+          entry,
+          "enemy",
+          settings.enemyRacesExcluded(),
+          enemyOnCount,
+          _.constant(true)
+        );
+        addSwitch(
+          entry,
+          "coop",
+          settings.coopAiRacesExcluded(),
+          coopOnCount,
+          coopApplies
+        );
         built.push(entry);
       });
       return built;
@@ -205,10 +227,12 @@
       [
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/brain_table.js",
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_start/war_record.js",
       ],
-      function (racesModule, brainTableModule) {
+      function (racesModule, brainTableModule, warRecordModule) {
         races = racesModule;
         brainTable = brainTableModule;
+        warRecord = warRecordModule;
 
         model.gwoAiTableRows(buildRows());
         // The installed race list lands asynchronously (race_picker.js), so
