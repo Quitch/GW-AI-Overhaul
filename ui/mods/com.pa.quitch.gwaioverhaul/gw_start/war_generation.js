@@ -388,9 +388,18 @@ define([
       )
         ? model.gwoDifficultySettings.playerRace()
         : gwoRaces.MLA_ID;
-      // Every installed race: to leave one out, disable its mod. See
+      // Every installed race the AI table leaves on for the enemy. See
       // galaxy.md.
-      run.enemyRacePool = _.uniq([gwoRaces.MLA_ID].concat(run.installedRaces));
+      var settings = model.gwoDifficultySettings;
+      run.enemyRacePool = gwoRaces.allowedRaces(
+        _.uniq([gwoRaces.MLA_ID].concat(run.installedRaces)),
+        settings.enemyRacesExcluded()
+      );
+      run.raceRestrictions = gwoRaces.restrictionRecord(
+        run.installedRaces,
+        settings.enemyRacesExcluded(),
+        settings.coopAiRacesExcluded()
+      );
       run.raceByFaction = {};
       // Shuffled per war, not at module load. Consumed in order by populateAis.
       run.neutralLore = loreRng.shuffle(gwoLore.neutralSystems);
@@ -704,6 +713,7 @@ define([
         playerCount: run.playerCount,
         playerRace: run.playerRace,
         raceByFaction: run.raceByFaction,
+        raceRestrictions: run.raceRestrictions,
         raceInfo: run.raceInfo,
         perPlayerTechCards: run.game.perPlayerTechCards(),
         uniqueAiLoadouts:
@@ -844,6 +854,11 @@ define([
     var start = function () {
       var run = begin();
       seedWar(run);
+      // races.assign reads an empty pool as MLA, so stop here.
+      if (!run.enemyRacePool.length) {
+        warGenerationFailure(generationFailure.NO_ENEMY_RACE);
+        return;
+      }
       createGame(run);
       planWar(run);
       generate(run);

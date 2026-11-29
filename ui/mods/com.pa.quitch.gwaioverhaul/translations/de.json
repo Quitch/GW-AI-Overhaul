@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "Ein Rätsel."
   },
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
+    "message": "Eine ausgeschaltete Rasse wird von dieser Seite nicht eingesetzt. Die Koop-Schalter erfordern „Getrennte Rassen“."
+  },
   "A race this war fields is missing": {
     "message": "Eine Rasse, die in diesem Krieg antritt, fehlt"
   },
@@ -215,6 +218,9 @@
   "Co-op": {
     "message": "Koop"
   },
+  "Co-op AI races:": {
+    "message": "Koop-KI-Rassen:"
+  },
   "Co-op host setup": {
     "message": "Koop-Host-Einrichtung"
   },
@@ -301,6 +307,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "Triff viel früher auf große Planeten und Systeme."
+  },
+  "Enemy races:": {
+    "message": "Feindliche Rassen:"
   },
   "Eradicate": {
     "message": "Ausrotten"
@@ -523,6 +532,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "Die Marine-Abklingzeit-Technologie halbiert die Abklingzeit zwischen Bauaufträgen für alle Marinefabriken."
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "Für den Feind ist keine aktive Rasse erlaubt. Öffne „KI“ und schalte in der Spalte „Gegner“ eine Rasse ein."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "Keine feindliche Fraktion teilt sich eine Rasse mit dir oder einer anderen feindlichen Fraktion, bis jede Rasse im Spiel verwendet wurde."
@@ -800,8 +812,8 @@
   "The host does not have this mod.": {
     "message": "Der Host hat diese Modifizierung nicht."
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "Derselbe Startwert erzeugt dieselbe Galaxie und dieselben Gegner, sofern Galaxiegröße, Spieleranzahl, Fraktion, Schwierigkeitsgrad und Spieleinstellungen übereinstimmen und dieselben Modifizierungen installiert sind. Planetennamen variieren trotzdem. Lass das Feld unverändert für eine neue Galaxie."
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "Derselbe Startwert erzeugt dieselbe Galaxie und dieselben Gegner, sofern Galaxiegröße, Spieleranzahl, Fraktion, Schwierigkeitsgrad, Spieleinstellungen und die Einstellungen hinter der Schaltfläche „KI“ übereinstimmen und dieselben Modifizierungen installiert sind. Planetennamen variieren trotzdem. Lass das Feld unverändert für eine neue Galaxie."
   },
   "The units you and your Sub Commanders field. Each race's AI is picked with the AI button.": {
     "message": "Die Einheiten, die du und deine Subkommandanten einsetzen. Die KI jeder Rasse wird über die KI-Schaltfläche gewählt."

@@ -7,6 +7,8 @@ define(function () {
   // Shared Systems for Galactic War's sources gave no usable system. Not a
   // GWO bug: the player can choose other sources.
   var SYSTEM_SOURCES = "systemSources";
+  // The AI table leaves the enemy no active race. The player's to change.
+  var NO_ENEMY_RACE = "noEnemyRace";
   var MAX_ATTEMPTS = 5;
 
   var ISSUES_URL = "https://github.com/Quitch/GW-AI-Overhaul/issues";
@@ -27,6 +29,7 @@ define(function () {
   return {
     SPAWN_SHORTAGE: SPAWN_SHORTAGE,
     SYSTEM_SOURCES: SYSTEM_SOURCES,
+    NO_ENEMY_RACE: NO_ENEMY_RACE,
 
     shouldRetry: function (cause, attempts) {
       return cause === SPAWN_SHORTAGE && attempts < MAX_ATTEMPTS;
@@ -43,6 +46,11 @@ define(function () {
       if (cause === SYSTEM_SOURCES) {
         return loc(
           "!LOC:The war could not be created because the sources selected under Systems could not be loaded or have no usable star systems. Select other sources, or leave this screen and come back to try them again."
+        );
+      }
+      if (cause === NO_ENEMY_RACE) {
+        return loc(
+          "!LOC:No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column."
         );
       }
       return loc(

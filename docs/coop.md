@@ -607,6 +607,15 @@ draw comes from the `race` child of its identity stream. Otherwise, and always
 in a Cluster war, it fields the host's race. Its commander is then drawn as
 under shared tech, from its own race.
 
+A Separate-races war made with a Co-op switch off in the AI modal records
+`gwaio.races.coopAiAllowed`, and the AI's offer is cut to those races
+(`coop_ai_roster.allowedOffer`). A viewer's picker keeps the whole offer. When
+no allowed race is still active, the AI fields the host's race and the log says
+`[GW COOP AI] no race allowed for AI players is active`. A Separate-races war
+with no switch off records no list, and the AI keeps the whole offer. A war
+without Separate races records none either: every AI fields the host's race
+there, so the switches do nothing.
+
 Its loadout is drawn by what each loadout does. The candidates are the starting
 loadouts and every locked loadout the host has unlocked, less those the AI's
 race may not field and those an AI cannot use. An AI cannot use Warp

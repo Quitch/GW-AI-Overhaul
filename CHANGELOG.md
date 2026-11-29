@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v7.13.0 - 2026-11-29
+
+### Added
+
+- The AI settings choose which races the enemy and co-op AI players may field
+
 ## v7.12.0 - 2026-11-28
 
 ### API
