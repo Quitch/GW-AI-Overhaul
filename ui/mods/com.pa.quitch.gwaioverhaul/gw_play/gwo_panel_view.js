@@ -95,7 +95,7 @@ define([
   };
 
   // The panel's option entries for a war that restricts races: one per
-  // restricted side, naming the races it may field. labels: enemy, coopAi
+  // restricted side, naming the races it may field. labels: enemy, coopAi,
   // and none, already localised.
   var raceRestrictionOptions = function (gwoSettings, labels) {
     var recorded = gwoSettings.races || {};
