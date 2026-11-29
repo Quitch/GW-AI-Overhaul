@@ -1005,7 +1005,7 @@ describe("allowedRaces", () => {
     ]);
   });
 
-  // byId and isMla read an unknown id as MLA; an exclusion must not.
+  // isMla reads an unknown id as MLA; an exclusion must not.
   it("ignores an id that is not in the pool, and never reads it as MLA", () => {
     assert.deepEqual(races.allowedRaces(["mla", "legion"], ["zeta", ""]), [
       "mla",

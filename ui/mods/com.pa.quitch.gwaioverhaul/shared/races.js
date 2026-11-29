@@ -769,8 +769,8 @@ define([
   };
 
   // The pool less the excluded ids, in the pool's order. An id matches as
-  // written: byId and isMla read an unknown id as MLA, which would take MLA
-  // out with every uninstalled race.
+  // written: isMla reads an unknown id as MLA, which would take MLA out with
+  // every uninstalled race.
   var allowedRaces = function (pool, excluded) {
     var out = _.map(_.isArray(excluded) ? excluded : [], normalizeId);
     return _.reject(pool || [], function (id) {

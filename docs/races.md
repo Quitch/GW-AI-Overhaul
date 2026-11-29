@@ -772,8 +772,8 @@ The switches store what they exclude, not what they allow:
 race is therefore allowed until it is switched off. An excluded id whose mod is
 not active stays stored, as a stale `aiByRace` row does, and takes nothing from
 the war (`races.excludedAfter`). `races.allowedRaces` matches ids as written. It
-never goes through `byId` or `isMla`, which read an unknown id as MLA and would
-take MLA out with every uninstalled race. With nothing excluded it returns the
+never goes through `isMla`, which reads an unknown id as MLA and would take MLA
+out with every uninstalled race. With nothing excluded it returns the
 pool in the same order, so a seed from before the switches reproduces its war.
 
 MLA can be switched off like any race. An enemy Cluster faction that cannot
