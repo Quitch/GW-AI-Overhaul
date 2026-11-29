@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "Een mysterie."
   },
+  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+    "message": "Een uitgeschakeld ras wordt door die kant niet ingezet. De co-op-schakelaars vereisen 'Gescheiden rassen'."
+  },
   "A race this war fields is missing": {
     "message": "Een ras dat deze oorlog inzet, ontbreekt"
   },
@@ -215,6 +218,9 @@
   "Co-op": {
     "message": "Co-op"
   },
+  "Co-op AI races:": {
+    "message": "Co-op-AI-rassen:"
+  },
   "Co-op host setup": {
     "message": "Co-op-hostinstallatie"
   },
@@ -301,6 +307,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "Kom veel eerder grote planeten en systemen tegen."
+  },
+  "Enemy races:": {
+    "message": "Vijandelijke rassen:"
   },
   "Eradicate": {
     "message": "Uitroeien"
@@ -523,6 +532,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "Afkoeltechnologie voor scheepswerven halveert de afkoeltijd tussen bouwopdrachten voor alle scheepswerven."
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "Er is geen actief ras toegestaan voor de vijand. Open 'AI' en schakel een ras in de kolom 'Tegenstander' in."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "Geen enkele vijandelijke factie deelt een ras met jou of met een andere vijandelijke factie totdat elk beschikbaar ras is gebruikt."

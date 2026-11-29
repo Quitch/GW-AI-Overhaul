@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "Загадка."
   },
+  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+    "message": "Отключённая раса не используется этой стороной. Переключатели кооператива требуют «Раздельные расы»."
+  },
   "A race this war fields is missing": {
     "message": "Отсутствует раса, участвующая в этой войне"
   },
@@ -215,6 +218,9 @@
   "Co-op": {
     "message": "Кооператив"
   },
+  "Co-op AI races:": {
+    "message": "Расы ИИ кооператива:"
+  },
   "Co-op host setup": {
     "message": "Подготовка хоста кооператива"
   },
@@ -301,6 +307,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "Встречайте большие планеты и системы гораздо раньше."
+  },
+  "Enemy races:": {
+    "message": "Расы врага:"
   },
   "Eradicate": {
     "message": "Уничтожение"
@@ -523,6 +532,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "Технология перезарядки верфей вдвое сокращает время перезарядки между постройками для всех военно-морских заводов."
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "Для врага не разрешена ни одна активная раса. Откройте «ИИ» и включите расу в столбце «Противник»."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "Ни одна вражеская фракция не делит расу с вами или другой вражеской фракцией, пока не будут задействованы все расы в игре."

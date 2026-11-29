@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "Un mistero."
   },
+  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+    "message": "Una razza disattivata non viene schierata da quello schieramento. Gli interruttori di Cooperativa richiedono «Razze separate»."
+  },
   "A race this war fields is missing": {
     "message": "Manca una razza schierata in questa guerra"
   },
@@ -218,6 +221,9 @@
   "Co-op": {
     "message": "Cooperativa"
   },
+  "Co-op AI races:": {
+    "message": "Razze IA cooperativa:"
+  },
   "Co-op host setup": {
     "message": "Preparazione host cooperativa"
   },
@@ -304,6 +310,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "Incontra pianeti e sistemi grandi molto prima."
+  },
+  "Enemy races:": {
+    "message": "Razze nemiche:"
   },
   "Eradicate": {
     "message": "Eradica"
@@ -532,6 +541,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "La Tecnologia Ricarica Navale dimezza il tempo di ricarica tra una costruzione e l'altra per tutte le fabbriche navali."
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "Nessuna razza attiva è consentita per il nemico. Apri «IA» e attiva una razza nella colonna «Avversario»."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "Nessuna fazione nemica condivide una razza con te o con un'altra fazione nemica finché non sono state usate tutte le razze in gioco."

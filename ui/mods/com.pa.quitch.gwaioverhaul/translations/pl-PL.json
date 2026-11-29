@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "Zagadka."
   },
+  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+    "message": "Wyłączona rasa nie jest wystawiana przez tę stronę. Przełączniki kooperacji wymagają opcji „Osobne rasy”."
+  },
   "A race this war fields is missing": {
     "message": "Brakuje rasy biorącej udział w tej wojnie"
   },
@@ -215,6 +218,9 @@
   "Co-op": {
     "message": "Kooperacja"
   },
+  "Co-op AI races:": {
+    "message": "Rasy SI kooperacji:"
+  },
   "Co-op host setup": {
     "message": "Przygotowanie gospodarza kooperacji"
   },
@@ -301,6 +307,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "Napotykaj duże planety i systemy znacznie wcześniej."
+  },
+  "Enemy races:": {
+    "message": "Rasy wroga:"
   },
   "Eradicate": {
     "message": "Eksterminacja"
@@ -523,6 +532,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "Technologia odnowienia fabryk morskich skraca o połowę czas odnowienia między kolejnymi jednostkami we wszystkich fabrykach morskich."
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "Żadna aktywna rasa nie jest dozwolona dla wroga. Otwórz „SI” i włącz rasę w kolumnie „Przeciwnik”."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "Żadna wroga frakcja nie dzieli rasy z tobą ani z inną wrogą frakcją, dopóki nie zostaną użyte wszystkie rasy w grze."

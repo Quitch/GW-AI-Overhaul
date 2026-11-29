@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "Ein Rätsel."
   },
+  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+    "message": "Eine ausgeschaltete Rasse wird von dieser Seite nicht eingesetzt. Die Koop-Schalter erfordern „Getrennte Rassen“."
+  },
   "A race this war fields is missing": {
     "message": "Eine Rasse, die in diesem Krieg antritt, fehlt"
   },
@@ -215,6 +218,9 @@
   "Co-op": {
     "message": "Koop"
   },
+  "Co-op AI races:": {
+    "message": "Koop-KI-Rassen:"
+  },
   "Co-op host setup": {
     "message": "Koop-Host-Einrichtung"
   },
@@ -301,6 +307,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "Triff viel früher auf große Planeten und Systeme."
+  },
+  "Enemy races:": {
+    "message": "Feindliche Rassen:"
   },
   "Eradicate": {
     "message": "Ausrotten"
@@ -523,6 +532,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "Die Marine-Abklingzeit-Technologie halbiert die Abklingzeit zwischen Bauaufträgen für alle Marinefabriken."
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "Für den Feind ist keine aktive Rasse erlaubt. Öffne „KI“ und schalte in der Spalte „Gegner“ eine Rasse ein."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "Keine feindliche Fraktion teilt sich eine Rasse mit dir oder einer anderen feindlichen Fraktion, bis jede Rasse im Spiel verwendet wurde."
