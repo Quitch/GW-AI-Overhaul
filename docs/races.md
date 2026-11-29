@@ -683,7 +683,7 @@ mods do, and so do the Guardians' borrowed player mods.
 
 The player picks the brain **per race and per side** in `gw_start`'s AI modal
 (`ai_picker.js` + `shared/brain_table.js`). The modal has one row per
-installed race, and an Opponent, an Ally and a Co-op cell per row. The Co-op
+installed race, and an Opponent, a Co-op, and an Ally cell per row. The Co-op
 cell is the brain of the AI players a co-op host adds
 ([`coop.md`](coop.md), "AI players"). Each cell offers only
 `brainsFor([race])`. The MLA row is the war-wide

@@ -41,10 +41,10 @@
         <div class="gwo-ai-table-cell gwo-ai-table-switched">
           <loc>Opponent</loc>
         </div>
-        <div class="gwo-ai-table-cell"><loc>ALLY</loc></div>
         <div class="gwo-ai-table-cell gwo-ai-table-switched">
           <loc>Co-op</loc>
         </div>
+        <div class="gwo-ai-table-cell"><loc>ALLY</loc></div>
       </div>
       <!-- ko foreach: gwoAiTableRows -->
       <div
@@ -77,13 +77,6 @@
             ></select>
           </div>
         </div>
-        <div class="gwo-ai-table-cell">
-          <select
-            class="form-control"
-            data-width="100%"
-            data-bind="options: allyOptions, disable: stale, selectPicker: ally"
-          ></select>
-        </div>
         <div class="gwo-ai-table-cell gwo-ai-table-switched">
           <div
             class="gw-start-square-switch"
@@ -102,6 +95,13 @@
               data-bind="options: coopOptions, disable: coopOff, selectPicker: coop"
             ></select>
           </div>
+        </div>
+        <div class="gwo-ai-table-cell">
+          <select
+            class="form-control"
+            data-width="100%"
+            data-bind="options: allyOptions, disable: stale, selectPicker: ally"
+          ></select>
         </div>
       </div>
       <!-- /ko -->

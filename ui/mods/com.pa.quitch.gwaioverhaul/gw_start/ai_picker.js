@@ -1,5 +1,5 @@
 // The per-race AI brain table: a modal with one row per race and an Opponent,
-// Ally and Co-op brain per row, replacing the war-wide AI dropdowns. Each cell
+// Co-op, and Ally brain per row, replacing the war-wide AI dropdowns. Each cell
 // offers only the brains that know its race, so no coercion is needed at
 // pick time. Cells are the scene's usual selectpicker dropdowns; the rows are
 // rebuilt wholesale on every change, so each select is initialised once with
