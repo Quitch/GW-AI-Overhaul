@@ -43,9 +43,9 @@
       };
       // A side's switch for one race. The last one on in its column is
       // locked, since a side needs a race to field. So is every switch of a
-      // side the war will not restrict, and its dropdowns then stay usable.
-      // Off is bound as a dropdown's disable, which stock selectPicker
-      // follows only as an observable.
+      // side the war will not restrict: it shows ON, whatever is stored, and
+      // its dropdowns stay usable. Off is bound as a dropdown's disable,
+      // which stock selectPicker follows only as an observable.
       var addSwitch = function (entry, side, excludedIds, count, applies) {
         var on = ko.observable(
           !_.includes(
@@ -54,6 +54,9 @@
           )
         );
         entry[side + "On"] = on;
+        entry[side + "Shown"] = ko.pureComputed(function () {
+          return !applies() || on();
+        });
         entry[side + "Locked"] = ko.pureComputed(function () {
           return entry.stale || !applies() || (on() && count() === 1);
         });

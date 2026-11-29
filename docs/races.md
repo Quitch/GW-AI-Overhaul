@@ -721,10 +721,11 @@ the name, so it has no tooltip and no pointer target.
 The Opponent and Co-op cells each lead with an ON/OFF switch. A race switched
 off is one that side may not field, and its dropdown is disabled while its
 brain stays stored. The last switch on in a column is locked, so the player
-cannot switch a whole column off. The Co-op switches are all locked, each
-showing its stored state, while the war would not be one with Separate races
+cannot switch a whole column off. The Co-op switches are all locked and show
+ON while the war would not be one with Separate races
 (`war_record.separateRaces`): every AI player then fields the host's race, so
-the switches would change nothing, and the Co-op dropdowns stay usable. See
+the switches would change nothing, and the Co-op dropdowns stay usable. What
+they stored is kept, and shows again when Separate races is back on. See
 "Assignment and persistence".
 
 ## Commanders

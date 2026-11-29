@@ -75,11 +75,11 @@
         <div class="gwo-ai-table-cell gwo-ai-table-switched">
           <div
             class="gw-start-square-switch"
-            data-bind="css: { on: enemyOn, disabled: enemyLocked }, click: function () { $root.toggleGwoBooleanSetting(enemyOn); }, click_sound: 'default', rollover_sound: 'default'"
+            data-bind="css: { on: enemyShown, disabled: enemyLocked }, click: function () { $root.toggleGwoBooleanSetting(enemyOn); }, click_sound: 'default', rollover_sound: 'default'"
           >
             <span
               class="gw-start-square-switch-label"
-              data-bind="text: $root.gwoBooleanSettingText(enemyOn)"
+              data-bind="text: $root.gwoBooleanSettingText(enemyShown)"
             ></span>
             <span class="gw-start-square-switch-thumb"></span>
           </div>
@@ -94,11 +94,11 @@
         <div class="gwo-ai-table-cell gwo-ai-table-switched">
           <div
             class="gw-start-square-switch"
-            data-bind="css: { on: coopOn, disabled: coopLocked }, click: function () { $root.toggleGwoBooleanSetting(coopOn); }, click_sound: 'default', rollover_sound: 'default'"
+            data-bind="css: { on: coopShown, disabled: coopLocked }, click: function () { $root.toggleGwoBooleanSetting(coopOn); }, click_sound: 'default', rollover_sound: 'default'"
           >
             <span
               class="gw-start-square-switch-label"
-              data-bind="text: $root.gwoBooleanSettingText(coopOn)"
+              data-bind="text: $root.gwoBooleanSettingText(coopShown)"
             ></span>
             <span class="gw-start-square-switch-thumb"></span>
           </div>
