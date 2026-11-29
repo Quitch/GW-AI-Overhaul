@@ -8,7 +8,7 @@
   "A mystery.": {
     "message": "Ein Rätsel."
   },
-  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
     "message": "Eine ausgeschaltete Rasse wird von dieser Seite nicht eingesetzt. Die Koop-Schalter erfordern „Getrennte Rassen“."
   },
   "A race this war fields is missing": {

@@ -8,7 +8,7 @@
   "A mystery.": {
     "message": "謎。"
   },
-  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
     "message": "オフにした種族は、その陣営では使用されない。協力プレイのスイッチには「個別の種族」が必要。"
   },
   "A race this war fields is missing": {

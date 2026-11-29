@@ -8,7 +8,7 @@
   "A mystery.": {
     "message": "一個謎。"
   },
-  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
     "message": "已關閉的種族不會被該方使用。合作開關需要啟用「個別種族」。"
   },
   "A race this war fields is missing": {

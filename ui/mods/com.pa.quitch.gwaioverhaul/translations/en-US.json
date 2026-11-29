@@ -19,9 +19,9 @@
     "message": "A neural network thought to have originally been used to train new commanders, it has continued its training cycles while they slumbered and is now the deadliest force in the galaxy.",
     "description": "Lore description for the neutral-system topic \"Queller\" (the Queller AI). Shown in the Planetary Intelligence panel for a neutral (unowned) system when the \"System Lore\" game option is on, under the heading \"Queller\". Full paragraph; keep the final full stop. (lore.js)"
   },
-  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
-    "message": "A race switched off is not fielded by that side. The Co-op switches need Separate races.",
-    "description": "Last line of the intro text at the top of the AI modal on the war setup screen (gw_start/ai_picker.js). The modal is a table with one row per race and three columns of AI dropdowns: Opponent, Co-op, and Ally. The Opponent and Co-op cells each have an ON/OFF switch. \"Switched off\" means that switch is set to OFF; do not translate it as the literal switch label. \"That side\" is the enemy factions (Opponent column) or the co-op AI players (Co-op column). \"Fielded\" means used in battle. \"Separate races\" is the name of a co-op option; use the wording of the key \"Separate races\". \"Co-op\" as in the column heading."
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
+    "message": "A race switched off is not fielded by that side. The co-op switches need separate races enabled.",
+    "description": "Last line of the intro text at the top of the AI modal on the war setup screen (gw_start/ai_picker.js). The modal is a table with one row per race and three columns of AI dropdowns: Opponent, Co-op, and Ally. The Opponent and Co-op cells each have an ON/OFF switch. \"Switched off\" means that switch is set to OFF; do not translate it as the literal switch label. \"That side\" is the enemy factions (Opponent column) or the co-op AI players (Co-op column). \"Fielded\" means used in battle. \"The co-op switches\" are the switches in the Co-op column. \"Separate races\" is a co-op option that must be turned on for them to work; use the wording of the key \"Separate races\"."
   },
   "A race this war fields is missing": {
     "message": "A race this war fields is missing",

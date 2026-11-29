@@ -143,7 +143,7 @@
       loc("!LOC:CO-OP: the AI players a host adds to a co-op session"),
       loc("!LOC:An AI that does not know a race is not offered for it."),
       loc(
-        "!LOC:A race switched off is not fielded by that side. The Co-op switches need Separate races."
+        "!LOC:A race switched off is not fielded by that side. The co-op switches need separate races enabled."
       ),
     ].join("<br>");
 

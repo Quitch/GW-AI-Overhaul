@@ -8,7 +8,7 @@
   "A mystery.": {
     "message": "Un misterio."
   },
-  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
     "message": "Una raza desactivada no es utilizada por ese bando. Los interruptores de Cooperativo requieren «Razas separadas»."
   },
   "A race this war fields is missing": {

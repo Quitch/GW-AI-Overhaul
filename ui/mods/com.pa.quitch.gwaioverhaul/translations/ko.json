@@ -8,7 +8,7 @@
   "A mystery.": {
     "message": "미스터리입니다."
   },
-  "A race switched off is not fielded by that side. The Co-op switches need Separate races.": {
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
     "message": "끈 종족은 해당 진영에서 사용되지 않습니다. 협동 스위치는 '개별 종족'이 필요합니다."
   },
   "A race this war fields is missing": {
