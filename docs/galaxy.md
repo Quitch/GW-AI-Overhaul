@@ -114,7 +114,8 @@ check is `!links || links.length === 0`.
 ## Determinism and the war seed
 
 The same seed rebuilds the same galaxy and the same enemies, given the same galaxy
-size, co-op player count, player faction, difficulty, game options, and mod set.
+size, co-op player count, player faction, difficulty, game options, AI modal
+settings, and mod set.
 The player enters the seed in the lobby (`#game-seed`, which stock hides and
 `gw_start/ui.js` un-hides). GWO records the seed on the save as
 `originSystem.gwaio.seed` and shows it in the `gw_play` panel.

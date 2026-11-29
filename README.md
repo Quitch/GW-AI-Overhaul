@@ -102,7 +102,7 @@ A war remembers the race mods it was created with. Remove one and the war cannot
 
 The **Seed Value** field in the war setup panel controls galaxy generation. Entering the
 same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number
-of players, faction, difficulty, game options, AI settings, and installed mods match. Planet names
+of players, faction, difficulty, game options, the settings behind the AI button, and installed mods match. Planet names
 still vary.
 
 A war's seed is shown in its Galactic War Overhaul panel, so a galaxy worth replaying can

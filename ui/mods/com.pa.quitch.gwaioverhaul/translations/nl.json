@@ -812,8 +812,8 @@
   "The host does not have this mod.": {
     "message": "De host heeft deze mod niet."
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "Dezelfde seed bouwt hetzelfde sterrenstelsel en dezelfde vijanden opnieuw op, mits de grootte van het sterrenstelsel, het aantal spelers, de factie, de moeilijkheid en de spelopties overeenkomen en dezelfde mods geïnstalleerd zijn. Planeetnamen verschillen nog steeds. Laat het veld met rust voor een nieuw sterrenstelsel."
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "Dezelfde seed bouwt hetzelfde sterrenstelsel en dezelfde vijanden opnieuw op, mits de grootte van het sterrenstelsel, het aantal spelers, de factie, de moeilijkheid, de spelopties en de instellingen achter de knop 'AI' overeenkomen en dezelfde mods geïnstalleerd zijn. Planeetnamen verschillen nog steeds. Laat het veld met rust voor een nieuw sterrenstelsel."
   },
   "The units you and your Sub Commanders field. Each race's AI is picked with the AI button.": {
     "message": "De eenheden waarmee jij en je subcommandanten strijden. De AI van elk ras kies je met de AI-knop."

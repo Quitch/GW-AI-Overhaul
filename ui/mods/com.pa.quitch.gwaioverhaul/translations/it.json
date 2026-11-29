@@ -821,8 +821,8 @@
   "The host does not have this mod.": {
     "message": "L'host non ha questa mod."
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "Lo stesso seed ricrea la stessa galassia e gli stessi nemici, purché dimensioni della galassia, numero di giocatori, fazione, difficoltà e opzioni di gioco coincidano e siano installate le stesse mod. I nomi dei pianeti variano comunque. Lascialo com'è per una galassia nuova."
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "Lo stesso seed ricrea la stessa galassia e gli stessi nemici, purché dimensioni della galassia, numero di giocatori, fazione, difficoltà, opzioni di gioco e impostazioni del pulsante «IA» coincidano e siano installate le stesse mod. I nomi dei pianeti variano comunque. Lascialo com'è per una galassia nuova."
   },
   "The units you and your Sub Commanders field. Each race's AI is picked with the AI button.": {
     "message": "Le unità che tu e i tuoi Subcomandanti schierate. L'IA di ogni razza si sceglie con il pulsante IA."

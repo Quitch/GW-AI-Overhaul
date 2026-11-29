@@ -812,8 +812,8 @@
   "The host does not have this mod.": {
     "message": "Gospodarz nie ma tego moda."
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "Ten sam zarodek odtwarza tę samą galaktykę i tych samych wrogów, o ile wielkość galaktyki, liczba graczy, frakcja, poziom trudności i opcje gry są zgodne, a zainstalowane są te same mody. Nazwy planet i tak się różnią. Zostaw bez zmian, aby dostać nową galaktykę."
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "Ten sam zarodek odtwarza tę samą galaktykę i tych samych wrogów, o ile wielkość galaktyki, liczba graczy, frakcja, poziom trudności, opcje gry i ustawienia przycisku „SI” są zgodne, a zainstalowane są te same mody. Nazwy planet i tak się różnią. Zostaw bez zmian, aby dostać nową galaktykę."
   },
   "The units you and your Sub Commanders field. Each race's AI is picked with the AI button.": {
     "message": "Jednostki, którymi walczysz ty i twoi wicedowódcy. SI każdej rasy wybiera się przyciskiem SI."
