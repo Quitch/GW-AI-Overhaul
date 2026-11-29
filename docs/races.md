@@ -271,8 +271,9 @@ drawn as the player list draws it: the fill as a `-webkit-mask-image` over the
 colour, the outline on top. The pair is 16px, so it sits in a 24px target, the
 2.5.8 size its tooltip needs (see [`accessibility.md`](accessibility.md)).
 
-`shared/loadout_race_badges.js` defines `model.gwoLoadoutRaces` and
-`model.gwoLoadoutRaceBadges` before the bindings apply, because stock fills
+`shared/loadout_race_badges.js` defines `model.gwoLoadoutRaces`,
+`model.gwoLoadoutRaceBadges`, and `model.gwoRaceBadge`, which gives one race's
+badge to the AI table, before the bindings apply, because stock fills
 `startCards` before then. `gw_start/race_picker.js` fills them with the
 races the picker offers, MLA alone under Cluster, once the race zips are
 mounted, since the Exiles icon can come from its server zip. The co-op
@@ -712,6 +713,10 @@ it always did.
 coercion fires only for a save or hand-edit that bypassed it. It also fires for
 an old save whose war-wide brain never supported a race. There it reproduces
 the pre-table fallback.
+
+Each row leads with the race's icon, the badge its loadout cards carry
+(`model.gwoRaceBadge`; see "Loadout card race icons"). It is decoration beside
+the name, so it has no tooltip and no pointer target.
 
 The Opponent and Co-op cells each lead with an ON/OFF switch. A race switched
 off is one that side may not field, and its dropdown is disabled while its

@@ -51,7 +51,21 @@
         class="gwo-ai-table-row"
         data-bind="css: { 'gwo-ai-table-stale': stale }"
       >
-        <div class="gwo-ai-table-race" data-bind="text: name"></div>
+        <div class="gwo-ai-table-race">
+          <!-- ko with: badge -->
+          <span class="gwo-ai-table-race-icon" aria-hidden="true">
+            <span
+              class="gwo-ai-table-race-fill"
+              data-bind="style: { backgroundColor: colour, webkitMaskImage: icon().fill }"
+            ></span>
+            <span
+              class="gwo-ai-table-race-outline"
+              data-bind="style: { backgroundImage: icon().outline }"
+            ></span>
+          </span>
+          <!-- /ko -->
+          <span data-bind="text: name"></span>
+        </div>
         <!-- options must precede selectPicker in each binding string: the
              picker snapshots the select's option elements when it initialises.
              data-width pins the button, since the picker measures inside a

@@ -70,6 +70,13 @@
         var entry = {
           id: row.id,
           stale: row.stale,
+          // The race's icon as its loadout cards show it; a race nothing
+          // registered takes the base game's icon in grey.
+          badge: ko.pureComputed(function () {
+            return model.gwoRaceBadge(
+              descriptor || { id: row.id, name: row.id }
+            );
+          }),
           // A stale race's descriptor may still be registered (its client mod
           // outlives its server mod); failing that the id has to do.
           name:

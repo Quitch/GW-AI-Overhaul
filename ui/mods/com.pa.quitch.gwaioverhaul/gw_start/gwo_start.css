@@ -201,6 +201,35 @@
   white-space: nowrap;
 }
 
+/* The race's player icon before its name, drawn as the loadout cards draw
+   it: the fill masked and painted in the race colour, the outline over it.
+   The icon files are 16px, and scaled up they blur. */
+.gwo-ai-table-race-icon {
+  display: inline-block;
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.gwo-ai-table-race-fill,
+.gwo-ai-table-race-outline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.gwo-ai-table-race-fill {
+  -webkit-mask-size: cover;
+}
+
+.gwo-ai-table-race-outline {
+  background-size: cover;
+}
+
 .gwo-ai-table-cell {
   flex: 0 0 150px;
   margin-left: 8px;
