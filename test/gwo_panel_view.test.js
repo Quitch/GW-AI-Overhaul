@@ -206,6 +206,53 @@ describe("brainSummaryFor", () => {
   });
 });
 
+describe("raceRestrictionOptions", () => {
+  const RACE_LABELS = {
+    enemy: "Enemy races:",
+    coopAi: "Co-op AI races:",
+    none: "None",
+  };
+
+  it("adds nothing for a war without a restriction", () => {
+    assert.deepEqual(view.raceRestrictionOptions({}, RACE_LABELS), []);
+    assert.deepEqual(
+      view.raceRestrictionOptions({ races: { unique: true } }, RACE_LABELS),
+      []
+    );
+  });
+
+  it("names the races each restricted side may field", () => {
+    assert.deepEqual(
+      view.raceRestrictionOptions(
+        { races: { enemyAllowed: ["mla", "bugs"], coopAiAllowed: ["legion"] } },
+        RACE_LABELS
+      ),
+      ["Enemy races: !LOC:MLA, !LOC:Bugs", "Co-op AI races: !LOC:Legion"]
+    );
+  });
+
+  it("names a race nothing registered by its id, and only the restricted side", () => {
+    assert.deepEqual(
+      view.raceRestrictionOptions(
+        { races: { enemyAllowed: ["zeta"] } },
+        RACE_LABELS
+      ),
+      ["Enemy races: zeta"]
+    );
+  });
+
+  // The allowed races' mods were all disabled before the war was made.
+  it("says so when a side is left no race", () => {
+    assert.deepEqual(
+      view.raceRestrictionOptions(
+        { races: { coopAiAllowed: [] } },
+        RACE_LABELS
+      ),
+      ["Co-op AI races: None"]
+    );
+  });
+});
+
 describe("coopRaceIds", () => {
   // Separate races: MLA's co-op brain is Titans, Legion's is Queller.
   const summary = view.brainSummaryFor({

@@ -94,6 +94,14 @@ define(function () {
     }).join(", ");
   };
 
+  // The races a restricted side may field. An unrestricted war records none.
+  var allowedRacesText = function (allowed) {
+    if (!_.isArray(allowed)) {
+      return undefined;
+    }
+    return allowed.length ? allowed.join(", ") : "none";
+  };
+
   var winConditions = function (options) {
     var conditions = [];
     if (!options) {
@@ -133,6 +141,7 @@ define(function () {
     }
     var options = _.map(optionKeys(settings, input.hardcore), english);
     var battle = input.battle || {};
+    var races = settings.races || {};
 
     return _.compact([
       running,
@@ -145,6 +154,8 @@ define(function () {
       line("Ally AI", settings.aiAlly || settings.ai),
       line("Co-op AI", settings.aiCoop || settings.ai),
       line("AI by race", aiByRaceText(settings.aiByRace)),
+      line("Enemy races", allowedRacesText(races.enemyAllowed)),
+      line("Co-op AI races", allowedRacesText(races.coopAiAllowed)),
       line("Deck", deckName(settings.techCardDeck, input.deckName)),
       line("Options", options.join(", ")),
       line("Faction", english(input.factionName)),

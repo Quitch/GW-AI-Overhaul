@@ -19,6 +19,10 @@
     "message": "A neural network thought to have originally been used to train new commanders, it has continued its training cycles while they slumbered and is now the deadliest force in the galaxy.",
     "description": "Lore description for the neutral-system topic \"Queller\" (the Queller AI). Shown in the Planetary Intelligence panel for a neutral (unowned) system when the \"System Lore\" game option is on, under the heading \"Queller\". Full paragraph; keep the final full stop. (lore.js)"
   },
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
+    "message": "A race switched off is not fielded by that side. The co-op switches need separate races enabled.",
+    "description": "Last line of the intro text at the top of the AI modal on the war setup screen (gw_start/ai_picker.js). The modal is a table with one row per race and three columns of AI dropdowns: Opponent, Co-op, and Ally. The Opponent and Co-op cells each have an ON/OFF switch. \"Switched off\" means that switch is set to OFF; do not translate it as the literal switch label. \"That side\" is the enemy factions (Opponent column) or the co-op AI players (Co-op column). \"Fielded\" means used in battle. \"The co-op switches\" are the switches in the Co-op column. \"Separate races\" is a co-op option that must be turned on for them to work; use the wording of the key \"Separate races\"."
+  },
   "A race this war fields is missing": {
     "message": "A race this war fields is missing",
     "description": "Tooltip on the disabled Fight/Explore button on the galaxy map (gw_play) when the war uses a race (unit-set mod such as Legion, Bugs or Exiles) that is not installed or enabled. \"Fields\" = uses in battle. Short sentence, no trailing full stop in the original. (gw_play/races.js)"
@@ -29,7 +33,7 @@
   },
   "AI": {
     "message": "AI",
-    "description": "Title of the AI picker dialog on the war setup screen (gw_start), and the label of the button in the co-op setup strip that opens it, beside \"Commander\" and \"Game Options\". The dialog holds the Race / Opponent / ALLY / Co-op table of AI brains. Noun, singular, the initialism for artificial intelligence; no punctuation. The same word as the game's \"AI:\" label with the colon removed, so use that translation without the colon (KI, IA, SI, ИИ, 电脑, or AI where the game keeps the English). (ai_modal.html)"
+    "description": "Title of the AI picker dialog on the war setup screen (gw_start), and the label of the button in the co-op setup strip that opens it, beside \"Commander\" and \"Game Options\". The dialog holds the Race / Opponent / Co-op / ALLY table of AI brains. Noun, singular, the initialism for artificial intelligence; no punctuation. The same word as the game's \"AI:\" label with the colon removed, so use that translation without the colon (KI, IA, SI, ИИ, 电脑, or AI where the game keeps the English). (ai_modal.html)"
   },
   "AI Commander": {
     "message": "AI Commander",
@@ -49,7 +53,7 @@
   },
   "ALLY": {
     "message": "ALLY",
-    "description": "Column header \"ALLY\" in the AI modal table on the war setup screen (Race / Opponent / ALLY / Co-op, the AI brain used for allied commanders), and in the war-info panel where it is displayed sentence-cased before \"AI:\" (\"Ally AI:\"). Also appended in brackets to a faction name in the Planetary Intelligence panel: \"<Faction> (ALLY)\" for the faction that fights on the player's side. Noun, singular. Uses the base game's existing \"ALLY\" entry, so match that translation. (gwo_panel.html, section_of_foreign_intelligence.js, ai_modal.html)"
+    "description": "Column header \"ALLY\" in the AI modal table on the war setup screen (Race / Opponent / Co-op / ALLY, the AI brain used for allied commanders), and in the war-info panel where it is displayed sentence-cased before \"AI:\" (\"Ally AI:\"). Also appended in brackets to a faction name in the Planetary Intelligence panel: \"<Faction> (ALLY)\" for the faction that fights on the player's side. Noun, singular. Uses the base game's existing \"ALLY\" entry, so match that translation. (gwo_panel.html, section_of_foreign_intelligence.js, ai_modal.html)"
   },
   "ALLY CHANCE:": {
     "message": "ALLY CHANCE:",
@@ -1009,7 +1013,11 @@
   },
   "Co-op": {
     "message": "Co-op",
-    "description": "Heading of the third column in the AI picker dialog on the war setup screen (gw_start), beside \"Opponent\" and \"ALLY\": the brain of the AI players a co-op host adds to the session. Also the first word of the \"Co-op AI:\" row in the war-info panel on the galaxy map (gw_play), where \"AI:\" is a separate string that follows it. Short adjective used as a label (co-operative play), no punctuation; the dialog shows it upper-case through CSS. (ai_modal.html, gwo_panel.html)"
+    "description": "Heading of the second AI column in the AI picker dialog on the war setup screen (gw_start), between \"Opponent\" and \"ALLY\": the brain of the AI players a co-op host adds to the session. Also the first word of the \"Co-op AI:\" row in the war-info panel on the galaxy map (gw_play), where \"AI:\" is a separate string that follows it. Short adjective used as a label (co-operative play), no punctuation; the dialog shows it upper-case through CSS. (ai_modal.html, gwo_panel.html)"
+  },
+  "Co-op AI races:": {
+    "message": "Co-op AI races:",
+    "description": "Label of a row in the Options list of the war information panel on the galaxy map (gw_play/gwo_panel.js). A comma-separated list of race names follows it on the same line: the races the AI players a host adds to a co-op session may field in this war. Keep the trailing colon."
   },
   "Co-op host setup": {
     "message": "Co-op host setup",
@@ -1398,6 +1406,10 @@
   "Encounter large planets and systems much sooner.": {
     "message": "Encounter large planets and systems much sooner.",
     "description": "Tooltip shown when hovering the \"?\" next to the \"Large Planets\" switch in the Game Options modal on the war setup screen (gw_start). Full sentence; keep the full stop. (difficulty_options.html)"
+  },
+  "Enemy races:": {
+    "message": "Enemy races:",
+    "description": "Label of a row in the Options list of the war information panel on the galaxy map (gw_play/gwo_panel.js). A comma-separated list of race names follows it on the same line: the races the enemy factions may field in this war. Keep the trailing colon."
   },
   "Energy Plant": {
     "message": "Energy Plant",
@@ -2442,6 +2454,10 @@
   "Nemicus would eventually form The Foundation with other like-minded commanders, with the objective of answering the big questions: Why are the commanders here? How did they get here?": {
     "message": "Nemicus would eventually form The Foundation with other like-minded commanders, with the objective of answering the big questions: Why are the commanders here? How did they get here?",
     "description": "Lore text: one of several faction description passages shown at random as the system description in the star detail card on the galaxy map when a system held by that faction is selected. Full paragraph; keep the tone. Foundation faction; Nemicus and The Foundation are proper names. (gw_faction_1.js)"
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.",
+    "description": "Error shown above the Go To War button on the war setup screen (gw_start/war_generation_failure.js) when every race still installed has been switched off for the enemy, so no war can be created. \"Active\" means the race's mod is enabled. \"AI\" is the button that opens the AI modal; use the wording of the key \"AI\". \"Opponent\" is the heading of that modal's enemy column; use the game's own translation of \"Opponent\"."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "No enemy faction shares a race with you or another enemy faction until every race in play has been used.",
@@ -3707,9 +3723,9 @@
     "message": "The prevailing belief among The Foundation is that The Great Machine still 'lives' through data buried deep in the first directives given to the commanders. Because of this, Acolytes will often seek direction from The Great Machine by searching within their data banks in a form of meditation.",
     "description": "Lore text: one of several faction description passages shown at random as the system description in the star detail card on the galaxy map when a system held by that faction is selected. Full paragraph; keep the tone. Foundation faction; The Foundation, The Great Machine and Acolytes are proper names. (gw_faction_1.js)"
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.",
-    "description": "Tooltip on the \"?\" beside the seed text box on the war setup screen; \"seed\" is the random-number seed the galaxy is generated from. Three sentences, keep the full stops. (seed_tooltip.html)"
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.",
+    "description": "Tooltip on the \"?\" beside the seed text box on the war setup screen; \"seed\" is the random-number seed the galaxy is generated from. \"The settings behind the AI button\" are the choices in the window the AI button opens on the same screen: each race's AI and its ON/OFF switches. Use the wording of the key \"AI\" for the button. Three sentences, keep the full stops. (seed_tooltip.html)"
   },
   "The strikingly beautiful system of Changchun was beloved by many throughout the Progenitor governed systems as a giant nature preserve where extinct species from Earth's past were brought back to life through DNA sequencing. Millions of tourists flocked to this Midland Region system for a chance to see dinosaurs that they had only seen before in the holovids. Unfortunately, Changchun was decimated by Machine Liberation Army (MLA) forces during the Copernicus Campaign of the Pro-Com War. The dinosaurs had once again gone extinct.": {
     "message": "The strikingly beautiful system of Changchun was beloved by many throughout the Progenitor governed systems as a giant nature preserve where extinct species from Earth's past were brought back to life through DNA sequencing. Millions of tourists flocked to this Midland Region system for a chance to see dinosaurs that they had only seen before in the holovids. Unfortunately, Changchun was decimated by Machine Liberation Army (MLA) forces during the Copernicus Campaign of the Pro-Com War. The dinosaurs had once again gone extinct.",

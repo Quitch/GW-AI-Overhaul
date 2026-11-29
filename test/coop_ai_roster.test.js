@@ -413,6 +413,27 @@ describe("pickAiRace", () => {
   });
 });
 
+describe("allowedOffer", () => {
+  it("leaves the offer alone for a war that recorded no list", () => {
+    const offer = ["mla", "legion"];
+
+    assert.equal(roster.allowedOffer(offer, undefined), offer);
+  });
+
+  it("keeps the offered races the war allows, in the offer's order", () => {
+    assert.deepEqual(
+      roster.allowedOffer(["mla", "legion", "bugs"], ["Bugs", "mla", "exiles"]),
+      ["mla", "bugs"]
+    );
+  });
+
+  it("offers nothing when no allowed race is offered", () => {
+    assert.deepEqual(roster.allowedOffer(["mla", "legion"], ["bugs"]), []);
+    assert.deepEqual(roster.allowedOffer(["mla"], []), []);
+    assert.deepEqual(roster.allowedOffer(undefined, ["mla"]), []);
+  });
+});
+
 describe("loadoutCandidates", () => {
   it("offers the starting loadouts and the host's unlocked ones, less the race's locks", () => {
     assert.deepEqual(

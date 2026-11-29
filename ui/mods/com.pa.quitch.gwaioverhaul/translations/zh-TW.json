@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "一個謎。"
   },
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
+    "message": "已關閉的種族不會被該方使用。合作開關需要啟用「個別種族」。"
+  },
   "A race this war fields is missing": {
     "message": "缺少這場戰爭出戰的種族"
   },
@@ -227,6 +230,9 @@
   "Co-op": {
     "message": "合作"
   },
+  "Co-op AI races:": {
+    "message": "合作 AI 種族："
+  },
   "Co-op host setup": {
     "message": "合作主機準備"
   },
@@ -313,6 +319,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "更早遇到大型星球與星系。"
+  },
+  "Enemy races:": {
+    "message": "敵方種族："
   },
   "Eradicate": {
     "message": "殲滅"
@@ -544,6 +553,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "海軍冷卻科技將所有海軍工廠建造之間的冷卻時間減半。"
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "沒有允許敵方使用的已啟用種族。開啟「AI」，在「對手」欄中開啟一個種族。"
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "在所有參戰種族都被使用之前，敵方派系不會與你或其他敵方派系使用相同種族。"
@@ -830,8 +842,8 @@
   "The host does not have this mod.": {
     "message": "主機沒有此模組。"
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "只要銀河大小、玩家人數、派系、難易度與遊戲選項相同且安裝相同模組，同一個種子就會重建相同的銀河與相同的敵人。星球名稱仍會不同。保持不變即可產生全新的銀河。"
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "只要銀河大小、玩家人數、派系、難易度、遊戲選項與「AI」按鈕的設定相同且安裝相同模組，同一個種子就會重建相同的銀河與相同的敵人。星球名稱仍會不同。保持不變即可產生全新的銀河。"
   },
   "The units you and your Sub Commanders field. Each race's AI is picked with the AI button.": {
     "message": "你與你的次指揮官所使用的單位。每個種族的 AI 以 AI 按鈕選擇。"

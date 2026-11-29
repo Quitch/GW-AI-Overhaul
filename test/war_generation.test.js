@@ -19,6 +19,7 @@ const {
 const warGeneration = loadCouiModule(MOD_ROOT + "/gw_start/war_generation.js");
 const gwoRng = loadCouiModule(MOD_ROOT + "/shared/gwo_rng.js");
 const gwoPromise = loadCouiModule(MOD_ROOT + "/shared/gwo_promise.js");
+const realRaces = loadCouiModule(MOD_ROOT + "/shared/races.js");
 const generationFailure = loadCouiModule(
   MOD_ROOT + "/gw_start/war_generation_failure.js"
 );
@@ -224,6 +225,8 @@ function makeModules(war) {
     },
     gwoRaces: {
       MLA_ID: "mla",
+      allowedRaces: realRaces.allowedRaces,
+      restrictionRecord: realRaces.restrictionRecord,
       assign: (rng, factions, pool, options) => {
         war.assigned.push({ factions: factions.slice(), pool, options });
         return war.raceByFaction;
@@ -250,6 +253,8 @@ function makeModel(war) {
     simpleSystems: makeObservable(false),
     uniqueRaces: makeObservable(false),
     aiByRace: makeObservable({}),
+    enemyRacesExcluded: makeObservableArray([]),
+    coopAiRacesExcluded: makeObservableArray([]),
     ai: makeObservable("Titans"),
     aiAlly: makeObservable("Titans"),
     aiCoop: makeObservable(),
@@ -982,6 +987,104 @@ describe("the player's race", () => {
       unique: true,
       taken: ["mla"],
     });
+  });
+});
+
+describe("the races the AI table allows", () => {
+  const withRaces = () => {
+    const war = makeWar();
+    war.model.gwoRaceInfo({
+      races: [{ id: "mla" }, { id: "legion" }, { id: "bugs" }],
+      mods: [],
+      addonMods: [],
+    });
+    return war;
+  };
+
+  it("are every installed race by default, and the war records no restriction", () => {
+    const war = withRaces();
+
+    war.start();
+
+    assert.deepEqual(war.assigned[0].pool, ["mla", "legion", "bugs"]);
+    assert.deepEqual(war.records[0].raceRestrictions, {});
+  });
+
+  it("leave out of the enemy pool a race switched off for the enemy", () => {
+    const war = withRaces();
+    war.model.gwoDifficultySettings.enemyRacesExcluded(["legion"]);
+
+    war.start();
+
+    assert.deepEqual(war.assigned[0].pool, ["mla", "bugs"]);
+    assert.deepEqual(war.records[0].raceRestrictions, {
+      enemyAllowed: ["mla", "bugs"],
+    });
+  });
+
+  it("can leave MLA out of the enemy pool", () => {
+    const war = withRaces();
+    war.model.gwoDifficultySettings.enemyRacesExcluded(["mla"]);
+
+    war.start();
+
+    assert.deepEqual(war.assigned[0].pool, ["legion", "bugs"]);
+  });
+
+  it("keep the enemy pool whole for a race switched off for co-op AI players", () => {
+    const war = withRaces();
+    war.model.gwoDifficultySettings.coopAiRacesExcluded(["mla", "bugs"]);
+
+    war.start();
+
+    assert.deepEqual(war.assigned[0].pool, ["mla", "legion", "bugs"]);
+    assert.deepEqual(war.records[0].raceRestrictions, {
+      coopAiAllowed: ["legion"],
+    });
+  });
+
+  // races.assign reads an empty pool as MLA, so the war must stop first.
+  it("refuse the war, with no retry, when the enemy is left no active race", () => {
+    const war = withRaces();
+    war.model.gwoDifficultySettings.enemyRacesExcluded([
+      "mla",
+      "legion",
+      "bugs",
+    ]);
+
+    war.start();
+
+    assert.match(
+      war.model.gwoWarGenerationError(),
+      /No active race is allowed for the enemy/
+    );
+    assert.deepEqual(war.assigned, []);
+    assert.deepEqual(war.games, []);
+    assert.equal(war.builds.length, 0);
+    assert.equal(war.saved.length, 0);
+    assert.equal(war.settingsSaved, 0);
+    assert.equal(war.generatingWar(), false);
+    assert.equal(war.model.makeGameBusy(), false);
+    assert.equal(war.model.newGameSeed(), "base-seed");
+    assert.equal(war.window.location.href, GW_START);
+  });
+
+  it("generate the war on the next click once a race is allowed again", () => {
+    const war = withRaces();
+    war.model.gwoDifficultySettings.enemyRacesExcluded([
+      "mla",
+      "legion",
+      "bugs",
+    ]);
+    war.start();
+    war.model.gwoDifficultySettings.enemyRacesExcluded(["mla", "bugs"]);
+
+    war.start();
+
+    assert.equal(war.model.gwoWarGenerationError(), "");
+    assert.deepEqual(war.assigned[0].pool, ["legion"]);
+    assert.equal(war.builds[0].seed, "base-seed");
+    assert.equal(war.saved.length, 1);
   });
 });
 

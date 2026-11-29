@@ -29,6 +29,7 @@ describe("shouldRetry", () => {
     assert.equal(failure.shouldRetry(undefined, 1), false);
     assert.equal(failure.shouldRetry("something else", 1), false);
     assert.equal(failure.shouldRetry(failure.SYSTEM_SOURCES, 1), false);
+    assert.equal(failure.shouldRetry(failure.NO_ENEMY_RACE, 1), false);
   });
 });
 
@@ -39,6 +40,15 @@ describe("message", () => {
 
     assert.match(text, /larger galaxy/);
     assert.match(text, /Faction Scaling/);
+  });
+
+  // Not a bug: the AI table's switches are the player's to change.
+  it("tells the player to allow the enemy a race when none is left", () => {
+    const text = failure.message(failure.NO_ENEMY_RACE, "abc");
+
+    assert.match(text, /No active race is allowed for the enemy/);
+    assert.match(text, /Opponent column/);
+    assert.doesNotMatch(text, /bug/);
   });
 
   // Not a bug: nothing GWO can build from came out of the sources chosen.

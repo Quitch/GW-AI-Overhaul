@@ -72,6 +72,37 @@ function war(overrides) {
   );
 }
 
+describe("raceRestrictions", () => {
+  const restricted = { enemyAllowed: ["legion"], coopAiAllowed: ["mla"] };
+
+  it("keeps the AI players' races only under Separate races", () => {
+    assert.deepEqual(warRecord.raceRestrictions(restricted, true), restricted);
+    assert.deepEqual(warRecord.raceRestrictions(restricted, false), {
+      enemyAllowed: ["legion"],
+    });
+  });
+
+  it("gives nothing for a war without a restriction", () => {
+    assert.deepEqual(warRecord.raceRestrictions(undefined, true), {});
+    assert.deepEqual(warRecord.raceRestrictions({}, true), {});
+  });
+});
+
+describe("separateRaces", () => {
+  it("needs the setting, per-player tech, and a faction other than Cluster", () => {
+    assert.equal(warRecord.separateRaces(settings(), true), true);
+    assert.equal(warRecord.separateRaces(settings(), false), false);
+    assert.equal(
+      warRecord.separateRaces(settings({ perPlayerRace: false }), true),
+      false
+    );
+    assert.equal(
+      warRecord.separateRaces(settings({ playerFaction: 4 }), true),
+      false
+    );
+  });
+});
+
 describe("build", () => {
   it("records the war's settings", () => {
     const record = warRecord.build(war());
@@ -167,6 +198,50 @@ describe("build", () => {
       ).races.perPlayerRace,
       false
     );
+  });
+
+  it("records no race restriction for a war without one", () => {
+    const races = warRecord.build(war()).races;
+
+    assert.equal("enemyAllowed" in races, false);
+    assert.equal("coopAiAllowed" in races, false);
+    assert.equal(
+      "enemyAllowed" in warRecord.build(war({ raceRestrictions: {} })).races,
+      false
+    );
+  });
+
+  it("records the races each restricted side may field", () => {
+    const races = warRecord.build(
+      war({
+        perPlayerTechCards: true,
+        raceRestrictions: { enemyAllowed: ["legion"], coopAiAllowed: ["mla"] },
+      })
+    ).races;
+
+    assert.deepEqual(races.enemyAllowed, ["legion"]);
+    assert.deepEqual(races.coopAiAllowed, ["mla"]);
+    assert.deepEqual(races.byFaction, { 0: "mla" });
+  });
+
+  // Without Separate races every AI player fields the host's race.
+  it("records the AI players' races only for a war with Separate races", () => {
+    const restricted = { enemyAllowed: ["legion"], coopAiAllowed: ["mla"] };
+    const sharedTech = warRecord.build(
+      war({ raceRestrictions: restricted })
+    ).races;
+    const sharedRace = warRecord.build(
+      war({
+        perPlayerTechCards: true,
+        settings: settings({ perPlayerRace: false }),
+        raceRestrictions: restricted,
+      })
+    ).races;
+
+    assert.equal("coopAiAllowed" in sharedTech, false);
+    assert.equal("coopAiAllowed" in sharedRace, false);
+    assert.deepEqual(sharedTech.enemyAllowed, ["legion"]);
+    assert.deepEqual(sharedRace.enemyAllowed, ["legion"]);
   });
 
   it("records the co-op brain, which follows the opponent's until set", () => {

@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "Un mystère."
   },
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
+    "message": "Une race désactivée n'est pas déployée par ce camp. Les interrupteurs Coop nécessitent « Races séparées »."
+  },
   "A race this war fields is missing": {
     "message": "Une race engagée dans cette guerre est manquante"
   },
@@ -215,6 +218,9 @@
   "Co-op": {
     "message": "Coop"
   },
+  "Co-op AI races:": {
+    "message": "Races des IA coop :"
+  },
   "Co-op host setup": {
     "message": "Préparation de l'hôte en coopération"
   },
@@ -301,6 +307,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "Rencontrez de grandes planètes et de grands systèmes bien plus tôt."
+  },
+  "Enemy races:": {
+    "message": "Races ennemies :"
   },
   "Eradicate": {
     "message": "Éradiquer"
@@ -523,6 +532,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "La Technologie de recharge navale divise par deux le temps de recharge entre deux constructions pour tous les chantiers navals."
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "Aucune race active n'est autorisée pour l'ennemi. Ouvrez « IA » et activez une race dans la colonne « Adversaire »."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "Aucune faction ennemie ne partage de race avec vous ou avec une autre faction ennemie tant que toutes les races en jeu n'ont pas été utilisées."
@@ -800,8 +812,8 @@
   "The host does not have this mod.": {
     "message": "L'hôte n'a pas ce mod."
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "La même valeur reconstruit la même galaxie et les mêmes ennemis, à condition que la taille de la galaxie, le nombre de joueurs, la faction, la difficulté et les options de jeu correspondent et que les mêmes mods soient installés. Les noms des planètes varient quand même. Laissez le champ tel quel pour une nouvelle galaxie."
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "La même valeur reconstruit la même galaxie et les mêmes ennemis, à condition que la taille de la galaxie, le nombre de joueurs, la faction, la difficulté, les options de jeu et les réglages du bouton « IA » correspondent et que les mêmes mods soient installés. Les noms des planètes varient quand même. Laissez le champ tel quel pour une nouvelle galaxie."
   },
   "The units you and your Sub Commanders field. Each race's AI is picked with the AI button.": {
     "message": "Les unités que vous et vos Sous-Commandeurs engagez. L'IA de chaque race se choisit avec le bouton IA."

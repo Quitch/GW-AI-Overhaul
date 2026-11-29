@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "謎。"
   },
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
+    "message": "オフにした種族は、その陣営では使用されない。協力プレイのスイッチには「個別の種族」が必要。"
+  },
   "A race this war fields is missing": {
     "message": "この戦争で使用する種族が見つからない"
   },
@@ -215,6 +218,9 @@
   "Co-op": {
     "message": "協力プレイ"
   },
+  "Co-op AI races:": {
+    "message": "協力プレイAIの種族:"
+  },
   "Co-op host setup": {
     "message": "協力プレイ ホスト準備"
   },
@@ -301,6 +307,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "大型の惑星や星系にずっと早く遭遇する。"
+  },
+  "Enemy races:": {
+    "message": "敵の種族:"
   },
   "Eradicate": {
     "message": "殲滅"
@@ -523,6 +532,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "海戦クールダウンテクノは、全海戦工場の建造間のクールダウン時間を半減させる。"
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "敵に許可された有効な種族がない。「AI」を開き、「対戦相手」列で種族をオンにしよう。"
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "使用可能な全ての種族が使われるまで、敵ファクションはプレイヤーや他の敵ファクションと種族を共有しない。"
@@ -800,8 +812,8 @@
   "The host does not have this mod.": {
     "message": "ホストはこのMODを導入していない。"
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "銀河のサイズ、プレイヤー人数、ファクション、難易度、ゲームオプションが一致し、同じMODが導入されていれば、同じシード値から同じ銀河と同じ敵が再現される。惑星名は毎回変わる。新しい銀河にするには、そのままにしておく。"
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "銀河のサイズ、プレイヤー人数、ファクション、難易度、ゲームオプション、「AI」ボタンの設定が一致し、同じMODが導入されていれば、同じシード値から同じ銀河と同じ敵が再現される。惑星名は毎回変わる。新しい銀河にするには、そのままにしておく。"
   },
   "The units you and your Sub Commanders field. Each race's AI is picked with the AI button.": {
     "message": "あなたとサブコマンダーが使用するユニット。各種族のAIはAIボタンで選択する。"

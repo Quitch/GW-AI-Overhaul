@@ -6,6 +6,31 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/version.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js",
 ], function (gwoBrainTable, gwoBiomes, gwoVersion, gwoAI) {
+  // Only the per-player tech referee reads a viewer's own race, so a war
+  // without it never claims one, and a Cluster player side is MLA-only. See
+  // coop.md.
+  var separateRaces = function (settings, perPlayerTechCards) {
+    return (
+      settings.perPlayerRace() &&
+      !!perPlayerTechCards &&
+      settings.playerFaction() !== gwoAI.CLUSTER_FACTION
+    );
+  };
+
+  // A war's race restrictions as it records them, each only where the AI
+  // table left a race out. An AI player picks a race only under Separate
+  // races, so no other war records its list.
+  var raceRestrictions = function (restrictions, perPlayerRace) {
+    var recorded = {};
+    if (restrictions && restrictions.enemyAllowed) {
+      recorded.enemyAllowed = restrictions.enemyAllowed;
+    }
+    if (restrictions && restrictions.coopAiAllowed && perPlayerRace) {
+      recorded.coopAiAllowed = restrictions.coopAiAllowed;
+    }
+    return recorded;
+  };
+
   var build = function (war) {
     var settings = war.settings;
     var brains = war.brains;
@@ -57,14 +82,13 @@ define([
       // The add-on server mods active at creation, so a resume can say which
       // are gone. See races.md, "Add-ons".
       addons: war.raceInfo.addonMods,
-      // Only the per-player tech referee reads a viewer's own race, so a war
-      // without it never claims one, and a Cluster player side is MLA-only.
-      // See coop.md.
-      perPlayerRace:
-        settings.perPlayerRace() &&
-        !!war.perPlayerTechCards &&
-        settings.playerFaction() !== gwoAI.CLUSTER_FACTION,
+      perPlayerRace: separateRaces(settings, war.perPlayerTechCards),
     };
+    // byFaction stays the record of what the enemy fields.
+    _.assign(
+      gwaio.races,
+      raceRestrictions(war.raceRestrictions, gwaio.races.perPlayerRace)
+    );
     // Only an AI player under per-player tech draws a loadout.
     gwaio.uniqueAiLoadouts = !!war.uniqueAiLoadouts && !!war.perPlayerTechCards;
     // The map packs GW Server Mods must mount for this war. The resume check
@@ -80,5 +104,7 @@ define([
 
   return {
     build: build,
+    separateRaces: separateRaces,
+    raceRestrictions: raceRestrictions,
   };
 });

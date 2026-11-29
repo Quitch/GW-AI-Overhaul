@@ -192,7 +192,12 @@ function makeModules(scene) {
         providers: () => $.Deferred().resolve({}).promise(),
       },
       "/gw_start/galaxy_build.js": { install: () => {} },
-      "/shared/races.js": { MLA_ID: "mla", assign: () => ({}) },
+      "/shared/races.js": {
+        MLA_ID: "mla",
+        assign: () => ({}),
+        allowedRaces: (pool) => pool,
+        restrictionRecord: () => ({}),
+      },
       "/shared/war_store.js": {
         committed: () => $.Deferred().resolve().promise(),
       },
@@ -210,6 +215,8 @@ function makeModel() {
     simpleSystems: makeObservable(false),
     uniqueRaces: makeObservable(false),
     aiByRace: makeObservable({}),
+    enemyRacesExcluded: makeObservable([]),
+    coopAiRacesExcluded: makeObservable([]),
     ai: makeObservable("Titans"),
     aiAlly: makeObservable("Titans"),
     aiCoop: makeObservable("Titans"),

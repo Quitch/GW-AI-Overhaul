@@ -252,6 +252,18 @@ define([
     return picked || fallback;
   };
 
+  // The offered races a war lets its AI players field. A war that recorded no
+  // list restricts nothing.
+  var allowedOffer = function (offer, allowed) {
+    if (!_.isArray(allowed)) {
+      return offer;
+    }
+    var ids = _.map(allowed, gwoRaces.normalizeId);
+    return _.filter(offer || [], function (id) {
+      return _.includes(ids, gwoRaces.normalizeId(id));
+    });
+  };
+
   // The loadouts a new AI may start with under per-player tech: the always-open
   // starting ones and the host's unlocked ones, less any its race may not field
   // and any an AI cannot use. params: starting and locked (ids), unlocked(id),
@@ -433,6 +445,7 @@ define([
     mlaCommanders: mlaCommanders,
     pickAiCommander: pickAiCommander,
     pickAiRace: pickAiRace,
+    allowedOffer: allowedOffer,
     LOADOUTS_AI_CANNOT_USE: LOADOUTS_AI_CANNOT_USE,
     loadoutCandidates: loadoutCandidates,
     loadoutsInUse: loadoutsInUse,

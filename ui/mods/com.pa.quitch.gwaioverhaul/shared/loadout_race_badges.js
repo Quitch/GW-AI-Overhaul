@@ -37,6 +37,18 @@
       return icons[key];
     };
 
+    // One race's badge, for the AI table too. Undefined until the modules
+    // load; a computed that calls it reads again when they have.
+    model.gwoRaceBadge = function (race) {
+      if (!modulesReady()) {
+        return undefined;
+      }
+
+      var badge = races.raceBadge(race, factions);
+      badge.icon = iconFor(badge);
+      return badge;
+    };
+
     model.gwoLoadoutRaceBadges = function (card) {
       var raceList = model.gwoLoadoutRaces();
 
@@ -50,11 +62,7 @@
           raceList,
           helpers.loadoutEntries(model)
         ),
-        function (race) {
-          var badge = races.raceBadge(race, factions);
-          badge.icon = iconFor(badge);
-          return badge;
-        }
+        model.gwoRaceBadge
       );
     };
 

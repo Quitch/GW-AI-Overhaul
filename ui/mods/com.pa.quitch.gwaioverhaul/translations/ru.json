@@ -8,6 +8,9 @@
   "A mystery.": {
     "message": "Загадка."
   },
+  "A race switched off is not fielded by that side. The co-op switches need separate races enabled.": {
+    "message": "Отключённая раса не используется этой стороной. Переключатели кооператива требуют «Раздельные расы»."
+  },
   "A race this war fields is missing": {
     "message": "Отсутствует раса, участвующая в этой войне"
   },
@@ -215,6 +218,9 @@
   "Co-op": {
     "message": "Кооператив"
   },
+  "Co-op AI races:": {
+    "message": "Расы ИИ кооператива:"
+  },
   "Co-op host setup": {
     "message": "Подготовка хоста кооператива"
   },
@@ -301,6 +307,9 @@
   },
   "Encounter large planets and systems much sooner.": {
     "message": "Встречайте большие планеты и системы гораздо раньше."
+  },
+  "Enemy races:": {
+    "message": "Расы врага:"
   },
   "Eradicate": {
     "message": "Уничтожение"
@@ -523,6 +532,9 @@
   },
   "Naval Cooldown Tech halves the cooldown time between builds for all naval factories.": {
     "message": "Технология перезарядки верфей вдвое сокращает время перезарядки между постройками для всех военно-морских заводов."
+  },
+  "No active race is allowed for the enemy. Open AI and switch a race on in the Opponent column.": {
+    "message": "Для врага не разрешена ни одна активная раса. Откройте «ИИ» и включите расу в столбце «Противник»."
   },
   "No enemy faction shares a race with you or another enemy faction until every race in play has been used.": {
     "message": "Ни одна вражеская фракция не делит расу с вами или другой вражеской фракцией, пока не будут задействованы все расы в игре."
@@ -800,8 +812,8 @@
   "The host does not have this mod.": {
     "message": "У хоста нет этого мода."
   },
-  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, and game options match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
-    "message": "То же начальное значение воссоздаёт ту же галактику и тех же врагов при условии, что размер галактики, количество игроков, фракция, сложность и настройки игры совпадают и установлены те же моды. Названия планет всё равно меняются. Оставьте поле как есть, чтобы получить новую галактику."
+  "The same seed rebuilds the same galaxy and the same enemies, provided the galaxy size, number of players, faction, difficulty, game options, and the settings behind the AI button match and the same mods are installed. Planet names still vary. Leave it alone for a fresh galaxy.": {
+    "message": "То же начальное значение воссоздаёт ту же галактику и тех же врагов при условии, что размер галактики, количество игроков, фракция, сложность, настройки игры и настройки кнопки «ИИ» совпадают и установлены те же моды. Названия планет всё равно меняются. Оставьте поле как есть, чтобы получить новую галактику."
   },
   "The units you and your Sub Commanders field. Each race's AI is picked with the AI button.": {
     "message": "Юниты, которыми сражаетесь вы и ваши Коммандеры Помощники. ИИ каждой расы выбирается кнопкой ИИ."
