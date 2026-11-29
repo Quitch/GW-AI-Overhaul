@@ -33,7 +33,7 @@
   },
   "AI": {
     "message": "AI",
-    "description": "Title of the AI picker dialog on the war setup screen (gw_start), and the label of the button in the co-op setup strip that opens it, beside \"Commander\" and \"Game Options\". The dialog holds the Race / Opponent / ALLY / Co-op table of AI brains. Noun, singular, the initialism for artificial intelligence; no punctuation. The same word as the game's \"AI:\" label with the colon removed, so use that translation without the colon (KI, IA, SI, ИИ, 电脑, or AI where the game keeps the English). (ai_modal.html)"
+    "description": "Title of the AI picker dialog on the war setup screen (gw_start), and the label of the button in the co-op setup strip that opens it, beside \"Commander\" and \"Game Options\". The dialog holds the Race / Opponent / Co-op / ALLY table of AI brains. Noun, singular, the initialism for artificial intelligence; no punctuation. The same word as the game's \"AI:\" label with the colon removed, so use that translation without the colon (KI, IA, SI, ИИ, 电脑, or AI where the game keeps the English). (ai_modal.html)"
   },
   "AI Commander": {
     "message": "AI Commander",
@@ -53,7 +53,7 @@
   },
   "ALLY": {
     "message": "ALLY",
-    "description": "Column header \"ALLY\" in the AI modal table on the war setup screen (Race / Opponent / ALLY / Co-op, the AI brain used for allied commanders), and in the war-info panel where it is displayed sentence-cased before \"AI:\" (\"Ally AI:\"). Also appended in brackets to a faction name in the Planetary Intelligence panel: \"<Faction> (ALLY)\" for the faction that fights on the player's side. Noun, singular. Uses the base game's existing \"ALLY\" entry, so match that translation. (gwo_panel.html, section_of_foreign_intelligence.js, ai_modal.html)"
+    "description": "Column header \"ALLY\" in the AI modal table on the war setup screen (Race / Opponent / Co-op / ALLY, the AI brain used for allied commanders), and in the war-info panel where it is displayed sentence-cased before \"AI:\" (\"Ally AI:\"). Also appended in brackets to a faction name in the Planetary Intelligence panel: \"<Faction> (ALLY)\" for the faction that fights on the player's side. Noun, singular. Uses the base game's existing \"ALLY\" entry, so match that translation. (gwo_panel.html, section_of_foreign_intelligence.js, ai_modal.html)"
   },
   "ALLY CHANCE:": {
     "message": "ALLY CHANCE:",
@@ -1013,7 +1013,7 @@
   },
   "Co-op": {
     "message": "Co-op",
-    "description": "Heading of the third column in the AI picker dialog on the war setup screen (gw_start), beside \"Opponent\" and \"ALLY\": the brain of the AI players a co-op host adds to the session. Also the first word of the \"Co-op AI:\" row in the war-info panel on the galaxy map (gw_play), where \"AI:\" is a separate string that follows it. Short adjective used as a label (co-operative play), no punctuation; the dialog shows it upper-case through CSS. (ai_modal.html, gwo_panel.html)"
+    "description": "Heading of the second AI column in the AI picker dialog on the war setup screen (gw_start), between \"Opponent\" and \"ALLY\": the brain of the AI players a co-op host adds to the session. Also the first word of the \"Co-op AI:\" row in the war-info panel on the galaxy map (gw_play), where \"AI:\" is a separate string that follows it. Short adjective used as a label (co-operative play), no punctuation; the dialog shows it upper-case through CSS. (ai_modal.html, gwo_panel.html)"
   },
   "Co-op AI races:": {
     "message": "Co-op AI races:",
