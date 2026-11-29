@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v7.13.0 - 2026-11-29
 
 ### Added
 
