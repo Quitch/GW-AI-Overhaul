@@ -72,6 +72,37 @@ function war(overrides) {
   );
 }
 
+describe("raceRestrictions", () => {
+  const restricted = { enemyAllowed: ["legion"], coopAiAllowed: ["mla"] };
+
+  it("keeps the AI players' races only under Separate races", () => {
+    assert.deepEqual(warRecord.raceRestrictions(restricted, true), restricted);
+    assert.deepEqual(warRecord.raceRestrictions(restricted, false), {
+      enemyAllowed: ["legion"],
+    });
+  });
+
+  it("gives nothing for a war without a restriction", () => {
+    assert.deepEqual(warRecord.raceRestrictions(undefined, true), {});
+    assert.deepEqual(warRecord.raceRestrictions({}, true), {});
+  });
+});
+
+describe("separateRaces", () => {
+  it("needs the setting, per-player tech, and a faction other than Cluster", () => {
+    assert.equal(warRecord.separateRaces(settings(), true), true);
+    assert.equal(warRecord.separateRaces(settings(), false), false);
+    assert.equal(
+      warRecord.separateRaces(settings({ perPlayerRace: false }), true),
+      false
+    );
+    assert.equal(
+      warRecord.separateRaces(settings({ playerFaction: 4 }), true),
+      false
+    );
+  });
+});
+
 describe("build", () => {
   it("records the war's settings", () => {
     const record = warRecord.build(war());

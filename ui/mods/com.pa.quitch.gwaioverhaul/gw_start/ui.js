@@ -351,6 +351,7 @@
           "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/decks.js",
           "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
           "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/brain_table.js",
+          "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_start/war_record.js",
           "shared/gw_factions",
         ],
         function (
@@ -360,6 +361,7 @@
           gwoDecks,
           gwoRaces,
           gwoBrainTable,
+          gwoWarRecord,
           GWFactions
         ) {
           var settings = difficultySettings;
@@ -395,10 +397,16 @@
                 staticTech: settings.staticTech(),
                 races: _.assign(
                   { unique: settings.uniqueRaces() },
-                  gwoRaces.restrictionRecord(
-                    installedRaces,
-                    settings.enemyRacesExcluded(),
-                    settings.coopAiRacesExcluded()
+                  gwoWarRecord.raceRestrictions(
+                    gwoRaces.restrictionRecord(
+                      installedRaces,
+                      settings.enemyRacesExcluded(),
+                      settings.coopAiRacesExcluded()
+                    ),
+                    gwoWarRecord.separateRaces(
+                      settings,
+                      model.newGamePerPlayerTechCards()
+                    )
                   )
                 ),
               },
