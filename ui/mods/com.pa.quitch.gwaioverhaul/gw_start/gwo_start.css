@@ -167,7 +167,7 @@
 
 /* Qualified for the same injection-order reason as the game-options panel. */
 .gw-start-coop-settings-panel.gwo-ai-modal-panel {
-  width: 680px;
+  width: 840px;
 }
 
 .gwo-ai-modal-body {
@@ -204,6 +204,28 @@
 .gwo-ai-table-cell {
   flex: 0 0 150px;
   margin-left: 8px;
+}
+
+/* A cell that leads with the race's ON/OFF switch for that side: stock's
+   72px switch and an 8px gutter beside the same 150px dropdown. */
+.gwo-ai-table-cell.gwo-ai-table-switched {
+  display: flex;
+  flex-basis: 230px;
+  align-items: center;
+}
+
+.gwo-ai-table-switched .gw-start-square-switch {
+  flex: none;
+  margin-right: 8px;
+}
+
+.gwo-ai-table-header .gwo-ai-table-switched {
+  padding-left: 80px;
+}
+
+.gwo-ai-table-picker {
+  flex: 1;
+  min-width: 0;
 }
 
 /* The cells are the scene's own selectpicker dropdowns. The brain names are
@@ -346,6 +368,7 @@
 #gwo-game-options-panel .coop-setup-configure,
 #gwo-commander-panel .coop-setup-configure,
 #gwo-ai-panel .coop-setup-configure,
+#gwo-ai-table .gw-start-square-switch,
 #gwo-game-options-modal .gw-start-square-switch,
 #gwo-per-player-race-row .gw-start-square-switch,
 #gwo-unique-ai-loadouts-row .gw-start-square-switch,
@@ -392,6 +415,15 @@
   top: -6px;
   right: 0;
   bottom: -6px;
+  left: 0;
+}
+
+#gwo-ai-table .gw-start-square-switch::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 0;
+  bottom: -8px;
   left: 0;
 }
 

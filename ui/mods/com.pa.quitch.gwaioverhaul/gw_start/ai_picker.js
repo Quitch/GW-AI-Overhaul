@@ -31,12 +31,43 @@
         settings.aiCoop()
       );
 
-      return _.map(rows, function (row) {
+      var built = [];
+      // Pure, so each is first read once every row is built.
+      var onCount = function (key) {
+        return ko.pureComputed(function () {
+          return _.filter(built, function (entry) {
+            return !entry.stale && entry[key]();
+          }).length;
+        });
+      };
+      // A side's switch for one race. The last one on in its column is
+      // locked, since a side needs a race to field. Off is bound as a
+      // dropdown's disable, which stock selectPicker follows only as an
+      // observable.
+      var addSwitch = function (entry, side, excludedIds, count) {
+        var on = ko.observable(
+          !_.includes(
+            _.map(excludedIds, races.normalizeId),
+            races.normalizeId(entry.id)
+          )
+        );
+        entry[side + "On"] = on;
+        entry[side + "Locked"] = ko.pureComputed(function () {
+          return entry.stale || (on() && count() === 1);
+        });
+        entry[side + "Off"] = ko.pureComputed(function () {
+          return entry.stale || !on();
+        });
+      };
+      var enemyOnCount = onCount("enemyOn");
+      var coopOnCount = onCount("coopOn");
+
+      _.forEach(rows, function (row) {
         var descriptor = races.byId(row.id);
         var enemy = ko.observable(row.enemy);
         var chosenCoop = ko.observable(row.coop);
         var coopFollows = ko.observable(row.coopFollows);
-        return {
+        var entry = {
           id: row.id,
           stale: row.stale,
           // A stale race's descriptor may still be registered (its client mod
@@ -65,7 +96,11 @@
           }),
           coopFollows: coopFollows,
         };
+        addSwitch(entry, "enemy", settings.enemyRacesExcluded(), enemyOnCount);
+        addSwitch(entry, "coop", settings.coopAiRacesExcluded(), coopOnCount);
+        built.push(entry);
       });
+      return built;
     };
 
     // Observables the markup binds to exist before the bindings are applied.
@@ -78,6 +113,9 @@
       loc("!LOC:PENCHANT: increased personality"),
       loc("!LOC:CO-OP: the AI players a host adds to a co-op session"),
       loc("!LOC:An AI that does not know a race is not offered for it."),
+      loc(
+        "!LOC:A race switched off is not fielded by that side. The Co-op switches need Separate races."
+      ),
     ].join("<br>");
 
     // The rows are the draft: open re-seeds them from the settings, close
@@ -118,6 +156,31 @@
         }
       });
       settings.aiByRace(stored);
+
+      var live = _.reject(model.gwoAiTableRows(), "stale");
+      var listed = _.pluck(live, "id");
+      var onIds = function (side) {
+        return _.pluck(
+          _.filter(live, function (row) {
+            return row[side]();
+          }),
+          "id"
+        );
+      };
+      settings.enemyRacesExcluded(
+        races.excludedAfter(
+          settings.enemyRacesExcluded(),
+          listed,
+          onIds("enemyOn")
+        )
+      );
+      settings.coopAiRacesExcluded(
+        races.excludedAfter(
+          settings.coopAiRacesExcluded(),
+          listed,
+          onIds("coopOn")
+        )
+      );
       model.gwoAiModalVisible(false);
     };
 

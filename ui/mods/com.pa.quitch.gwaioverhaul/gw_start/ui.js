@@ -79,6 +79,11 @@
       // above are the MLA row. Stale ids are kept so a reinstalled race
       // remembers its brains. See races.md.
       aiByRace: ko.observable({}),
+      // Race ids the enemy factions, and the co-op AI players, may not field.
+      // Excluded rather than allowed, so a newly installed race starts
+      // allowed. See races.md.
+      enemyRacesExcluded: ko.observableArray([]),
+      coopAiRacesExcluded: ko.observableArray([]),
     };
 
     var difficultySettings = model.gwoDifficultySettings;
@@ -363,6 +368,7 @@
           var race = gwoRaces.byId(settings.playerRace());
           var faction = GWFactions[model.playerFactionIndex()];
           var startCard = model.activeStartCard();
+          var installedRaces = _.pluck(model.gwoRaceInfo().races, "id");
           gwoBugReportInput
             .gather({
               settings: {
@@ -376,7 +382,7 @@
                 // installed race, not the stored table.
                 aiByRace: gwoBrainTable.recordFor(
                   settings.aiByRace(),
-                  _.pluck(model.gwoRaceInfo().races, "id"),
+                  installedRaces,
                   settings.ai(),
                   settings.aiAlly(),
                   settings.aiCoop() || settings.ai()
@@ -387,7 +393,14 @@
                 simpleSystems: settings.simpleSystems(),
                 largePlanets: settings.largePlanets(),
                 staticTech: settings.staticTech(),
-                races: { unique: settings.uniqueRaces() },
+                races: _.assign(
+                  { unique: settings.uniqueRaces() },
+                  gwoRaces.restrictionRecord(
+                    installedRaces,
+                    settings.enemyRacesExcluded(),
+                    settings.coopAiRacesExcluded()
+                  )
+                ),
               },
               hardcore: settings.hardcore(),
               deckName: deck && deck.name,

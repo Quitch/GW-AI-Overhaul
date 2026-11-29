@@ -985,3 +985,95 @@ describe("unitMapsFor with add-ons", () => {
     assert.deepEqual(races.unitMapsFor("mla", "Titans", "/pa/ai/"), []);
   });
 });
+
+describe("allowedRaces", () => {
+  it("returns the pool in order when nothing is excluded", () => {
+    const pool = ["mla", "legion", "bugs"];
+
+    assert.deepEqual(races.allowedRaces(pool, []), pool);
+    assert.deepEqual(races.allowedRaces(pool, undefined), pool);
+    assert.deepEqual(races.allowedRaces(pool, "legion"), pool);
+  });
+
+  it("leaves out an excluded race, MLA included", () => {
+    assert.deepEqual(
+      races.allowedRaces(["mla", "legion", "bugs"], [" Legion "]),
+      ["mla", "bugs"]
+    );
+    assert.deepEqual(races.allowedRaces(["mla", "legion"], ["mla"]), [
+      "legion",
+    ]);
+  });
+
+  // byId and isMla read an unknown id as MLA; an exclusion must not.
+  it("ignores an id that is not in the pool, and never reads it as MLA", () => {
+    assert.deepEqual(races.allowedRaces(["mla", "legion"], ["zeta", ""]), [
+      "mla",
+      "legion",
+    ]);
+  });
+
+  it("can leave nothing", () => {
+    assert.deepEqual(races.allowedRaces(["mla"], ["mla"]), []);
+    assert.deepEqual(races.allowedRaces(undefined, ["mla"]), []);
+  });
+});
+
+describe("excludedAfter", () => {
+  it("excludes the listed races left off", () => {
+    assert.deepEqual(
+      races.excludedAfter([], ["mla", "legion", "bugs"], ["mla", "bugs"]),
+      ["legion"]
+    );
+  });
+
+  it("allows again a stored race switched back on", () => {
+    assert.deepEqual(
+      races.excludedAfter(["legion"], ["mla", "legion"], ["mla", "legion"]),
+      []
+    );
+  });
+
+  it("keeps a stored race the table did not list", () => {
+    assert.deepEqual(
+      races.excludedAfter(["Exiles", "legion"], ["mla", "legion"], ["mla"]),
+      ["exiles", "legion"]
+    );
+  });
+
+  it("stores each id once, and no empty id", () => {
+    assert.deepEqual(
+      races.excludedAfter(["exiles", "exiles", "", 7], ["mla"], ["mla"]),
+      ["exiles"]
+    );
+    assert.deepEqual(races.excludedAfter(undefined, undefined, undefined), []);
+  });
+});
+
+describe("restrictionRecord", () => {
+  it("records nothing for a war that leaves no active race out", () => {
+    assert.deepEqual(races.restrictionRecord(["mla", "legion"], [], []), {});
+    // An excluded race whose mod is not active takes nothing from the war.
+    assert.deepEqual(
+      races.restrictionRecord(["mla", "legion"], ["bugs"], ["exiles"]),
+      {}
+    );
+    assert.deepEqual(races.restrictionRecord(undefined), {});
+  });
+
+  it("records each side's allowed races, MLA first", () => {
+    assert.deepEqual(
+      races.restrictionRecord(["legion", "bugs"], ["legion"], ["mla", "bugs"]),
+      { enemyAllowed: ["mla", "bugs"], coopAiAllowed: ["legion"] }
+    );
+  });
+
+  it("records only the side that is restricted", () => {
+    assert.deepEqual(races.restrictionRecord(["mla", "legion"], ["mla"], []), {
+      enemyAllowed: ["legion"],
+    });
+    assert.deepEqual(races.restrictionRecord(["mla"], [], ["mla"]), {
+      coopAiAllowed: [],
+    });
+  });
+});

@@ -6,10 +6,12 @@
 
 const { describe, it, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
-const { MOD_ROOT } = require("../scripts/lib/amd-loader.js");
+const { MOD_ROOT, loadCouiModule } = require("../scripts/lib/amd-loader.js");
 const { createGlobalStubs } = require("../scripts/lib/global-stubs.js");
 const { makeObservable } = require("../scripts/lib/fake-knockout.js");
 const { runSceneScript } = require("../scripts/lib/scene-script.js");
+
+const roster = loadCouiModule(MOD_ROOT + "/gw_play/coop_ai_roster.js");
 
 const stubs = createGlobalStubs();
 
@@ -27,7 +29,7 @@ function fakeDollar() {
   return $;
 }
 
-function installScene(playerFaction) {
+function installScene(playerFaction, recordedRaces) {
   const scene = { built: [], installedAsked: 0, picked: [] };
   const inventory = {
     getTag: (context, name) =>
@@ -68,9 +70,10 @@ function installScene(playerFaction) {
           scene.built.push(params.race);
           return {};
         },
-        pickAiRace: (offer) => {
+        allowedOffer: roster.allowedOffer,
+        pickAiRace: (offer, fielded, rng, fallback) => {
           scene.picked.push(offer);
-          return "legion";
+          return offer.length ? offer[offer.length - 1] : fallback;
         },
         withStartingTech: (record, start, race) => race,
       },
@@ -84,9 +87,14 @@ function installScene(playerFaction) {
       },
       {
         CLUSTER_FACTION: 4,
-        originSettings: () => ({ races: { perPlayerRace: true, mods: [] } }),
+        originSettings: () => ({
+          races: Object.assign(
+            { perPlayerRace: true, mods: [] },
+            recordedRaces
+          ),
+        }),
       },
-      { raceOf: () => "mla", detect: () => [] },
+      { raceOf: () => "bugs", detect: () => [] },
       {},
       {},
       {},
@@ -112,8 +120,8 @@ describe("a new co-op AI player's race under Separate races", () => {
   it("is the host's in a Cluster war, whatever the war recorded", async () => {
     const scene = installScene(4);
 
-    assert.equal(await scene.createRecord({ serial: 1 }), "mla");
-    assert.deepEqual(scene.built, ["mla"]);
+    assert.equal(await scene.createRecord({ serial: 1 }), "bugs");
+    assert.deepEqual(scene.built, ["bugs"]);
     assert.equal(scene.installedAsked, 0);
     assert.deepEqual(scene.picked, []);
   });
@@ -124,5 +132,27 @@ describe("a new co-op AI player's race under Separate races", () => {
     assert.equal(await scene.createRecord({ serial: 1 }), "legion");
     assert.deepEqual(scene.built, ["legion"]);
     assert.deepEqual(scene.picked, [["mla", "legion"]]);
+  });
+
+  it("is drawn only from the races the war allows its AI players", async () => {
+    const scene = installScene(0, { coopAiAllowed: ["mla", "exiles"] });
+
+    assert.equal(await scene.createRecord({ serial: 1 }), "mla");
+    assert.deepEqual(scene.picked, [["mla"]]);
+  });
+
+  it("is the host's, and logged, when no allowed race is active", async (t) => {
+    const logged = [];
+    t.mock.method(console, "log", (text) => logged.push(text));
+    const scene = installScene(0, { coopAiAllowed: ["exiles"] });
+
+    assert.equal(await scene.createRecord({ serial: 1 }), "bugs");
+    assert.deepEqual(scene.picked, [[]]);
+    assert.deepEqual(
+      logged.filter((text) => /no race allowed/.test(text)),
+      [
+        "[GW COOP AI] no race allowed for AI players is active: fielding the host's",
+      ]
+    );
   });
 });

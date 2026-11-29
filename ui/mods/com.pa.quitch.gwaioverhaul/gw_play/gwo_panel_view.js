@@ -94,6 +94,30 @@ define([
     };
   };
 
+  // The panel's option entries for a war that restricts races: one per
+  // restricted side, naming the races it may field. labels: enemy and coopAi,
+  // already localised.
+  var raceRestrictionOptions = function (gwoSettings, labels) {
+    var recorded = gwoSettings.races || {};
+    var entry = function (label, allowed) {
+      if (!_.isArray(allowed)) {
+        return undefined;
+      }
+      return (
+        label +
+        " " +
+        _.map(allowed, function (id) {
+          var descriptor = gwoRaces.byId(id);
+          return descriptor ? loc(descriptor.name) : id;
+        }).join(", ")
+      );
+    };
+    return _.compact([
+      entry(labels.enemy, recorded.enemyAllowed),
+      entry(labels.coopAi, recorded.coopAiAllowed),
+    ]);
+  };
+
   // The host's race and each co-op AI's, as the panel's AI lines name them.
   var coopRaceIds = function (hostRace) {
     return _.uniq([hostRace].concat(_.pluck(model.gwoCoopAi.panel(), "race")));
@@ -307,6 +331,7 @@ define([
     cardName: cardName,
     registeredDeckName: registeredDeckName,
     brainSummaryFor: brainSummaryFor,
+    raceRestrictionOptions: raceRestrictionOptions,
     coopRaceIds: coopRaceIds,
     incompatibleModNames: incompatibleModNames,
     commanderList: commanderList,

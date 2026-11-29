@@ -444,9 +444,9 @@
           return gwoStreams.warRng(gwoAI.originSettings(game));
         };
 
-        // Under Separate races the AI picks from the races the war offers,
-        // preferring one no player fields; otherwise, and always in a Cluster
-        // war, it fields the host's.
+        // Under Separate races the AI picks from the races the war offers and
+        // allows its AI players, preferring one no player fields; otherwise,
+        // and always in a Cluster war, it fields the host's.
         var raceFor = function (rng) {
           var hostRace = gwoRaces.raceOf(game.inventory());
           if (
@@ -473,7 +473,13 @@
                 ),
                 "id"
               );
-              return roster.pickAiRace(offer, fielded, rng, hostRace);
+              var allowed = roster.allowedOffer(offer, recorded.coopAiAllowed);
+              if (offer.length && !allowed.length) {
+                console.log(
+                  "[GW COOP AI] no race allowed for AI players is active: fielding the host's"
+                );
+              }
+              return roster.pickAiRace(allowed, fielded, rng, hostRace);
             }
           );
         };

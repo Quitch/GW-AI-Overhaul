@@ -65,6 +65,16 @@ define([
         !!war.perPlayerTechCards &&
         settings.playerFaction() !== gwoAI.CLUSTER_FACTION,
     };
+    // Each only where the AI table left a race out; byFaction stays the
+    // record of what the enemy fields. An AI player picks a race only under
+    // Separate races, so no other war records its list.
+    var restrictions = war.raceRestrictions || {};
+    if (restrictions.enemyAllowed) {
+      gwaio.races.enemyAllowed = restrictions.enemyAllowed;
+    }
+    if (restrictions.coopAiAllowed && gwaio.races.perPlayerRace) {
+      gwaio.races.coopAiAllowed = restrictions.coopAiAllowed;
+    }
     // Only an AI player under per-player tech draws a loadout.
     gwaio.uniqueAiLoadouts = !!war.uniqueAiLoadouts && !!war.perPlayerTechCards;
     // The map packs GW Server Mods must mount for this war. The resume check

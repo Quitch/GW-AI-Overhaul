@@ -550,3 +550,28 @@ describe("tech cards in the report", () => {
     assert.equal(values.war, "- War: x");
   });
 });
+
+describe("a war's race restrictions", () => {
+  const raceLines = (races) =>
+    bugReport
+      .warLines({ settings: { races: races } })
+      .filter((text) => / races: /.test(text));
+
+  it("are left out of the report for a war without them", () => {
+    assert.deepEqual(raceLines(undefined), []);
+    assert.deepEqual(raceLines({ unique: true }), []);
+  });
+
+  it("name the races each restricted side may field", () => {
+    assert.deepEqual(
+      raceLines({ enemyAllowed: ["mla", "bugs"], coopAiAllowed: ["legion"] }),
+      ["- Enemy races: mla, bugs", "- Co-op AI races: legion"]
+    );
+  });
+
+  it("say when a side is left none", () => {
+    assert.deepEqual(raceLines({ coopAiAllowed: [] }), [
+      "- Co-op AI races: none",
+    ]);
+  });
+});

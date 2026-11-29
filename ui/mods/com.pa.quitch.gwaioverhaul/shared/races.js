@@ -768,6 +768,47 @@ define([
     return result;
   };
 
+  // The pool less the excluded ids, in the pool's order. An id matches as
+  // written: byId and isMla read an unknown id as MLA, which would take MLA
+  // out with every uninstalled race.
+  var allowedRaces = function (pool, excluded) {
+    var out = _.map(_.isArray(excluded) ? excluded : [], normalizeId);
+    return _.reject(pool || [], function (id) {
+      return _.includes(out, normalizeId(id));
+    });
+  };
+
+  // A side's excluded ids after its switches are applied: the stored ids the
+  // table did not list, which stay, and the listed ids left off.
+  var excludedAfter = function (stored, listedIds, onIds) {
+    var listed = _.map(listedIds || [], normalizeId);
+    var kept = _.filter(
+      _.map(_.isArray(stored) ? stored : [], normalizeId),
+      function (id) {
+        return id.length > 0 && !_.includes(listed, id);
+      }
+    );
+    return _.uniq(
+      kept.concat(_.difference(listed, _.map(onIds || [], normalizeId)))
+    );
+  };
+
+  // What a war records of its race restrictions: the races each side may
+  // field, and only for a side that loses an active race.
+  var restrictionRecord = function (installed, enemyExcluded, coopAiExcluded) {
+    var pool = _.uniq([MLA_ID].concat(installed || []));
+    var record = {};
+    var enemyAllowed = allowedRaces(pool, enemyExcluded);
+    var coopAiAllowed = allowedRaces(pool, coopAiExcluded);
+    if (enemyAllowed.length < pool.length) {
+      record.enemyAllowed = enemyAllowed;
+    }
+    if (coopAiAllowed.length < pool.length) {
+      record.coopAiAllowed = coopAiAllowed;
+    }
+    return record;
+  };
+
   // Registered as this module loads, so every module that depends on it sees
   // the shipped races at once - the war panel reads them before any scene
   // script's requireGW callback has run. Third-party races arrive through
@@ -843,6 +884,9 @@ define([
     stockUnitsFor: stockUnitsFor,
     unitMapsFor: unitMapsFor,
     assign: assign,
+    allowedRaces: allowedRaces,
+    excludedAfter: excludedAfter,
+    restrictionRecord: restrictionRecord,
     // Test-only: a registered race outlives the module, and the harness loads
     // each module once per process.
     reset: function () {
