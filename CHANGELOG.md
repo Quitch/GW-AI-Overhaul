@@ -4,7 +4,7 @@
 
 ### Bugfix
 
-- TITANS and Penchant AIs attack with Hornets and Wyrms
+- TITANS AIs attack with Hornets and Wyrms
 
 ## v7.13.0 - 2026-11-29
 

@@ -266,12 +266,16 @@ and 2 reached no enemy.
    (`platoon_air_builds.json`). GWO forms `HeavyBomber_Attack_Small` to `_Max`.
    Base forms `BomberGunship_Attack_Small` to `_Max`. The builds count
    `Air & Bomber & Advanced - Titan`, and the first row of
-   `BomberGunship_Attack_*` takes `Air & ((Bomber & Basic) | Gunship) - Titan`,
-   so in base no attack platoon takes a Hornet or a Wyrm. The
-   `HeavyBomber_Attack_*` templates are in base with an
-   `Air & Bomber & Advanced - Titan` first row, and no base build forms them.
-   These five values are the only change in the file. Why: "TITANS and Penchant
-   AIs attack with Hornets and Wyrms" (#757, 2026).
+   `BomberGunship_Attack_*` in `platoon_templates.json` takes
+   `Air & ((Bomber & Basic) | Gunship) - Titan`, so that template takes no
+   Hornet or Wyrm. Base defines the same five names again in
+   `platoon_templates/tutorial/platoon_tutorial_templates.json`, with a first row
+   of `Air & (Bomber | Gunship | Titan)`. In a battle on the TITANS brain the
+   `platoon_templates.json` definition was the one in effect: the AI's Hornets
+   stayed at its base while its Bumblebees attacked. The `HeavyBomber_Attack_*`
+   templates are in base with an `Air & Bomber & Advanced - Titan` first row,
+   and no base build forms them. These five values are the only change in the
+   file. Why: "TITANS AIs attack with Hornets and Wyrms" (#757, 2026).
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply

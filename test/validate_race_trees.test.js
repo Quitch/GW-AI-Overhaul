@@ -74,7 +74,7 @@ describe("validate-race-trees.js", () => {
       /^exiles: \d+ files match the manual merge exactly$/m,
       /^mla: \d+ files match the manual merge exactly$/m,
       /^exiles: no other layer's files among \d+ with every mod mounted$/m,
-      /^exiles: all \d+ platoon builds find their template$/m,
+      /^exiles: all [1-9]\d* platoon builds find their template$/m,
       /^exiles: descriptor matches the files on disk$/m,
     ]) {
       assert.match(run.stdout, line);
