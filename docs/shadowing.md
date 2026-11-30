@@ -163,13 +163,14 @@ copy was therefore derived from the `pa_ex1/` copy, and the diff must be against
 | `fabber_defense_builds.json`          | `pa_ex1/`                 |
 | `factory_land_builds.json`            | `pa_ex1/`                 |
 | `platoon_templates.json`              | `pa_ex1/`                 |
+| `platoon_air_builds.json`             | `pa_ex1/`                 |
 | `factory_air_builds_additional.json`  | `pa_ex1/`                 |
 | `factory_land_builds_additional.json` | `pa_ex1/`                 |
 | `factory_land_builds_x1.json`         | `pa_ex1/`                 |
 | `factory_uc_builds_x1.json`           | `pa_ex1/`                 |
 
 The `_additional` and `_x1` variants are TITANS-only and exist nowhere else, so
-they are easy to get right. The trap is the middle three, which exist in **both**
+they are easy to get right. The trap is the middle four, which exist in **both**
 trees under the same name. `pa/platoon_templates.json` is half the size of the
 `pa_ex1/` one. A re-sync against the wrong copy therefore silently discards every
 TITANS-era entry rather than fail. See [`ai-paths.md`](ai-paths.md) for why the
@@ -177,7 +178,7 @@ overlay is addressed as `/pa/…` regardless.
 
 #### What GWO changes in the `pa/ai/` files, and why
 
-Against the base copies of PA 124739, GWO's eight files differ in 15 entries.
+Against the base copies of PA 124739, GWO's nine files differ in 20 entries.
 Every other entry is identical. A `1` in GWO against a `1.0` in base is the same
 value, from the minification, and is not counted. The list is the work to hand to
 the base game so that GWO can stop shipping these copies.
@@ -188,7 +189,8 @@ match. See [`testing.md`](testing.md), "The validators".
 
 GWO deleted its earlier copies of these files in c6165f792 (2023) and added the
 current ones in 2402ecbfb (2024), 958d2a07c (2025) and e272959a6 (2025). Some
-changes are older than the current copy, and the item says so.
+changes are older than the current copy, and the item says so. #757 (2026) added
+`platoon_air_builds.json`, which GWO had not copied before.
 
 A `GalacticWar` `true` group applies only to an AI with the `GalacticWar`
 personality tag. The base game gives the tag to every Galactic War AI. GWO gave it
@@ -260,10 +262,20 @@ and 2 reached no enemy.
    base transfer pool tests count Locusts, and base builds Locusts for a transfer
    when the AI is alone on its planet. Why: "TITANS AIs take Locusts when they
    reinforce another planet" (#752, 2026).
+9. **Heavy Bomber Attack Platoon Small, Medium, Large, XLarge, Max**
+   (`platoon_air_builds.json`). GWO forms `HeavyBomber_Attack_Small` to `_Max`.
+   Base forms `BomberGunship_Attack_Small` to `_Max`. The builds count
+   `Air & Bomber & Advanced - Titan`, and the first row of
+   `BomberGunship_Attack_*` takes `Air & ((Bomber & Basic) | Gunship) - Titan`,
+   so in base no attack platoon takes a Hornet or a Wyrm. The
+   `HeavyBomber_Attack_*` templates are in base with an
+   `Air & Bomber & Advanced - Titan` first row, and no base build forms them.
+   These five values are the only change in the file. Why: "TITANS and Penchant
+   AIs attack with Hornets and Wyrms" (#757, 2026).
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
-to every AI that loads these files. Items 6 to 8 are platoon fixes.
+to every AI that loads these files. Items 6 to 9 are platoon fixes.
 
 #### Which copy each `pa/ai_queller/` file replaces
 
