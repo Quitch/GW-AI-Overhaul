@@ -179,7 +179,7 @@ overlay is addressed as `/pa/…` regardless.
 
 #### What GWO changes in the `pa/ai/` files, and why
 
-Against the base copies of PA 124739, GWO's ten files differ in 23 entries.
+Against the base copies of PA 124739, GWO's ten files differ in 24 entries.
 Every other entry is identical. A `1` in GWO against a `1.0` in base is the same
 value, from the minification, and is not counted. The list is the work to hand to
 the base game so that GWO can stop shipping these copies.
@@ -298,11 +298,25 @@ and 2 reached no enemy.
     missile builds are in the race mod's own files, and the Queller brain's
     are in Queller's, and each keeps the bare condition until its owner
     changes it.
+11. **Basic Artillery** (`fabber_defense_builds.json`). The
+    `UnitCountAroundBase` count of enemy structures near the base takes
+    `Structure - (Orbital - Land)`. Base takes `Structure`, which matches the
+    Kessler, a structure that moves in orbit. With a unit that moves in orbit
+    in the expression, the search is a column up to orbit, so enemy structures
+    in orbit above the base count as targets, and artillery cannot hit the
+    orbital layer. `(Orbital - Land)` is the base game's own term for
+    structures in orbit, and without them the search is a ball. Why: "TITANS
+    AIs no longer build Pelters, and Penchant AIs no longer build artillery or
+    tactical missile launchers, because of enemy structures in orbit" (#790,
+    2026). The Penchant copy of this entry and the Penchant artillery and
+    tactical missile entries take the same change. The TITANS `TML` and
+    `Long Range Artillery` entries are in `fabber_offense_builds.json`, which
+    GWO does not copy, so they keep `Structure`.
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
 to every AI that loads these files. Items 6 to 9 are platoon fixes. Item 10
-works around an engine fault.
+works around an engine fault. Item 11 is a target count.
 
 #### Which copy each `pa/ai_queller/` file replaces
 
