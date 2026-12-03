@@ -169,8 +169,9 @@ copy was therefore derived from the `pa_ex1/` copy, and the diff must be against
 | `factory_land_builds_additional.json` | `pa_ex1/`                 |
 | `factory_land_builds_x1.json`         | `pa_ex1/`                 |
 | `factory_uc_builds_x1.json`           | `pa_ex1/`                 |
+| `platoon_tutorial_templates.json`     | `pa_ex1/` (the only one)  |
 
-The `_additional` and `_x1` variants are TITANS-only and exist nowhere else, so
+The `_additional`, `_x1`, and tutorial files are TITANS-only and exist nowhere else, so
 they are easy to get right. The trap is the middle four, which exist in **both**
 trees under the same name. `pa/platoon_templates.json` is half the size of the
 `pa_ex1/` one. A re-sync against the wrong copy therefore silently discards every
@@ -179,7 +180,7 @@ overlay is addressed as `/pa/…` regardless.
 
 #### What GWO changes in the `pa/ai/` files, and why
 
-Against the base copies of PA 124739, GWO's ten files differ in 24 entries.
+Against the base copies of PA 124739, GWO's eleven files differ in 45 entries.
 Every other entry is identical. A `1` in GWO against a `1.0` in base is the same
 value, from the minification, and is not counted. The list is the work to hand to
 the base game so that GWO can stop shipping these copies.
@@ -191,8 +192,9 @@ match. See [`testing.md`](testing.md), "The validators".
 GWO deleted its earlier copies of these files in c6165f792 (2023) and added the
 current ones in 2402ecbfb (2024), 958d2a07c (2025) and e272959a6 (2025). Some
 changes are older than the current copy, and the item says so. #757 (2026) added
-`platoon_air_builds.json` and #767 (2026) added `factory_misc_builds.json`,
-which GWO had not copied before.
+`platoon_air_builds.json`, #767 (2026) added `factory_misc_builds.json`, and a
+follow-up to #759 (2026) added `platoon_tutorial_templates.json`, which GWO had
+not copied before.
 
 A `GalacticWar` `true` group applies only to an AI with the `GalacticWar`
 personality tag. The base game gives the tag to every Galactic War AI. GWO gave it
@@ -279,7 +281,8 @@ and 2 reached no enemy.
    `platoon_templates/tutorial/platoon_tutorial_templates.json`, with a first row
    of `Air & (Bomber | Gunship | Titan)`. In a battle on the TITANS brain the
    `platoon_templates.json` definition was the one in effect: the AI's Hornets
-   stayed at its base while its Bumblebees attacked. The `HeavyBomber_Attack_*`
+   stayed at its base while its Bumblebees attacked. GWO's copy of the tutorial
+   file no longer defines them (item 12). The `HeavyBomber_Attack_*`
    templates are in base with an `Air & Bomber & Advanced - Titan` first row,
    and no base build forms them. These five values are the only change in the
    file. Why: "TITANS AIs attack with Hornets and Wyrms" (#757, 2026).
@@ -312,11 +315,26 @@ and 2 reached no enemy.
     tactical missile entries take the same change. The TITANS `TML` and
     `Long Range Artillery` entries are in `fabber_offense_builds.json`, which
     GWO does not copy, so they keep `Structure`.
+12. **21 tutorial templates**
+    (`platoon_templates/tutorial/platoon_tutorial_templates.json`). GWO's copy
+    defines only `Land_Attack_Tutorial`. Base also defines 21 names there that
+    `platoon_templates.json` defines, seven of them differently:
+    `BomberGunship_Attack_*` (takes Hornets, Wyrms, and Zeus), `Bot_Scout`
+    (takes tactical missile bots), and `Orbital_Laser_Attack` (takes the Helios,
+    with no fighter escort). Which definition the engine uses for a name defined
+    twice is not established. On the Penchant tree the tutorial one won; on the
+    TITANS brain, in one battle, the `platoon_templates.json` one was in effect
+    (item 9). The base game's tutorial builds name `Land_Attack_Tutorial`, which
+    only the tutorial file defines and GWO's copy keeps unchanged, and
+    `Vehicle_Scout`, which `platoon_templates.json` defines identically. Why: so
+    each name has one definition, as in GWO's Penchant copy (#759, 2026). No
+    change in behaviour was seen.
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
 to every AI that loads these files. Items 6 to 9 are platoon fixes. Item 10
-works around an engine fault. Item 11 is a target count.
+works around an engine fault. Item 11 is a target count. Item 12 removes
+duplicate template definitions.
 
 #### Which copy each `pa/ai_queller/` file replaces
 
