@@ -8,6 +8,7 @@
 - Queller AIs no longer wait for extra metal income before teching up when alone on a planet, matching Queller's own settings
 - AIs with Phoenix Upgrade Tech build and use the Phoenix as a gunship, not as an anti-air fighter
 - Single Laser Defense Tower Upgrade Tech no longer stops the AIs that use your tech building the tower in a base that has a basic factory
+- The AIs that use your tech no longer count a tower upgraded by Single Laser Defense Tower Upgrade Tech as one of their defences
 - TITANS and Penchant Sub Commanders keep to their own Unit Cannon limit with Paratrooper Commander, and build Levelers from a Unit Cannon only when they can afford them
 - TITANS and Penchant AIs build anti-nuke missiles beside a full Nuclear Missile Launcher
 
