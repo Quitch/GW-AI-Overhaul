@@ -306,10 +306,12 @@ and 2 reached no enemy.
     in orbit above the base count as targets, and artillery cannot hit the
     orbital layer. `(Orbital - Land)` is the base game's own term for
     structures in orbit, and without them the search is a ball. Why: "TITANS
-    and Penchant AIs no longer build artillery or tactical missile launchers
-    because of enemy structures in orbit" (#790, 2026). The Penchant copy of
-    this entry and the Penchant artillery and tactical missile entries take
-    the same change.
+    AIs no longer build Pelters, and Penchant AIs no longer build artillery or
+    tactical missile launchers, because of enemy structures in orbit" (#790,
+    2026). The Penchant copy of this entry and the Penchant artillery and
+    tactical missile entries take the same change. The TITANS `TML` and
+    `Long Range Artillery` entries are in `fabber_offense_builds.json`, which
+    GWO does not copy, so they keep `Structure`.
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
