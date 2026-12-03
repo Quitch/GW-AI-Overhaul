@@ -61,15 +61,13 @@ define([
     });
   };
 
-  // A field that is not an array: skip it when it is missing, null or
-  // undefined, or when the value is an array, since `+` would coerce them.
+  // `+` extends a string with a string and a number with a number. Any other
+  // pair would be coerced, so the field is left as it is.
   var canExtend = function (target, idToMod, value) {
     var current = target[idToMod];
     return (
-      Object.prototype.hasOwnProperty.call(target, idToMod) &&
-      current !== null &&
-      !_.isUndefined(current) &&
-      !_.isArray(value)
+      typeof current === typeof value &&
+      (_.isString(value) || _.isNumber(value))
     );
   };
 

@@ -4,8 +4,8 @@
 
 ### API
 
-- AI mods that `append`, `prepend`, or `replace` a condition's field reach it when its value is `false`, `0`, or an empty string
-- AI mods that `append` or `prepend` leave a field that is `null` or `undefined`, and a field that is not a list when the value is a list
+- AI mods that `replace` a condition's field reach it when its value is `false`, `0`, or an empty string, and AI mods that `append` or `prepend` reach it when it is `0` or an empty string
+- AI mods that `append` or `prepend` change a string only with a string and a number only with a number, and leave any other field as it is
 
 ### Bugfix
 
