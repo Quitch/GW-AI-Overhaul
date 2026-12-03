@@ -323,8 +323,7 @@ and 2 reached no enemy.
     with no fighter escort). Which definition the engine uses for a name defined
     twice is not established. On the Penchant tree the tutorial one won; on the
     TITANS brain, in one battle, the `platoon_templates.json` one was in effect
-    (item 9). The base game's tutorial builds name `Land_Attack_Tutorial` and
-    `Vehicle_Scout`, which `platoon_templates.json` defines identically. Why: so
+    (item 9). The base game's tutorial builds name `Land_Attack_Tutorial`, which only the tutorial file defines and GWO's copy keeps unchanged, and `Vehicle_Scout`, which `platoon_templates.json` defines identically. Why: so
     each name has one definition, as in GWO's Penchant copy (#759, 2026). No
     change in behaviour was seen.
 
