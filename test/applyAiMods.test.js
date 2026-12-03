@@ -300,6 +300,106 @@ describe("applyAiMods - new", () => {
   });
 });
 
+describe("applyAiMods - copies of an object value", () => {
+  // A later op that edits one written value in place must not reach another
+  // entry's, or the descriptor's own value.
+  for (const op of ["append", "prepend"]) {
+    it(
+      "gives each build its own copy of the groups that " + op + " adds",
+      () => {
+        const json = buildJson([
+          { to_build: "Bot", build_conditions: [] },
+          { to_build: "Bot", build_conditions: [] },
+        ]);
+        const value = [[{ test_type: "A" }]];
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "build_conditions", value },
+          {
+            op: "new",
+            toBuild: "Bot",
+            idToMod: true,
+            value: { test_type: "B" },
+          },
+        ]);
+        const expected = [[{ test_type: "A" }, { test_type: "B" }]];
+        assert.deepEqual(json.build_list[0].build_conditions, expected);
+        assert.deepEqual(json.build_list[1].build_conditions, expected);
+        assert.deepEqual(value, [[{ test_type: "A" }]]);
+      }
+    );
+
+    it(
+      "gives each test its own copy of the objects that " + op + " adds",
+      () => {
+        const json = buildJson([
+          {
+            to_build: "Bot",
+            build_conditions: [[{ test_type: "A", list: [] }], [{ list: [] }]],
+          },
+        ]);
+        const value = [{ n: 1 }];
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "list", value, matchAll: true },
+        ]);
+        const groups = json.build_list[0].build_conditions;
+        groups[0][0].list[0].n = 2;
+        assert.deepEqual(groups[1][0].list, [{ n: 1 }]);
+        assert.deepEqual(value, [{ n: 1 }]);
+      }
+    );
+  }
+
+  it("gives each condition group its own copy of a new test", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [[], []] },
+      { to_build: "Bot", build_conditions: [[]] },
+    ]);
+    const value = { test_type: "A", value0: 1 };
+    applyAiMods(json, [
+      { op: "new", toBuild: "Bot", idToMod: true, value },
+      {
+        op: "append",
+        toBuild: "Bot",
+        idToMod: "value0",
+        value: 1,
+        matchAll: true,
+      },
+    ]);
+    const pushed = { test_type: "A", value0: 2 };
+    assert.deepEqual(json.build_list[0].build_conditions, [[pushed], [pushed]]);
+    assert.deepEqual(json.build_list[1].build_conditions, [[pushed]]);
+    assert.deepEqual(value, { test_type: "A", value0: 1 });
+  });
+
+  it("gives each build its own copy of a new condition group", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [] },
+      { to_build: "Bot", build_conditions: [] },
+    ]);
+    const value = [{ test_type: "A" }];
+    applyAiMods(json, [{ op: "new", toBuild: "Bot", value }]);
+    json.build_list[0].build_conditions[0].push({ test_type: "B" });
+    assert.deepEqual(json.build_list[1].build_conditions, [
+      [{ test_type: "A" }],
+    ]);
+    assert.deepEqual(value, [{ test_type: "A" }]);
+  });
+
+  it("gives each template its own copy of a squad", () => {
+    const first = { platoon_templates: { Squad1: { units: [] } } };
+    const second = { platoon_templates: { Squad1: { units: [] } } };
+    const value = { unit_types: "Tank", min_count: 0 };
+    const mods = [{ op: "squad", toBuild: "Squad1", value }];
+    applyAiMods(first, mods);
+    applyAiMods(second, mods);
+    first.platoon_templates.Squad1.units[0].min_count = 5;
+    assert.deepEqual(second.platoon_templates.Squad1.units, [
+      { unit_types: "Tank", min_count: 0 },
+    ]);
+    assert.deepEqual(value, { unit_types: "Tank", min_count: 0 });
+  });
+});
+
 describe("applyAiMods - silence", () => {
   const silence = {
     op: "silence",

@@ -57,16 +57,16 @@ files, and `referee_game_files.js` writes the tagged ones.
 Seven ops work on `json.build_list` and are valid for `fabber`/`factory`/`platoon`
 only. One works on `json.platoon_templates` and is valid for `template` only.
 
-| Op        | Applies to        | Behaviour                                                                                                                                                                            |
-| --------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `append`  | build lists       | Concatenates to an array field, or `+=` for a string/number.                                                                                                                         |
-| `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                 |
-| `replace` | build lists       | Overwrites the field outright, with a copy of the value.                                                                                                                             |
-| `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                      |
-| `remove`  | build lists       | Removes deep-equal entries from each `build_conditions` test array.                                                                                                                  |
-| `new`     | build lists       | Pushes a new entry into each test array if `idToMod` is truthy, otherwise into `build_conditions` itself. `idToMod` is a flag here, not a field name. `""` reads as the second form. |
-| `silence` | build lists       | Sets `priority` to 0 on every build whose `builders` are all in `value.builders`, except a build whose `to_build` is in `value.except`.                                              |
-| `squad`   | platoon templates | Pushes a unit into `platoon_templates[toBuild].units`.                                                                                                                               |
+| Op        | Applies to        | Behaviour                                                                                                                                                                                    |
+| --------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `append`  | build lists       | Concatenates a copy of the value to an array field, or `+=` for a string/number.                                                                                                             |
+| `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                         |
+| `replace` | build lists       | Overwrites the field outright, with a copy of the value.                                                                                                                                     |
+| `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                              |
+| `remove`  | build lists       | Removes deep-equal entries from each `build_conditions` test array.                                                                                                                          |
+| `new`     | build lists       | Pushes a copy of the value into each test array if `idToMod` is truthy, otherwise into `build_conditions` itself. `idToMod` is a flag here, not a field name. `""` reads as the second form. |
+| `silence` | build lists       | Sets `priority` to 0 on every build whose `builders` are all in `value.builders`, except a build whose `to_build` is in `value.except`.                                                      |
+| `squad`   | platoon templates | Pushes a copy of the value into `platoon_templates[toBuild].units`.                                                                                                                          |
 
 `silence` does not use the `toBuild` matcher. It selects a build by its
 `builders`, and it reads only `value`. A build with one builder outside
@@ -150,8 +150,8 @@ next section.
 var arrayValue = _.isArray(value) ? value : [value];
 ```
 
-This looks redundant, and it is not. `append` does `build[idToMod].concat(value)`,
-with the array first, so it absorbs a scalar correctly. `prepend` must do
+This looks redundant, and it is not. `append` concatenates the value onto
+`build[idToMod]`, with the array first, so it absorbs a scalar correctly. `prepend` must do
 `value.concat(build[idToMod])`, with the value first. So a scalar `value` would
 dispatch to `String.prototype.concat` instead of `Array.prototype.concat`.
 
