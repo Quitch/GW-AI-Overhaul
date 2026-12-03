@@ -231,6 +231,38 @@ describe("applyAiMods - a condition field whose value is falsy", () => {
     assert.equal(json.build_list[0].build_conditions[0][0].string0, "Enemy");
   });
 
+  for (const op of ["append", "prepend"]) {
+    it(op + " leaves a test whose field is null", () => {
+      const json = conditions([{ test_type: "UnitCount", string0: null }]);
+      applyAiMods(json, [
+        {
+          op: op,
+          toBuild: "Bot",
+          idToMod: "string0",
+          value: "Enemy",
+          refId: "test_type",
+          refValue: "UnitCount",
+        },
+      ]);
+      assert.equal(json.build_list[0].build_conditions[0][0].string0, null);
+    });
+  }
+
+  it("replace writes over a test whose field is null", () => {
+    const json = conditions([{ test_type: "UnitCount", string0: null }]);
+    applyAiMods(json, [
+      {
+        op: "replace",
+        toBuild: "Bot",
+        idToMod: "string0",
+        value: "Enemy",
+        refId: "test_type",
+        refValue: "UnitCount",
+      },
+    ]);
+    assert.equal(json.build_list[0].build_conditions[0][0].string0, "Enemy");
+  });
+
   for (const op of ["append", "prepend", "replace"]) {
     it("with matchAll, " + op + " still skips a test without the field", () => {
       const json = conditions([
