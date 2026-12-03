@@ -63,11 +63,15 @@ define([
 
   // `+` extends a string with a string and a number with a number. Any other
   // pair would be coerced, so the field is left as it is.
+  var hasValue = function (value) {
+    return value !== null && !_.isUndefined(value);
+  };
+
   var canExtend = function (target, idToMod, value) {
     var current = target[idToMod];
     return (
       typeof current === typeof value &&
-      (_.isString(value) || _.isNumber(value))
+      (_.isString(value) || _.isFinite(value))
     );
   };
 
@@ -83,6 +87,9 @@ define([
       refValue,
       matchAll
     ) {
+      if (!hasValue(value)) {
+        return;
+      }
       forEachMatchingTarget(
         json,
         toBuild,
@@ -115,6 +122,9 @@ define([
       refValue,
       matchAll
     ) {
+      if (!hasValue(value)) {
+        return;
+      }
       // Separate from `value`: one descriptor can match both array and string
       // targets, so coercing the parameter in place corrupts the later ones.
       var arrayValue = _.isArray(value) ? value : [value];

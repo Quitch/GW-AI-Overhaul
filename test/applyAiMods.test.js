@@ -282,6 +282,34 @@ describe("applyAiMods - a condition field whose value is falsy", () => {
 
 describe("applyAiMods - fields append and prepend cannot extend", () => {
   for (const op of ["append", "prepend"]) {
+    for (const value of [undefined, null]) {
+      it(op + " does nothing without a value (" + value + ")", () => {
+        const json = buildJson([
+          {
+            to_build: "Bot",
+            builders: ["A"],
+            build_conditions: [[{ test_type: "A", list: ["B"] }]],
+          },
+        ]);
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "builders", value },
+          { op: op, toBuild: "Bot", idToMod: "list", value, matchAll: true },
+        ]);
+        assert.deepEqual(json.build_list[0].builders, ["A"]);
+        assert.deepEqual(json.build_list[0].build_conditions[0][0].list, ["B"]);
+      });
+    }
+
+    for (const value of [NaN, Infinity]) {
+      it(op + " leaves a number field given " + value, () => {
+        const json = buildJson([{ to_build: "Bot", priority: 5 }]);
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "priority", value },
+        ]);
+        assert.equal(json.build_list[0].priority, 5);
+      });
+    }
+
     const mismatches = [
       ["a string field", "Enemy", undefined],
       ["a string field", "Enemy", { a: 1 }],
