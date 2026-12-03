@@ -139,6 +139,24 @@ describe("applyAiMods - replace", () => {
     assert.equal(json.build_list[0].priority, 999);
   });
 
+  // A later op that edits one entry's conditions in place must not reach
+  // another entry's, or the descriptor's own value.
+  it("gives each entry its own copy of an object value", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [[{ test_type: "Old" }]] },
+      { to_build: "Bot", build_conditions: [[{ test_type: "Old" }]] },
+    ]);
+    const value = [[{ test_type: "A" }]];
+    applyAiMods(json, [
+      { op: "replace", toBuild: "Bot", idToMod: "build_conditions", value },
+      { op: "new", toBuild: "Bot", idToMod: true, value: { test_type: "B" } },
+    ]);
+    const expected = [[{ test_type: "A" }, { test_type: "B" }]];
+    assert.deepEqual(json.build_list[0].build_conditions, expected);
+    assert.deepEqual(json.build_list[1].build_conditions, expected);
+    assert.deepEqual(value, [[{ test_type: "A" }]]);
+  });
+
   it("with matchAll replaces every matching build_conditions test entry", () => {
     const json = buildJson([
       {
