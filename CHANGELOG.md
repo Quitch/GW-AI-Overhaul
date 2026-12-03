@@ -10,6 +10,7 @@
 - Single Laser Defense Tower Upgrade Tech no longer stops the AIs that use your tech building the tower in a base that has a basic factory
 - TITANS and Penchant Sub Commanders keep to their own Unit Cannon limit with Paratrooper Commander, and build Levelers from a Unit Cannon only when they can afford them
 - TITANS and Penchant AIs build anti-nuke missiles beside a full Nuclear Missile Launcher
+- Penchant AIs no longer send Hornets, Wyrms, or Zeus with their Bumblebees and gunships, tactical missile bots as scouts, or the Helios with their SXX-1304 Laser Platforms
 
 ## v7.13.0 - 2026-11-29
 

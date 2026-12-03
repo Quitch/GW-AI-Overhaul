@@ -217,6 +217,12 @@ repo's `pa/ai_penchant/factory_builds/penchants/`. Such content never gets an
 instead. If you get that backwards, one AI silently inherits another's build
 orders, with no load error to show for it.
 
+Merged content must not reuse a platoon template name. When two files in one
+tree define the same name, which definition the engine uses is not established.
+In a battle on the Penchant tree, the base game's tutorial copy of a template
+seemed to win over `platoon_templates.json` (#759), so GWO's Penchant tutorial
+file defines only `Land_Attack_Tutorial`.
+
 The other half of the same rule is that a nested root is only safe because it is
 self-contained. For exactly this reason, `referee_ai.js` copies the whole source
 tree to a scoped destination, `ai_config.json` included. That file has no
