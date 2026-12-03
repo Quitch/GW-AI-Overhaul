@@ -282,7 +282,7 @@ describe("applyAiMods - a condition field whose value is falsy", () => {
 
 describe("applyAiMods - fields append and prepend cannot extend", () => {
   for (const op of ["append", "prepend"]) {
-    for (const value of [undefined, null]) {
+    for (const value of [undefined, null, NaN, Infinity]) {
       it(op + " does nothing without a value (" + value + ")", () => {
         const json = buildJson([
           {

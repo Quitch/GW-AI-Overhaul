@@ -61,12 +61,17 @@ define([
     });
   };
 
-  // `+` extends a string with a string and a number with a number. Any other
-  // pair would be coerced, so the field is left as it is.
+  // A non-finite number counts as no value: JSON writes it as null.
   var hasValue = function (value) {
-    return value !== null && !_.isUndefined(value);
+    return (
+      value !== null &&
+      !_.isUndefined(value) &&
+      !(_.isNumber(value) && !_.isFinite(value))
+    );
   };
 
+  // `+` extends a string with a string and a number with a finite number. Any
+  // other pair would be coerced, so the field is left as it is.
   var canExtend = function (target, idToMod, value) {
     var current = target[idToMod];
     return (
