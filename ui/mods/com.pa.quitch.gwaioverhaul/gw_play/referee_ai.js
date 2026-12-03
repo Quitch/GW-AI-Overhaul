@@ -61,14 +61,22 @@ define([
     });
   };
 
-  // Skip a missing field, and one that is null or undefined: `+` would coerce
-  // it.
-  var canExtend = function (test, idToMod) {
-    var current = test[idToMod];
+  // A non-finite number counts as no value: JSON writes it as null.
+  var hasValue = function (value) {
     return (
-      Object.prototype.hasOwnProperty.call(test, idToMod) &&
-      current !== null &&
-      !_.isUndefined(current)
+      value !== null &&
+      !_.isUndefined(value) &&
+      !(_.isNumber(value) && !_.isFinite(value))
+    );
+  };
+
+  // `+` extends a string with a string and a number with a finite number. Any
+  // other pair would be coerced, so the field is left as it is.
+  var canExtend = function (target, idToMod, value) {
+    var current = target[idToMod];
+    return (
+      typeof current === typeof value &&
+      (_.isString(value) || _.isFinite(value))
     );
   };
 
@@ -84,6 +92,9 @@ define([
       refValue,
       matchAll
     ) {
+      if (!hasValue(value)) {
+        return;
+      }
       forEachMatchingTarget(
         json,
         toBuild,
@@ -94,14 +105,14 @@ define([
         function (build) {
           if (_.isArray(build[idToMod])) {
             build[idToMod] = build[idToMod].concat(_.cloneDeep(value));
-          } else {
+          } else if (canExtend(build, idToMod, value)) {
             build[idToMod] += value;
           }
         },
         function (test) {
           if (_.isArray(test[idToMod])) {
             test[idToMod] = test[idToMod].concat(_.cloneDeep(value));
-          } else if (canExtend(test, idToMod)) {
+          } else if (canExtend(test, idToMod, value)) {
             test[idToMod] += value;
           }
         }
@@ -116,6 +127,9 @@ define([
       refValue,
       matchAll
     ) {
+      if (!hasValue(value)) {
+        return;
+      }
       // Separate from `value`: one descriptor can match both array and string
       // targets, so coercing the parameter in place corrupts the later ones.
       var arrayValue = _.isArray(value) ? value : [value];
@@ -130,14 +144,14 @@ define([
         function (build) {
           if (_.isArray(build[idToMod])) {
             build[idToMod] = _.cloneDeep(arrayValue).concat(build[idToMod]);
-          } else {
+          } else if (canExtend(build, idToMod, value)) {
             build[idToMod] = value + build[idToMod];
           }
         },
         function (test) {
           if (_.isArray(test[idToMod])) {
             test[idToMod] = _.cloneDeep(arrayValue).concat(test[idToMod]);
-          } else if (canExtend(test, idToMod)) {
+          } else if (canExtend(test, idToMod, value)) {
             test[idToMod] = value + test[idToMod];
           }
         }

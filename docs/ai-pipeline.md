@@ -57,16 +57,16 @@ files, and `referee_game_files.js` writes the tagged ones.
 Seven ops work on `json.build_list` and are valid for `fabber`/`factory`/`platoon`
 only. One works on `json.platoon_templates` and is valid for `template` only.
 
-| Op        | Applies to        | Behaviour                                                                                                                                                                                    |
-| --------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `append`  | build lists       | Concatenates a copy of the value to an array field, or `+=` for a string/number.                                                                                                             |
-| `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                         |
-| `replace` | build lists       | Overwrites the field outright, with a copy of the value.                                                                                                                                     |
-| `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                              |
-| `remove`  | build lists       | Removes deep-equal entries from each `build_conditions` test array.                                                                                                                          |
-| `new`     | build lists       | Pushes a copy of the value into each test array if `idToMod` is truthy, otherwise into `build_conditions` itself. `idToMod` is a flag here, not a field name. `""` reads as the second form. |
-| `silence` | build lists       | Sets `priority` to 0 on every build whose `builders` are all in `value.builders`, except a build whose `to_build` is in `value.except`.                                                      |
-| `squad`   | platoon templates | Pushes a copy of the value into `platoon_templates[toBuild].units`.                                                                                                                          |
+| Op        | Applies to        | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `append`  | build lists       | Concatenates a copy of the value to an array field, or `+=` for a string field and a string value, or a number field and a finite number value. It leaves any other field as it is, silently, as when nothing matches. With a value that is `null`, `undefined`, or a number that is not finite, it does nothing. The items of an array value are added as they are, unchecked, as `new` and `squad` add theirs. |
+| `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                                                                                                                                                                                                                                             |
+| `replace` | build lists       | Overwrites the field outright, with a copy of the value.                                                                                                                                                                                                                                                                                                                                                         |
+| `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                                                                                                                                                                                                                                                  |
+| `remove`  | build lists       | Removes deep-equal entries from each `build_conditions` test array.                                                                                                                                                                                                                                                                                                                                              |
+| `new`     | build lists       | Pushes a copy of the value into each test array if `idToMod` is truthy, otherwise into `build_conditions` itself. `idToMod` is a flag here, not a field name. `""` reads as the second form.                                                                                                                                                                                                                     |
+| `silence` | build lists       | Sets `priority` to 0 on every build whose `builders` are all in `value.builders`, except a build whose `to_build` is in `value.except`.                                                                                                                                                                                                                                                                          |
+| `squad`   | platoon templates | Pushes a copy of the value into `platoon_templates[toBuild].units`.                                                                                                                                                                                                                                                                                                                                              |
 
 `silence` does not use the `toBuild` matcher. It selects a build by its
 `builders`, and it reads only `value`. A build with one builder outside
@@ -132,10 +132,13 @@ var validMatch =
 If that holds, the op applies to the build entry itself. If it does not, the op
 descends into `build.build_conditions`, which is an array of arrays of test
 objects. There the op applies to every test where `matchAll` is set, or where
-`test[refId] === refValue`. `append`, `prepend`, and `replace` then write only
-to a test that has the field `idToMod`, whatever its value, so a `matchAll` op
-passes over the tests without it and still reaches a `false`, `0`, or `""`.
-`append` and `prepend` also pass over a field that holds `null` or `undefined`.
+`test[refId] === refValue`. `replace` then writes only to a test that has the
+field `idToMod`, whatever its value, so a `matchAll` op passes over the tests
+without it and still reaches a `false`, `0`, or `""`. `append` and `prepend`
+write to an array field, to a string field given a string, or to a number field
+given a finite number, so they reach a `0` or `""` and pass over every other
+test. With a value that is `null`, `undefined`, or a number that is not finite,
+they write nothing at all.
 
 `remove` and `new` skip the same entries, but ignore `refId`, `refValue`, and
 `matchAll`: every entry left takes the op, as the op table describes it.
