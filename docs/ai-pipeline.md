@@ -150,8 +150,8 @@ next section.
 var arrayValue = _.isArray(value) ? value : [value];
 ```
 
-This looks redundant, and it is not. `append` does `build[idToMod].concat(value)`,
-with the array first, so it absorbs a scalar correctly. `prepend` must do
+This looks redundant, and it is not. `append` concatenates the value onto
+`build[idToMod]`, with the array first, so it absorbs a scalar correctly. `prepend` must do
 `value.concat(build[idToMod])`, with the value first. So a scalar `value` would
 dispatch to `String.prototype.concat` instead of `Array.prototype.concat`.
 
