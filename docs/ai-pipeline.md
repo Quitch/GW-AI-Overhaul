@@ -59,7 +59,7 @@ only. One works on `json.platoon_templates` and is valid for `template` only.
 
 | Op        | Applies to        | Behaviour                                                                                                                                                                                    |
 | --------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `append`  | build lists       | Concatenates a copy of the value to an array field, or `+=` for a string/number.                                                                                                             |
+| `append`  | build lists       | Concatenates a copy of the value to an array field, or `+=` for a string/number. It leaves a field that is `null` or `undefined`, and a field that is not an array when the value is one.    |
 | `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                         |
 | `replace` | build lists       | Overwrites the field outright, with a copy of the value.                                                                                                                                     |
 | `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                              |
@@ -135,7 +135,7 @@ objects. There the op applies to every test where `matchAll` is set, or where
 `test[refId] === refValue`. `append`, `prepend`, and `replace` then write only
 to a test that has the field `idToMod`, whatever its value, so a `matchAll` op
 passes over the tests without it and still reaches a `false`, `0`, or `""`.
-`append` and `prepend` also pass over a field that holds `null` or `undefined`.
+`append` and `prepend` also pass over the fields the op table says they leave.
 
 `remove` and `new` skip the same entries, but ignore `refId`, `refValue`, and
 `matchAll`: every entry left takes the op, as the op table describes it.

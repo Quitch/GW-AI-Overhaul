@@ -280,6 +280,57 @@ describe("applyAiMods - a condition field whose value is falsy", () => {
   }
 });
 
+describe("applyAiMods - fields append and prepend cannot extend", () => {
+  for (const op of ["append", "prepend"]) {
+    for (const current of [null, undefined]) {
+      it(op + " leaves a build field that holds " + current, () => {
+        const json = buildJson([{ to_build: "Bot", priority: current }]);
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "priority", value: 10 },
+        ]);
+        assert.equal(json.build_list[0].priority, current);
+        assert.ok(Object.hasOwn(json.build_list[0], "priority"));
+      });
+    }
+
+    it(op + " leaves a string build field when the value is an array", () => {
+      const json = buildJson([{ to_build: "Bot", name: "X", builders: ["B"] }]);
+      applyAiMods(json, [
+        { op: op, toBuild: "Bot", idToMod: "name", value: ["A"] },
+        { op: op, toBuild: "Bot", idToMod: "builders", value: ["A"] },
+      ]);
+      assert.equal(json.build_list[0].name, "X");
+      assert.equal(json.build_list[0].builders.length, 2);
+    });
+
+    it(op + " leaves a string test field when the value is an array", () => {
+      const json = buildJson([
+        {
+          to_build: "Bot",
+          build_conditions: [
+            [
+              { test_type: "A", string0: "Enemy" },
+              { test_type: "B", string0: ["Ally"] },
+            ],
+          ],
+        },
+      ]);
+      applyAiMods(json, [
+        {
+          op: op,
+          toBuild: "Bot",
+          idToMod: "string0",
+          value: ["X", "Y"],
+          matchAll: true,
+        },
+      ]);
+      const tests = json.build_list[0].build_conditions[0];
+      assert.equal(tests[0].string0, "Enemy");
+      assert.equal(tests[1].string0.length, 3);
+    });
+  }
+});
+
 describe("applyAiMods - unset", () => {
   it("deletes a field narrowed by refId/refValue", () => {
     const json = buildJson([

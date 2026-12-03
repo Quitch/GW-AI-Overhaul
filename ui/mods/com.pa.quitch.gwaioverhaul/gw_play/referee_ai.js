@@ -61,14 +61,15 @@ define([
     });
   };
 
-  // Skip a missing field, and one that is null or undefined: `+` would coerce
-  // it.
-  var canExtend = function (test, idToMod) {
-    var current = test[idToMod];
+  // A field that is not an array: skip it when it is missing, null or
+  // undefined, or when the value is an array, since `+` would coerce them.
+  var canExtend = function (target, idToMod, value) {
+    var current = target[idToMod];
     return (
-      Object.prototype.hasOwnProperty.call(test, idToMod) &&
+      Object.prototype.hasOwnProperty.call(target, idToMod) &&
       current !== null &&
-      !_.isUndefined(current)
+      !_.isUndefined(current) &&
+      !_.isArray(value)
     );
   };
 
@@ -94,14 +95,14 @@ define([
         function (build) {
           if (_.isArray(build[idToMod])) {
             build[idToMod] = build[idToMod].concat(_.cloneDeep(value));
-          } else {
+          } else if (canExtend(build, idToMod, value)) {
             build[idToMod] += value;
           }
         },
         function (test) {
           if (_.isArray(test[idToMod])) {
             test[idToMod] = test[idToMod].concat(_.cloneDeep(value));
-          } else if (canExtend(test, idToMod)) {
+          } else if (canExtend(test, idToMod, value)) {
             test[idToMod] += value;
           }
         }
@@ -130,14 +131,14 @@ define([
         function (build) {
           if (_.isArray(build[idToMod])) {
             build[idToMod] = _.cloneDeep(arrayValue).concat(build[idToMod]);
-          } else {
+          } else if (canExtend(build, idToMod, value)) {
             build[idToMod] = value + build[idToMod];
           }
         },
         function (test) {
           if (_.isArray(test[idToMod])) {
             test[idToMod] = _.cloneDeep(arrayValue).concat(test[idToMod]);
-          } else if (canExtend(test, idToMod)) {
+          } else if (canExtend(test, idToMod, value)) {
             test[idToMod] = value + test[idToMod];
           }
         }
