@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### API
+
+- AI mods that `append`, `prepend`, or `replace` a condition's field also change it when its value is `false`, `0`, or empty
+
 ### Bugfix
 
 - TITANS AIs attack with Hornets and Wyrms

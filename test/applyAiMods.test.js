@@ -181,6 +181,73 @@ describe("applyAiMods - replace", () => {
   });
 });
 
+describe("applyAiMods - a condition field whose value is falsy", () => {
+  function conditions(tests) {
+    return buildJson([{ to_build: "Bot", build_conditions: [tests] }]);
+  }
+
+  it("replace reaches a test whose field is false", () => {
+    const json = conditions([{ test_type: "AloneOnPlanet", boolean: false }]);
+    applyAiMods(json, [
+      {
+        op: "replace",
+        toBuild: "Bot",
+        idToMod: "boolean",
+        value: true,
+        refId: "test_type",
+        refValue: "AloneOnPlanet",
+      },
+    ]);
+    assert.equal(json.build_list[0].build_conditions[0][0].boolean, true);
+  });
+
+  it("append adds to a test whose field is 0", () => {
+    const json = conditions([{ test_type: "UnitCount", value0: 0 }]);
+    applyAiMods(json, [
+      {
+        op: "append",
+        toBuild: "Bot",
+        idToMod: "value0",
+        value: 3,
+        refId: "test_type",
+        refValue: "UnitCount",
+      },
+    ]);
+    assert.equal(json.build_list[0].build_conditions[0][0].value0, 3);
+  });
+
+  it("prepend writes onto a test whose field is an empty string", () => {
+    const json = conditions([{ test_type: "UnitCount", string0: "" }]);
+    applyAiMods(json, [
+      {
+        op: "prepend",
+        toBuild: "Bot",
+        idToMod: "string0",
+        value: "Enemy",
+        refId: "test_type",
+        refValue: "UnitCount",
+      },
+    ]);
+    assert.equal(json.build_list[0].build_conditions[0][0].string0, "Enemy");
+  });
+
+  for (const op of ["append", "prepend", "replace"]) {
+    it("with matchAll, " + op + " still skips a test without the field", () => {
+      const json = conditions([
+        { test_type: "A", value0: 0 },
+        { test_type: "B" },
+      ]);
+      applyAiMods(json, [
+        { op: op, toBuild: "Bot", idToMod: "value0", value: 2, matchAll: true },
+      ]);
+      assert.deepEqual(json.build_list[0].build_conditions[0], [
+        { test_type: "A", value0: 2 },
+        { test_type: "B" },
+      ]);
+    });
+  }
+});
+
 describe("applyAiMods - unset", () => {
   it("deletes a field narrowed by refId/refValue", () => {
     const json = buildJson([

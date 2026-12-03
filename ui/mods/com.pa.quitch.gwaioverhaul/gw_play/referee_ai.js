@@ -90,7 +90,7 @@ define([
         function (test) {
           if (_.isArray(test[idToMod])) {
             test[idToMod] = test[idToMod].concat(_.cloneDeep(value));
-          } else if (test[idToMod]) {
+          } else if (Object.prototype.hasOwnProperty.call(test, idToMod)) {
             test[idToMod] += value;
           }
         }
@@ -126,7 +126,7 @@ define([
         function (test) {
           if (_.isArray(test[idToMod])) {
             test[idToMod] = _.cloneDeep(arrayValue).concat(test[idToMod]);
-          } else if (test[idToMod]) {
+          } else if (Object.prototype.hasOwnProperty.call(test, idToMod)) {
             test[idToMod] = value + test[idToMod];
           }
         }
@@ -152,7 +152,7 @@ define([
           build[idToMod] = _.cloneDeep(value);
         },
         function (test) {
-          if (test[idToMod]) {
+          if (Object.prototype.hasOwnProperty.call(test, idToMod)) {
             test[idToMod] = _.cloneDeep(value);
           }
         }
