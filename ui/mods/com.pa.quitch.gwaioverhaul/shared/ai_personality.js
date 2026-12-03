@@ -124,33 +124,37 @@ define([
       : tags;
   };
 
+  var fromStored = function (ai, opts, ally) {
+    var personality = _.cloneDeep(ai.personality || {});
+    if (ally) {
+      if (_.isArray(personality.personality_tags)) {
+        personality.personality_tags = allyTags(
+          personality.personality_tags,
+          opts.brain
+        );
+      }
+      return personality;
+    }
+    applyTier(personality, opts.tier);
+    // Some wars saved before personality ids stored no GalacticWar.
+    var stored = _.isArray(personality.personality_tags)
+      ? personality.personality_tags
+      : [];
+    if (
+      (opts.brain === "Titans" || opts.brain === "Penchant") &&
+      !_.includes(stored, "GalacticWar")
+    ) {
+      personality.personality_tags = stored.concat(["GalacticWar"]);
+    }
+    return personality;
+  };
+
   var assemble = function (ai, opts) {
     var ally = opts.side === "ally";
     var personality = base(ai.personalityId, opts.faction);
 
     if (!personality) {
-      personality = _.cloneDeep(ai.personality || {});
-      if (ally) {
-        if (_.isArray(personality.personality_tags)) {
-          personality.personality_tags = allyTags(
-            personality.personality_tags,
-            opts.brain
-          );
-        }
-        return personality;
-      }
-      applyTier(personality, opts.tier);
-      // Some wars saved before personality ids stored no GalacticWar.
-      var stored = _.isArray(personality.personality_tags)
-        ? personality.personality_tags
-        : [];
-      if (
-        (opts.brain === "Titans" || opts.brain === "Penchant") &&
-        !_.includes(stored, "GalacticWar")
-      ) {
-        personality.personality_tags = stored.concat(["GalacticWar"]);
-      }
-      return personality;
+      return fromStored(ai, opts, ally);
     }
 
     if (ally) {
