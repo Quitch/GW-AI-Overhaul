@@ -75,10 +75,18 @@ define([
         "AdvancedArtilleryVehicle",
         "NukeTank",
       ];
+      // The Leveler's load file already names the Unit Cannon as its builder.
+      var leveler = _.map(
+        gwoAI.builderAppendMods("factory", ["AdvancedLaserTank"], "UnitCannon"),
+        function (mod) {
+          return _.assign(mod, { treeOnly: true });
+        }
+      );
       inventory.addAIMods(
         aiMods.concat(
           gwoAI.builderAppendMods("fabber", factoryArtillery, "Commander"),
-          gwoAI.builderAppendMods("factory", mobileLand, "UnitCannon")
+          gwoAI.builderAppendMods("factory", mobileLand, "UnitCannon"),
+          leveler
         )
       );
     },
