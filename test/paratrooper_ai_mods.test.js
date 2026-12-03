@@ -26,7 +26,12 @@ const { applyAiMods } = requireShippedModule(
 );
 const card = loadCouiModule(path.join(CARDS_DIR, "gwaio_start_paratrooper.js"));
 
-const FACTORY_BUILDS = path.join(__dirname, "../pa/ai_penchant/factory_builds");
+const LEVELER_FILES = [
+  "pa/ai/factory_builds/factory_land_builds.json",
+  "pa/ai_penchant/factory_builds/factory_land_builds.json",
+  "pa/ai_penchant/factory_builds/penchants/assault.json",
+  "pa/ai_penchant/factory_builds/penchants/backwards_compatibility/meta.json",
+];
 
 // A loadout adds its AI mods only as the war's start card: the first card,
 // on the first buff.
@@ -47,46 +52,58 @@ function cardAiMods() {
   return aiMods;
 }
 
-function factoryEntries() {
+function factoryEntries(file) {
   const mods = cardAiMods().filter(
     (mod) => mod.type === "factory" && mod.op !== "load"
   );
   const json = JSON.parse(
-    fs.readFileSync(
-      path.join(FACTORY_BUILDS, "factory_land_builds.json"),
-      "utf8"
-    )
+    fs.readFileSync(path.join(__dirname, "..", file), "utf8")
   );
   applyAiMods(json, mods);
   return json.build_list;
 }
 
+function cannonPriorities(entries, toBuild) {
+  return entries
+    .filter(
+      (build) =>
+        build.to_build === toBuild && build.builders.includes("UnitCannon")
+    )
+    .map((build) => build.priority);
+}
+
 describe("gwaio_start_paratrooper AI mods", () => {
-  const entries = factoryEntries();
-  const cannonPriorities = (toBuild) =>
-    entries
-      .filter(
-        (build) =>
-          build.to_build === toBuild && build.builders.includes("UnitCannon")
-      )
-      .map((build) => build.priority);
+  for (const file of LEVELER_FILES) {
+    it("lets the Unit Cannon build every Leveler in " + file, () => {
+      const entries = factoryEntries(file);
+      const levelers = entries.filter(
+        (build) => build.to_build === "AdvancedLaserTank"
+      );
+      assert.ok(levelers.length > 0);
+      for (const build of levelers) {
+        assert.ok(build.builders.includes("UnitCannon"), build.name);
+      }
+    });
+  }
 
-  it("lets the Unit Cannon build the Leveler from the brain's own entry", () => {
-    assert.ok(cannonPriorities("AdvancedLaserTank").length > 0);
-  });
+  for (const file of LEVELER_FILES.slice(0, 2)) {
+    it(
+      "ranks the Leveler with the Vanguard in the Unit Cannon in " + file,
+      () => {
+        const entries = factoryEntries(file);
+        assert.deepEqual(
+          cannonPriorities(entries, "AdvancedLaserTank"),
+          cannonPriorities(entries, "AdvancedArmorTank")
+        );
+      }
+    );
+  }
 
-  it("keeps the Leveler's Unit Cannon off its load file", () => {
+  it("marks the Leveler's Unit Cannon append treeOnly, for its load file", () => {
     const leveler = cardAiMods().filter(
       (mod) => mod.toBuild === "AdvancedLaserTank" && mod.op === "append"
     );
     assert.equal(leveler.length, 1);
     assert.equal(leveler[0].treeOnly, true);
-  });
-
-  it("ranks the Leveler with the Vanguard in the Unit Cannon", () => {
-    assert.deepEqual(
-      cannonPriorities("AdvancedLaserTank"),
-      cannonPriorities("AdvancedArmorTank")
-    );
   });
 });
