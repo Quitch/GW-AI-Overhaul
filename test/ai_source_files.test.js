@@ -29,6 +29,7 @@ const REQUIRED_FILES = [
   "pa/ai/factory_builds/factory_uc_builds_x1.json",
   "pa/ai/platoon_builds/platoon_air_builds.json",
   "pa/ai/platoon_templates/platoon_templates.json",
+  "pa/ai/platoon_templates/tutorial/platoon_tutorial_templates.json",
   // The Queller unit maps GWO shadows, one per tier it selects.
   "pa/ai_queller/q_bronze/unit_maps/ai_unit_map.json",
   "pa/ai_queller/q_silver/unit_maps/ai_unit_map.json",

@@ -220,11 +220,9 @@ orders, with no load error to show for it.
 Merged content must not reuse a platoon template name. When two files in one
 tree define the same name, which definition the engine uses is not established.
 In a battle on the Penchant tree, the definition in GWO's copy of the base
-game's tutorial template file won over `platoon_templates.json` (#759), so that
-copy now defines only `Land_Attack_Tutorial`. The TITANS tree still loads the
-base game's own tutorial file beside GWO's `platoon_templates.json`, and in a
-battle there `platoon_templates.json` was the one in effect
-([`shadowing.md`](shadowing.md), item 9).
+game's tutorial template file won over `platoon_templates.json` (#759), so
+GWO's copies of that file in the Penchant and TITANS trees define only
+`Land_Attack_Tutorial` ([`shadowing.md`](shadowing.md), item 12).
 
 The other half of the same rule is that a nested root is only safe because it is
 self-contained. For exactly this reason, `referee_ai.js` copies the whole source
