@@ -289,7 +289,10 @@ and 2 reached no enemy.
     one kind in a base still share a result, which no build data can change.
     These three values are the only change in the file. Why: "TITANS and
     Penchant AIs build anti-nuke missiles beside a full Nuclear Missile
-    Launcher" (#767, 2026).
+    Launcher" (#767, 2026). The change reaches MLA armies only. A race's
+    missile builds are in the race mod's own files, and the Queller brain's
+    are in Queller's, and each keeps the bare condition until its owner
+    changes it.
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
