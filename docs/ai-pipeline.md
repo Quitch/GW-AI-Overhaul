@@ -61,7 +61,7 @@ only. One works on `json.platoon_templates` and is valid for `template` only.
 | --------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `append`  | build lists       | Concatenates to an array field, or `+=` for a string/number.                                                                                                                         |
 | `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                 |
-| `replace` | build lists       | Overwrites the field outright.                                                                                                                                                       |
+| `replace` | build lists       | Overwrites the field outright, with a copy of the value.                                                                                                                             |
 | `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                      |
 | `remove`  | build lists       | Removes deep-equal entries from each `build_conditions` test array.                                                                                                                  |
 | `new`     | build lists       | Pushes a new entry into each test array if `idToMod` is truthy, otherwise into `build_conditions` itself. `idToMod` is a flag here, not a field name. `""` reads as the second form. |
@@ -384,7 +384,8 @@ console) creates its own.
 `writeRaceTree` through a `typeof module !== "undefined"` guard. That branch
 never executes in the game's Chromium runtime. It exists so tests can reach
 functions that `define()` never returns: `test/applyAiMods.test.js`,
-`test/botfactory_ai_mods.test.js`, `test/rapid_builders.test.js`, and
+`test/botfactory_ai_mods.test.js`, `test/phoenix_ai_mods.test.js`,
+`test/rapid_builders.test.js`, and
 `test/singlelaserdefensetower_ai_mods.test.js` take `applyAiMods`, and
 `test/referee_ai_race_trees.test.js`, `test/referee_ai_coop_trees.test.js`, and
 `test/referee_ai_file_processing.test.js` take the rest. Tests reach them with `requireShippedModule`, not

@@ -149,11 +149,11 @@ define([
         refValue,
         matchAll,
         function (build) {
-          build[idToMod] = value;
+          build[idToMod] = _.cloneDeep(value);
         },
         function (test) {
           if (test[idToMod]) {
-            test[idToMod] = value;
+            test[idToMod] = _.cloneDeep(value);
           }
         }
       );
