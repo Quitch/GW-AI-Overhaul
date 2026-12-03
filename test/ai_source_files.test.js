@@ -25,6 +25,7 @@ const REQUIRED_FILES = [
   "pa/ai/factory_builds/factory_land_builds.json",
   "pa/ai/factory_builds/factory_land_builds_additional.json",
   "pa/ai/factory_builds/factory_land_builds_x1.json",
+  "pa/ai/factory_builds/factory_misc_builds.json",
   "pa/ai/factory_builds/factory_uc_builds_x1.json",
   "pa/ai/platoon_builds/platoon_air_builds.json",
   "pa/ai/platoon_templates/platoon_templates.json",

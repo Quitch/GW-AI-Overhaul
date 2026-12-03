@@ -6,6 +6,7 @@
 
 - TITANS AIs attack with Hornets and Wyrms
 - Queller AIs no longer wait for extra metal income before teching up when alone on a planet, matching Queller's own settings
+- TITANS and Penchant AIs build anti-nuke missiles beside a full Nuclear Missile Launcher
 
 ## v7.13.0 - 2026-11-29
 
