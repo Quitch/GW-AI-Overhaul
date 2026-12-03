@@ -6,6 +6,9 @@ define([
   var QUELLER_BASIC_DEFENCE =
     "Structure & (SurfaceDefense | Tactical) - Shield";
   var QUELLER_UBER_BASIC_DEFENCE = "Structure & SurfaceDefense - Shield";
+  // The basic factories and the Orbital Launcher are Structure, Basic, and
+  // Construction too.
+  var UPGRADED_TOWER = "Structure & Basic & Construction & SurfaceDefense";
 
   return gwoCard.upgradeCard({
     name: "!LOC:Single Laser Defense Tower Upgrade Tech",
@@ -86,7 +89,7 @@ define([
               op: "replace",
               toBuild: "BasicLandDefenseSingle",
               idToMod: "unit_type_string0",
-              value: "Structure & Basic & Construction",
+              value: UPGRADED_TOWER,
               refId: "unit_type_string0",
               refValue: basicDefence,
             },
