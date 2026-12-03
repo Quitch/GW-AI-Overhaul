@@ -160,6 +160,7 @@ copy was therefore derived from the `pa_ex1/` copy, and the diff must be against
 | GWO file                              | Base copy to diff against |
 | ------------------------------------- | ------------------------- |
 | `factory_air_builds.json`             | `pa/` (the only one)      |
+| `factory_misc_builds.json`            | `pa/` (the only one)      |
 | `fabber_defense_builds.json`          | `pa_ex1/`                 |
 | `factory_land_builds.json`            | `pa_ex1/`                 |
 | `platoon_templates.json`              | `pa_ex1/`                 |
@@ -178,7 +179,7 @@ overlay is addressed as `/pa/…` regardless.
 
 #### What GWO changes in the `pa/ai/` files, and why
 
-Against the base copies of PA 124739, GWO's nine files differ in 20 entries.
+Against the base copies of PA 124739, GWO's ten files differ in 23 entries.
 Every other entry is identical. A `1` in GWO against a `1.0` in base is the same
 value, from the minification, and is not counted. The list is the work to hand to
 the base game so that GWO can stop shipping these copies.
@@ -190,7 +191,8 @@ match. See [`testing.md`](testing.md), "The validators".
 GWO deleted its earlier copies of these files in c6165f792 (2023) and added the
 current ones in 2402ecbfb (2024), 958d2a07c (2025) and e272959a6 (2025). Some
 changes are older than the current copy, and the item says so. #757 (2026) added
-`platoon_air_builds.json`, which GWO had not copied before.
+`platoon_air_builds.json` and #767 (2026) added `factory_misc_builds.json`,
+which GWO had not copied before.
 
 A `GalacticWar` `true` group applies only to an AI with the `GalacticWar`
 personality tag. The base game gives the tag to every Galactic War AI. GWO gave it
@@ -249,19 +251,24 @@ and 2 reached no enemy.
    "AI land attack platoons no longer accept anti-nuke launchers, which cannot
    move" (#695, 2026).
 7. **Land_Attack_XLarge_Transfer** and **Land_Attack_Max_Transfer**
-   (`platoon_templates.json`). GWO adds a `Bot & SelfDestruct` row, squad
-   `Suicide`, with the same maximum as its `Fast` and `General` rows (40, or no
-   limit). No base row takes a Boom: `Fast` and `General` subtract
+   (`platoon_templates.json`). GWO adds a `Bot & Mobile & SelfDestruct` row,
+   squad `Suicide`, with the same maximum as its `Fast` and `General` rows (40,
+   or no limit). No base row takes a Boom: `Fast` and `General` subtract
    `SelfDestruct`, and every other row needs a role a Boom does not have. Why:
    "TITANS and Penchant AI not sending Booms via teleporters" (e272959a6, 2025).
+   The row has needed `Mobile` since #772 (2026), as the anti-nuke row in item 6
+   does. By the PA dev team's reading of the engine, a teleport platoon drops a
+   unit that cannot teleport, and the unit never returns to the unit pool. That
+   is not tested in a game.
 8. **Land_Attack_XLarge_Transfer** and **Land_Attack_Max_Transfer**
-   (`platoon_templates.json`). GWO adds a `Bot & Deconstruction` row, squad
-   `Fast`, after the `Suicide` row, with the same maximum as its `Fast` row (40,
-   or no limit). No base row takes a Locust: `Fast` and `General` subtract
+   (`platoon_templates.json`). GWO adds a `Bot & Mobile & Deconstruction` row,
+   squad `Fast`, after the `Suicide` row, with the same maximum as its `Fast` row
+   (40, or no limit). No base row takes a Locust: `Fast` and `General` subtract
    `Deconstruction`, and every other row needs a role a Locust does not have. The
    base transfer pool tests count Locusts, and base builds Locusts for a transfer
    when the AI is alone on its planet. Why: "TITANS AIs take Locusts when they
-   reinforce another planet" (#752, 2026).
+   reinforce another planet" (#752, 2026). The row needs `Mobile` for the reason
+   in item 7 (#772, 2026).
 9. **Heavy Bomber Attack Platoon Small, Medium, Large, XLarge, Max**
    (`platoon_air_builds.json`). GWO forms `HeavyBomber_Attack_Small` to `_Max`.
    Base forms `BomberGunship_Attack_Small` to `_Max`. The builds count
@@ -276,10 +283,26 @@ and 2 reached no enemy.
    templates are in base with an `Air & Bomber & Advanced - Titan` first row,
    and no base build forms them. These five values are the only change in the
    file. Why: "TITANS AIs attack with Hornets and Wyrms" (#757, 2026).
+10. **Nuke Missile**, **Nuke Missile - No Antis**, and **Anti Nuke Missile**
+    (`factory_misc_builds.json`). GWO gives the `FactoryHasOpenSlot` condition
+    a `string0`: `nuke` on the two nuke entries and `antinuke` on the anti-nuke
+    entry. Base has the bare condition on all three. The engine keeps one
+    result for each base for identical conditions, so in base a full Nuclear
+    Missile Launcher answers for an Anti-Nuke Launcher in the same base, and
+    the Anti-Nuke Launcher gets no missile order. `FactoryHasOpenSlot` does not
+    read `string0`; a different value makes two conditions. Two launchers of
+    one kind in a base still share a result, which no build data can change.
+    These three values are the only change in the file. Why: "TITANS and
+    Penchant AIs build anti-nuke missiles beside a full Nuclear Missile
+    Launcher" (#767, 2026). The change reaches MLA armies only. A race's
+    missile builds are in the race mod's own files, and the Queller brain's
+    are in Queller's, and each keeps the bare condition until its owner
+    changes it.
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
-to every AI that loads these files. Items 6 to 9 are platoon fixes.
+to every AI that loads these files. Items 6 to 9 are platoon fixes. Item 10
+works around an engine fault.
 
 #### Which copy each `pa/ai_queller/` file replaces
 

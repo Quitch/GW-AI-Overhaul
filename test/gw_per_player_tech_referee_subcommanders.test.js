@@ -36,6 +36,7 @@ const resolvePersonality = (minion) =>
   gwoPersonality.resolve(minion, {
     side: "ally",
     faction: 1,
+    brain: "Titans",
     penchantTags: gwoAI.penchantTags(minion.penchantName),
   });
 

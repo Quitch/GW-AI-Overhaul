@@ -214,8 +214,24 @@ describe("allied personalities at launch", () => {
 
     assert.equal(personality.energy_demand_check, expected.energy_demand_check);
     assert.equal(personality.micro_type, expected.micro_type);
-    assert.deepEqual(personality.personality_tags, expected.personality_tags);
+    assert.ok(expected.personality_tags.includes("queller"));
+    assert.deepEqual(
+      personality.personality_tags,
+      expected.personality_tags.filter((tag) => tag !== "queller")
+    );
     assert.equal(personality.ai_path, "/pa/ai/");
+  });
+
+  it("gives a Sub Commander the queller tag on the Queller brain alone", () => {
+    const tagsOn = (brain) =>
+      allies({
+        aiAllyInUse: brain,
+        allies: [makeAiDescriptor({ personalityId: "armour" })],
+      })[0].personality.personality_tags;
+
+    assert.ok(tagsOn("Queller").includes("queller"));
+    assert.ok(!tagsOn("Titans").includes("queller"));
+    assert.ok(!tagsOn("Penchant").includes("queller"));
   });
 
   it("adds a recorded penchant's tags, and the FFA tags only when asked under Queller", () => {
