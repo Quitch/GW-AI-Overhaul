@@ -377,6 +377,21 @@ describe("populate", () => {
     gwoAI.penchantTags(ally.penchantName).forEach((tag) => {
       assert.ok(ally.personality.personality_tags.includes(tag));
     });
+    assert.ok(!ally.personality.personality_tags.includes("queller"));
+  });
+
+  it("gives an ally the queller tag on the Queller brain alone", () => {
+    const tagsOn = (brain) => {
+      const { war, teamInfo, worker } = warWith({
+        settings: { alliedCommanderChance: 100 },
+        brains: { aiByRace: {}, ai: "Titans", aiAlly: brain },
+      });
+      population.populate(war, teamInfo);
+      return worker.ally.personality.personality_tags;
+    };
+
+    assert.ok(tagsOn("Queller").includes("queller"));
+    assert.ok(!tagsOn("Titans").includes("queller"));
   });
 
   it("gives an ally no economy of its own, unless the start card forbids allies", () => {

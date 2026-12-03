@@ -6,6 +6,7 @@
 
 - TITANS AIs attack with Hornets and Wyrms
 - Queller AIs no longer wait for extra metal income before teching up when alone on a planet, matching Queller's own settings
+- TITANS and Penchant Sub Commanders keep to their own Unit Cannon limit with Paratrooper Commander, and build Levelers from a Unit Cannon only when they can afford them
 
 ## v7.13.0 - 2026-11-29
 
