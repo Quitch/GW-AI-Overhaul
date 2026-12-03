@@ -6,6 +6,7 @@
 
 - TITANS AIs attack with Hornets and Wyrms
 - Queller AIs no longer wait for extra metal income before teching up when alone on a planet, matching Queller's own settings
+- Single Laser Defense Tower Upgrade Tech no longer stops the AIs that use your tech building the tower in a base that has a basic factory
 
 ## v7.13.0 - 2026-11-29
 
