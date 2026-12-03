@@ -182,7 +182,7 @@ describe("gwaio_upgrade_singlelaserdefensetower AI mods", () => {
     );
   }
 
-  it("rewrites the Queller defence counts on every other defence build", () => {
+  it("rewrites each basic defence count on every other defence build", () => {
     const toBuilds = [
       "BasicLandDefense",
       "AdvancedLandDefense",
