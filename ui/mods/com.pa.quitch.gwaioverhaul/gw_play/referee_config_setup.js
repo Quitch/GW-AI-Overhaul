@@ -444,6 +444,7 @@ define([
           return gwoPersonality.resolve(minion, {
             side: "ally",
             faction: options.playerFaction,
+            brain: gwoAI.aiInUse("subcommander", entry.race),
             penchantTags: gwoAI.penchantTags(minion.penchantName),
           });
         },

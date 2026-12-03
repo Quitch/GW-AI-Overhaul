@@ -797,6 +797,10 @@ gains it too under TITANS or Penchant, because some wars saved before personalit
 stored their tags without it. An `ai.ally` resolves as an ally: template tags plus its
 penchant, no tier. Queller's FFA tags are appended per entity afterwards, as before.
 
+A Queller army's `adv_eco_mod_alone` is 0, whatever its template or its stored
+personality holds. Every Queller tier sets 0, and Queller's build files are written
+for it: `HaveEcoForAdvanced` then always passes while the AI is alone on a planet.
+
 The war records the id and the `penchantName`. The resolved object is written too,
 for stock readers and as the fallback for an AI whose id no longer resolves. Only
 `works_with_queller` is ever read from a template, and stock never writes it. A
