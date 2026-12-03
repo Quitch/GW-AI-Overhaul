@@ -112,6 +112,22 @@ describe("setupCoopAiSubcommanders", () => {
     );
   });
 
+  it("gives its Sub Commanders the queller tag on the Queller brain alone", () => {
+    const tagsOn = (brain) =>
+      subcommanderArmies(
+        [
+          ownEntry(".player2", [
+            { name: "Alpha", commander: MINION, personalityId: "armour" },
+          ]),
+        ],
+        3,
+        brain
+      )[0].personality.personality_tags;
+
+    assert.ok(tagsOn("Queller").includes("queller"));
+    assert.ok(!tagsOn("Titans").includes("queller"));
+  });
+
   // The humans' Sub Commanders come first in the colour sequence, then each
   // AI's in slot order.
   it("carries the colour sequence on from one AI to the next", () => {
