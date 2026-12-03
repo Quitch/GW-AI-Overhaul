@@ -255,8 +255,9 @@ and 2 reached no enemy.
    `SelfDestruct`, and every other row needs a role a Boom does not have. Why:
    "TITANS and Penchant AI not sending Booms via teleporters" (e272959a6, 2025).
    The row has needed `Mobile` since #772 (2026), as the anti-nuke row in item 6
-   does: a teleport platoon drops a unit that cannot teleport, and the unit
-   never returns to the unit pool.
+   does. By the PA dev team's reading of the engine, a teleport platoon drops a
+   unit that cannot teleport, and the unit never returns to the unit pool. That
+   is not tested in a game.
 8. **Land_Attack_XLarge_Transfer** and **Land_Attack_Max_Transfer**
    (`platoon_templates.json`). GWO adds a `Bot & Mobile & Deconstruction` row,
    squad `Fast`, after the `Suicide` row, with the same maximum as its `Fast` row
