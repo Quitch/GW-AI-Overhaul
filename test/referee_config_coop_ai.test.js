@@ -68,8 +68,8 @@ describe("setupCoopAiSubcommanders", () => {
     [192, 192, 192],
   ];
 
-  function subcommanderArmies(entries, colourStart) {
-    const fixture = buildGame({ aiInUse: "Titans" });
+  function subcommanderArmies(entries, colourStart, aiAllyInUse) {
+    const fixture = buildGame({ aiInUse: "Titans", aiAllyInUse });
     installModel(fixture.game);
     const armies = [];
     configSetup.setupCoopAiSubcommanders(entries, armies, {
@@ -135,6 +135,25 @@ describe("setupCoopAiSubcommanders", () => {
           refereeCoop.alliedColourIndex(position)
         )
       )
+    );
+  });
+
+  it("gives a Sub Commander on the Queller brain adv_eco_mod_alone 0", () => {
+    const aloneOn = (aiAllyInUse) =>
+      subcommanderArmies(
+        [
+          ownEntry(".player2", [
+            { name: "Alpha", commander: MINION, personalityId: "armour" },
+          ]),
+        ],
+        0,
+        aiAllyInUse
+      )[0].personality.adv_eco_mod_alone;
+
+    assert.equal(aloneOn("Queller"), 0);
+    assert.equal(
+      aloneOn("Titans"),
+      gwoPersonality.base("armour", 0).adv_eco_mod_alone
     );
   });
 

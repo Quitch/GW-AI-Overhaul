@@ -60,6 +60,8 @@ function resetIo() {
   io.retagMods = [];
   io.plans = [];
   io.modCalls = [];
+  io.aiInUse = () => "Titans";
+  io.resolves = [];
 }
 
 registerModuleStub("shared/gw_common", {
@@ -70,7 +72,7 @@ registerModuleStub("shared/gw_common", {
 registerModuleStub("shared/gw_inventory", FakeInventory);
 registerModuleStub(MOD + "/shared/units.js", {});
 registerModuleStub(MOD + "/shared/ai.js", {
-  aiInUse: () => "Titans",
+  aiInUse: (alignment, race) => io.aiInUse(alignment, race),
   getAIPathSource: () => "/pa/ai_ally/",
   subcommanderEconRate: 1.5,
   penchantTags: () => [],
@@ -113,7 +115,10 @@ registerModuleStub(MOD + "/gw_play/race_cells.js", {
 });
 registerModuleStub(MOD + "/shared/unit_cells.js", {});
 registerModuleStub(MOD + "/shared/ai_personality.js", {
-  resolve: (minion) => ({ name: minion.name }),
+  resolve: (minion, options) => {
+    io.resolves.push(options);
+    return { name: minion.name };
+  },
 });
 
 const referee = loadCouiModule(MOD + "/gw_play/per_player_tech_referee.js");
@@ -241,6 +246,19 @@ describe("the per-player tech referee's apply", () => {
       );
       assert.equal(config.files, files);
       assert.equal(errors.mock.callCount(), 0);
+    });
+  });
+
+  it("resolves the viewer's Sub Commander on its race's Sub Commander brain", () => {
+    const { ref, options } = setup();
+    io.aiInUse = (alignment, race) =>
+      alignment === "subcommander" && race === "mla" ? "Queller" : "Titans";
+
+    return referee.apply(ref, options).then(() => {
+      assert.deepEqual(
+        io.resolves.map((resolved) => [resolved.side, resolved.brain]),
+        [["ally", "Queller"]]
+      );
     });
   });
 

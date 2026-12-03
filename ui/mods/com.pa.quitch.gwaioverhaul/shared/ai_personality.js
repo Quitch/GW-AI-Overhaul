@@ -116,15 +116,7 @@ define([
     }
   };
 
-  // The personality an AI fights with, as a new object: the template its id
-  // names, the tier's settings and tags, and the brain's tags. An AI without
-  // an id, or with one no longer shipped, keeps what the war stored, takes the
-  // tier's settings, and gains GalacticWar under TITANS or Penchant. options:
-  // side ("enemy" or "ally"), faction, tier, brain, penchantTags, ffa. An ally
-  // takes no tier and keeps its template's tags. See galaxy.md, "AI
-  // personalities and penchants".
-  var resolve = function (ai, options) {
-    var opts = options || {};
+  var assemble = function (ai, opts) {
     var ally = opts.side === "ally";
     var personality = base(ai.personalityId, opts.faction);
 
@@ -161,6 +153,23 @@ define([
     if (opts.ffa && opts.brain === "Queller") {
       personality.personality_tags =
         personality.personality_tags.concat(FFA_TAGS);
+    }
+    return personality;
+  };
+
+  // The personality an AI fights with, as a new object: the template its id
+  // names, the tier's settings and tags, and the brain's tags. An AI without
+  // an id, or with one no longer shipped, keeps what the war stored, takes the
+  // tier's settings, and gains GalacticWar under TITANS or Penchant. options:
+  // side ("enemy" or "ally"), faction, tier, brain, penchantTags, ffa. An ally
+  // takes no tier and keeps its template's tags. A Queller army takes
+  // adv_eco_mod_alone 0, the value Queller's build files are written for. See
+  // galaxy.md, "AI personalities and penchants".
+  var resolve = function (ai, options) {
+    var opts = options || {};
+    var personality = assemble(ai, opts);
+    if (opts.brain === "Queller") {
+      personality.adv_eco_mod_alone = 0;
     }
     return personality;
   };

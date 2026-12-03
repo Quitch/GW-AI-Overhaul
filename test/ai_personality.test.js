@@ -291,4 +291,47 @@ describe("resolve", () => {
     );
     assert.deepEqual(gwoPersonality.resolve({}, { side: "ally" }), {});
   });
+
+  it("gives a Queller army adv_eco_mod_alone 0 on every path", () => {
+    const queller = (ai, overrides) =>
+      gwoPersonality.resolve(
+        ai,
+        Object.assign(
+          { side: "enemy", faction: 0, tier: TIER, brain: "Queller" },
+          overrides
+        )
+      ).adv_eco_mod_alone;
+    const stored = { adv_eco_mod_alone: 0.85 };
+
+    assert.equal(queller(enemy()), 0);
+    assert.equal(queller(enemy({ personalityId: "luddite" })), 0);
+    assert.equal(queller(enemy(), { side: "ally" }), 0);
+    assert.equal(queller({ personality: stored }), 0);
+    assert.equal(queller({ personality: stored }, { side: "ally" }), 0);
+    assert.equal(stored.adv_eco_mod_alone, 0.85);
+  });
+
+  it("leaves a Titans or Penchant army its template's adv_eco_mod_alone", () => {
+    for (const brain of ["Titans", "Penchant"]) {
+      for (const side of ["enemy", "ally"]) {
+        const options = { side, faction: 0, tier: TIER, brain };
+        assert.equal(
+          gwoPersonality.resolve(enemy(), options).adv_eco_mod_alone,
+          0.85
+        );
+        assert.equal(
+          gwoPersonality.resolve(enemy({ personalityId: "luddite" }), options)
+            .adv_eco_mod_alone,
+          2
+        );
+        assert.equal(
+          gwoPersonality.resolve(
+            { personality: { adv_eco_mod_alone: 0.5 } },
+            options
+          ).adv_eco_mod_alone,
+          0.5
+        );
+      }
+    }
+  });
 });
