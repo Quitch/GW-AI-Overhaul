@@ -403,6 +403,7 @@ define([
         allyCommander.personality = gwoPersonality.resolve(allyCommander, {
           side: "ally",
           faction: war.playerFaction,
+          brain: allyBrain,
           penchantTags: gwoAI.penchantTags(allyCommander.penchantName),
         });
         ai.ally = allyCommander;

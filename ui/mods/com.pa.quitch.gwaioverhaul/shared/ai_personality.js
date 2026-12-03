@@ -116,32 +116,51 @@ define([
     }
   };
 
+  // An ally's tags on its brain. Every template carries queller, and the
+  // /pa/ai_tech/ load files test it to tell Queller's orders from the rest.
+  var allyTags = function (tags, brain) {
+    return brain === "Titans" || brain === "Penchant"
+      ? _.without(tags, "queller")
+      : tags;
+  };
+
+  var fromStored = function (ai, opts, ally) {
+    var personality = _.cloneDeep(ai.personality || {});
+    if (ally) {
+      if (_.isArray(personality.personality_tags)) {
+        personality.personality_tags = allyTags(
+          personality.personality_tags,
+          opts.brain
+        );
+      }
+      return personality;
+    }
+    applyTier(personality, opts.tier);
+    // Some wars saved before personality ids stored no GalacticWar.
+    var stored = _.isArray(personality.personality_tags)
+      ? personality.personality_tags
+      : [];
+    if (
+      (opts.brain === "Titans" || opts.brain === "Penchant") &&
+      !_.includes(stored, "GalacticWar")
+    ) {
+      personality.personality_tags = stored.concat(["GalacticWar"]);
+    }
+    return personality;
+  };
+
   var assemble = function (ai, opts) {
     var ally = opts.side === "ally";
     var personality = base(ai.personalityId, opts.faction);
 
     if (!personality) {
-      personality = _.cloneDeep(ai.personality || {});
-      if (ally) {
-        return personality;
-      }
-      applyTier(personality, opts.tier);
-      // Some wars saved before personality ids stored no GalacticWar.
-      var stored = _.isArray(personality.personality_tags)
-        ? personality.personality_tags
-        : [];
-      if (
-        (opts.brain === "Titans" || opts.brain === "Penchant") &&
-        !_.includes(stored, "GalacticWar")
-      ) {
-        personality.personality_tags = stored.concat(["GalacticWar"]);
-      }
-      return personality;
+      return fromStored(ai, opts, ally);
     }
 
     if (ally) {
-      personality.personality_tags = (
-        personality.personality_tags || []
+      personality.personality_tags = allyTags(
+        personality.personality_tags || [],
+        opts.brain
       ).concat(opts.penchantTags || []);
     } else {
       applyTier(personality, opts.tier);
@@ -162,8 +181,8 @@ define([
   // an id, or with one no longer shipped, keeps what the war stored, takes the
   // tier's settings, and gains GalacticWar under TITANS or Penchant. options:
   // side ("enemy" or "ally"), faction, tier, brain, penchantTags, ffa. An ally
-  // takes no tier and keeps its template's tags. See galaxy.md, "AI
-  // personalities and penchants".
+  // takes no tier and keeps its template's tags, less queller under TITANS or
+  // Penchant. See galaxy.md, "AI personalities and penchants".
   var resolve = function (ai, options) {
     var opts = options || {};
     var personality = assemble(ai, opts);

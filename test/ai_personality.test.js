@@ -217,7 +217,7 @@ describe("resolve", () => {
       side: "ally",
       faction: 0,
       tier: TIER,
-      brain: "Penchant",
+      brain: "Queller",
       penchantTags: ["Rush"],
     });
     assert.deepEqual(
@@ -231,6 +231,53 @@ describe("resolve", () => {
     );
     assert.notEqual(personality.micro_type, TIER.microType);
     assert.equal(personality.percent_vehicle, 1);
+  });
+
+  // The /pa/ai_tech/ load files test queller to tell that brain's orders
+  // from the others', and every template carries it.
+  it("gives an ally the queller tag on the Queller brain alone", () => {
+    const template = personalities.legonisMachina.personality_tags;
+    const tagsOn = (brain) =>
+      gwoPersonality.resolve(enemy(), {
+        side: "ally",
+        faction: 0,
+        brain: brain,
+        penchantTags: ["Rush"],
+      }).personality_tags;
+
+    assert.ok(template.includes("queller"));
+    assert.deepEqual(tagsOn("Queller"), template.concat(["Rush"]));
+    for (const brain of ["Titans", "Penchant"]) {
+      assert.deepEqual(
+        tagsOn(brain),
+        template.filter((tag) => tag !== "queller").concat(["Rush"]),
+        brain
+      );
+    }
+    assert.ok(
+      personalities.legonisMachina.personality_tags.includes("queller")
+    );
+  });
+
+  it("applies the same rule to an ally's stored tags", () => {
+    const stored = { personality_tags: ["Default", "queller", "kept"] };
+    const tagsOn = (brain) =>
+      gwoPersonality.resolve(
+        { personality: stored },
+        { side: "ally", faction: 0, brain: brain }
+      ).personality_tags;
+
+    assert.deepEqual(tagsOn("Titans"), ["Default", "kept"]);
+    assert.deepEqual(tagsOn("Penchant"), ["Default", "kept"]);
+    assert.deepEqual(tagsOn("Queller"), ["Default", "queller", "kept"]);
+    assert.deepEqual(stored.personality_tags, ["Default", "queller", "kept"]);
+    assert.deepEqual(
+      gwoPersonality.resolve(
+        { personality: { micro_type: 1 } },
+        { side: "ally", faction: 0, brain: "Titans" }
+      ),
+      { micro_type: 1 }
+    );
   });
 
   it("keeps a stored personality without an id, overlaying the tier only", () => {

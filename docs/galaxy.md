@@ -801,6 +801,14 @@ A Queller army's `adv_eco_mod_alone` is 0, whatever its template or its stored
 personality holds. Every Queller tier sets 0, and Queller's build files are written
 for it: `HaveEcoForAdvanced` then always passes while the AI is alone on a planet.
 
+Every template carries `queller`, so an ally would carry it on any brain. An ally
+on the TITANS or Penchant brain loses it (`allyTags()`), from its template's tags or
+its stored ones. The `/pa/ai_tech/` load files test the tag to tell Queller's orders
+from the other brains'. Paratrooper Commander's Unit Cannon build is for Queller
+alone, and the card raises the other brains' own build instead. The Leveler's Unit
+Cannon build has a group for Queller and an affordability group for the rest. Every
+caller that resolves an ally therefore passes its brain.
+
 The war records the id and the `penchantName`. The resolved object is written too,
 for stock readers and as the fallback for an AI whose id no longer resolves. Only
 `works_with_queller` is ever read from a template, and stock never writes it. A
@@ -823,7 +831,8 @@ object is what the army holds. The war's own record is never edited.
 
 An AI saved without an id (or whose id no longer ships) keeps its stored personality
 as the base and still takes the live tier's settings. Its stored tags are kept as
-they are, FFA tags included. An ally resolves against the player's faction, since a
+they are, FFA tags included, but for an ally's `queller` on the TITANS or Penchant
+brain. An ally resolves against the player's faction, since a
 Sub Commander record carries none.
 
 ## AI tech
