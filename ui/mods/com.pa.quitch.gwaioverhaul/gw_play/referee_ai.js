@@ -196,10 +196,10 @@ define([
 
         if (idToMod) {
           _.forEach(build.build_conditions, function (testArray) {
-            testArray.push(value);
+            testArray.push(_.cloneDeep(value));
           });
         } else if (_.isArray(build.build_conditions)) {
-          build.build_conditions.push(value);
+          build.build_conditions.push(_.cloneDeep(value));
         }
       });
     },
@@ -222,7 +222,7 @@ define([
     squad: function (json, value, toBuild) {
       var template = json.platoon_templates && json.platoon_templates[toBuild];
       if (template && _.isArray(template.units)) {
-        template.units.push(value);
+        template.units.push(_.cloneDeep(value));
       }
     },
   };
