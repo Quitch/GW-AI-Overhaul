@@ -384,8 +384,8 @@ console) creates its own.
 `writeRaceTree` through a `typeof module !== "undefined"` guard. That branch
 never executes in the game's Chromium runtime. It exists so tests can reach
 functions that `define()` never returns: `test/applyAiMods.test.js`,
-`test/botfactory_ai_mods.test.js`, and `test/rapid_builders.test.js` take
-`applyAiMods`, and
+`test/botfactory_ai_mods.test.js`, `test/rapid_builders.test.js`, and
+`test/singlelaserdefensetower_ai_mods.test.js` take `applyAiMods`, and
 `test/referee_ai_race_trees.test.js`, `test/referee_ai_coop_trees.test.js`, and
 `test/referee_ai_file_processing.test.js` take the rest. Tests reach them with `requireShippedModule`, not
 `loadCouiModule`. See [`testing.md`](testing.md).

@@ -1,9 +1,9 @@
 "use strict";
 
 // Single Laser Defense Tower Upgrade Tech rewrites the AI's cap on the tower
-// to count the upgraded tower alone. The expression it wrote before also
-// matched the basic factories and the Orbital Launcher, so the cap failed in
-// any base that held one.
+// to count the upgraded tower alone. The basic factories and the Orbital
+// Launcher are Structure, Basic, and Construction too, so the cap also names
+// the tower's defence type.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
@@ -19,7 +19,11 @@ const {
   recordInto,
 } = require("../scripts/lib/capturing-inventory.js");
 const { installCardHarness } = require("../scripts/lib/card-probe.js");
-const stockUnits = require("./fixtures/unit_types.json").stock.units;
+const fixture = require("./fixtures/unit_types.json");
+
+const stockUnits = fixture.stock.units;
+// Stock, race, and add-on units alike.
+const allUnits = Object.assign({}, stockUnits, fixture.units);
 
 installCardHarness();
 
@@ -40,6 +44,7 @@ const TOWER = gwoUnit.singleLaserDefenseTower;
 const DEFENCE_BUILDS = [
   "../pa/ai/fabber_builds/fabber_defense_builds.json",
   "../pa/ai_penchant/fabber_builds/fabber_defense_builds.json",
+  "../pa/ai_penchant/fabber_builds/penchants/fortress.json",
 ];
 
 function captured() {
@@ -55,7 +60,23 @@ function captured() {
 }
 
 function tagsOf(unit) {
-  return stockUnits[unit].map((type) => type.replace("UNITTYPE_", ""));
+  return allUnits[unit].map((type) => type.replace("UNITTYPE_", ""));
+}
+
+// The tower builds' tests whose expression is one of `expressions`.
+function towerTests(json, expressions) {
+  const tests = [];
+  for (const build of json.build_list) {
+    if (build.to_build !== "BasicLandDefenseSingle") {
+      continue;
+    }
+    for (const group of build.build_conditions) {
+      tests.push(
+        ...group.filter((test) => expressions.includes(test.unit_type_string0))
+      );
+    }
+  }
+  return tests;
 }
 
 function upgradedTowerTags(mods) {
@@ -81,6 +102,14 @@ function capExpressions(aiMods) {
 describe("gwaio_upgrade_singlelaserdefensetower AI mods", () => {
   const { mods, aiMods } = captured();
   const expressions = capExpressions(aiMods);
+  // The defence counts the card finds the caps by.
+  const defenceExpressions = [
+    ...new Set(
+      aiMods
+        .filter((mod) => mod.refId === "unit_type_string0")
+        .map((mod) => mod.refValue)
+    ),
+  ];
 
   it("writes one cap expression", () => {
     assert.equal(expressions.length, 1);
@@ -93,8 +122,8 @@ describe("gwaio_upgrade_singlelaserdefensetower AI mods", () => {
     );
   });
 
-  it("counts no stock unit", () => {
-    const counted = Object.keys(stockUnits).filter((unit) =>
+  it("counts no stock, race, or add-on unit", () => {
+    const counted = Object.keys(allUnits).filter((unit) =>
       buildTypes.matches(expressions[0], tagsOf(unit))
     );
     assert.deepEqual(counted, []);
@@ -105,22 +134,14 @@ describe("gwaio_upgrade_singlelaserdefensetower AI mods", () => {
       const json = JSON.parse(
         fs.readFileSync(path.join(__dirname, file), "utf8")
       );
+      const defenceCaps = towerTests(json, defenceExpressions).length;
+      assert.ok(defenceCaps > 0);
+
       applyAiMods(json, aiMods);
-      const caps = [];
-      for (const build of json.build_list) {
-        if (build.to_build !== "BasicLandDefenseSingle") {
-          continue;
-        }
-        for (const group of build.build_conditions) {
-          for (const test of group) {
-            if (test.unit_type_string0 === expressions[0]) {
-              caps.push(test.value0);
-            }
-          }
-        }
-      }
-      assert.ok(caps.length > 0);
-      assert.deepEqual([...new Set(caps)], [1]);
+      const caps = towerTests(json, expressions);
+      assert.equal(caps.length, defenceCaps);
+      assert.deepEqual(towerTests(json, defenceExpressions), []);
+      assert.deepEqual([...new Set(caps.map((test) => test.value0))], [1]);
     });
   }
 });

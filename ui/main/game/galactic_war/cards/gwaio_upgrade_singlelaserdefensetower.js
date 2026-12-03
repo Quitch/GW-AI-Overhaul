@@ -6,7 +6,7 @@ define([
   var QUELLER_BASIC_DEFENCE =
     "Structure & (SurfaceDefense | Tactical) - Shield";
   var QUELLER_UBER_BASIC_DEFENCE = "Structure & SurfaceDefense - Shield";
-  // The basic factories and the Orbital Launcher are Structure, Basic and
+  // The basic factories and the Orbital Launcher are Structure, Basic, and
   // Construction too.
   var UPGRADED_TOWER = "Structure & Basic & Construction & SurfaceDefense";
 
