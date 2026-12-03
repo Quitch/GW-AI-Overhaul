@@ -61,6 +61,17 @@ define([
     });
   };
 
+  // Skip a missing field, and one that is null or undefined: `+` would coerce
+  // it.
+  var canExtend = function (test, idToMod) {
+    var current = test[idToMod];
+    return (
+      Object.prototype.hasOwnProperty.call(test, idToMod) &&
+      current !== null &&
+      !_.isUndefined(current)
+    );
+  };
+
   // `json` is a parameter, not a closure capture, so this table is built once
   // at module load rather than per applyAiMods call.
   var aiModOps = {
@@ -90,7 +101,7 @@ define([
         function (test) {
           if (_.isArray(test[idToMod])) {
             test[idToMod] = test[idToMod].concat(_.cloneDeep(value));
-          } else if (test[idToMod]) {
+          } else if (canExtend(test, idToMod)) {
             test[idToMod] += value;
           }
         }
@@ -126,7 +137,7 @@ define([
         function (test) {
           if (_.isArray(test[idToMod])) {
             test[idToMod] = _.cloneDeep(arrayValue).concat(test[idToMod]);
-          } else if (test[idToMod]) {
+          } else if (canExtend(test, idToMod)) {
             test[idToMod] = value + test[idToMod];
           }
         }
@@ -152,7 +163,7 @@ define([
           build[idToMod] = _.cloneDeep(value);
         },
         function (test) {
-          if (test[idToMod]) {
+          if (Object.prototype.hasOwnProperty.call(test, idToMod)) {
             test[idToMod] = _.cloneDeep(value);
           }
         }

@@ -3,7 +3,8 @@
 // Single Laser Defense Tower Upgrade Tech rewrites the AI's cap on the tower
 // to count the upgraded tower alone. The basic factories and the Orbital
 // Launcher are Structure, Basic, and Construction too, so the cap also names
-// the tower's defence type.
+// the tower's defence type. The other defence counts subtract Construction,
+// which no defence has but the upgraded tower.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
@@ -65,9 +66,22 @@ function tagsOf(unit) {
 
 // The tower builds' tests whose expression is one of `expressions`.
 function towerTests(json, expressions) {
+  return countTests(json, expressions, (toBuild) => {
+    return toBuild === "BasicLandDefenseSingle";
+  });
+}
+
+// Every other build's tests whose expression is one of `expressions`.
+function otherTests(json, expressions) {
+  return countTests(json, expressions, (toBuild) => {
+    return toBuild !== "BasicLandDefenseSingle";
+  });
+}
+
+function countTests(json, expressions, takesBuild) {
   const tests = [];
   for (const build of json.build_list) {
-    if (build.to_build !== "BasicLandDefenseSingle") {
+    if (!takesBuild(build.to_build)) {
       continue;
     }
     for (const group of build.build_conditions) {
@@ -93,7 +107,9 @@ function capExpressions(aiMods) {
   return [
     ...new Set(
       aiMods
-        .filter((mod) => mod.idToMod === "unit_type_string0")
+        .filter(
+          (mod) => mod.op === "replace" && mod.idToMod === "unit_type_string0"
+        )
         .map((mod) => mod.value)
     ),
   ];
@@ -143,5 +159,79 @@ describe("gwaio_upgrade_singlelaserdefensetower AI mods", () => {
       assert.deepEqual(towerTests(json, defenceExpressions), []);
       assert.deepEqual([...new Set(caps.map((test) => test.value0))], [1]);
     });
+
+    it(
+      "stops the other defence counts in " +
+        file.slice(3) +
+        " counting the upgraded tower",
+      () => {
+        const json = JSON.parse(
+          fs.readFileSync(path.join(__dirname, file), "utf8")
+        );
+        const before = otherTests(json, defenceExpressions).length;
+        assert.ok(before > 0);
+
+        applyAiMods(json, aiMods);
+        assert.deepEqual(otherTests(json, defenceExpressions), []);
+        const after = otherTests(
+          json,
+          defenceExpressions.map((expression) => expression + " - Construction")
+        );
+        assert.equal(after.length, before);
+      }
+    );
+  }
+
+  it("rewrites each basic defence count on every other defence build", () => {
+    const toBuilds = [
+      "BasicLandDefense",
+      "AdvancedLandDefense",
+      "TML",
+      "BasicArtillery",
+    ];
+    const json = {
+      build_list: toBuilds.flatMap((toBuild) =>
+        defenceExpressions.map((expression) => ({
+          to_build: toBuild,
+          build_conditions: [
+            [{ test_type: "UnitCountInBase", unit_type_string0: expression }],
+          ],
+        }))
+      ),
+    };
+
+    applyAiMods(json, aiMods);
+    const written = json.build_list.map(
+      (build) => build.build_conditions[0][0].unit_type_string0
+    );
+    assert.deepEqual(
+      written,
+      toBuilds.flatMap(() =>
+        defenceExpressions.map((expression) => expression + " - Construction")
+      )
+    );
+  });
+
+  for (const expression of defenceExpressions) {
+    it(
+      "without the upgraded tower, " + expression + " counts the same units",
+      () => {
+        const narrowed = expression + " - Construction";
+        assert.equal(
+          buildTypes.matches(expression, upgradedTowerTags(mods)),
+          true
+        );
+        assert.equal(
+          buildTypes.matches(narrowed, upgradedTowerTags(mods)),
+          false
+        );
+        const changed = Object.keys(allUnits).filter(
+          (unit) =>
+            buildTypes.matches(expression, tagsOf(unit)) !==
+            buildTypes.matches(narrowed, tagsOf(unit))
+        );
+        assert.deepEqual(changed, []);
+      }
+    );
   }
 });
