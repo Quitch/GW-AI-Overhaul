@@ -249,19 +249,23 @@ and 2 reached no enemy.
    "AI land attack platoons no longer accept anti-nuke launchers, which cannot
    move" (#695, 2026).
 7. **Land_Attack_XLarge_Transfer** and **Land_Attack_Max_Transfer**
-   (`platoon_templates.json`). GWO adds a `Bot & SelfDestruct` row, squad
-   `Suicide`, with the same maximum as its `Fast` and `General` rows (40, or no
-   limit). No base row takes a Boom: `Fast` and `General` subtract
+   (`platoon_templates.json`). GWO adds a `Bot & Mobile & SelfDestruct` row,
+   squad `Suicide`, with the same maximum as its `Fast` and `General` rows (40,
+   or no limit). No base row takes a Boom: `Fast` and `General` subtract
    `SelfDestruct`, and every other row needs a role a Boom does not have. Why:
    "TITANS and Penchant AI not sending Booms via teleporters" (e272959a6, 2025).
+   The row has needed `Mobile` since #772 (2026), as the anti-nuke row in item 6
+   does: a teleport platoon drops a unit that cannot teleport, and the unit
+   never returns to the unit pool.
 8. **Land_Attack_XLarge_Transfer** and **Land_Attack_Max_Transfer**
-   (`platoon_templates.json`). GWO adds a `Bot & Deconstruction` row, squad
-   `Fast`, after the `Suicide` row, with the same maximum as its `Fast` row (40,
-   or no limit). No base row takes a Locust: `Fast` and `General` subtract
+   (`platoon_templates.json`). GWO adds a `Bot & Mobile & Deconstruction` row,
+   squad `Fast`, after the `Suicide` row, with the same maximum as its `Fast` row
+   (40, or no limit). No base row takes a Locust: `Fast` and `General` subtract
    `Deconstruction`, and every other row needs a role a Locust does not have. The
    base transfer pool tests count Locusts, and base builds Locusts for a transfer
    when the AI is alone on its planet. Why: "TITANS AIs take Locusts when they
-   reinforce another planet" (#752, 2026).
+   reinforce another planet" (#752, 2026). The row needs `Mobile` for the reason
+   in item 7 (#772, 2026).
 9. **Heavy Bomber Attack Platoon Small, Medium, Large, XLarge, Max**
    (`platoon_air_builds.json`). GWO forms `HeavyBomber_Attack_Small` to `_Max`.
    Base forms `BomberGunship_Attack_Small` to `_Max`. The builds count
