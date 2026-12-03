@@ -82,14 +82,14 @@ define([
         matchAll,
         function (build) {
           if (_.isArray(build[idToMod])) {
-            build[idToMod] = build[idToMod].concat(value);
+            build[idToMod] = build[idToMod].concat(_.cloneDeep(value));
           } else {
             build[idToMod] += value;
           }
         },
         function (test) {
           if (_.isArray(test[idToMod])) {
-            test[idToMod] = test[idToMod].concat(value);
+            test[idToMod] = test[idToMod].concat(_.cloneDeep(value));
           } else if (test[idToMod]) {
             test[idToMod] += value;
           }
@@ -118,14 +118,14 @@ define([
         matchAll,
         function (build) {
           if (_.isArray(build[idToMod])) {
-            build[idToMod] = arrayValue.concat(build[idToMod]);
+            build[idToMod] = _.cloneDeep(arrayValue).concat(build[idToMod]);
           } else {
             build[idToMod] = value + build[idToMod];
           }
         },
         function (test) {
           if (_.isArray(test[idToMod])) {
-            test[idToMod] = arrayValue.concat(test[idToMod]);
+            test[idToMod] = _.cloneDeep(arrayValue).concat(test[idToMod]);
           } else if (test[idToMod]) {
             test[idToMod] = value + test[idToMod];
           }

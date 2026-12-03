@@ -59,7 +59,7 @@ only. One works on `json.platoon_templates` and is valid for `template` only.
 
 | Op        | Applies to        | Behaviour                                                                                                                                                                                    |
 | --------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `append`  | build lists       | Concatenates to an array field, or `+=` for a string/number.                                                                                                                                 |
+| `append`  | build lists       | Concatenates a copy of the value to an array field, or `+=` for a string/number.                                                                                                             |
 | `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                         |
 | `replace` | build lists       | Overwrites the field outright, with a copy of the value.                                                                                                                                     |
 | `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                              |
