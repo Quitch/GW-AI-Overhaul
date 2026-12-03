@@ -70,11 +70,14 @@ define([
       );
     };
 
+    // Draws from the pool the Sub Commander card deals from (gwc_minion.js).
     var dealSubCommander = function (product) {
-      var subcommander = _.cloneDeep(
-        _.sample(GWFactions[playerFaction].minions)
-      );
       var race = races.raceOf(inventory);
+      var pool = GWFactions[playerFaction].minions;
+      if (gwoAI.aiInUse("subcommander", race) === "Queller") {
+        pool = gwoAI.quellerCompatibleMinions(pool);
+      }
+      var subcommander = _.cloneDeep(_.sample(pool));
       helpers.applyPenchantToSubcommander(
         subcommander,
         gwoSettings,
