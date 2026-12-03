@@ -315,15 +315,18 @@ and 2 reached no enemy.
     tactical missile entries take the same change. The TITANS `TML` and
     `Long Range Artillery` entries are in `fabber_offense_builds.json`, which
     GWO does not copy, so they keep `Structure`.
-12. **21 tutorial templates** (`platoon_templates/tutorial/platoon_tutorial_templates.json`).
-    GWO's copy defines only `Land_Attack_Tutorial`. Base also defines 21 names
-    there that `platoon_templates.json` defines, seven of them differently:
+12. **21 tutorial templates**
+    (`platoon_templates/tutorial/platoon_tutorial_templates.json`). GWO's copy
+    defines only `Land_Attack_Tutorial`. Base also defines 21 names there that
+    `platoon_templates.json` defines, seven of them differently:
     `BomberGunship_Attack_*` (takes Hornets, Wyrms, and Zeus), `Bot_Scout`
     (takes tactical missile bots), and `Orbital_Laser_Attack` (takes the Helios,
     with no fighter escort). Which definition the engine uses for a name defined
     twice is not established. On the Penchant tree the tutorial one won; on the
     TITANS brain, in one battle, the `platoon_templates.json` one was in effect
-    (item 9). The base game's tutorial builds name `Land_Attack_Tutorial`, which only the tutorial file defines and GWO's copy keeps unchanged, and `Vehicle_Scout`, which `platoon_templates.json` defines identically. Why: so
+    (item 9). The base game's tutorial builds name `Land_Attack_Tutorial`, which
+    only the tutorial file defines and GWO's copy keeps unchanged, and
+    `Vehicle_Scout`, which `platoon_templates.json` defines identically. Why: so
     each name has one definition, as in GWO's Penchant copy (#759, 2026). No
     change in behaviour was seen.
 
