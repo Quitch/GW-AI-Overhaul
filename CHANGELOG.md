@@ -15,6 +15,7 @@
 - The AIs that use your tech no longer count a tower upgraded by Single Laser Defense Tower Upgrade Tech as one of their defences
 - TITANS and Penchant Sub Commanders keep to their own Unit Cannon limit with Paratrooper Commander, and build Levelers from a Unit Cannon only when they can afford them
 - TITANS and Penchant AIs build anti-nuke missiles beside a full Nuclear Missile Launcher
+- TITANS AIs no longer build Pelters, and Penchant AIs no longer build artillery or tactical missile launchers, because of enemy structures in orbit
 
 ## v7.13.0 - 2026-11-29
 
