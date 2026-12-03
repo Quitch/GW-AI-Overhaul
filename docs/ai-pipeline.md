@@ -135,7 +135,7 @@ objects. There the op applies to every test where `matchAll` is set, or where
 `test[refId] === refValue`. `append`, `prepend`, and `replace` then write only
 to a test that has the field `idToMod`, whatever its value, so a `matchAll` op
 passes over the tests without it and still reaches a `false`, `0`, or `""`.
-`append` and `prepend` also pass over a field that holds `null`.
+`append` and `prepend` also pass over a field that holds `null` or `undefined`.
 
 `remove` and `new` skip the same entries, but ignore `refId`, `refValue`, and
 `matchAll`: every entry left takes the op, as the op table describes it.

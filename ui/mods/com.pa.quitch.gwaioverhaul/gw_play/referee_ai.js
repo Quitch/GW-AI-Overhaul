@@ -61,8 +61,8 @@ define([
     });
   };
 
-  // A present field append and prepend can add to. `+` would turn null or
-  // undefined into "null..." or NaN.
+  // Skip a missing field, and one that is null or undefined: `+` would coerce
+  // it.
   var canExtend = function (test, idToMod) {
     var current = test[idToMod];
     return (
