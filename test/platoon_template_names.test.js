@@ -12,7 +12,7 @@ const { walkFiles } = require("../scripts/lib/walk.js");
 
 describe("platoon template names", () => {
   for (const tree of ["ai", "ai_penchant"]) {
-    it("defines each name once in pa/" + tree, () => {
+    it("defines each name once in GWO's pa/" + tree + " files", () => {
       const files = walkFiles(
         path.join(REPO_ROOT, "pa", tree, "platoon_templates"),
         (name) => name.endsWith(".json")
