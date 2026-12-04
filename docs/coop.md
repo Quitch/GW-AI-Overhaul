@@ -883,8 +883,8 @@ the card's mods that the host or a connected viewer holds identically, by
   `clone`. `wipe` is left in, since it is not reliably idempotent, as are
   `multiply`, `add`, `push`, `prepend`, and `multiplyOrCreate`, which stack.
 - AI-mod ops (`gw_play/referee_ai.js` `aiModOps`): `replace`, `unset`,
-  `remove`, and `silence`, and `load`, whose file is written once however
-  often it is loaded. `append`, `prepend`, `new`, and `squad` push a second
+  `remove`, `silence`, and `widen`, and `load`, whose file is written once
+  however often it is loaded. `append`, `prepend`, `new`, and `squad` push a second
   copy, so they are left in.
 
 Other AIs' copies count in full, since each AI judges its own. A card left

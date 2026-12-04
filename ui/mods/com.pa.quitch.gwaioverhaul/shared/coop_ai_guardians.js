@@ -11,7 +11,14 @@ define([
   // (gw_play/specs.js), and AI-mod ops (gw_play/referee_ai.js aiModOps,
   // where a load's file is written once however often it is loaded).
   var NON_STACKING = ["replace", "merge", "tag", "pull", "clone"];
-  var NON_STACKING_AI = ["load", "replace", "unset", "remove", "silence"];
+  var NON_STACKING_AI = [
+    "load",
+    "replace",
+    "unset",
+    "remove",
+    "silence",
+    "widen",
+  ];
   var MAX_CACHED = 16;
 
   // ais: every star's ai().

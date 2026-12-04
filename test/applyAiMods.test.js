@@ -665,8 +665,233 @@ describe("applyAiMods - squad", () => {
   });
 });
 
+describe("applyAiMods - widen", () => {
+  const widen = {
+    op: "widen",
+    value: { type: "Structure", also: "Custom49" },
+  };
+  const test = (expression) => ({
+    test_type: "UnitCountInBase",
+    unit_type_string0: expression,
+  });
+  const written = (json) =>
+    json.build_list.map((build) => build.build_conditions[0][0]);
+
+  it("widens every whole-word type in every build's tests, whatever its to_build", () => {
+    const json = buildJson([
+      {
+        to_build: "BasicRadar",
+        build_conditions: [
+          [test("Recon & Structure - Orbital"), test("Mobile | Structure")],
+        ],
+      },
+      {
+        to_build: "BasicLandDefense",
+        build_conditions: [[test("Structure & Basic & SurfaceDefense")]],
+      },
+    ]);
+    applyAiMods(json, [widen]);
+    assert.deepEqual(
+      json.build_list.flatMap((build) =>
+        build.build_conditions[0].map((entry) => entry.unit_type_string0)
+      ),
+      [
+        "Recon & (Structure | Custom49) - Orbital",
+        "Mobile | (Structure | Custom49)",
+        "(Structure | Custom49) & Basic & SurfaceDefense",
+      ]
+    );
+  });
+
+  it("widens unit_type_string1 too, and leaves other fields alone", () => {
+    const json = buildJson([
+      {
+        to_build: "Bot",
+        build_conditions: [
+          [
+            {
+              test_type: "UnitRatio",
+              string0: "Structure",
+              unit_type_string0: "Structure",
+              unit_type_string1: "Factory - Structure",
+            },
+          ],
+        ],
+      },
+    ]);
+    applyAiMods(json, [widen]);
+    assert.deepEqual(written(json), [
+      {
+        test_type: "UnitRatio",
+        string0: "Structure",
+        unit_type_string0: "(Structure | Custom49)",
+        unit_type_string1: "Factory - (Structure | Custom49)",
+      },
+    ]);
+  });
+
+  it("widens the unit counts of a build's placement rules", () => {
+    const json = buildJson([
+      {
+        to_build: "BasicLandDefense",
+        placement_rules: {
+          placement_type: "FromMainBasePerimeter",
+          unit_count_rules: [
+            { unit_type_string: "Structure & Basic & SurfaceDefense" },
+            { unit_type_string: "Factory", alliance: "Ally" },
+          ],
+        },
+      },
+    ]);
+    applyAiMods(json, [widen]);
+    assert.deepEqual(json.build_list[0].placement_rules, {
+      placement_type: "FromMainBasePerimeter",
+      unit_count_rules: [
+        { unit_type_string: "(Structure | Custom49) & Basic & SurfaceDefense" },
+        { unit_type_string: "Factory", alliance: "Ally" },
+      ],
+    });
+  });
+
+  it("leaves a type that only contains the name", () => {
+    const json = buildJson([
+      {
+        to_build: "Bot",
+        build_conditions: [[test("StructureX | XStructure")]],
+      },
+    ]);
+    applyAiMods(json, [widen]);
+    assert.equal(written(json)[0].unit_type_string0, "StructureX | XStructure");
+  });
+
+  it("changes nothing on a second copy", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [[test("Structure & Defense")]] },
+    ]);
+    applyAiMods(json, [widen, widen]);
+    assert.equal(
+      written(json)[0].unit_type_string0,
+      "(Structure | Custom49) & Defense"
+    );
+  });
+
+  it("nests a second widen of the same type with another type", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [[test("Structure & Defense")]] },
+    ]);
+    applyAiMods(json, [
+      widen,
+      { op: "widen", value: { type: "Structure", also: "Custom48" } },
+    ]);
+    assert.equal(
+      written(json)[0].unit_type_string0,
+      "((Structure | Custom48) | Custom49) & Defense"
+    );
+  });
+
+  for (const value of [
+    undefined,
+    {},
+    { type: "Structure" },
+    { type: "Structure", also: "Custom49 | Bot" },
+    { type: "Struct.*", also: "Custom49" },
+    { type: "UNITTYPE_Structure", also: "Custom49" },
+    { type: "Structure", also: "UNITTYPE_Custom49" },
+    { type: 7, also: "Custom49" },
+  ]) {
+    it("does nothing with the value " + JSON.stringify(value), () => {
+      const json = buildJson([
+        { to_build: "Bot", build_conditions: [[test("Structure")]] },
+      ]);
+      applyAiMods(json, [{ op: "widen", value: value }]);
+      assert.equal(written(json)[0].unit_type_string0, "Structure");
+    });
+  }
+
+  it("does not throw on a build without conditions or a test that is not an object", () => {
+    const json = buildJson([
+      { to_build: "Bot" },
+      { to_build: "Tank", build_conditions: [[null, "Structure"]] },
+      { to_build: "Wall", placement_rules: { unit_count_rules: [null] } },
+    ]);
+    assert.doesNotThrow(() => {
+      applyAiMods(json, [widen]);
+    });
+  });
+});
+
 describe("applyAiMods - op order", () => {
   const ADVANCED_ONLY = ["AdvancedBotFactory"];
+
+  it("runs widen after every other op, so a refValue still finds the type as written", () => {
+    const json = buildJson([
+      {
+        to_build: "BasicLandDefenseSingle",
+        build_conditions: [
+          [
+            {
+              test_type: "UnitCountInBase",
+              unit_type_string0: "Structure & Basic & SurfaceDefense",
+              value0: 3,
+            },
+          ],
+        ],
+      },
+      {
+        to_build: "TML",
+        build_conditions: [
+          [
+            {
+              test_type: "UnitCountInBase",
+              unit_type_string0: "Structure & Basic & SurfaceDefense",
+            },
+          ],
+        ],
+      },
+    ]);
+    applyAiMods(json, [
+      { op: "widen", value: { type: "Structure", also: "Custom49" } },
+      {
+        op: "replace",
+        toBuild: "BasicLandDefenseSingle",
+        idToMod: "value0",
+        value: 1,
+        refId: "unit_type_string0",
+        refValue: "Structure & Basic & SurfaceDefense",
+      },
+      {
+        op: "append",
+        toBuild: "TML",
+        idToMod: "unit_type_string0",
+        value: " - Construction",
+        refId: "unit_type_string0",
+        refValue: "Structure & Basic & SurfaceDefense",
+      },
+      {
+        op: "new",
+        toBuild: "TML",
+        idToMod: true,
+        value: {
+          test_type: "UnitCountOnPlanet",
+          unit_type_string0: "Structure",
+        },
+      },
+    ]);
+    assert.deepEqual(json.build_list[0].build_conditions[0][0], {
+      test_type: "UnitCountInBase",
+      unit_type_string0: "(Structure | Custom49) & Basic & SurfaceDefense",
+      value0: 1,
+    });
+    assert.deepEqual(
+      json.build_list[1].build_conditions[0].map(
+        (entry) => entry.unit_type_string0
+      ),
+      [
+        "(Structure | Custom49) & Basic & SurfaceDefense - Construction",
+        "(Structure | Custom49)",
+      ]
+    );
+  });
 
   it("runs a replace before an append written ahead of it", () => {
     const json = buildJson([

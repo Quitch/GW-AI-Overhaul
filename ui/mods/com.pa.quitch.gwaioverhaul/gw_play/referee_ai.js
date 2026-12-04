@@ -80,6 +80,46 @@ define([
     );
   };
 
+  var TEST_TYPE_FIELDS = ["unit_type_string0", "unit_type_string1"];
+  var TYPE_NAME = /^\w+$/;
+
+  // Build expressions name a type bare: Structure, not UNITTYPE_Structure.
+  var isTypeName = function (name) {
+    return (
+      _.isString(name) &&
+      TYPE_NAME.test(name) &&
+      !_.startsWith(name, "UNITTYPE_")
+    );
+  };
+
+  var rewriteField = function (holder, field, rewrite) {
+    if (holder && _.isString(holder[field])) {
+      holder[field] = rewrite(holder[field]);
+    }
+  };
+
+  var rewriteTests = function (testArray, rewrite) {
+    _.forEach(testArray, function (test) {
+      _.forEach(TEST_TYPE_FIELDS, function (field) {
+        rewriteField(test, field, rewrite);
+      });
+    });
+  };
+
+  // Every unit type expression of every build: its tests' and its placement
+  // rules' unit counts.
+  var rewriteUnitTypes = function (json, rewrite) {
+    _.forEach(json.build_list, function (build) {
+      _.forEach(build.build_conditions, function (testArray) {
+        rewriteTests(testArray, rewrite);
+      });
+      var placement = build.placement_rules;
+      _.forEach(placement && placement.unit_count_rules, function (rule) {
+        rewriteField(rule, "unit_type_string", rewrite);
+      });
+    });
+  };
+
   // `json` is a parameter, not a closure capture, so this table is built once
   // at module load rather than per applyAiMods call.
   var aiModOps = {
@@ -243,6 +283,21 @@ define([
         }
       });
     },
+    // value: { type, also }. Every whole-word type in a build's unit type
+    // expressions becomes "(type | also)". A group already written is kept,
+    // so a repeat counts the same units.
+    widen: function (json, value) {
+      if (!value || !isTypeName(value.type) || !isTypeName(value.also)) {
+        return;
+      }
+      var group = "(" + value.type + " | " + value.also + ")";
+      var word = new RegExp("\\b" + value.type + "\\b", "g");
+      rewriteUnitTypes(json, function (expression) {
+        return _.map(expression.split(group), function (part) {
+          return part.replace(word, group);
+        }).join(group);
+      });
+    },
     // template only
     squad: function (json, value, toBuild) {
       var template = json.platoon_templates && json.platoon_templates[toBuild];
@@ -256,11 +311,12 @@ define([
   var REF_OPS = ["append", "prepend", "unset"];
 
   var orderOfOperations = function (mods) {
-    var replaces = _.partition(mods, { op: "replace" });
+    var widens = _.partition(mods, { op: "widen" });
+    var replaces = _.partition(widens[1], { op: "replace" });
     var qualified = _.partition(replaces[1], function (mod) {
       return _.includes(REF_OPS, mod.op) && !_.isUndefined(mod.refId);
     });
-    return replaces[0].concat(qualified[0], qualified[1]);
+    return replaces[0].concat(qualified[0], qualified[1], widens[0]);
   };
 
   var applyAiMods = function (json, mods) {

@@ -6,6 +6,7 @@
 
 - AI mods that `replace` a condition's field reach it when its value is `false`, `0`, or an empty string, and AI mods that `append` or `prepend` reach it when it is `0` or an empty string
 - AI mods that `append` or `prepend` do nothing without a value or with a number that is not finite; otherwise they extend a list with the value, a string only with a string, and a number only with a finite number, and leave any other field as it is
+- AI mods can `widen` a unit type in the unit type expressions of every build condition and placement rule, so they also count the units of a second type
 
 ### Bugfix
 
@@ -19,6 +20,7 @@
 - TITANS AIs no longer build Pelters, and Penchant AIs no longer build artillery or tactical missile launchers, because of enemy structures in orbit
 - With Paratrooper Commander, the AIs that use your tech no longer put Levelers behind their other advanced tanks and bots in the Unit Cannon
 - Penchant AIs no longer send Hornets, Wyrms, or Zeus with their Bumblebees and gunships, or tactical missile bots as scouts, and escort their SXX-1304 Laser Platforms with orbital fighters instead of the Helios
+- With Nomad Commander, the AIs that use your tech count your mobile structures as structures again, so they no longer build radars and defences past their limits
 
 ## v7.13.0 - 2026-11-29
 
