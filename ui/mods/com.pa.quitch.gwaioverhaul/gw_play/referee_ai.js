@@ -98,16 +98,20 @@ define([
     }
   };
 
+  var rewriteTests = function (testArray, rewrite) {
+    _.forEach(testArray, function (test) {
+      _.forEach(TEST_TYPE_FIELDS, function (field) {
+        rewriteField(test, field, rewrite);
+      });
+    });
+  };
+
   // Every unit type expression of every build: its tests' and its placement
   // rules' unit counts.
   var rewriteUnitTypes = function (json, rewrite) {
     _.forEach(json.build_list, function (build) {
       _.forEach(build.build_conditions, function (testArray) {
-        _.forEach(testArray, function (test) {
-          _.forEach(TEST_TYPE_FIELDS, function (field) {
-            rewriteField(test, field, rewrite);
-          });
-        });
+        rewriteTests(testArray, rewrite);
       });
       var placement = build.placement_rules;
       _.forEach(placement && placement.unit_count_rules, function (rule) {
