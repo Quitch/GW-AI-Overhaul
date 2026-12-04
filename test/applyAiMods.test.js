@@ -795,6 +795,8 @@ describe("applyAiMods - widen", () => {
     { type: "Structure" },
     { type: "Structure", also: "Custom49 | Bot" },
     { type: "Struct.*", also: "Custom49" },
+    { type: "UNITTYPE_Structure", also: "Custom49" },
+    { type: "Structure", also: "UNITTYPE_Custom49" },
     { type: 7, also: "Custom49" },
   ]) {
     it("does nothing with the value " + JSON.stringify(value), () => {

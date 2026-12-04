@@ -83,8 +83,13 @@ define([
   var TEST_TYPE_FIELDS = ["unit_type_string0", "unit_type_string1"];
   var TYPE_NAME = /^\w+$/;
 
+  // Build expressions name a type bare: Structure, not UNITTYPE_Structure.
   var isTypeName = function (name) {
-    return _.isString(name) && TYPE_NAME.test(name);
+    return (
+      _.isString(name) &&
+      TYPE_NAME.test(name) &&
+      !_.startsWith(name, "UNITTYPE_")
+    );
   };
 
   var rewriteField = function (holder, field, rewrite) {
