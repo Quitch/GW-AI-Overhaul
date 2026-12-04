@@ -1,9 +1,7 @@
 "use strict";
 
-// The artillery and tactical missile builds count enemy structures near the
-// base to decide whether there is anything to fire at. A structure in orbit is
-// out of reach, and an expression that matches one moving in orbit makes the
-// search a column up to orbit (#790).
+// Artillery cannot fire at the orbital layer and the tactical missile launcher
+// can, so only the artillery counts leave out structures in orbit (#790).
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
@@ -17,24 +15,23 @@ const buildTypes = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/build_types.js"
 );
 
-const ARTILLERY = [
-  "BasicArtillery",
-  "MiniUnitCannon",
-  "LongRangeArtillery",
-  "TML",
-];
+const ARTILLERY = ["BasicArtillery", "MiniUnitCannon", "LongRangeArtillery"];
+const TACTICAL_MISSILES = ["TML"];
+const TREES = ["ai", "ai_penchant"];
 const allUnits = Object.assign({}, fixture.stock.units, fixture.units);
 const tagsOf = (unit) =>
   allUnits[unit].map((type) => type.replace("UNITTYPE_", ""));
 const inOrbit = Object.keys(allUnits).filter((unit) =>
   buildTypes.matches("Structure & (Orbital - Land)", tagsOf(unit))
 );
+const countedInOrbit = (count) =>
+  inOrbit.filter((unit) => buildTypes.matches(count.expression, tagsOf(unit)));
 
-function enemyStructureCounts(file) {
+function enemyStructureCounts(file, toBuild) {
   const json = JSON.parse(fs.readFileSync(file, "utf8"));
   const counts = [];
   for (const build of json.build_list || []) {
-    if (!ARTILLERY.includes(build.to_build)) {
+    if (!toBuild.includes(build.to_build)) {
       continue;
     }
     for (const group of build.build_conditions || []) {
@@ -51,24 +48,28 @@ function enemyStructureCounts(file) {
   return counts;
 }
 
+function countsIn(tree, toBuild) {
+  const files = walkFiles(
+    path.join(REPO_ROOT, "pa", tree, "fabber_builds"),
+    (name) => name.endsWith(".json")
+  );
+  return files.flatMap((file) =>
+    enemyStructureCounts(file, toBuild).map((count) =>
+      Object.assign(
+        { file: path.relative(REPO_ROOT, file).split(path.sep).join("/") },
+        count
+      )
+    )
+  );
+}
+
 describe("artillery target counts", () => {
   it("has structures in orbit to test against", () => {
     assert.ok(inOrbit.length > 0);
   });
 
-  for (const tree of ["ai", "ai_penchant"]) {
-    const files = walkFiles(
-      path.join(REPO_ROOT, "pa", tree, "fabber_builds"),
-      (name) => name.endsWith(".json")
-    );
-    const counts = files.flatMap((file) =>
-      enemyStructureCounts(file).map((count) =>
-        Object.assign(
-          { file: path.relative(REPO_ROOT, file).split(path.sep).join("/") },
-          count
-        )
-      )
-    );
+  for (const tree of TREES) {
+    const counts = countsIn(tree, ARTILLERY);
 
     it("finds the counts in pa/" + tree, () => {
       assert.ok(counts.length > 0);
@@ -78,12 +79,26 @@ describe("artillery target counts", () => {
       it(
         count.file + ", " + count.name + ": counts no structure in orbit",
         () => {
-          const counted = inOrbit.filter((unit) =>
-            buildTypes.matches(count.expression, tagsOf(unit))
-          );
-          assert.deepEqual(counted, []);
+          assert.deepEqual(countedInOrbit(count), []);
         }
       );
     }
+  }
+});
+
+describe("tactical missile target counts", () => {
+  const counts = TREES.flatMap((tree) => countsIn(tree, TACTICAL_MISSILES));
+
+  it("finds the counts", () => {
+    assert.ok(counts.length > 0);
+  });
+
+  for (const count of counts) {
+    it(
+      count.file + ", " + count.name + ": counts every structure in orbit",
+      () => {
+        assert.deepEqual(countedInOrbit(count), inOrbit);
+      }
+    );
   }
 });
