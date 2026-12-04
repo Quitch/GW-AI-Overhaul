@@ -39,7 +39,7 @@ const { GW_COMMON_STUB, installCardHarness } = require("../lib/card-probe.js");
 
 // The cards that add AI mods today. A harness change that silently skipped
 // cards would otherwise leave the run green while checking less.
-const MIN_CARDS_CHECKED = 24;
+const MIN_CARDS_CHECKED = 25;
 
 // A loadout card banks itself in buff(), into the base game's bank and GWO's.
 // Only the AI mods buff() adds matter here, so both banks take the call and

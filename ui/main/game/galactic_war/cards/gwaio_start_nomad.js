@@ -7,6 +7,9 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_groups.js",
 ], function (module, GWCStart, gwoBank, gwoCard, gwoUnit, gwoGroup) {
   var CARD = { id: module.id.substring(module.id.lastIndexOf("/") + 1) };
+  // Marks the structures the loadout makes mobile, so the AI's build
+  // conditions still count them as structures.
+  var MOBILE_STRUCTURE = "Custom49";
   var loadout = gwoCard.loadout(CARD, {
     bank: gwoBank,
     start: GWCStart,
@@ -73,6 +76,9 @@ define([
                 gwoCard.mods(unit, "push", {
                   unit_types: "UNITTYPE_Mobile",
                 }),
+                gwoCard.mods(unit, "push", {
+                  unit_types: "UNITTYPE_" + MOBILE_STRUCTURE,
+                }),
                 gwoCard.mods(unit, "replace", {
                   "physics.radius": 5,
                   "physics.air_friction": 0.5,
@@ -106,6 +112,17 @@ define([
         })
       );
       inventory.addMods(mods);
+
+      // Platoons are left to take the units as mobile.
+      inventory.addAIMods(
+        _.map(["fabber", "factory"], function (type) {
+          return {
+            type: type,
+            op: "widen",
+            value: { type: "Structure", also: MOBILE_STRUCTURE },
+          };
+        })
+      );
     },
   });
   return {
