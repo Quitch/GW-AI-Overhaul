@@ -265,18 +265,23 @@ function checkSilenceValue(problems, where, mod) {
   }
 }
 
-// A `widen` value that is not two type names does nothing at runtime.
+// A `widen` value that is not two bare type names does nothing at runtime:
+// the build expressions name `Structure`, never `UNITTYPE_Structure`.
 function checkWidenValue(problems, where, mod) {
   if (mod.op !== "widen" || mod.value === undefined) {
     return;
   }
   for (const field of ["type", "also"]) {
-    if (
-      !mod.value ||
-      typeof mod.value[field] !== "string" ||
-      !/^\w+$/.test(mod.value[field])
-    ) {
+    const name = mod.value && mod.value[field];
+    if (typeof name !== "string" || !/^\w+$/.test(name)) {
       problems.push(where + ": `value." + field + "` must be a unit type name");
+    } else if (name.startsWith("UNITTYPE_")) {
+      problems.push(
+        where +
+          ": `value." +
+          field +
+          "` must be the bare type name, without UNITTYPE_"
+      );
     }
   }
 }

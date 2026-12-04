@@ -276,7 +276,7 @@ define([
     },
     // value: { type, also }. Every whole-word type in a build's unit type
     // expressions becomes "(type | also)". A group already written is kept,
-    // so a second copy changes nothing.
+    // so a repeat counts the same units.
     widen: function (json, value) {
       if (!value || !isTypeName(value.type) || !isTypeName(value.also)) {
         return;
