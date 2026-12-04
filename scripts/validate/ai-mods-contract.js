@@ -15,6 +15,8 @@
 //     so it carries `toBuild` and `idToMod` but no `value`.
 //   - op "silence" matches on builders rather than `toBuild`, so it carries
 //     only `value`: `{ builders, except }`, both arrays of strings.
+//   - op "widen" reaches every build, so it too carries only `value`:
+//     `{ type, also }`, both unit type names.
 //   - `refId` and `refValue` come as a pair.
 //   - `treeOnly`, when present, is a boolean on any op but load. It keeps the
 //     descriptor off files a `load` pulled in from /pa/ai_tech/.
@@ -60,6 +62,7 @@ const REQUIRED_FIELDS_BY_OP = {
   remove: ["value", "toBuild"],
   new: ["value", "toBuild"],
   silence: ["value"],
+  widen: ["value"],
   squad: ["value", "toBuild"],
 };
 
@@ -77,6 +80,7 @@ const KEYS_READ_BY_OP = {
   remove: ["value", "toBuild", "treeOnly"],
   new: ["value", "toBuild", "idToMod", "treeOnly"],
   silence: ["value", "treeOnly"],
+  widen: ["value", "treeOnly"],
   squad: ["value", "toBuild", "treeOnly"],
 };
 
@@ -93,6 +97,7 @@ const VALID_TYPES_BY_OP = {
   remove: BUILD_LIST_TYPES,
   new: BUILD_LIST_TYPES,
   silence: BUILD_LIST_TYPES,
+  widen: BUILD_LIST_TYPES,
   squad: new Set(["template"]),
 };
 
@@ -260,6 +265,22 @@ function checkSilenceValue(problems, where, mod) {
   }
 }
 
+// A `widen` value that is not two type names does nothing at runtime.
+function checkWidenValue(problems, where, mod) {
+  if (mod.op !== "widen" || mod.value === undefined) {
+    return;
+  }
+  for (const field of ["type", "also"]) {
+    if (
+      !mod.value ||
+      typeof mod.value[field] !== "string" ||
+      !/^\w+$/.test(mod.value[field])
+    ) {
+      problems.push(where + ": `value." + field + "` must be a unit type name");
+    }
+  }
+}
+
 // The checks that need a known op: its required fields, the keys it reads,
 // treeOnly, the refId/refValue pair, a load's file, and the types it may
 // target.
@@ -278,6 +299,7 @@ function checkOp(problems, where, mod, requiredFields) {
   checkRefPair(problems, where, mod);
   checkLoadTarget(problems, where, mod);
   checkSilenceValue(problems, where, mod);
+  checkWidenValue(problems, where, mod);
 
   const allowedTypes = VALID_TYPES_BY_OP[mod.op];
   if (VALID_TYPES.has(mod.type) && !allowedTypes.has(mod.type)) {
