@@ -313,9 +313,10 @@ and 2 reached no enemy.
     because of enemy structures in orbit" (#790, 2026). The Penchant copy of
     this entry and the Penchant artillery entries take the same change. The
     Penchant `TML` entry keeps `Structure`, because the tactical missile
-    launcher can fire at the orbital layer. The TITANS `TML` and
-    `Long Range Artillery` entries are in `fabber_offense_builds.json`, which
-    GWO does not copy, so they keep `Structure`.
+    launcher can fire at the orbital layer, so the base game's TITANS `TML`
+    entry is already right. The TITANS `Long Range Artillery` entry is in
+    `fabber_offense_builds.json`, which GWO does not copy, so it keeps
+    `Structure`.
 12. **21 tutorial templates**
     (`platoon_templates/tutorial/platoon_tutorial_templates.json`). GWO's copy
     defines only `Land_Attack_Tutorial`. Base also defines 21 names there that
