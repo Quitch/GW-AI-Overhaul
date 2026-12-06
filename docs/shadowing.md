@@ -180,7 +180,7 @@ overlay is addressed as `/pa/…` regardless.
 
 #### What GWO changes in the `pa/ai/` files, and why
 
-Against the base copies of PA 124739, GWO's eleven files differ in 45 entries.
+Against the base copies of PA 124739, GWO's eleven files differ in 50 entries.
 Every other entry is identical. A `1` in GWO against a `1.0` in base is the same
 value, from the minification, and is not counted. The list is the work to hand to
 the base game so that GWO can stop shipping these copies.
@@ -331,10 +331,22 @@ and 2 reached no enemy.
     `Vehicle_Scout`, which `platoon_templates.json` defines identically. Why: so
     each name has one definition, as in GWO's Penchant copy (#759, 2026). No
     change in behaviour was seen.
+13. **Boom_Raid_Small, \_Medium, \_Large, \_XLarge, \_Max**
+    (`platoon_templates.json`). The row takes `Bot & Mobile & SelfDestruct`.
+    Base takes `Bot & SelfDestruct`, which also matches two race units that
+    cannot move: Exiles' `tin_ded` and the Bugs research token
+    `bug_boomer_mine_unlock`. Every base unit that matches is mobile, so an MLA
+    army does not change. A Bugs army reads GWO's file through its race tree
+    ([`races.md`](races.md), "Race trees"). With Exiles active, Exiles' own copy
+    replaces GWO's, and that copy already requires `Mobile`. The builds that
+    form these templates still count `Bot & SelfDestruct`, because GWO does not
+    copy `platoon_land_builds.json`. The Penchant copy of the five templates
+    takes the same change. Why: a Boom raid takes only units that can move, as
+    the Boom row of the transfer templates does since #772 (#807, 2026).
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
-to every AI that loads these files. Items 6 to 9 are platoon fixes. Item 10
+to every AI that loads these files. Items 6 to 9 and 13 are platoon fixes. Item 10
 works around an engine fault. Item 11 is a target count. Item 12 removes
 duplicate template definitions.
 
