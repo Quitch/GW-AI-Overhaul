@@ -21,6 +21,7 @@
 - With Paratrooper Commander, the AIs that use your tech no longer put Levelers behind their other advanced tanks and bots in the Unit Cannon
 - Penchant AIs no longer send Hornets, Wyrms, or Zeus with their Bumblebees and gunships, or tactical missile bots as scouts, and escort their SXX-1304 Laser Platforms with orbital fighters instead of the Helios
 - With Nomad Commander, the AIs that use your tech count your mobile structures as structures again, so they no longer build radars and defences past their limits
+- The Ward shoots down the Bugs nuke and the Exiles missiles
 
 ## v7.13.0 - 2026-11-29
 
