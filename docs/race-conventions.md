@@ -272,3 +272,8 @@ the mod's author. The report is kept outside the repo (the user's Desktop).
   the table has no key for the part. Report this upstream.
 - Osmech has no AI data. A player fields its units by cell; an AI army never
   builds them.
+- Commander-Merger 1.9 gives every faction's nukes to the Anti-Nuke Launcher
+  and the Iron Dome, but not to the Ward, so a Ward lets the Bugs nuke and the
+  Exiles missiles through. The fix is in Commander-Merger PR #18, which is not
+  released. This is the one fault GWO patches, at the owner's request, until
+  the fix is released ([`specs.md`](specs.md), "Carried upstream fixes").

@@ -463,6 +463,25 @@ and `references` are both walks over it, so the two cannot disagree about what
 counts as a reference. Projectiles such as Lob ammo can spawn units when they
 expire, so `spawn_unit_on_death` is one of them.
 
+### Carried upstream fixes
+
+`specFetch` in `gw_play/referee_game_file_paths.js` adds the Bugs nuke, the
+Legion nuke, and the three Exiles missiles to the Ward tool's
+`anti_entity_targets` (`gwoUnit.wardWeapon`), in the order of
+[Commander-Merger PR #18](https://github.com/Ferret-Master/Commander-Merger/pull/18),
+which is not released yet. It appends only the entries that are missing, so the
+stock list, Legion's two-entry copy, and a Commander-Merger copy that already
+holds all six all end with the six. The fix sits at the fetch, not in a shadow of
+the tool, because Legion's server zip ships the same path and a zip that GW
+Server Mods mounts at the root hides a GWO shadow. Every spec set the referees
+build reads through `specFetch`: enemy AIs, Guardians, the host and its allies,
+co-op AI players, and per-player viewers. The targets are not a reference field,
+so they stay untagged in every army's copy.
+
+Remove it, as #810 tracks, once a Commander-Merger release ships the PR and GW
+Server Mods mounts Commander-Merger over Legion. Until both are released, a
+Legion war can still read Legion's two-entry list.
+
 ## The lobby overlay
 
 Every client of a Galactic War battle passes through stock's `gw_lobby`, which
