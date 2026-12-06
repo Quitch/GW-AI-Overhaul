@@ -350,7 +350,8 @@ define([
     return files;
   };
 
-  // Carried from Commander-Merger PR #18 until it ships. See specs.md.
+  // Carried from Commander-Merger PR #18 until it ships. See specs.md,
+  // "Carried upstream fixes".
   var wardTargets = [
     "/pa/units/land/nuke_launcher/nuke_launcher_ammo.json",
     "/pa/units/structure/bug_nuke/ammo/bug_nuke_ammo.json",
