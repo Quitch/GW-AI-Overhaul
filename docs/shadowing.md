@@ -339,9 +339,11 @@ and 2 reached no enemy.
     army does not change. A Bugs army reads GWO's file through its race tree
     ([`races.md`](races.md), "Race trees"). With Exiles active, Exiles' own copy
     replaces GWO's, and that copy already requires `Mobile`. The builds that
-    form these templates still count `Bot & SelfDestruct`, because GWO does not
-    copy `platoon_land_builds.json`. The Penchant copy of the five templates
-    takes the same change. Why: a Boom raid takes only units that can move, as
+    form these templates still count `Bot & SelfDestruct`: GWO does not copy the
+    base `platoon_land_builds.json`, and its Penchant builds keep that count.
+    The Penchant brain fields only MLA ([`races.md`](races.md), "Brains"), and
+    every MLA unit that matches is mobile. The Penchant copy of the five
+    templates takes the same change. Why: a Boom raid takes only units that can move, as
     the Boom row of the transfer templates does since #772 (#807, 2026).
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
