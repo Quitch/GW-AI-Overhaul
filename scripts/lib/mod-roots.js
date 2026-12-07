@@ -94,8 +94,8 @@ function comparePriority(a, b) {
 }
 
 // Server mods ordered for a merge where the last root wins: Community Mods
-// mounts them in ascending priority, and the first mounted wins a shared
-// path. Equal priorities keep the order given.
+// lists them in ascending priority, and the mod first in that mount order
+// wins a shared path. Equal priorities keep the order given.
 function byMountOrder(roots) {
   return [...roots].sort((a, b) => comparePriority(b.priority, a.priority));
 }
@@ -113,9 +113,19 @@ function sameCopy(a, b, rel) {
   }
 }
 
-// Each path under `sub` whose mods at the lowest priority that ships it hold
-// different copies. Equal priorities mount in each player's install order, so
-// no one copy wins.
+function addTie(ties, rel, run) {
+  if (run.some((root) => !sameCopy(run[0], root, rel))) {
+    ties.push({
+      rel,
+      priority: run[0].priority,
+      mods: run.map((root) => root.mod),
+    });
+  }
+}
+
+// Each path under `sub` that mods at one priority ship in different copies:
+// they mount in each player's install order. A mod at a lower priority that
+// ships the path too settles it only for players who enable that mod.
 function priorityTies(roots, sub) {
   const byRel = new Map();
   for (const root of roots) {
@@ -125,13 +135,15 @@ function priorityTies(roots, sub) {
   }
   const ties = [];
   for (const [rel, shipping] of byRel) {
-    const { priority } = byMountOrder(shipping).at(-1);
-    const first = shipping.filter(
-      (root) => comparePriority(root.priority, priority) === 0
-    );
-    if (first.some((root) => !sameCopy(first[0], root, rel))) {
-      ties.push({ rel, priority, mods: first.map((root) => root.mod) });
+    let run = [];
+    for (const root of byMountOrder(shipping)) {
+      if (run.length && comparePriority(run[0].priority, root.priority) !== 0) {
+        addTie(ties, rel, run);
+        run = [];
+      }
+      run.push(root);
     }
+    addTie(ties, rel, run);
   }
   return ties;
 }

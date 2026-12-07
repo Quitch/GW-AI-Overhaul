@@ -190,7 +190,7 @@ describe("priorityTies", () => {
     assert.deepEqual(priorityTies(roots, "ai"), []);
   });
 
-  it("names every mod at the winning priority when their copies differ", () => {
+  it("names every mod at the priority when their copies differ", () => {
     const roots = [
       fakeRoot("a", 100, { "ai/x.json": '{"k":1}', "ai/y.json": "{}" }),
       fakeRoot("b", 100, { "ai/x.json": '{"k":1}' }),
@@ -203,14 +203,18 @@ describe("priorityTies", () => {
     ]);
   });
 
-  it("ignores a tie that a mod at a lower priority settles", () => {
+  it("keeps a tie that a mod at a lower priority settles only when enabled", () => {
     const roots = [
       fakeRoot("a", 100, { "ai/x.json": '{"k":1}' }),
       fakeRoot("b", 100, { "ai/x.json": '{"k":2}' }),
       fakeRoot("c", 90, { "ai/x.json": '{"k":3}' }),
+      fakeRoot("d", 90, { "ai/x.json": '{"k":4}' }),
     ];
 
-    assert.deepEqual(priorityTies(roots, "ai"), []);
+    assert.deepEqual(priorityTies(roots, "ai"), [
+      { rel: "ai/x.json", priority: 100, mods: ["a", "b"] },
+      { rel: "ai/x.json", priority: 90, mods: ["c", "d"] },
+    ]);
   });
 
   it("ties a string priority with the number it spells", () => {
@@ -220,7 +224,7 @@ describe("priorityTies", () => {
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), [
-      { rel: "ai/x.json", priority: 100, mods: ["a", "b"] },
+      { rel: "ai/x.json", priority: "100", mods: ["a", "b"] },
     ]);
   });
 
