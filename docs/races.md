@@ -645,7 +645,14 @@ each tree's files, from one read of the race's layers per tree
   live root `/pa/ai/` (`races.liveRootOf`) it takes the rest of the race
   mod's own AI, the files the race's `titans` sources name
   (`race_trees.liveFilter`). An add-on's files for the race are not among
-  them. Where GWO ships a file at the same relative path, GWO's copy wins.
+  them. Where an add-on ships them in the race mod's own folder, which the
+  live listing cannot tell apart, `ai.penchant.liveExclude` names a fragment
+  of their file names: Second Wave's Bugs builds end in `_2wa.json`. Where
+  GWO ships a file at the same relative path, GWO's copy wins, except for the
+  files `ai.penchant.live` names (`race_trees.liveOverrideFilter`): the race
+  mod's copy of such a file replaces GWO's when the live root has it. Bugs'
+  `platoon_orbital_builds.json` and `platoon_misc_builds.json` are these:
+  they point the orbital and unit cannon platoons at Bugs' own templates.
   The race's unit map is the race mod's live map, which
   `ai.penchant.unitMaps` names by its absolute path. No add-on ships a
   Penchant layer, so a Penchant race army builds no add-on unit, as an MLA
@@ -704,11 +711,11 @@ mods do, and so do the Guardians' borrowed player mods.
 
 ## Brains
 
-| Brain    | Races                                                          |
-| -------- | -------------------------------------------------------------- |
-| Titans   | every race, its `/pa/ai/` files layered over the base game's   |
-| Queller  | MLA and Legion - both ship in every tier, stock copy included  |
-| Penchant | MLA and Legion - Legion's AI with Penchant AI's copies over it |
+| Brain    | Races                                                                    |
+| -------- | ------------------------------------------------------------------------ |
+| Titans   | every race, its `/pa/ai/` files layered over the base game's             |
+| Queller  | MLA and Legion - both ship in every tier, stock copy included            |
+| Penchant | MLA, Legion, and Bugs - each race's AI with Penchant AI's copies over it |
 
 The player picks the brain **per race and per side** in `gw_start`'s AI modal
 (`ai_picker.js` + `shared/brain_table.js`). The modal has one row per
@@ -970,9 +977,14 @@ whose art ships in green paint (hue 120). The player icon comes from the client
 mod's own `bug_icon_{fill,outline}.png`. On loadout cards it takes Synchronous
 green (faction 2).
 
-Bugs is Titans only. Its build orders are the `bugs/` sub-directories under
-each build directory, plus `unit_maps/bugs.json` and
-`platoon_templates/bugs.json`. Queller and Penchant default to Titans for it.
+Under Titans its build orders are the `bugs/` sub-directories under each
+build directory, plus `unit_maps/bugs.json` and `platoon_templates/bugs.json`.
+Under Penchant GWO ships Penchant AI's copies of the two
+`fabber_builds/bugs/fabber_defense_builds*` and the five
+`factory_builds/bugs/` lists, and its `penchants/bugs/` lists. The rest is the
+mod's own, its copies of `platoon_orbital_builds.json` and
+`platoon_misc_builds.json` included, without Second Wave's Bugs builds ("Race
+trees"). Queller defaults to Titans for it.
 
 Research is data. A research factory (`research_crusher`, typed like the
 factory it stands beside) builds an unlock token (`bug_crusher_unlock`). GW

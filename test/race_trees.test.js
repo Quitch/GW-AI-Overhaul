@@ -613,6 +613,72 @@ describe("under a brain with a live root", () => {
     assert.equal(keepLive(SHIPPED), false);
   });
 
+  it("takes a race mod's file at the brain's own path in place of the brain's copy, where the race's layer says so", () => {
+    const ORBITAL = "/pa/ai/platoon_builds/platoon_orbital_builds.json";
+    races.register(
+      Object.assign({}, PENCHANT_RACE, {
+        id: "pover",
+        ai: {
+          titans: FIXTURE_RACE.ai.titans,
+          penchant: Object.assign({}, PENCHANT_RACE.ai.penchant, {
+            live: [
+              {
+                dir: "/pa/ai/platoon_builds/",
+                match: "platoon_orbital_builds.json",
+              },
+            ],
+          }),
+        },
+      })
+    );
+    const tree = raceTrees.treeContext("pover", "Penchant", PENCHANT);
+    const overrides = raceTrees.liveOverrideFilter(tree);
+    const keepLive = raceTrees.liveFilter(tree);
+
+    assert.equal(overrides(ORBITAL), true);
+    assert.equal(keepLive(ORBITAL), true);
+    assert.equal(overrides(LIVE), false);
+    assert.equal(keepLive(LIVE), true);
+    assert.equal(
+      overrides("/pa/ai/platoon_builds/platoon_misc_builds.json"),
+      false
+    );
+    assert.equal(overrides(context().liveRoot + "x.txt"), false);
+    assert.equal(raceTrees.liveOverrideFilter(context())(ORBITAL), false);
+    assert.equal(
+      raceTrees.liveOverrideFilter(
+        raceTrees.treeContext("pover", "Titans", "/pa/ai/")
+      )(ORBITAL),
+      false
+    );
+  });
+
+  it("leaves out an add-on's file in the race mod's own folder, by the fragment the race's layer names", () => {
+    const ADDON = "/pa/ai/fabber_builds/fixture/fabber_land_2wa.json";
+    races.register(
+      Object.assign({}, PENCHANT_RACE, {
+        id: "pskip",
+        ai: {
+          titans: FIXTURE_RACE.ai.titans,
+          penchant: Object.assign({}, PENCHANT_RACE.ai.penchant, {
+            liveExclude: ["_2wa.json"],
+          }),
+        },
+      })
+    );
+    const tree = raceTrees.treeContext("pskip", "Penchant", PENCHANT);
+
+    assert.equal(raceTrees.liveFilter(tree)(ADDON), false);
+    assert.equal(raceTrees.raceLayerFilter(tree)(ADDON), false);
+    assert.equal(raceTrees.liveFilter(tree)(LIVE), true);
+    assert.equal(raceTrees.raceLayerFilter(tree)(LIVE), true);
+    assert.equal(raceTrees.liveFilter(context())(ADDON), true);
+    assert.deepEqual(
+      raceTrees.treeContext("pskip", "Titans", "/pa/ai/").liveExclude,
+      []
+    );
+  });
+
   it("counts the race mod's live files as its own, not the brain's copies", () => {
     const owned = raceTrees.raceLayerFilter(context());
 

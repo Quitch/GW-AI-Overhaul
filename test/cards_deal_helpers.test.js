@@ -525,16 +525,25 @@ describe("applyPenchantToSubcommander", () => {
   // A race the war-wide Penchant ally cannot run gets no penchant - its ally
   // brain coerces to Titans.
   it("withholds the penchant from a race Penchant does not know", () => {
-    const sub = subcommander();
-    helpers.applyPenchantToSubcommander(
-      sub,
-      { aiAlly: "Penchant" },
-      gwoAI,
-      undefined,
-      "bugs"
+    const races = loadCouiModule(
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"
     );
-    assert.ok(!("penchantName" in sub));
-    assert.deepEqual(sub.personality.personality_tags, ["base"]);
+    races.register({ id: "rival" });
+    try {
+      const sub = subcommander();
+      helpers.applyPenchantToSubcommander(
+        sub,
+        { aiAlly: "Penchant" },
+        gwoAI,
+        undefined,
+        "rival"
+      );
+      assert.ok(!("penchantName" in sub));
+      assert.deepEqual(sub.personality.personality_tags, ["base"]);
+    } finally {
+      races.reset();
+      races.registerShipped();
+    }
   });
 
   it("draws a race's penchant for that race", () => {
