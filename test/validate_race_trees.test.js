@@ -1,8 +1,9 @@
 "use strict";
 
-// scripts/validate-race-trees.js, run end to end over a fixture install: a
-// minimal media folder and one race's server mod, so CI catches the validator
-// breaking without the real install. See testing.md, "The validators".
+// scripts/validate-race-trees.js, run end to end over fixture installs: a
+// minimal media folder and one or two races' server mods, so CI catches
+// the validator breaking without the real install. See testing.md, "The
+// validators".
 
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -14,6 +15,8 @@ const { writeZip } = require("../scripts/lib/zip-write.js");
 
 const SCRIPT = path.join(__dirname, "..", "scripts", "validate-race-trees.js");
 const RACE_MOD = "com.pa.nik.exiles";
+const BUGS_MOD = "com.pa.ferretmaster.bugs";
+const SHARED = "pa/ai/platoon_templates/fixture_shared.json";
 
 function writeJson(root, rel, json) {
   const file = path.join(root, rel);
@@ -21,7 +24,50 @@ function writeJson(root, rel, json) {
   fs.writeFileSync(file, JSON.stringify(json));
 }
 
-function buildFixture(dir) {
+function templates(...names) {
+  return JSON.stringify({
+    platoon_templates: Object.fromEntries(names.map((name) => [name, {}])),
+  });
+}
+
+function modinfo(priority) {
+  return JSON.stringify(priority === undefined ? {} : { priority });
+}
+
+// Bugs' descriptor needs its unit map and a file under each of its sources.
+function bugsZip(userData, files) {
+  writeZip(
+    path.join(userData, "download", BUGS_MOD + ".zip"),
+    Object.assign(
+      {
+        "pa/ai/unit_maps/bugs.json": JSON.stringify({ unit_map: {} }),
+        "pa/ai/fabber_builds/bugs/fixture.json": JSON.stringify({
+          build_list: [],
+        }),
+        "pa/ai/factory_builds/bugs/fixture.json": JSON.stringify({
+          build_list: [],
+        }),
+        "pa/ai/platoon_builds/bugs/fixture.json": JSON.stringify({
+          build_list: [],
+        }),
+        "pa/ai/platoon_templates/bugs.json": templates(),
+      },
+      files
+    )
+  );
+}
+
+function runScript({ media, userData }) {
+  return spawnSync(process.execPath, [SCRIPT], {
+    encoding: "utf8",
+    env: Object.assign({}, process.env, {
+      PA_MEDIA: media,
+      PA_USER_DATA: userData,
+    }),
+  });
+}
+
+function buildFixture(dir, exilesFiles) {
   const media = path.join(dir, "media");
   const userData = path.join(dir, "user_data");
   const base = path.join(media, "pa");
@@ -31,6 +77,7 @@ function buildFixture(dir) {
   fs.mkdirSync(path.join(media, "pa_ex1"), { recursive: true });
 
   writeZip(path.join(userData, "download", RACE_MOD + ".zip"), {
+    ...exilesFiles,
     "pa/ai/unit_maps/exiles.json": JSON.stringify({ unit_map: {} }),
     "pa/ai/fabber_builds/exiles/fixture.json": JSON.stringify({
       build_list: [],
@@ -54,14 +101,7 @@ describe("validate-race-trees.js", () => {
 
   before(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-race-trees-"));
-    const { media, userData } = buildFixture(dir);
-    run = spawnSync(process.execPath, [SCRIPT], {
-      encoding: "utf8",
-      env: Object.assign({}, process.env, {
-        PA_MEDIA: media,
-        PA_USER_DATA: userData,
-      }),
-    });
+    run = runScript(buildFixture(dir));
   });
 
   after(() => {
@@ -94,5 +134,68 @@ describe("validate-race-trees.js", () => {
 
   it("reads no race but the fixture's", () => {
     assert.doesNotMatch(run.stdout, /^(legion|bugs):/m);
+  });
+});
+
+describe("validate-race-trees.js with two race mods sharing a path", () => {
+  let dir;
+
+  before(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-race-trees-shared-"));
+  });
+
+  after(() => {
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("gives the path to the mod first in mount order", () => {
+    // Bugs comes before Exiles in the registry, so only its lower priority
+    // number can give it the shared copy.
+    const fixture = buildFixture(path.join(dir, "order"), {
+      "modinfo.json": modinfo(100),
+      [SHARED]: templates("ExilesShared"),
+    });
+    bugsZip(fixture.userData, {
+      "modinfo.json": modinfo(90),
+      [SHARED]: templates("BugsShared"),
+      "pa/ai/platoon_builds/bugs/fixture.json": JSON.stringify({
+        build_list: [{ to_build: "BugsShared" }],
+      }),
+    });
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 0, run.stderr + run.stdout);
+    assert.match(run.stdout, /^bugs: all [1-9]\d* platoon builds find/m);
+    assert.match(
+      run.stdout,
+      /^server mods: none at one priority ship different copies/m
+    );
+    assert.doesNotMatch(run.stderr, /^warning:/m);
+  });
+
+  it("warns when mods at one priority ship different copies", () => {
+    // Bugs has no priority, so Community Mods gives it Exiles' 100.
+    const same = "pa/ai/platoon_templates/fixture_same.json";
+    const fixture = buildFixture(path.join(dir, "tie"), {
+      "modinfo.json": modinfo(100),
+      [SHARED]: templates("ExilesShared"),
+      [same]: templates("Same"),
+    });
+    bugsZip(fixture.userData, {
+      "modinfo.json": modinfo(),
+      [SHARED]: templates("BugsShared"),
+      [same]: JSON.stringify(JSON.parse(templates("Same")), null, 2),
+    });
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 0, run.stderr + run.stdout);
+    const warnings = run.stderr.match(/^warning:.*$/gm) || [];
+    assert.deepEqual(warnings, [
+      "warning: ai/platoon_templates/fixture_shared.json differs between " +
+        BUGS_MOD +
+        " and " +
+        RACE_MOD +
+        " at priority 100: each player's install order picks the copy",
+    ]);
   });
 });

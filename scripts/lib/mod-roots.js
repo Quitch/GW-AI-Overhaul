@@ -6,9 +6,13 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const util = require("node:util");
 const { userDataDir } = require("./pa-install.js");
 const { walkFiles } = require("./walk.js");
 const { ZipReader } = require("./zip-read.js");
+
+// Community Mods gives a mod with no priority 100.
+const DEFAULT_PRIORITY = 100;
 
 // `list(sub)` gives every file under `sub`, as "sub/..." paths; `list("")`
 // gives every file.
@@ -29,10 +33,19 @@ function folderRoot(dir) {
   };
 }
 
+function zipPriority(zip) {
+  if (!zip.has("modinfo.json")) {
+    return DEFAULT_PRIORITY;
+  }
+  const modinfo = JSON.parse(zip.read("modinfo.json").toString("utf8"));
+  return modinfo.priority || DEFAULT_PRIORITY;
+}
+
 function zipRoot(file) {
   const zip = new ZipReader(file);
   return {
     name: file,
+    priority: zipPriority(zip),
     has: (rel) => zip.has("pa/" + rel),
     read: (rel) => zip.read("pa/" + rel).toString("utf8"),
     list: (sub) =>
@@ -58,4 +71,55 @@ function modRoots(identifiers) {
   return roots;
 }
 
-module.exports = { folderRoot, modRoots, zipRoot };
+// Server mods ordered for a merge where the last root wins: Community Mods
+// mounts them in ascending priority, and the first mounted wins a shared
+// path. Equal priorities keep the order given.
+function byMountOrder(roots) {
+  return [...roots].sort((a, b) => b.priority - a.priority);
+}
+
+function sameCopy(a, b, rel) {
+  const left = a.read(rel);
+  const right = b.read(rel);
+  if (left === right) {
+    return true;
+  }
+  try {
+    return util.isDeepStrictEqual(JSON.parse(left), JSON.parse(right));
+  } catch {
+    return false;
+  }
+}
+
+// Each path under `sub` that mods at one priority ship in different copies.
+// Equal priorities mount in each player's install order, so no one copy wins.
+function priorityTies(roots, sub) {
+  const groups = new Map();
+  for (const root of roots) {
+    groups.set(root.priority, (groups.get(root.priority) || []).concat(root));
+  }
+  const ties = [];
+  for (const [priority, group] of groups) {
+    const byRel = new Map();
+    for (const root of group) {
+      for (const rel of root.list(sub)) {
+        byRel.set(rel, (byRel.get(rel) || []).concat(root));
+      }
+    }
+    for (const [rel, shipping] of byRel) {
+      if (shipping.some((root) => !sameCopy(shipping[0], root, rel))) {
+        ties.push({ rel, priority, mods: shipping.map((root) => root.mod) });
+      }
+    }
+  }
+  return ties;
+}
+
+module.exports = {
+  DEFAULT_PRIORITY,
+  byMountOrder,
+  folderRoot,
+  modRoots,
+  priorityTies,
+  zipRoot,
+};

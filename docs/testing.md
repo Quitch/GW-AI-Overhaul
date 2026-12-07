@@ -134,7 +134,7 @@ installed game (`pa_ex1` over `pa`) and the race and add-on server mods'
 `download/` zips. A `server_mods/` build is never read, because it can hold
 changes the mod has not released.
 The mods are the shipped descriptors' `serverMods`, every race's and then
-every add-on's, as `validate:race-trees` layers them. A companion mod that a
+every add-on's. A companion mod that a
 descriptor does not list, such as the Bugs commander-merge, is in
 `scripts/lib/server-mods.js`. The mods are read in that order.
 
@@ -189,7 +189,16 @@ stock UI renders shared terms, and the game's text for the Playglot export. `val
 **`npm run validate:race-trees` is local-only for the same reason.** It runs
 the real `referee_ai.js` over the actual files on disk. Those files are the PA
 install (`pa_ex1` over `pa`), GWO's own shadows, each race's server mod and
-every add-on's, merged in mount order. Node has no GW Server Mods to activate
+every add-on's, merged in the order that the referee reads them in. From
+GW Server Mods 1.6.3, the referee's teardown adds GW Server Mods' server-mod
+layer before the referee reads, and that layer puts every server mod over
+GWO ([architecture.md](architecture.md), "Battle launch, end to end").
+Among the server mods, the mod first in Community
+Mods' mount order wins a shared path: the lowest `priority` in its
+`modinfo.json`, or 100 where it has none. Mods at the same priority mount in
+each player's install order, so when two of them ship different copies of an
+AI file the validator prints a warning. It does not fail, because GWO cannot
+change the other mods' priorities. Node has no GW Server Mods to activate
 add-ons, so the validator activates every registered one itself, matching
 its own `descriptorLayers()`. The check requires the Titans race
 tree to match that merge exactly, minus every other layer. An MLA pass then

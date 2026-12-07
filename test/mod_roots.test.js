@@ -1,14 +1,20 @@
 "use strict";
 
 // scripts/lib/mod-roots.js: a server mod is read from its download/ zip, and
-// never from a server_mods/ build, which can hold unreleased changes.
+// never from a server_mods/ build, which can hold unreleased changes. Its
+// priority, and the merge order and ties that follow from it.
 
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { modRoots } = require("../scripts/lib/mod-roots.js");
+const {
+  DEFAULT_PRIORITY,
+  byMountOrder,
+  modRoots,
+  priorityTies,
+} = require("../scripts/lib/mod-roots.js");
 const { writeZip } = require("../scripts/lib/zip-write.js");
 
 const MOD = "com.example.fixture-server";
@@ -54,5 +60,114 @@ describe("modRoots", () => {
 
   it("finds nothing for a mod that has only a server_mods/ build", () => {
     assert.deepEqual(modRoots(["com.example.dev-only"]), []);
+  });
+});
+
+describe("modRoots priority", () => {
+  let dir;
+  let saved;
+
+  function zipWith(id, files) {
+    writeZip(path.join(dir, "download", id + ".zip"), files);
+    return modRoots([id])[0].priority;
+  }
+
+  before(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-mod-priority-"));
+    saved = process.env.PA_USER_DATA;
+    process.env.PA_USER_DATA = dir;
+  });
+
+  after(() => {
+    if (saved === undefined) {
+      delete process.env.PA_USER_DATA;
+    } else {
+      process.env.PA_USER_DATA = saved;
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("reads the priority from the zip's modinfo.json", () => {
+    assert.equal(zipWith("a", { "modinfo.json": '{"priority":95}' }), 95);
+  });
+
+  it("gives 100 where Community Mods does", () => {
+    assert.equal(DEFAULT_PRIORITY, 100);
+    assert.equal(zipWith("b", { "modinfo.json": "{}" }), 100);
+    assert.equal(zipWith("c", { "modinfo.json": '{"priority":0}' }), 100);
+    assert.equal(zipWith("d", { "pa/x.json": "{}" }), 100);
+  });
+});
+
+function fakeRoot(mod, priority, files) {
+  return {
+    mod,
+    priority,
+    list: (sub) => Object.keys(files).filter((rel) => rel.startsWith(sub)),
+    read: (rel) => files[rel],
+  };
+}
+
+describe("byMountOrder", () => {
+  it("puts the lowest priority last, keeping the order of equals", () => {
+    const roots = [
+      fakeRoot("a", 90, {}),
+      fakeRoot("b", 100, {}),
+      fakeRoot("c", 95, {}),
+      fakeRoot("d", 100, {}),
+    ];
+
+    assert.deepEqual(
+      byMountOrder(roots).map((root) => root.mod),
+      ["b", "d", "c", "a"]
+    );
+    assert.deepEqual(
+      roots.map((root) => root.mod),
+      ["a", "b", "c", "d"]
+    );
+  });
+});
+
+describe("priorityTies", () => {
+  it("ignores a path shared across priorities", () => {
+    const roots = [
+      fakeRoot("a", 90, { "ai/x.json": "1" }),
+      fakeRoot("b", 100, { "ai/x.json": "2" }),
+    ];
+
+    assert.deepEqual(priorityTies(roots, "ai"), []);
+  });
+
+  it("ignores equal copies, compared as JSON", () => {
+    const roots = [
+      fakeRoot("a", 100, { "ai/x.json": '{"k":1}' }),
+      fakeRoot("b", 100, { "ai/x.json": '{ "k": 1 }' }),
+    ];
+
+    assert.deepEqual(priorityTies(roots, "ai"), []);
+  });
+
+  it("names every mod shipping a path that differs at one priority", () => {
+    const roots = [
+      fakeRoot("a", 100, { "ai/x.json": '{"k":1}', "ai/y.json": "{}" }),
+      fakeRoot("b", 100, { "ai/x.json": '{"k":1}' }),
+      fakeRoot("c", 100, { "ai/x.json": '{"k":2}' }),
+      fakeRoot("d", 90, { "ai/x.json": '{"k":3}' }),
+    ];
+
+    assert.deepEqual(priorityTies(roots, "ai"), [
+      { rel: "ai/x.json", priority: 100, mods: ["a", "b", "c"] },
+    ]);
+  });
+
+  it("counts a file that is not JSON as differing when its text does", () => {
+    const roots = [
+      fakeRoot("a", 100, { "ai/x.txt": "one" }),
+      fakeRoot("b", 100, { "ai/x.txt": "two" }),
+    ];
+
+    assert.deepEqual(priorityTies(roots, "ai"), [
+      { rel: "ai/x.txt", priority: 100, mods: ["a", "b"] },
+    ]);
   });
 });
