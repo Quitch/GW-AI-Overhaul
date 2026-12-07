@@ -10,7 +10,7 @@
 
 ### Changed
 
-- Once a Planetary Annihilation update supports it, Penchant AIs stop sending land attack platoons after targets on the seabed just because one of their units can hit them
+- Once a Planetary Annihilation update supports it, Penchant AIs stop sending land raid and land attack platoons after targets on the seabed just because one of their units can hit them
 
 ### Bugfix
 
