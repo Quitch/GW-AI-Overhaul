@@ -4,7 +4,9 @@
 // AI's build conditions count structures by that type. The loadout marks those
 // units Custom49 and widens Structure in the fabber and factory builds, so
 // each count sees them as it did before the loadout and every other unit as
-// it always has. Platoons are left to take the units as mobile.
+// it always has. Platoons are left to take the units as mobile. A count that
+// matches the units by the Mobile or Hover the loadout gives them is by
+// design (#802).
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
@@ -200,26 +202,59 @@ describe("gwaio_start_nomad AI counts", () => {
     assert.ok(pairs.size > 0);
   });
 
-  for (const [expression, widened] of pairs) {
-    it("counts the loadout's units as before in " + expression, () => {
-      const changed = structures.filter(
-        (unit) =>
-          buildTypes.matches(widened, typesAfter(unit, mods)) !==
-          buildTypes.matches(expression, bare(allUnits[unit]))
-      );
-      assert.deepEqual(changed, []);
-    });
+  // A unit's types before the loadout, with the ones the loadout gives it.
+  const retagged = (unit, before) => [
+    ...new Set(
+      before.concat(
+        mods
+          .filter(
+            (mod) =>
+              mod.file === unit &&
+              mod.path === "unit_types" &&
+              mod.op === "push" &&
+              mod.value !== MARK
+          )
+          .map((mod) => mod.value.replace("UNITTYPE_", ""))
+      )
+    ),
+  ];
 
-    it("counts the Planetary Radar as before in " + expression, () => {
-      const radarMods = captured(planetaryRadar, []).mods;
-      assert.equal(
-        buildTypes.matches(
-          widened,
-          typesAfter(DEEP_SPACE_RADAR, radarMods.concat(mods))
-        ),
-        buildTypes.matches(expression, typesAfter(DEEP_SPACE_RADAR, radarMods))
-      );
-    });
+  it("gives the loadout's units Mobile, and Hover on the ground", () => {
+    const added = new Set(structures.flatMap((unit) => retagged(unit, [])));
+    assert.deepEqual([...added].sort(), ["Hover", "Mobile"]);
+  });
+
+  for (const [expression, widened] of pairs) {
+    it(
+      "counts the loadout's units by their old types plus their new ones in " +
+        expression,
+      () => {
+        const changed = structures.filter(
+          (unit) =>
+            buildTypes.matches(widened, typesAfter(unit, mods)) !==
+            buildTypes.matches(expression, retagged(unit, bare(allUnits[unit])))
+        );
+        assert.deepEqual(changed, []);
+      }
+    );
+
+    it(
+      "counts the Planetary Radar by its old types plus its new ones in " +
+        expression,
+      () => {
+        const radarMods = captured(planetaryRadar, []).mods;
+        assert.equal(
+          buildTypes.matches(
+            widened,
+            typesAfter(DEEP_SPACE_RADAR, radarMods.concat(mods))
+          ),
+          buildTypes.matches(
+            expression,
+            retagged(DEEP_SPACE_RADAR, typesAfter(DEEP_SPACE_RADAR, radarMods))
+          )
+        );
+      }
+    );
 
     it("counts every other unit as before in " + expression, () => {
       const changed = Object.keys(allUnits).filter(

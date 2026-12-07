@@ -34,6 +34,13 @@ const BUGS_PENCHANT_SOURCES = [
   { dir: "/pa/ai_penchant/fabber_builds/", match: "penchants/bugs/" },
   { dir: "/pa/ai_penchant/factory_builds/", match: "penchants/bugs/" },
 ];
+// Exiles' `ai.penchant` sources, as race/exiles.js declares them.
+const EXILES_PENCHANT_SOURCES = [
+  { dir: "/pa/ai_penchant/fabber_builds/", match: "exiles/" },
+  { dir: "/pa/ai_penchant/factory_builds/", match: "exiles/" },
+  { dir: "/pa/ai_penchant/fabber_builds/", match: "penchants/exiles/" },
+  { dir: "/pa/ai_penchant/factory_builds/", match: "penchants/exiles/" },
+];
 const SHARED = "pa/ai/platoon_templates/fixture_shared.json";
 
 function writeJson(root, rel, json) {
@@ -173,9 +180,12 @@ function buildFixture(dir, exilesFiles) {
   writeJson(base, "ai/fabber_builds/fixture_fabber.json", { build_list: [] });
   fs.mkdirSync(path.join(media, "pa_ex1"), { recursive: true });
 
+  const exilesKeys = [...penchantKeys(EXILES_PENCHANT_SOURCES)];
   writeZip(path.join(userData, "download", RACE_MOD + ".zip"), {
     ...exilesFiles,
-    "pa/ai/unit_maps/exiles.json": JSON.stringify({ unit_map: {} }),
+    "pa/ai/unit_maps/exiles.json": JSON.stringify({
+      unit_map: Object.fromEntries(exilesKeys.map((key) => [key, {}])),
+    }),
     "pa/ai/fabber_builds/exiles/fixture.json": JSON.stringify({
       build_list: [],
     }),

@@ -166,26 +166,35 @@ define([
 
   var MLA = races.MLA_ID;
 
-  // `races`: of the races Penchant AI's factionSupport gives a unit-themed
-  // flavour, those GWO ships Penchant AI's files for. A flavour without it
-  // plays any race.
+  // Penchant AI's factionSupport, for the races GWO ships Penchant AI's files
+  // for: the flavours each race does not play. MLA plays every flavour, and a
+  // race not in the table only those in ANY_RACE.
+  var UNSUPPORTED = {
+    legion: [],
+    bugs: ["!LOC:Minelayer"],
+    exiles: [
+      "!LOC:Artillery",
+      "!LOC:Boomer",
+      "!LOC:Minelayer",
+      "!LOC:Tactical",
+    ],
+  };
+  var ANY_RACE = ["", "!LOC:Platoon"];
+
   var PENCHANTS = [
     // Vanilla. Must be an array like every other entry - the caller concats
     // this onto personality_tags, and "" would concat as one empty tag.
     { name: "", tags: [] },
     {
       name: "!LOC:Artillery",
-      races: [MLA, "legion", "bugs"],
       tags: ["Artillery"],
     },
     {
       name: "!LOC:Fortress",
-      races: [MLA, "legion", "bugs"],
       tags: ["Fortress", "Minelayer", "PenchantT1Defence", "PenchantT2Defence"],
     },
     {
       name: "!LOC:All-terrain",
-      races: [MLA, "legion", "bugs"],
       tags: [
         "AllTerrain",
         "PenchantT1Bot",
@@ -196,7 +205,6 @@ define([
     },
     {
       name: "!LOC:Assault",
-      races: [MLA, "legion", "bugs"],
       tags: [
         "Assault",
         "PenchantT2Air",
@@ -210,12 +218,10 @@ define([
     },
     {
       name: "!LOC:Boomer",
-      races: [MLA, "legion", "bugs"],
       tags: ["Boomer", "PenchantT1Bot", "PenchantT2Bot"],
     },
     {
       name: "!LOC:Heavy",
-      races: [MLA, "legion", "bugs"],
       tags: [
         "Heavy",
         "NoPercentage",
@@ -230,7 +236,6 @@ define([
     },
     {
       name: "!LOC:Infernodier",
-      races: [MLA, "legion", "bugs"],
       tags: [
         "Infernodier",
         "NoPercentage",
@@ -242,7 +247,6 @@ define([
     },
     {
       name: "!LOC:Raider",
-      races: [MLA, "legion", "bugs"],
       tags: [
         "Raider",
         "PenchantT2Air",
@@ -255,7 +259,6 @@ define([
     },
     {
       name: "!LOC:Sniper",
-      races: [MLA, "legion", "bugs"],
       tags: [
         "Sniper",
         "NoPercentage",
@@ -268,10 +271,9 @@ define([
         "PenchantT2Naval",
       ],
     },
-    { name: "!LOC:Nuker", races: [MLA, "legion", "bugs"], tags: ["Nuker"] },
+    { name: "!LOC:Nuker", tags: ["Nuker"] },
     {
       name: "!LOC:Tactical",
-      races: [MLA, "legion", "bugs"],
       tags: [
         "Tactical",
         "NoPercentage",
@@ -282,7 +284,7 @@ define([
       ],
     },
     { name: "!LOC:Platoon", tags: ["Platoon", "PenchantPlatoon"] },
-    { name: "!LOC:Minelayer", races: [MLA, "legion"], tags: ["Minelayer"] },
+    { name: "!LOC:Minelayer", tags: ["Minelayer"] },
   ];
 
   return {
@@ -428,7 +430,12 @@ define([
     penchants: function (rng, race) {
       var raceId = races.isMla(race) ? races.MLA_ID : races.normalizeId(race);
       var pool = _.filter(PENCHANTS, function (penchant) {
-        return !penchant.races || _.includes(penchant.races, raceId);
+        return (
+          raceId === MLA ||
+          _.includes(ANY_RACE, penchant.name) ||
+          (_.has(UNSUPPORTED, raceId) &&
+            !_.includes(UNSUPPORTED[raceId], penchant.name))
+        );
       });
       var penchant = rng ? rng.pick(pool) : _.sample(pool);
 

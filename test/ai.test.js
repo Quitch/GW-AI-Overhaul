@@ -567,6 +567,7 @@ describe("penchants", () => {
     beforeEach(() => {
       races.register({ id: "legion" });
       races.register({ id: "bugs" });
+      races.register({ id: "exiles" });
       races.register({ id: "rival" });
     });
 
@@ -586,8 +587,70 @@ describe("penchants", () => {
       );
     });
 
+    it("draws every flavour but Artillery, Boomer, Minelayer, and Tactical for Exiles", () => {
+      const left = [
+        "!LOC:Artillery",
+        "!LOC:Boomer",
+        "!LOC:Minelayer",
+        "!LOC:Tactical",
+      ];
+      assert.deepEqual(
+        [...drawn("exiles")].sort(),
+        [...drawn("mla")].filter((name) => !left.includes(name)).sort()
+      );
+    });
+
     it("draws only the flavours that play any race for a race Penchant AI has no build orders for", () => {
       assert.deepEqual([...drawn("rival")].sort(), ["", "!LOC:Platoon"]);
+    });
+
+    // A seeded draw picks by position, so a race's pool must keep its order.
+    it("offers each race its flavours in table order", () => {
+      const pool = (race) => {
+        let offered = [];
+        gwoAI.penchants(
+          {
+            pick: (list) => {
+              offered = list;
+              return list[0];
+            },
+          },
+          race
+        );
+        return offered.map((penchant) => penchant.name);
+      };
+      const all = [
+        "",
+        "!LOC:Artillery",
+        "!LOC:Fortress",
+        "!LOC:All-terrain",
+        "!LOC:Assault",
+        "!LOC:Boomer",
+        "!LOC:Heavy",
+        "!LOC:Infernodier",
+        "!LOC:Raider",
+        "!LOC:Sniper",
+        "!LOC:Nuker",
+        "!LOC:Tactical",
+        "!LOC:Platoon",
+        "!LOC:Minelayer",
+      ];
+      const without = (left) => all.filter((name) => !left.includes(name));
+
+      assert.deepEqual(pool(undefined), all);
+      assert.deepEqual(pool("mla"), all);
+      assert.deepEqual(pool("legion"), all);
+      assert.deepEqual(pool("bugs"), without(["!LOC:Minelayer"]));
+      assert.deepEqual(
+        pool("exiles"),
+        without([
+          "!LOC:Artillery",
+          "!LOC:Boomer",
+          "!LOC:Minelayer",
+          "!LOC:Tactical",
+        ])
+      );
+      assert.deepEqual(pool("rival"), ["", "!LOC:Platoon"]);
     });
   });
 });

@@ -54,8 +54,9 @@ define(function () {
     ai: {
       // exiles/ sub-directories under each build directory, one unit map.
       // The mod also ships platoon_templates.json and platoon_land_builds.json
-      // at the vanilla paths; those ride into every race tree's base layer
-      // with the merged content. See races.md.
+      // at the vanilla paths; those ride into every Titans race tree's base
+      // layer with the merged content, and a Penchant tree keeps the brain's
+      // own copies. See races.md.
       titans: {
         unitMaps: ["/pa/ai/unit_maps/exiles.json"],
         sources: [
@@ -63,6 +64,21 @@ define(function () {
           { dir: "/pa/ai/factory_builds/", match: "exiles/" },
           { dir: "/pa/ai/platoon_builds/", match: "exiles/" },
           { dir: "/pa/ai/platoon_templates/", match: "exiles/" },
+        ],
+      },
+      penchant: {
+        unitMaps: ["/pa/ai/unit_maps/exiles.json"],
+        sources: [
+          { dir: "/pa/ai_penchant/fabber_builds/", match: "exiles/" },
+          { dir: "/pa/ai_penchant/factory_builds/", match: "exiles/" },
+          {
+            dir: "/pa/ai_penchant/fabber_builds/",
+            match: "penchants/exiles/",
+          },
+          {
+            dir: "/pa/ai_penchant/factory_builds/",
+            match: "penchants/exiles/",
+          },
         ],
       },
     },
