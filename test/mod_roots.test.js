@@ -162,10 +162,12 @@ describe("priorityTies", () => {
     assert.deepEqual(priorityTies(roots, "ai"), []);
   });
 
-  it("ignores equal copies, compared as JSON", () => {
+  it("ignores equal copies, compared as JSON without a byte order mark", () => {
     const roots = [
       fakeRoot("a", 100, { "ai/x.json": '{"k":1}' }),
       fakeRoot("b", 100, { "ai/x.json": '{ "k": 1 }' }),
+      fakeRoot("c", 100, { "ai/y.json": String.fromCodePoint(0xfeff) + "{}" }),
+      fakeRoot("d", 100, { "ai/y.json": "{}" }),
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), []);

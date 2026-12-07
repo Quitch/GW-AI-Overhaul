@@ -33,17 +33,18 @@ function folderRoot(dir) {
   };
 }
 
-// Buffer.toString keeps a byte order mark, which JSON.parse rejects. A
-// priority written as a string still ties with the same number; one that is
+// Buffer.toString keeps a byte order mark, which JSON.parse rejects.
+function withoutBom(text) {
+  return text.codePointAt(0) === 0xfeff ? text.slice(1) : text;
+}
+
+// A priority written as a string still ties with the same number; one that is
 // not a number gets the default.
 function zipPriority(zip, file) {
   if (!zip.has("modinfo.json")) {
     return DEFAULT_PRIORITY;
   }
-  const text = zip
-    .read("modinfo.json")
-    .toString("utf8")
-    .replace(/^\uFEFF/, "");
+  const text = withoutBom(zip.read("modinfo.json").toString("utf8"));
   let priority;
   try {
     priority = Number(JSON.parse(text).priority || DEFAULT_PRIORITY);
@@ -93,8 +94,8 @@ function byMountOrder(roots) {
 }
 
 function sameCopy(a, b, rel) {
-  const left = a.read(rel);
-  const right = b.read(rel);
+  const left = withoutBom(a.read(rel));
+  const right = withoutBom(b.read(rel));
   if (left === right) {
     return true;
   }
