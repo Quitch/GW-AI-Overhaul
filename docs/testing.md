@@ -136,7 +136,12 @@ changes the mod has not released.
 The mods are the shipped descriptors' `serverMods`, every race's and then
 every add-on's. A companion mod that a
 descriptor does not list, such as the Bugs commander-merge, is in
-`scripts/lib/server-mods.js`. The mods are read in that order.
+`scripts/lib/server-mods.js`. The harvest sorts them with `byMountOrder`, as
+`validate:race-trees` sorts the server mods, so the mod first in Community
+Mods' mount order wins a shared spec: commander-merge, at priority 90, beats
+Bugs, at 100, on the Bugs commander. Mods at one priority keep that list
+order, and the later one wins. In game they mount in each player's install
+order.
 
 The top-level `units` and `buildable` are that runtime view, so a mod's copy of
 a stock spec replaces the stock one there. `stock` holds the same two tables
@@ -146,6 +151,7 @@ PA build 124720 made the Skitter cannon-buildable, and Legion's copy hid it
 until Legion's zip caught up. The harvest prints each stock unit whose types the
 mods change. `scripts/lib/unit-types-harvest.js` builds both views, and
 `test/unit_types_harvest.test.js` checks it over in-memory roots.
+`test/harvest_unit_types.test.js` runs the script over fixture installs.
 
 With that fixture, `test/unit_groups_cells.test.js` can check the cell
 classifier against `unit_groups.js` in CI, over `stock`,

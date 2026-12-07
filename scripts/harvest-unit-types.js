@@ -3,16 +3,15 @@
 // Writes test/fixtures/unit_types.json: every unit the merged unit list names
 // with its effective unit_types and buildable_types (base_spec chain
 // resolved), from the PA install (pa_ex1 over pa) and the race and add-on
-// server mods' zips under download/, later roots shadowing earlier ones as
-// the runtime virtual filesystem does. `stock` holds the same from the PA
-// install alone. CI has none of it, so the fixture is committed - re-run
-// after a PA, race or add-on patch.
+// server mods' zips under download/ over it, in mount order. `stock` holds
+// the same from the PA install alone. CI has none of it, so the fixture is
+// committed - re-run after a PA, race or add-on patch.
 // See testing.md.
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { mediaDir } = require("./lib/pa-install.js");
-const { folderRoot, modRoots } = require("./lib/mod-roots.js");
+const { byMountOrder, folderRoot, modRoots } = require("./lib/mod-roots.js");
 const { shippedServerMods } = require("./lib/server-mods.js");
 const { harvestUnitTypes } = require("./lib/unit-types-harvest.js");
 const { writeText } = require("./lib/write-text.js");
@@ -33,7 +32,7 @@ function main() {
     folderRoot(path.join(MEDIA, "pa")),
     folderRoot(path.join(MEDIA, "pa_ex1")),
   ];
-  const serverModRoots = modRoots(shippedServerMods());
+  const serverModRoots = byMountOrder(modRoots(shippedServerMods()));
   const { fixture, shadows, missing } = harvestUnitTypes(
     stockRoots,
     serverModRoots
