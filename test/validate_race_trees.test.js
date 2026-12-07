@@ -27,6 +27,13 @@ const LEGION_PENCHANT_SOURCES = [
   { dir: "/pa/ai_penchant/fabber_builds/", match: "penchants/legion/" },
   { dir: "/pa/ai_penchant/factory_builds/", match: "penchants/legion/" },
 ];
+// Bugs' `ai.penchant` sources, as race/bugs.js declares them.
+const BUGS_PENCHANT_SOURCES = [
+  { dir: "/pa/ai_penchant/fabber_builds/", match: "bugs/" },
+  { dir: "/pa/ai_penchant/factory_builds/", match: "bugs/" },
+  { dir: "/pa/ai_penchant/fabber_builds/", match: "penchants/bugs/" },
+  { dir: "/pa/ai_penchant/factory_builds/", match: "penchants/bugs/" },
+];
 const SHARED = "pa/ai/platoon_templates/fixture_shared.json";
 
 function writeJson(root, rel, json) {
@@ -45,25 +52,40 @@ function modinfo(priority) {
   return JSON.stringify(priority === undefined ? {} : { priority });
 }
 
-// Bugs' descriptor needs its unit map and a file under each of its sources.
+// Bugs' descriptor needs its unit map, a file under each of its sources, and
+// its own copies of the two vanilla-path platoon files its Penchant layer
+// takes. The map resolves every key GWO's Bugs Penchant files name. A file
+// given as undefined is left out.
 function bugsZip(userData, files) {
+  const keys = [...penchantKeys(BUGS_PENCHANT_SOURCES)];
+  const platoons = (name) =>
+    JSON.stringify({ build_list: [{ name, to_build: "BugsFixtureOrbital" }] });
+  const entries = Object.assign(
+    {
+      "pa/ai/unit_maps/bugs.json": JSON.stringify({
+        unit_map: Object.fromEntries(keys.map((key) => [key, {}])),
+      }),
+      "pa/ai/fabber_builds/bugs/fixture.json": JSON.stringify({
+        build_list: [],
+      }),
+      "pa/ai/factory_builds/bugs/fixture.json": JSON.stringify({
+        build_list: [],
+      }),
+      "pa/ai/platoon_builds/bugs/fixture.json": JSON.stringify({
+        build_list: [],
+      }),
+      "pa/ai/platoon_templates/bugs.json": templates("BugsFixtureOrbital"),
+      "pa/ai/platoon_builds/platoon_orbital_builds.json":
+        platoons("Bugs' orbital"),
+      "pa/ai/platoon_builds/platoon_misc_builds.json":
+        platoons("Bugs' unit cannon"),
+    },
+    files
+  );
   writeZip(
     path.join(userData, "download", BUGS_MOD + ".zip"),
-    Object.assign(
-      {
-        "pa/ai/unit_maps/bugs.json": JSON.stringify({ unit_map: {} }),
-        "pa/ai/fabber_builds/bugs/fixture.json": JSON.stringify({
-          build_list: [],
-        }),
-        "pa/ai/factory_builds/bugs/fixture.json": JSON.stringify({
-          build_list: [],
-        }),
-        "pa/ai/platoon_builds/bugs/fixture.json": JSON.stringify({
-          build_list: [],
-        }),
-        "pa/ai/platoon_templates/bugs.json": templates(),
-      },
-      files
+    Object.fromEntries(
+      Object.entries(entries).filter(([, content]) => content !== undefined)
     )
   );
 }
@@ -78,15 +100,15 @@ function runScript({ media, userData }) {
   });
 }
 
-// Every key GWO's own Legion Penchant files name, for a Legion map that
+// Every key GWO's own Penchant files for a race name, for a race map that
 // resolves them all.
-function legionPenchantKeys() {
+function penchantKeys(sources) {
   const keys = new Set();
   for (const file of walkFiles(PENCHANT_DIR, (name) =>
     name.endsWith(".json")
   )) {
     const rel = path.relative(PENCHANT_DIR, file).split(path.sep).join("/");
-    if (!claims(LEGION_PENCHANT_SOURCES, rel)) {
+    if (!claims(sources, rel)) {
       continue;
     }
     const json = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -103,7 +125,9 @@ function legionPenchantKeys() {
 // Legion's descriptor needs its unit map and a file under each titans source.
 // The fabber defense file shares its path with one GWO ships.
 function legionZip(userData, extraKeys, files) {
-  const keys = [...legionPenchantKeys()].concat(extraKeys || []);
+  const keys = [...penchantKeys(LEGION_PENCHANT_SOURCES)].concat(
+    extraKeys || []
+  );
   writeZip(
     path.join(userData, "download", LEGION_MOD + ".zip"),
     Object.assign(
@@ -267,6 +291,67 @@ describe("validate-race-trees.js with a race's Penchant layer", () => {
   });
 });
 
+describe("validate-race-trees.js with Bugs' Penchant layer", () => {
+  let dir;
+
+  before(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-race-trees-bugs-"));
+  });
+
+  after(() => {
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  // An add-on's build file in Bugs' folder, naming a key no map the army
+  // reads defines.
+  const ADDON_FILE = {
+    "pa/ai/fabber_builds/bugs/fixture_2wa.json": JSON.stringify({
+      build_list: [{ name: "Add-on", builders: ["AddonOnly"] }],
+    }),
+  };
+
+  it("takes Bugs' own vanilla-path copies and leaves the add-on's file out", () => {
+    const fixture = buildFixture(path.join(dir, "pass"));
+    bugsZip(fixture.userData, ADDON_FILE);
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 0, run.stderr + run.stdout);
+    for (const line of [
+      /^bugs \(Penchant\): \d+ files match the manual merge exactly$/m,
+      /^bugs \(Penchant\): all [1-9]\d* unit map keys resolve$/m,
+      /^bugs \(Penchant\): all [1-9]\d* platoon builds find their template$/m,
+      /^bugs \(Penchant\): descriptor matches the files on disk$/m,
+    ]) {
+      assert.match(run.stdout, line);
+    }
+  });
+
+  const MISC = "pa/ai/platoon_builds/platoon_misc_builds.json";
+  const staleLive =
+    /^ {2}live file the race's mods do not ship: ai\/platoon_builds\/platoon_misc_builds\.json$/m;
+
+  it("fails when no server mod ships a file the descriptor's live list names", () => {
+    const fixture = buildFixture(path.join(dir, "stale"));
+    bugsZip(fixture.userData, { [MISC]: undefined });
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stderr, /^bugs \(Penchant\): stale descriptor$/m);
+    assert.match(run.stderr, staleLive);
+  });
+
+  it("fails when only another race's mod ships a file the live list names", () => {
+    const fixture = buildFixture(path.join(dir, "other"), {
+      [MISC]: JSON.stringify({ build_list: [] }),
+    });
+    bugsZip(fixture.userData, { [MISC]: undefined });
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stderr, staleLive);
+  });
+});
+
 describe("validate-race-trees.js with two race mods sharing a path", () => {
   let dir;
 
@@ -280,7 +365,8 @@ describe("validate-race-trees.js with two race mods sharing a path", () => {
 
   it("gives the path to the mod first in mount order", () => {
     // Bugs comes before Exiles in the registry, so only its lower priority
-    // number can give it the shared copy.
+    // number can give it the shared copy. The build naming it is at a vanilla
+    // path, which every Titans tree takes and no Penchant tree reads.
     const fixture = buildFixture(path.join(dir, "order"), {
       "modinfo.json": modinfo(100),
       [SHARED]: templates("ExilesShared"),
@@ -288,7 +374,7 @@ describe("validate-race-trees.js with two race mods sharing a path", () => {
     bugsZip(fixture.userData, {
       "modinfo.json": modinfo(90),
       [SHARED]: templates("BugsShared"),
-      "pa/ai/platoon_builds/bugs/fixture.json": JSON.stringify({
+      "pa/ai/platoon_builds/fixture_shared_builds.json": JSON.stringify({
         build_list: [{ to_build: "BugsShared" }],
       }),
     });

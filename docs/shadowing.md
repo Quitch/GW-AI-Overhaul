@@ -341,8 +341,10 @@ and 2 reached no enemy.
     replaces GWO's, and that copy already requires `Mobile`. The builds that
     form these templates still count `Bot & SelfDestruct`: GWO does not copy the
     base `platoon_land_builds.json`, and its Penchant builds keep that count.
-    The Penchant brain fields MLA and Legion ([`races.md`](races.md),
-    "Brains"), and every MLA or Legion unit that matches is mobile. The Penchant copy of the five
+    The Penchant brain fields MLA, Legion, and Bugs ([`races.md`](races.md),
+    "Brains"). Every MLA or Legion unit that matches is mobile; for a Bugs
+    army the count takes the research token too, as the base builds do under
+    Titans. The Penchant copy of the five
     templates takes the same change. Why: a Boom raid takes only units that can move, as
     the Boom row of the transfer templates does since #772 (#807, 2026).
 

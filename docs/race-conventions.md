@@ -49,7 +49,10 @@ race needs something new.
    relative to the tier, `exclude` the MLA side). Add `ai.penchant` only when
    Penchant AI ships the race: `sources` under `/pa/ai_penchant/` for the
    files GWO copies from it, and `unitMaps` naming the race mod's live map by
-   its absolute path ([`races.md`](races.md), "Race trees"). Add the brain to
+   its absolute path. Add `live` for a file the race mod ships at a path GWO's
+   Penchant tree also has, when the race's copy must win, and `liveExclude`
+   for a name fragment of an add-on's files in the race mod's own folders
+   ([`races.md`](races.md), "Race trees"). Add the brain to
    `BRAINS` in `shared/races.js` if a brain gains a race. The AI modal's
    per-race cells (`shared/brain_table.js`) offer it from there
    automatically.
@@ -206,7 +209,7 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
   Server Mods' root mount reaches the server copy.
 - **Brains.** Titans runs every race, with the mod's own `/pa/ai/` files
   layered over the base game's. Queller runs MLA and Legion. Penchant runs
-  MLA and Legion. A brain that does not know a race in play is not offered, and
+  MLA, Legion, and Bugs. A brain that does not know a race in play is not offered, and
   `races.brainFor` uses Titans instead.
 - **The enemy pool is every installed race plus MLA.** To keep a race out of a
   war, disable its mod. Cluster is drawn for like any faction. `gwoAI.isCluster`

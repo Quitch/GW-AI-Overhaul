@@ -273,9 +273,9 @@ describe("sync-penchant-factions.js", () => {
     assert.equal(usage.status, 1);
     assert.match(usage.stderr, /^Usage: /m);
 
-    const noLayer = run(aip, "bugs");
+    const noLayer = run(aip, "mla");
     assert.equal(noLayer.status, 1);
-    assert.match(noLayer.stderr, /bugs has no ai\.penchant/);
+    assert.match(noLayer.stderr, /mla has no ai\.penchant/);
 
     const empty = run(path.join(dir, "nowhere"), "legion");
     assert.equal(empty.status, 1);

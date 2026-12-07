@@ -17,6 +17,12 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     });
   };
 
+  var excludedLive = function (context, filePath) {
+    return _.some(context.liveExclude, function (fragment) {
+      return _.includes(filePath, fragment);
+    });
+  };
+
   var layerClaims = function (layer, filePath) {
     return (
       _.includes(layer.unitMaps, filePath) ||
@@ -35,6 +41,12 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     var titans = (race && race.ai.titans) || {};
     // The race mod's own files: its titans sources, not its add-ons'.
     var liveSources = liveRoot ? titans.sources || [] : [];
+    // Files the race mod ships at the brain's own paths, taken in place of the
+    // brain's copy.
+    var liveOverrides = liveRoot ? config.live || [] : [];
+    // Fragments of the names of files an add-on ships among the race mod's
+    // own, which the live root's listing cannot tell apart by folder.
+    var liveExclude = liveRoot ? config.liveExclude || [] : [];
 
     return {
       isRace: !!race && race.id !== gwoRaces.MLA_ID,
@@ -48,6 +60,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
         .value(),
       liveRoot: liveRoot,
       liveSources: liveSources,
+      liveOverrides: liveOverrides,
+      liveExclude: liveExclude,
       modSources: liveRoot ? liveSources : config.sources || [],
       exclude: config.exclude || [],
       aiConfig: sourceRoot + "ai_config.json",
@@ -133,15 +147,32 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     };
   };
 
-  // Which files of the live root's listing the race tree takes, under a brain
-  // that reads the race mod's own files. The referee drops any the brain
-  // ships at the same relative path. See races.md, "Race trees".
-  var liveFilter = function (context) {
+  // Which files of the live root's listing replace the brain's copy at the
+  // same relative path. See races.md, "Race trees".
+  var liveOverrideFilter = function (context) {
     return function (filePath) {
       return (
         context.isRace &&
         _.endsWith(filePath, ".json") &&
-        matchesAnySource(context.liveSources, filePath)
+        matchesAnySource(context.liveOverrides, filePath)
+      );
+    };
+  };
+
+  // Which files of the live root's listing the race tree takes, under a brain
+  // that reads the race mod's own files. The referee drops any the brain
+  // ships at the same relative path, unless it replaces the brain's copy. See
+  // races.md, "Race trees".
+  var liveFilter = function (context) {
+    var overrides = liveOverrideFilter(context);
+
+    return function (filePath) {
+      return (
+        overrides(filePath) ||
+        (context.isRace &&
+          _.endsWith(filePath, ".json") &&
+          matchesAnySource(context.liveSources, filePath) &&
+          !excludedLive(context, filePath))
       );
     };
   };
@@ -159,7 +190,10 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
       }
 
       if (context.modSources.length) {
-        return matchesAnySource(context.modSources, filePath);
+        return (
+          matchesAnySource(context.modSources, filePath) &&
+          !excludedLive(context, filePath)
+        );
       }
 
       if (!context.exclude.length) {
@@ -251,6 +285,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     treeContext: treeContext,
     treeFilter: treeFilter,
     liveFilter: liveFilter,
+    liveOverrideFilter: liveOverrideFilter,
     raceLayerFilter: raceLayerFilter,
     stockBuildFilter: stockBuildFilter,
     raceLayerTest: raceLayerTest,

@@ -173,15 +173,19 @@ define([
     // Vanilla. Must be an array like every other entry - the caller concats
     // this onto personality_tags, and "" would concat as one empty tag.
     { name: "", tags: [] },
-    { name: "!LOC:Artillery", races: [MLA, "legion"], tags: ["Artillery"] },
+    {
+      name: "!LOC:Artillery",
+      races: [MLA, "legion", "bugs"],
+      tags: ["Artillery"],
+    },
     {
       name: "!LOC:Fortress",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: ["Fortress", "Minelayer", "PenchantT1Defence", "PenchantT2Defence"],
     },
     {
       name: "!LOC:All-terrain",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: [
         "AllTerrain",
         "PenchantT1Bot",
@@ -192,7 +196,7 @@ define([
     },
     {
       name: "!LOC:Assault",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: [
         "Assault",
         "PenchantT2Air",
@@ -206,12 +210,12 @@ define([
     },
     {
       name: "!LOC:Boomer",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: ["Boomer", "PenchantT1Bot", "PenchantT2Bot"],
     },
     {
       name: "!LOC:Heavy",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: [
         "Heavy",
         "NoPercentage",
@@ -226,7 +230,7 @@ define([
     },
     {
       name: "!LOC:Infernodier",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: [
         "Infernodier",
         "NoPercentage",
@@ -238,7 +242,7 @@ define([
     },
     {
       name: "!LOC:Raider",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: [
         "Raider",
         "PenchantT2Air",
@@ -251,7 +255,7 @@ define([
     },
     {
       name: "!LOC:Sniper",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: [
         "Sniper",
         "NoPercentage",
@@ -264,10 +268,10 @@ define([
         "PenchantT2Naval",
       ],
     },
-    { name: "!LOC:Nuker", races: [MLA, "legion"], tags: ["Nuker"] },
+    { name: "!LOC:Nuker", races: [MLA, "legion", "bugs"], tags: ["Nuker"] },
     {
       name: "!LOC:Tactical",
-      races: [MLA, "legion"],
+      races: [MLA, "legion", "bugs"],
       tags: [
         "Tactical",
         "NoPercentage",

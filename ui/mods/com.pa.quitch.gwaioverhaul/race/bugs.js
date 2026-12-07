@@ -58,6 +58,32 @@ define(function () {
           { dir: "/pa/ai/platoon_templates/", match: "bugs.json" },
         ],
       },
+      penchant: {
+        unitMaps: ["/pa/ai/unit_maps/bugs.json"],
+        sources: [
+          { dir: "/pa/ai_penchant/fabber_builds/", match: "bugs/" },
+          { dir: "/pa/ai_penchant/factory_builds/", match: "bugs/" },
+          {
+            dir: "/pa/ai_penchant/fabber_builds/",
+            match: "penchants/bugs/",
+          },
+          {
+            dir: "/pa/ai_penchant/factory_builds/",
+            match: "penchants/bugs/",
+          },
+        ],
+        // Bugs' copies of these vanilla-path files point the orbital and unit
+        // cannon platoons at its own templates.
+        live: [
+          {
+            dir: "/pa/ai/platoon_builds/",
+            match: "platoon_orbital_builds.json",
+          },
+          { dir: "/pa/ai/platoon_builds/", match: "platoon_misc_builds.json" },
+        ],
+        // Second Wave's Bugs builds, which share Bugs' own folder.
+        liveExclude: ["_2wa.json"],
+      },
     },
     units: {
       acidTurret: "/pa/units/structure/bug_turret_acid/bug_turret_acid.json",

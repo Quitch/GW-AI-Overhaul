@@ -189,6 +189,7 @@ describe("writeRaceTree, live root", () => {
       live: "/pa/ai/",
       keep: () => true,
       keepLive: isLive,
+      overridesBrain: () => false,
       raceOwned: isLive,
       stockBuild: () => false,
       aiMods: [],
@@ -234,6 +235,61 @@ describe("writeRaceTree, live root", () => {
       out[DEST + "fabber_builds/fabber_land_builds.json"],
       files[BASE]
     );
+  });
+
+  describe("a race mod's file at the brain's own path", () => {
+    const OVERRIDE = "/pa/ai/platoon_builds/platoon_orbital_builds.json";
+    const BRAIN_COPY = SOURCE + "platoon_builds/platoon_orbital_builds.json";
+    const WRITTEN = DEST + "platoon_builds/platoon_orbital_builds.json";
+    const overrideJob = () =>
+      Object.assign(liveJob(), {
+        keepLive: (path) => isLive(path) || path === OVERRIDE,
+        overridesBrain: (path) => path === OVERRIDE,
+      });
+    const withBrainCopy = Object.assign({}, shipped, {
+      [BRAIN_COPY]: { build_list: [{ name: "Brain's orbital" }] },
+      [LIVE_OWN]: { build_list: [{ name: "Race mod's own" }] },
+    });
+
+    it("takes the race mod's copy in place of the brain's", async () => {
+      const files = Object.assign({}, withBrainCopy, {
+        [OVERRIDE]: { build_list: [{ name: "Race mod's orbital" }] },
+      });
+      const out = {};
+
+      await writeRaceTree(overrideJob(), listedTree(files), out);
+
+      assert.equal(out[WRITTEN], files[OVERRIDE]);
+      assert.equal(
+        out[DEST + "factory_builds/fixture_land.json"],
+        files[SHIPPED]
+      );
+    });
+
+    it("keeps the brain's copy when the race mod ships none", async () => {
+      const out = {};
+
+      await writeRaceTree(overrideJob(), listedTree(withBrainCopy), out);
+
+      assert.equal(out[WRITTEN], withBrainCopy[BRAIN_COPY]);
+    });
+
+    it("keeps the brain's copy over the install's when the race mod is not mounted", async () => {
+      const files = Object.assign({}, shipped, {
+        [BRAIN_COPY]: withBrainCopy[BRAIN_COPY],
+        [OVERRIDE]: { build_list: [{ name: "Install's orbital" }] },
+      });
+      const out = {};
+      const warn = mock.method(console, "warn", () => {});
+      try {
+        await writeRaceTree(overrideJob(), listedTree(files), out);
+        assert.equal(warn.mock.callCount(), 1);
+      } finally {
+        warn.mock.restore();
+      }
+
+      assert.equal(out[WRITTEN], files[BRAIN_COPY]);
+    });
   });
 
   it("warns when the live root holds none of the race mod's files, whatever the brain ships", async () => {
@@ -492,6 +548,7 @@ describe("raceTreeJobs", () => {
             sources: [
               { dir: "/pa/ai_penchant/factory_builds/", match: "fixture_" },
             ],
+            live: [{ dir: "/pa/ai/platoon_builds/", match: "platoon_land" }],
           },
         },
       })
@@ -509,6 +566,9 @@ describe("raceTreeJobs", () => {
     assert.equal(job.keepLive(OWN), true);
     assert.equal(job.keepLive(STOCK), false);
     assert.equal(job.raceOwned(OWN), true);
+    assert.equal(job.overridesBrain(PLATOONS), true);
+    assert.equal(job.keepLive(PLATOONS), true);
+    assert.equal(job.overridesBrain(OWN), false);
   });
   it("gives a Titans race tree no live root", () => {
     races.register(FIXTURE_RACE);
@@ -519,6 +579,7 @@ describe("raceTreeJobs", () => {
 
     assert.equal(job.live, undefined);
     assert.equal(job.keepLive(OWN), false);
+    assert.equal(job.overridesBrain(PLATOONS), false);
   });
   it("reads each job's layers once, for all three of its filters", () => {
     races.register(FIXTURE_RACE);

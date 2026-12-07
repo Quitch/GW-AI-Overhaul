@@ -186,13 +186,13 @@ describe("brainSummaryFor", () => {
 
   it("names a race nothing registered by its id", () => {
     const summary = view.brainSummaryFor({
-      ai: "Penchant",
+      ai: "Queller",
       races: { byFaction: { 0: "bugs", 1: "zeta" } },
     });
 
     assert.equal(
       summary("enemy"),
-      "!LOC:MLA: Penchant, !LOC:Bugs: Titans, zeta: Penchant"
+      "!LOC:MLA: Queller, !LOC:Bugs: Titans, zeta: Queller"
     );
   });
 

@@ -233,13 +233,15 @@ being dropped from every tree.
 A Penchant pass does the same for each race with an `ai.penchant` layer, over
 `ai_penchant/` and `ai/` merged together. The race's Penchant tree must match
 the merge: the brain's files minus every other Penchant layer, then the race
-mod's own files (its `titans` sources) at each path GWO's copies leave free.
-Every builder role and fabber or factory `to_build` in that tree must be a key
+mod's own files (its `titans` sources, less its `liveExclude` names) at each
+path GWO's copies leave free, and the merge's copy of each file its `live`
+list names. Every builder role and fabber or factory `to_build` in that tree must be a key
 of the tree's two base maps or the race's map, which `validate:refs` cannot
 check without the race mod. The scoped MLA tree under
 `/pa/ai_penchant/player_guardians/` must hold no race's Penchant layer. Each
 race's Penchant tree, and the scoped MLA tree, are checked again with every
-mod mounted, and each race's `ai.penchant` against the merge.
+mod mounted, and each race's `ai.penchant` against the merge: a file its
+`live` list names must come from one of the race's own server mods.
 
 CI has none of those files, so the unit tests pin the same contract on mocked
 listings (`test/race_trees.test.js`, `test/races.test.js`,

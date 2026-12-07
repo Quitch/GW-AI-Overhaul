@@ -59,6 +59,9 @@ function mergeRoots(roots, dirs = ["ai"]) {
   return {
     rels: [...byRel.keys()].sort(codeUnitCompare),
     read: (rel) => JSON.parse(byRel.get(rel).read(rel)),
+    // The server mod the file is read from; undefined for the install's and
+    // this repo's own.
+    modOf: (rel) => byRel.get(rel).mod,
   };
 }
 
@@ -157,14 +160,18 @@ function expectedPenchantTree(merged, destRoot, layers, race) {
     "ai_penchant"
   );
   const live = { unitMaps: [], sources: race.ai.titans.sources };
+  const overrides = { unitMaps: [], sources: race.ai.penchant.live || [] };
+  const excluded = (rel) =>
+    (race.ai.penchant.liveExclude || []).some((fragment) =>
+      rel.includes(fragment)
+    );
   for (const rel of merged.rels) {
+    if (!rel.startsWith("ai/") || !rel.endsWith(".json")) {
+      continue;
+    }
     const key = destRoot + rel.slice("ai/".length);
-    if (
-      rel.startsWith("ai/") &&
-      rel.endsWith(".json") &&
-      claimedBy(rel, live) &&
-      !expected.has(key)
-    ) {
+    const own = claimedBy(rel, live) && !excluded(rel) && !expected.has(key);
+    if (claimedBy(rel, overrides) || own) {
       expected.set(key, merged.read(rel));
     }
   }
@@ -381,23 +388,43 @@ function penchantMaps(layer, merged, actual, destRoot) {
   );
 }
 
+function prefixOf(source) {
+  return (source.dir + (source.match || "")).replace(/^\/pa\//, "");
+}
+
 // Every `unitMaps` entry and `sources` prefix a mounted descriptor declares
-// names something in the merge, else the descriptor has gone stale.
-function checkDescriptor(label, configs, merged) {
+// names something in the merge, and every `live` prefix something one of
+// `owners`, the race's server mods, ships, else the descriptor has gone stale.
+function descriptorProblems(config, merged, owners) {
   const problems = [];
-  for (const config of configs) {
-    for (const map of config.unitMaps || []) {
-      if (!merged.rels.includes(map.replace(/^\/pa\//, ""))) {
-        problems.push("unit map not in the merge: " + map);
-      }
-    }
-    for (const source of config.sources || []) {
-      const prefix = (source.dir + (source.match || "")).replace(/^\/pa\//, "");
-      if (!merged.rels.some((rel) => rel.startsWith(prefix))) {
-        problems.push("source matches nothing: " + prefix);
-      }
+  for (const map of config.unitMaps || []) {
+    if (!merged.rels.includes(map.replace(/^\/pa\//, ""))) {
+      problems.push("unit map not in the merge: " + map);
     }
   }
+  for (const source of config.sources || []) {
+    const prefix = prefixOf(source);
+    if (!merged.rels.some((rel) => rel.startsWith(prefix))) {
+      problems.push("source matches nothing: " + prefix);
+    }
+  }
+  for (const source of config.live || []) {
+    const prefix = prefixOf(source);
+    if (
+      !merged.rels.some(
+        (rel) => rel.startsWith(prefix) && owners.includes(merged.modOf(rel))
+      )
+    ) {
+      problems.push("live file the race's mods do not ship: " + prefix);
+    }
+  }
+  return problems;
+}
+
+function checkDescriptor(label, configs, merged, owners = []) {
+  const problems = configs.flatMap((config) =>
+    descriptorProblems(config, merged, owners)
+  );
   if (problems.length) {
     console.error(label + ": stale descriptor");
     for (const problem of problems) {
@@ -527,7 +554,9 @@ async function checkPenchant(candidates, addonRoots, allServerRoots) {
         "ai_penchant"
       ) && ok;
     ok = checkTemplates(label, actual, destRoot) && ok;
-    ok = checkDescriptor(label, [race.ai.penchant], allMounted) && ok;
+    ok =
+      checkDescriptor(label, [race.ai.penchant], allMounted, race.serverMods) &&
+      ok;
   });
   const mlaAll = await refereeTree(
     { aiInUse: "Penchant", enemyType: "guardians" },

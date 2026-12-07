@@ -88,12 +88,15 @@ describe("detect", () => {
 });
 
 describe("brains", () => {
-  it("supports MLA everywhere, Legion on Queller and Penchant, and every race on Titans", () => {
+  it("supports MLA everywhere, Legion on Queller and Penchant, Bugs on Penchant, and every race on Titans", () => {
     assert.equal(races.supportedBy("Penchant", "mla"), true);
     assert.equal(races.supportedBy("Penchant", "fixture"), false);
     races.register({ id: "legion" });
+    races.register({ id: "bugs" });
     assert.equal(races.supportedBy("Queller", "legion"), true);
     assert.equal(races.supportedBy("Penchant", "legion"), true);
+    assert.equal(races.supportedBy("Penchant", "bugs"), true);
+    assert.equal(races.supportedBy("Queller", "bugs"), false);
     assert.equal(races.supportedBy("Queller", "fixture"), false);
     assert.equal(races.supportedBy("Titans", "fixture"), true);
     assert.equal(races.supportedBy("Unknown", "fixture"), false);

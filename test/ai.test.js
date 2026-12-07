@@ -567,6 +567,7 @@ describe("penchants", () => {
     beforeEach(() => {
       races.register({ id: "legion" });
       races.register({ id: "bugs" });
+      races.register({ id: "rival" });
     });
 
     afterEach(() => {
@@ -577,8 +578,16 @@ describe("penchants", () => {
       assert.deepEqual(drawn("Legion"), drawn("mla"));
     });
 
+    it("draws every flavour but Minelayer for Bugs", () => {
+      const all = drawn("mla");
+      assert.deepEqual(
+        [...drawn("bugs")].sort(),
+        [...all].filter((name) => name !== "!LOC:Minelayer").sort()
+      );
+    });
+
     it("draws only the flavours that play any race for a race Penchant AI has no build orders for", () => {
-      assert.deepEqual([...drawn("bugs")].sort(), ["", "!LOC:Platoon"]);
+      assert.deepEqual([...drawn("rival")].sort(), ["", "!LOC:Platoon"]);
     });
   });
 });
