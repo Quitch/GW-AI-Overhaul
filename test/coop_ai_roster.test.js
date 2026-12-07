@@ -4,7 +4,7 @@
 // takes in the lobby, and what each brings to a battle. See coop.md, "AI
 // players".
 
-const { describe, it, afterEach } = require("node:test");
+const { describe, it, afterEach, mock } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -843,6 +843,24 @@ describe("buildAiRecord", () => {
     assert.equal(typeof first.penchantName, "string");
     assert.equal(first.penchantName, again.penchantName);
     assert.equal(first.personalityId, "absurd");
+  });
+
+  it("draws a Penchant AI's penchant for the AI's race", () => {
+    const gwoAI = loadCouiModule(
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js"
+    );
+    const penchants = mock.method(gwoAI, "penchants", () => ({
+      penchantName: "!LOC:Artillery",
+      penchants: [],
+    }));
+    try {
+      const record = build({ brain: "Penchant", race: "legion" }).gwaioAi;
+
+      assert.equal(record.penchantName, "!LOC:Artillery");
+      assert.equal(penchants.mock.calls[0].arguments[1], "legion");
+    } finally {
+      penchants.mock.restore();
+    }
   });
 
   it("names the AI by its serial when no name is free", () => {

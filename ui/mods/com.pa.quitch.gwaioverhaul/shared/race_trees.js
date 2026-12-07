@@ -31,6 +31,10 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     var brainKey = gwoRaces.brainKeyOf(brain);
     var config = (race && race.ai[brainKey]) || {};
     var layers = gwoRaces.layersFor(brainKey);
+    var liveRoot = gwoRaces.liveRootOf(brain);
+    var titans = (race && race.ai.titans) || {};
+    // The race mod's own files: its titans sources, not its add-ons'.
+    var liveSources = liveRoot ? titans.sources || [] : [];
 
     return {
       isRace: !!race && race.id !== gwoRaces.MLA_ID,
@@ -42,7 +46,9 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
         .map("sources")
         .flatten()
         .value(),
-      modSources: config.sources || [],
+      liveRoot: liveRoot,
+      liveSources: liveSources,
+      modSources: liveRoot ? liveSources : config.sources || [],
       exclude: config.exclude || [],
       aiConfig: sourceRoot + "ai_config.json",
       mapsDir: sourceRoot + "unit_maps/",
@@ -127,9 +133,23 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     };
   };
 
+  // Which files of the live root's listing the race tree takes, under a brain
+  // that reads the race mod's own files. The referee drops any the brain
+  // ships at the same relative path. See races.md, "Race trees".
+  var liveFilter = function (context) {
+    return function (filePath) {
+      return (
+        context.isRace &&
+        _.endsWith(filePath, ".json") &&
+        matchesAnySource(context.liveSources, filePath)
+      );
+    };
+  };
+
   // Whether the race mod itself put this file in the tree - the base layer
   // does not count. The referee warns when nothing matches: no race files in
-  // the merged listing means the race's server mod is not mounted.
+  // the merged listing means the race's server mod is not mounted. Under a
+  // brain with a live root, the listing tested is the live root's.
   var raceLayerFilter = function (context) {
     var keep = treeFilter(context);
 
@@ -230,6 +250,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
   return {
     treeContext: treeContext,
     treeFilter: treeFilter,
+    liveFilter: liveFilter,
     raceLayerFilter: raceLayerFilter,
     stockBuildFilter: stockBuildFilter,
     raceLayerTest: raceLayerTest,

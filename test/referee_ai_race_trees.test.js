@@ -164,6 +164,91 @@ describe("writeRaceTree", () => {
   });
 });
 
+describe("writeRaceTree, live root", () => {
+  const SOURCE = "/pa/ai_penchant/";
+  const DEST = "/pa/ai_penchant_race_fixture/";
+  const SHIPPED = SOURCE + "factory_builds/fixture_land.json";
+  const BASE = SOURCE + "fabber_builds/fabber_land_builds.json";
+  const LIVE_SHADOWED = "/pa/ai/factory_builds/fixture_land.json";
+  const LIVE_OWN = "/pa/ai/fabber_builds/fixture/fabber_land.json";
+  const LIVE_STOCK = "/pa/ai/fabber_builds/fabber_land_builds.json";
+  const isLive = (path) => path === LIVE_SHADOWED || path === LIVE_OWN;
+
+  function listedTree(files) {
+    return {
+      list: (dir) =>
+        Promise.resolve(Object.keys(files).filter((p) => p.startsWith(dir))),
+      getJSON: (path) => Promise.resolve(files[path]),
+    };
+  }
+
+  function liveJob() {
+    return {
+      source: SOURCE,
+      destination: DEST,
+      live: "/pa/ai/",
+      keep: () => true,
+      keepLive: isLive,
+      raceOwned: isLive,
+      stockBuild: () => false,
+      aiMods: [],
+      remade: {},
+      keys: () => Promise.resolve(null),
+    };
+  }
+
+  const shipped = {
+    [SHIPPED]: { build_list: [{ name: "Brain's copy" }] },
+    [BASE]: { build_list: [{ name: "Base" }] },
+  };
+
+  it("adds the race mod's own files at paths the brain's tree leaves free", async () => {
+    const files = Object.assign({}, shipped, {
+      [LIVE_SHADOWED]: { build_list: [{ name: "Race mod's copy" }] },
+      [LIVE_OWN]: { build_list: [{ name: "Race mod's own" }] },
+      [LIVE_STOCK]: { build_list: [{ name: "Stock" }] },
+    });
+    const out = {};
+    const warn = mock.method(console, "warn", () => {});
+    try {
+      await writeRaceTree(liveJob(), listedTree(files), out);
+      assert.equal(warn.mock.callCount(), 0);
+    } finally {
+      warn.mock.restore();
+    }
+
+    assert.deepEqual(Object.keys(out).sort(), [
+      DEST + "fabber_builds/fabber_land_builds.json",
+      DEST + "fabber_builds/fixture/fabber_land.json",
+      DEST + "factory_builds/fixture_land.json",
+    ]);
+    assert.equal(
+      out[DEST + "factory_builds/fixture_land.json"],
+      files[SHIPPED]
+    );
+    assert.equal(
+      out[DEST + "fabber_builds/fixture/fabber_land.json"],
+      files[LIVE_OWN]
+    );
+    assert.equal(
+      out[DEST + "fabber_builds/fabber_land_builds.json"],
+      files[BASE]
+    );
+  });
+
+  it("warns when the live root holds none of the race mod's files, whatever the brain ships", async () => {
+    const warn = mock.method(console, "warn", () => {});
+    try {
+      await writeRaceTree(liveJob(), listedTree(shipped), {});
+      assert.deepEqual(warn.mock.calls[0].arguments, [
+        "gwoRefereeAi: no race build orders under /pa/ai/",
+      ]);
+    } finally {
+      warn.mock.restore();
+    }
+  });
+});
+
 describe("writeRaceTree, AI mods", () => {
   const LOAD = "/pa/ai_tech/fabber_builds/card.json";
   const FACTORY_LIST = "/pa/ai/factory_builds/factory_builds.json";
@@ -396,6 +481,44 @@ describe("raceTreeJobs", () => {
     } finally {
       indexFor.mock.restore();
     }
+  });
+  it("gives a Penchant race tree the live root, reading the race mod's own files beside the brain's", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        id: "legion",
+        ai: {
+          titans: FIXTURE_RACE.ai.titans,
+          penchant: {
+            sources: [
+              { dir: "/pa/ai_penchant/factory_builds/", match: "fixture_" },
+            ],
+          },
+        },
+      })
+    );
+    const fixture = buildGame({ aiInUse: "Penchant", enemyRace: "legion" });
+    installModel(fixture.game, []);
+
+    const job = raceTreeJobs(fixture.game, [], []).find(
+      (entry) => entry.destination === "/pa/ai_penchant_race_legion/"
+    );
+
+    assert.ok(job);
+    assert.equal(job.source, "/pa/ai_penchant/");
+    assert.equal(job.live, "/pa/ai/");
+    assert.equal(job.keepLive(OWN), true);
+    assert.equal(job.keepLive(STOCK), false);
+    assert.equal(job.raceOwned(OWN), true);
+  });
+  it("gives a Titans race tree no live root", () => {
+    races.register(FIXTURE_RACE);
+    const fixture = buildGame({ aiInUse: "Titans", enemyRace: "fixture" });
+    installModel(fixture.game, []);
+
+    const [job] = raceTreeJobs(fixture.game, [], []);
+
+    assert.equal(job.live, undefined);
+    assert.equal(job.keepLive(OWN), false);
   });
   it("reads each job's layers once, for all three of its filters", () => {
     races.register(FIXTURE_RACE);

@@ -761,6 +761,15 @@ build-file tags that drive `/pa/ai_penchant/`. The flavours are Artillery, Fortr
 All-terrain, Assault, Boomer, Heavy, Infernodier, Raider, Sniper, Nuker, Tactical,
 Platoon, Minelayer, plus a "Vanilla" no-change entry.
 
+The draw takes the AI's race and samples only the flavours that play it. A
+unit-themed flavour lists its `races`, the ones Penchant AI has build orders
+for (its `factionSupport`). Vanilla and Platoon play any race. Every flavour
+plays MLA, so an MLA draw is the one it always was. Each caller passes the race
+the AI fights as: the enemy's own, the ally's (the player's), a co-op AI's, and
+a dealt Sub Commander's. A war keeps the penchant it recorded, so a flavour
+drawn before its race was known runs as it is, and a flavour the race has no
+lists for plays the race's own lists.
+
 The Vanilla entry's `tags` is `[]` rather than `""` because the caller concatenates
 it onto `personality_tags`. An empty string concats as one empty-string tag rather
 than as nothing.

@@ -87,7 +87,7 @@ Every `validate:*` script that `npm run validate` runs has a row here.
 | `validate:cards`        | Every card exports the fixed contract shape.                                                                                                                                                                                                     |
 | `validate:ai-mods`      | Every card's `buff()`/`dull()` emits descriptors matching `referee_ai.js`'s contract.                                                                                                                                                            |
 | `validate:schemas`      | AI build-order JSON and difficulty/personality data: type consistency.                                                                                                                                                                           |
-| `validate:refs`         | Cross-references: loadout ids against card files, unit keys, AI builder roles and fabber/factory `to_build` keys against the unit maps.                                                                                                          |
+| `validate:refs`         | Cross-references: loadout ids against card files, unit keys, AI builder roles and fabber/factory `to_build` keys against the unit maps. A race's Penchant files are left to `validate:race-trees`, as their keys are in the race's map.          |
 | `validate:sonar`        | `sonar-project.properties`: no stale exclusion or issue-ignore paths, every issue-ignore criterion listed and complete, every analysed file is UTF-8.                                                                                            |
 | `validate:docs`         | The hand-maintained inventories in `docs/` (scene, shadowed-file, `pa/` tree, AI-path tree and validator tables) against the tree and `package.json`.                                                                                            |
 | `validate:translations` | The translation files under `translations/`: PA locale names, PA's table shape, sorted unique keys, the en-US catalog equal to the keys the tree asks the game to translate, other files a subset of it, placeholders and style codes preserved. |
@@ -230,6 +230,17 @@ server mod ships must be claimed by one of its layers, so a layer the mod
 grows upstream (Second Wave's Bugs layer in 0.16.1) fails here instead of
 being dropped from every tree.
 
+A Penchant pass does the same for each race with an `ai.penchant` layer, over
+`ai_penchant/` and `ai/` merged together. The race's Penchant tree must match
+the merge: the brain's files minus every other Penchant layer, then the race
+mod's own files (its `titans` sources) at each path GWO's copies leave free.
+Every builder role and fabber or factory `to_build` in that tree must be a key
+of the tree's two base maps or the race's map, which `validate:refs` cannot
+check without the race mod. The scoped MLA tree under
+`/pa/ai_penchant/player_guardians/` must hold no race's Penchant layer. Each
+race's Penchant tree, and the scoped MLA tree, are checked again with every
+mod mounted, and each race's `ai.penchant` against the merge.
+
 CI has none of those files, so the unit tests pin the same contract on mocked
 listings (`test/race_trees.test.js`, `test/races.test.js`,
 `test/referee_ai_file_processing.test.js`), and
@@ -237,6 +248,27 @@ listings (`test/race_trees.test.js`, `test/races.test.js`,
 install, so a break in the script fails `verify`. Run it after a PA, race or
 add-on patch. Also run it after you change `race_trees.treeFilter`,
 `race_trees.raceLayerTest` or `referee_ai.js`'s tree writing.
+
+**Penchant AI's race files.** GWO ships Penchant AI's (`AI-Personalities`) files
+for a race under `pa/ai_penchant/`, at the paths the race's `ai.penchant`
+sources claim. `node scripts/sync-penchant-factions.js <AI-Personalities
+checkout> <race>` copies them from the checkout's `pa/ai/`, minified, and
+removes a claimed file the checkout no longer has. `--check` changes nothing
+and fails on a file that is missing, differs, or is extra. The copy is not
+verbatim. Penchant AI gates its race files on a `PenchantAI` personality tag,
+and only a Penchant brain reads GWO's copies, so the script takes the gates out
+(`scripts/lib/penchant-factions.js`):
+
+- Each entry gated off is replaced, in place and under its own name, by the
+  entry gated on that builds the same `to_build` with the same `builders`.
+- An entry gated off with no such twin is dropped.
+- A file of twins alone is dropped.
+
+It stops on a gate it does not know: one that not every condition group
+carries, that differs between groups, or that a group tests twice, and a twin
+that no entry gated off uses. Run it after Penchant AI changes a race's files,
+then `npm run validate:race-trees`. `test/penchant_factions.test.js` tests the
+transform and runs the script over a fixture checkout.
 
 The validator runs the referee without the races' capability cells (it
 serves an empty unit list), so the race trees it checks keep the stock

@@ -522,8 +522,8 @@ describe("applyPenchantToSubcommander", () => {
     assert.deepEqual(sub.personality.personality_tags, ["base"]);
   });
 
-  // Penchant is MLA-only, so a race the war-wide Penchant ally cannot run
-  // gets no penchant - its ally brain coerces to Titans.
+  // A race the war-wide Penchant ally cannot run gets no penchant - its ally
+  // brain coerces to Titans.
   it("withholds the penchant from a race Penchant does not know", () => {
     const sub = subcommander();
     helpers.applyPenchantToSubcommander(
@@ -531,10 +531,30 @@ describe("applyPenchantToSubcommander", () => {
       { aiAlly: "Penchant" },
       gwoAI,
       undefined,
-      "legion"
+      "bugs"
     );
     assert.ok(!("penchantName" in sub));
     assert.deepEqual(sub.personality.personality_tags, ["base"]);
+  });
+
+  it("draws a race's penchant for that race", () => {
+    const seen = [];
+    const spy = {
+      penchants: (rng, race) => {
+        seen.push(race);
+        return { penchantName: "!LOC:Artillery", penchants: [] };
+      },
+    };
+    const sub = subcommander();
+    helpers.applyPenchantToSubcommander(
+      sub,
+      { aiAlly: "Penchant" },
+      spy,
+      undefined,
+      "legion"
+    );
+    assert.equal(sub.penchantName, "!LOC:Artillery");
+    assert.deepEqual(seen, ["legion"]);
   });
 
   it("reads the MLA subcommander from the war-wide strings, not the table", () => {

@@ -849,6 +849,8 @@ define([
       jobs[source + "|" + target] = {
         source: source,
         destination: target,
+        live: tree.liveRoot,
+        keepLive: raceTrees.liveFilter(tree),
         keep: raceTrees.treeFilter(tree),
         raceOwned: raceTrees.raceLayerFilter(tree),
         stockBuild: raceTrees.stockBuildFilter(tree),
@@ -987,13 +989,25 @@ define([
   // The stock factory and fabber lists lose MLA's orders to the race's
   // builders, by the keys the race's army maps re-point, and the job's AI
   // mods are aimed at the race's keys. Without the race's cells neither is
-  // done. See races.md, "Race trees".
+  // done. A job with a live root also takes the race mod's own files, but
+  // not those the brain ships at the same path. See races.md, "Race trees".
   var writeRaceTree = function (job, treeCache, configFiles) {
-    return Promise.all([treeCache.list(job.source), job.keys()]).then(
+    var listed = job.live ? treeCache.list(job.live) : [];
+    return Promise.all([treeCache.list(job.source), job.keys(), listed]).then(
       function (loaded) {
         var fileList = loaded[0];
         var keys = loaded[1];
+        var liveList = loaded[2];
         var kept = _.filter(fileList, job.keep);
+        var shipped = {};
+        _.forEach(kept, function (filePath) {
+          shipped[filePath.slice(job.source.length)] = true;
+        });
+        var live = _.filter(liveList, function (filePath) {
+          return (
+            job.keepLive(filePath) && !shipped[filePath.slice(job.live.length)]
+          );
+        });
         var aimer =
           keys && !_.isEmpty(job.aiMods)
             ? raceAiMods.aim(raceAiMods.table(keys), job.remade)
@@ -1014,9 +1028,10 @@ define([
           configFiles[destinationPath] = json;
         };
 
-        if (!_.some(fileList, job.raceOwned)) {
+        if (!_.some(job.live ? liveList : fileList, job.raceOwned)) {
           console.warn(
-            "gwoRefereeAi: no race build orders under " + job.source
+            "gwoRefereeAi: no race build orders under " +
+              (job.live || job.source)
           );
         }
 
@@ -1028,6 +1043,15 @@ define([
                 ? gameFilePaths.stripStockBuilds(json, keys.repointed)
                 : json,
               job.destination + filePath.slice(job.source.length)
+            );
+          });
+        });
+        var liveFiles = _.map(live, function (filePath) {
+          return treeCache.getJSON(filePath).then(function (json) {
+            write(
+              filePath,
+              json,
+              job.destination + filePath.slice(job.live.length)
             );
           });
         });
@@ -1052,7 +1076,7 @@ define([
             })
           : [];
 
-        return Promise.all(treeFiles.concat(loadFiles));
+        return Promise.all(treeFiles.concat(liveFiles, loadFiles));
       }
     );
   };

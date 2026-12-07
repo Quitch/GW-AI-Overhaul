@@ -324,7 +324,7 @@ define([
         return;
       }
 
-      subcommander.penchantName = gwoAI.penchants(rng).penchantName;
+      subcommander.penchantName = gwoAI.penchants(rng, race).penchantName;
     },
 
     mlaOnlyCard: mlaOnlyCard,

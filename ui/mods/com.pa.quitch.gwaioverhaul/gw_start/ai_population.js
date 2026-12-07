@@ -162,7 +162,7 @@ define([
     var ok = true;
     var brain = brainForRace(brains, ai.race, "enemy");
     if (brain === "Penchant") {
-      ai.penchantName = gwoAI.penchants(rng).penchantName;
+      ai.penchantName = gwoAI.penchants(rng, ai.race).penchantName;
     } else if (brain !== "Queller" && brain !== "Titans") {
       console.error("Undefined AI type: " + brain);
       ok = false;
@@ -398,7 +398,10 @@ define([
         // carries no rate the template may hold.
         delete allyCommander.econ_rate;
         if (allyBrain === "Penchant") {
-          allyCommander.penchantName = gwoAI.penchants(allyRng).penchantName;
+          allyCommander.penchantName = gwoAI.penchants(
+            allyRng,
+            allyCommander.race
+          ).penchantName;
         }
         allyCommander.personality = gwoPersonality.resolve(allyCommander, {
           side: "ally",

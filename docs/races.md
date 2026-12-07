@@ -636,6 +636,29 @@ each tree's files, from one read of the race's layers per tree
   reads those untagged copies; their keys reach the army through its merged
   map ("Add-ons").
 
+- **Penchant**: the tree is read from two roots. From the brain's own
+  `/pa/ai_penchant/` it takes what a Titans tree takes from `/pa/ai/`: the
+  race's `penchant` layer over the brain's base files, stock lists stripped
+  the same way. The race's layer here is GWO's copy of Penchant AI's files
+  for the race: its versions of the race's own build lists, and the
+  `penchants/<race>/` lists that give each flavour the race's units. From the
+  live root `/pa/ai/` (`races.liveRootOf`) it takes the rest of the race
+  mod's own AI, the files the race's `titans` sources name
+  (`race_trees.liveFilter`). An add-on's files for the race are not among
+  them. Where GWO ships a file at the same relative path, GWO's copy wins.
+  The race's unit map is the race mod's live map, which
+  `ai.penchant.unitMaps` names by its absolute path. No add-on ships a
+  Penchant layer, so a Penchant race army builds no add-on unit, as an MLA
+  Penchant army builds none.
+
+  Penchant AI gates its race files on a `PenchantAI` personality tag, so
+  that in a skirmish only its own personalities run them. Only a Penchant
+  brain reads this tree, so GWO's copies carry no gate: each entry gated off
+  is replaced in place by its gated-on twin, under the race file's name
+  ([`testing.md`](testing.md), "Penchant AI's race files"). The flavours a
+  race army draws are the ones Penchant AI has build orders for
+  ([`galaxy.md`](galaxy.md)).
+
 - **A brain that carries the race** (Queller carries Legion): the tree is the
   tier minus the descriptor's `exclude` fragments, which are the MLA side,
   templates aside. The race's own unit maps and `neural_networks/` are dropped
@@ -646,7 +669,8 @@ contributed nothing to the tree (`race_trees.raceLayerFilter`). The base layer i
 always present, so an empty tree can no longer show that. Where the race's
 `ai` block names `sources`, the filter matches those alone, not the race's
 whole layer, because the warning is about the race mod: an active add-on's
-files for the race do not silence it.
+files for the race do not silence it. Under Penchant the filter tests the live
+root's listing, where the race mod's files are.
 
 The engine lists `unit_maps/` and loads each file it finds with the army's tag
 appended. The referee therefore never copies the race's map as a file. It
@@ -680,11 +704,11 @@ mods do, and so do the Guardians' borrowed player mods.
 
 ## Brains
 
-| Brain    | Races                                                         |
-| -------- | ------------------------------------------------------------- |
-| Titans   | every race, its `/pa/ai/` files layered over the base game's  |
-| Queller  | MLA and Legion - both ship in every tier, stock copy included |
-| Penchant | MLA                                                           |
+| Brain    | Races                                                          |
+| -------- | -------------------------------------------------------------- |
+| Titans   | every race, its `/pa/ai/` files layered over the base game's   |
+| Queller  | MLA and Legion - both ship in every tier, stock copy included  |
+| Penchant | MLA and Legion - Legion's AI with Penchant AI's copies over it |
 
 The player picks the brain **per race and per side** in `gw_start`'s AI modal
 (`ai_picker.js` + `shared/brain_table.js`). The modal has one row per
@@ -709,8 +733,9 @@ no brain of its own:
 - A disabled row with no stored co-op brain.
 
 `shared/ai.js`'s `warBrain(alignment, race)` reads the race's row, and
-otherwise uses the strings. So a war saved before the table behaves exactly as
-it always did.
+otherwise uses the strings. So a war saved before the table behaves as it
+always did, except where a brain has since learned a race: a war-wide Penchant
+brain now also runs that war's Legion armies, which it once left to Titans.
 
 `races.brainFor(brain, race)` stays the safety net inside
 `aiInUse`/`brain_table.resolve`. The modal only offers supported brains, so the
@@ -919,6 +944,9 @@ commanders are Overwatch, Cyclopes, Cataphract, Scion, Core, and Reclaimer
 Under Titans its build orders are the flat `legion_*` files beside the stock
 ones, plus `unit_maps/legion.json`. Under Queller every tier already carries a
 `legion/` side, so the tree is the tier minus `mla/` and `unit_maps/mla.json`.
+Under Penchant GWO ships Penchant AI's copies of `legion_fabber_defense_builds`
+and the four `legion_factory_*_builds`, and its `penchants/legion/` lists, and
+the rest is the mod's own ("Race trees").
 
 The table keys 367 Legion specs by their Legion names (Shank, Peacekeeper,
 Dauntless, …) for cards written for Legion alone. Under the cells Legion fills

@@ -3,7 +3,7 @@
 // Tests for gw_start/ai_population.js, with hand-built galaxies of the shape
 // gw_start/war_generation.js hands it.
 
-const { describe, it } = require("node:test");
+const { describe, it, mock } = require("node:test");
 const assert = require("node:assert/strict");
 
 const { loadCouiModule } = require("../scripts/lib/amd-loader.js");
@@ -378,6 +378,32 @@ describe("populate", () => {
       assert.ok(ally.personality.personality_tags.includes(tag));
     });
     assert.ok(!ally.personality.personality_tags.includes("queller"));
+  });
+
+  it("draws each Penchant AI's penchant for the race it fights as", () => {
+    const { war, teamInfo, boss, worker, guardian } = warWith({
+      settings: { alliedCommanderChance: 100 },
+      brains: { aiByRace: {}, ai: "Penchant", aiAlly: "Penchant" },
+    });
+    [boss, worker, guardian].forEach((ai) => {
+      ai.race = "legion";
+    });
+    war.raceByFaction = { 0: "legion", 2: "legion" };
+    const penchants = mock.method(gwoAI, "penchants", () => ({
+      penchantName: "",
+      penchants: [],
+    }));
+    try {
+      population.populate(war, teamInfo);
+      const races = penchants.mock.calls.map((call) => call.arguments[1]);
+
+      assert.ok(races.includes("legion"), races.join());
+      // The ally fights as the player's race: MLA here.
+      assert.ok(races.includes("mla"), races.join());
+      assert.equal(worker.ally.race, "mla");
+    } finally {
+      penchants.mock.restore();
+    }
   });
 
   it("gives an ally the queller tag on the Queller brain alone", () => {
