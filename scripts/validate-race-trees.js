@@ -30,6 +30,10 @@ const refereeAi = loadCouiModule(MOD_ROOT + "/gw_play/referee_ai.js");
 
 const MLA = races.MLA_ID;
 const GUARDIANS_ROOT = "/pa/ai/player_guardians/";
+const PENCHANT_ROOT = "/pa/ai_penchant/";
+const PENCHANT_GUARDIANS_ROOT = PENCHANT_ROOT + "player_guardians/";
+// A Penchant race tree reads the brain's files and the race mod's own.
+const PENCHANT_DIRS = ["ai_penchant", "ai"];
 const EMPTY_UNIT_LIST_WARNING =
   /^gwoRaces: no \S+ unit in the unit list read \(0 units\)/;
 
@@ -43,12 +47,12 @@ function layeredRoots(serverRoots) {
   ].concat(byMountOrder(serverRoots));
 }
 
-// The mount-order merge: every "ai/..." path any root holds, read from the
-// last root holding it.
-function mergeRoots(roots) {
+// The mount-order merge: every path under `dirs` any root holds, read from
+// the last root holding it.
+function mergeRoots(roots, dirs = ["ai"]) {
   const byRel = new Map();
   for (const root of roots) {
-    for (const rel of root.list("ai")) {
+    for (const rel of dirs.flatMap((dir) => root.list(dir))) {
       byRel.set(rel, root);
     }
   }
@@ -58,12 +62,12 @@ function mergeRoots(roots) {
   };
 }
 
-// The Titans layers the descriptors declare, by race id: each race's own
-// `ai.titans` plus every add-on's `layers[raceId].titans`, MLA's included.
-// Built here from the descriptors with this file's own prefix test, apart
-// from races.layersFor, so the referee's arithmetic is checked rather than
-// reused.
-function descriptorLayers() {
+// The layers the descriptors declare for a brain, by race id: each race's own
+// `ai[brainKey]` plus every add-on's `layers[raceId][brainKey]`, MLA's
+// included. Built here from the descriptors with this file's own prefix
+// test, apart from races.layersFor, so the referee's arithmetic is checked
+// rather than reused.
+function descriptorLayers(brainKey) {
   const layers = {};
   const add = (raceId, config) => {
     const id = races.normalizeId(raceId);
@@ -74,11 +78,11 @@ function descriptorLayers() {
     };
   };
   for (const race of races.all()) {
-    add(race.id, race.ai.titans);
+    add(race.id, race.ai[brainKey]);
   }
   for (const addon of races.addons()) {
     for (const [raceId, brains] of Object.entries(addon.layers)) {
-      add(raceId, brains && brains.titans);
+      add(raceId, brains && brains[brainKey]);
     }
   }
   return layers;
@@ -100,7 +104,7 @@ function claimedBy(rel, layer) {
 // not - what every tree subtracts. A platoon template never is: every tree
 // carries every layer's.
 function claimedByOthers(rel, layers, ownId) {
-  if (rel.startsWith("ai/platoon_templates/")) {
+  if (/^[^/]+\/platoon_templates\//.test(rel)) {
     return false;
   }
   const own = layers[ownId];
@@ -112,43 +116,79 @@ function claimedByOthers(rel, layers, ownId) {
   );
 }
 
-// What the mount-order merge says a race tree must hold: everything the
-// engine allows (only the brain's two untagged maps under unit_maps/, no
-// neural_networks/, .json only) minus what other layers claim.
-function expectedRaceTree(merged, destRoot, layers, raceId) {
+// What the mount-order merge says a race tree read from `dir` must hold:
+// everything the engine allows (only the brain's two untagged maps under
+// unit_maps/, no neural_networks/, .json only) minus what other layers claim.
+function expectedRaceTree(merged, destRoot, layers, raceId, dir = "ai") {
   const expected = new Map();
   for (const rel of merged.rels) {
-    if (!rel.endsWith(".json") || rel.includes("/neural_networks/")) {
+    const sub = rel.slice(dir.length + 1);
+    if (
+      !rel.startsWith(dir + "/") ||
+      !rel.endsWith(".json") ||
+      rel.includes("/neural_networks/")
+    ) {
       continue;
     }
     if (
-      rel.startsWith("ai/unit_maps/") &&
-      rel !== "ai/unit_maps/ai_unit_map.json" &&
-      rel !== "ai/unit_maps/ai_unit_map_x1.json"
+      sub.startsWith("unit_maps/") &&
+      sub !== "unit_maps/ai_unit_map.json" &&
+      sub !== "unit_maps/ai_unit_map_x1.json"
     ) {
       continue;
     }
     if (claimedByOthers(rel, layers, raceId)) {
       continue;
     }
-    expected.set(destRoot + rel.slice("ai/".length), merged.read(rel));
+    expected.set(destRoot + sub, merged.read(rel));
   }
   return expected;
 }
 
-// What the sweep into an MLA army's scoped tree must hold: every .json but
-// neural_networks/, minus what a race layer claims and MLA's does not. Every
-// unit map not so claimed stays, untagged, as the live listing has it.
-function expectedMlaTree(merged, destRoot, layers) {
+// A Penchant race tree: the race tree of the brain's own files, then each of
+// the race mod's own files (its titans sources, not its add-ons') at a path
+// the brain's tree leaves free.
+function expectedPenchantTree(merged, destRoot, layers, race) {
+  const expected = expectedRaceTree(
+    merged,
+    destRoot,
+    layers,
+    race.id,
+    "ai_penchant"
+  );
+  const live = { unitMaps: [], sources: race.ai.titans.sources };
+  for (const rel of merged.rels) {
+    const key = destRoot + rel.slice("ai/".length);
+    if (
+      rel.startsWith("ai/") &&
+      rel.endsWith(".json") &&
+      claimedBy(rel, live) &&
+      !expected.has(key)
+    ) {
+      expected.set(key, merged.read(rel));
+    }
+  }
+  return expected;
+}
+
+// What the sweep from `dir` into an MLA army's scoped tree must hold: every
+// .json but neural_networks/, minus what a race layer claims and MLA's does
+// not. Every unit map not so claimed stays, untagged, as the live listing has
+// it.
+function expectedMlaTree(merged, destRoot, layers, dir = "ai") {
   const expected = new Map();
   for (const rel of merged.rels) {
-    if (!rel.endsWith(".json") || rel.includes("/neural_networks/")) {
+    if (
+      !rel.startsWith(dir + "/") ||
+      !rel.endsWith(".json") ||
+      rel.includes("/neural_networks/")
+    ) {
       continue;
     }
     if (claimedByOthers(rel, layers, MLA)) {
       continue;
     }
-    expected.set(destRoot + rel.slice("ai/".length), merged.read(rel));
+    expected.set(destRoot + rel.slice(dir.length + 1), merged.read(rel));
   }
   return expected;
 }
@@ -162,7 +202,10 @@ async function refereeTree(gameOptions, merged, destRoot) {
   const restoreModel = installModel(fixture.game, []);
   const readCoui = (url) => merged.read(url.replace(/^coui:\/\/pa\//, ""));
   const fakes = installRefereeFakes({
-    listFiles: () => merged.rels.map((rel) => "/pa/" + rel),
+    listFiles: (dir) =>
+      merged.rels
+        .map((rel) => "/pa/" + rel)
+        .filter((filePath) => filePath.startsWith(dir)),
     getJSON: readCoui,
     // An empty unit list builds no cells, so the stock lists stay whole.
     ajax: (url) =>
@@ -230,9 +273,9 @@ function compareTrees(label, expected, actual) {
 
 // Every mod mounted at once: another layer's files, templates aside, must
 // never reach this tree, however the shared listing interleaves.
-function checkSubtraction(label, layers, ownId, actual, destRoot) {
+function checkSubtraction(label, layers, ownId, actual, destRoot, dir = "ai") {
   const leaked = [...actual.keys()].filter((key) =>
-    claimedByOthers("ai/" + key.slice(destRoot.length), layers, ownId)
+    claimedByOthers(dir + "/" + key.slice(destRoot.length), layers, ownId)
   );
   if (leaked.length) {
     console.error(label + ": another layer leaked into the tree");
@@ -281,6 +324,61 @@ function checkTemplates(label, actual, destRoot) {
     label + ": all " + named.length + " platoon builds find their template"
   );
   return true;
+}
+
+function keysNamed(rel, entry) {
+  const names = (entry.builders || []).slice();
+  if (/^(fabber|factory)_builds\//.test(rel) && entry.to_build !== undefined) {
+    names.push(entry.to_build);
+  }
+  return names;
+}
+
+// Every builder role, and every fabber or factory to_build, in the tree's
+// build lists is a key of a map the army reads: the tree's two base maps and
+// the race's own. cross-refs.js leaves a race's Penchant files to this check,
+// as CI has no race map.
+function checkUnitKeys(label, maps, actual, destRoot) {
+  const keys = new Set(maps.flatMap((map) => Object.keys(map.unit_map || {})));
+  const problems = [];
+  let checked = 0;
+  for (const [key, value] of actual) {
+    const rel = key.slice(destRoot.length);
+    const list = Array.isArray(value.build_list) ? value.build_list : [];
+    for (const entry of list) {
+      const names = keysNamed(rel, entry);
+      checked += names.length;
+      names
+        .filter((name) => !keys.has(name))
+        .forEach((name) =>
+          problems.push(rel + ' "' + entry.name + '" names ' + name)
+        );
+    }
+  }
+  if (problems.length) {
+    console.error(label + ": keys no unit map the army reads defines");
+    for (const problem of problems) {
+      console.error("  " + problem);
+    }
+    return false;
+  }
+  console.log(label + ": all " + checked + " unit map keys resolve");
+  return true;
+}
+
+// The maps a race's Penchant army reads: the tree's two base maps and the
+// race's layer's, relative ones under the brain's root.
+function penchantMaps(layer, merged, actual, destRoot) {
+  const base = ["ai_unit_map.json", "ai_unit_map_x1.json"]
+    .map((name) => actual.get(destRoot + "unit_maps/" + name))
+    .filter(Boolean);
+  return base.concat(
+    layer.unitMaps.map((map) =>
+      merged.read(
+        (map.startsWith("/") ? map : PENCHANT_ROOT + map).replace(/^\/pa\//, "")
+      )
+    )
+  );
 }
 
 // Every `unitMaps` entry and `sources` prefix a mounted descriptor declares
@@ -357,6 +455,97 @@ function warnPriorityTies(roots) {
   }
 }
 
+// The Penchant brain's trees: each race that has a Penchant layer, as its own
+// mod alone and with every mod mounted, and a scoped MLA tree.
+async function checkPenchant(candidates, addonRoots, allServerRoots) {
+  const layers = descriptorLayers("penchant");
+  const penchantRaces = candidates.filter((race) => race.ai.penchant);
+  const labelOf = (id) => id + " (Penchant)";
+  let ok = true;
+
+  const raceTree = async (race, merged) => {
+    const destRoot = races.aiRoot(race.id, PENCHANT_ROOT);
+    const actual = await refereeTree(
+      { aiInUse: "Penchant", enemyRace: race.id },
+      merged,
+      destRoot
+    );
+    return { destRoot, actual };
+  };
+
+  await inTurn(penchantRaces, async (race) => {
+    const merged = mergeRoots(
+      layeredRoots(modRoots(race.serverMods).concat(addonRoots)),
+      PENCHANT_DIRS
+    );
+    const { destRoot, actual } = await raceTree(race, merged);
+    const label = labelOf(race.id);
+    ok =
+      compareTrees(
+        label,
+        expectedPenchantTree(merged, destRoot, layers, race),
+        actual
+      ) && ok;
+    ok =
+      checkUnitKeys(
+        label,
+        penchantMaps(layers[race.id], merged, actual, destRoot),
+        actual,
+        destRoot
+      ) && ok;
+  });
+
+  const mlaMerged = mergeRoots(layeredRoots(addonRoots), PENCHANT_DIRS);
+  const mlaActual = await refereeTree(
+    { aiInUse: "Penchant", enemyType: "guardians" },
+    mlaMerged,
+    PENCHANT_GUARDIANS_ROOT
+  );
+  ok =
+    compareTrees(
+      labelOf(MLA),
+      expectedMlaTree(
+        mlaMerged,
+        PENCHANT_GUARDIANS_ROOT,
+        layers,
+        "ai_penchant"
+      ),
+      mlaActual
+    ) && ok;
+
+  const allMounted = mergeRoots(layeredRoots(allServerRoots), PENCHANT_DIRS);
+  await inTurn(penchantRaces, async (race) => {
+    const { destRoot, actual } = await raceTree(race, allMounted);
+    const label = labelOf(race.id);
+    ok =
+      checkSubtraction(
+        label,
+        layers,
+        race.id,
+        actual,
+        destRoot,
+        "ai_penchant"
+      ) && ok;
+    ok = checkTemplates(label, actual, destRoot) && ok;
+    ok = checkDescriptor(label, [race.ai.penchant], allMounted) && ok;
+  });
+  const mlaAll = await refereeTree(
+    { aiInUse: "Penchant", enemyType: "guardians" },
+    allMounted,
+    PENCHANT_GUARDIANS_ROOT
+  );
+  ok =
+    checkSubtraction(
+      labelOf(MLA),
+      layers,
+      MLA,
+      mlaAll,
+      PENCHANT_GUARDIANS_ROOT,
+      "ai_penchant"
+    ) && ok;
+  return checkTemplates(labelOf(MLA), mlaAll, PENCHANT_GUARDIANS_ROOT) && ok;
+}
+
 async function main() {
   const candidates = races
     .all()
@@ -375,7 +564,7 @@ async function main() {
   console.log(
     "Running without capability cells: the unit list is deliberately empty"
   );
-  const layers = descriptorLayers();
+  const layers = descriptorLayers("titans");
   const addonRoots = mountedAddons.flatMap((addon) =>
     modRoots(addon.serverMods)
   );
@@ -435,6 +624,7 @@ async function main() {
   for (const race of candidates) {
     ok = checkDescriptor(race.id, [race.ai.titans], allMounted) && ok;
   }
+  ok = (await checkPenchant(candidates, addonRoots, allServerRoots)) && ok;
   for (const addon of mountedAddons) {
     const configs = Object.values(addon.layers)
       .map((brains) => brains && brains.titans)

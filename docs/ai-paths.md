@@ -18,13 +18,13 @@ running game stay thin.
 
 ## The five trees
 
-| Path                   | Shipped here? | What it is                                                                                                                                                                                 |
-| ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/pa/ai/`              | Partly        | The base game's stock Titans AI build data. This repo ships only the handful of files GWO shadows. The rest is base-game-owned and absent from CI.                                         |
-| `/pa/ai_penchant/`     | In full       | GWO's own personality-driven build trees. `shared/ai.js`'s `penchants()` maps a personality to build-file tags drawn from here.                                                            |
-| `/pa/ai_queller/`      | Partly        | The base game's Queller AI data. This repo shadows the unit map of each tier GWO selects, merged with the tier's `mla.json` entries. The build data is base-game-owned and absent from CI. |
-| `/pa/ai_subcommander/` | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                   |
-| `/pa/ai_cluster/`      | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                   |
+| Path                   | Shipped here? | What it is                                                                                                                                                                                                                             |
+| ---------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/pa/ai/`              | Partly        | The base game's stock Titans AI build data. This repo ships only the handful of files GWO shadows. The rest is base-game-owned and absent from CI.                                                                                     |
+| `/pa/ai_penchant/`     | In full       | GWO's own personality-driven build trees. `shared/ai.js`'s `penchants()` maps a personality to build-file tags drawn from here. A race's files here reach only that race's Penchant tree: the sweep leaves them out of every MLA tree. |
+| `/pa/ai_queller/`      | Partly        | The base game's Queller AI data. This repo shadows the unit map of each tier GWO selects, merged with the tier's `mla.json` entries. The build data is base-game-owned and absent from CI.                                             |
+| `/pa/ai_subcommander/` | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                                                               |
+| `/pa/ai_cluster/`      | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                                                               |
 
 A race adds a sixth kind of root, synthesised per battle. The root is the
 brain's root with `_race_<id>` inserted, for example `/pa/ai_race_legion/`,
@@ -32,7 +32,8 @@ brain's root with `_race_<id>` inserted, for example `/pa/ai_race_legion/`,
 carries the race's build orders layered over the brain's base files.
 `races.aiRoot` applies it inside `getAIPathDestination` when `options.race` is
 set. Sources never change, because the tree is written from the brain's files.
-See [`races.md`](races.md).
+A Penchant race tree also takes the race mod's own files from `/pa/ai/`. See
+[`races.md`](races.md), "Race trees".
 
 An add-on (Second Wave, Section 17, Osmech) adds no root. Its files under
 `/pa/ai/` join the tree of the race each of its layers names: a Legion layer

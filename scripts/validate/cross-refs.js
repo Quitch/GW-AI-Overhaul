@@ -9,6 +9,8 @@
 //      no error.
 //   3. Every `builders` role in AI build-order JSON, and every `to_build` in a
 //      fabber or factory build list, resolves against the penchant unit maps.
+//      A race's Penchant files name the race's keys, from a unit map CI does
+//      not have, so validate-race-trees.js checks those instead.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -16,10 +18,13 @@ const { REPO_ROOT, loadCouiModule } = require("../lib/amd-loader.js");
 const { CARDS_DIR } = require("../lib/card-files.js");
 const { reportProblems } = require("../lib/report-failures.js");
 const { aiDataFiles } = require("../lib/walk.js");
+const { claims } = require("../lib/penchant-factions.js");
 
 const LOADOUT_IDS_COUI =
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/loadout_ids.js";
 const UNITS_COUI = "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js";
+const RACES_COUI = "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js";
+const PENCHANT_DIR = path.join(REPO_ROOT, "pa", "ai_penchant");
 const MOD_DIR = path.join(
   REPO_ROOT,
   "ui",
@@ -215,8 +220,24 @@ function checkUnitMapKeys() {
     )
   );
 
+  const raceSources = loadCouiModule(RACES_COUI)
+    .all()
+    .flatMap((race) => (race.ai.penchant && race.ai.penchant.sources) || []);
+  const isRaceFile = (file) => {
+    const rel = path.relative(PENCHANT_DIR, file);
+    return (
+      !rel.startsWith("..") &&
+      claims(raceSources, rel.split(path.sep).join("/"))
+    );
+  };
+
   let checked = 0;
+  let raceFiles = 0;
   for (const file of aiDataFiles()) {
+    if (isRaceFile(file)) {
+      raceFiles++;
+      continue;
+    }
     const data = JSON.parse(fs.readFileSync(file, "utf8"));
     if (!Array.isArray(data.build_list)) {
       continue;
@@ -249,7 +270,9 @@ function checkUnitMapKeys() {
   console.log(
     "cross-refs: " +
       checked +
-      " builder roles and fabber/factory to_build keys checked against the penchant unit maps."
+      " builder roles and fabber/factory to_build keys checked against the penchant unit maps; " +
+      raceFiles +
+      " race files left to validate-race-trees.js."
   );
 }
 

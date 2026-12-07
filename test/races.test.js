@@ -88,12 +88,12 @@ describe("detect", () => {
 });
 
 describe("brains", () => {
-  it("supports MLA everywhere, Legion on Queller, and every race on Titans", () => {
+  it("supports MLA everywhere, Legion on Queller and Penchant, and every race on Titans", () => {
     assert.equal(races.supportedBy("Penchant", "mla"), true);
     assert.equal(races.supportedBy("Penchant", "fixture"), false);
     races.register({ id: "legion" });
     assert.equal(races.supportedBy("Queller", "legion"), true);
-    assert.equal(races.supportedBy("Penchant", "legion"), false);
+    assert.equal(races.supportedBy("Penchant", "legion"), true);
     assert.equal(races.supportedBy("Queller", "fixture"), false);
     assert.equal(races.supportedBy("Titans", "fixture"), true);
     assert.equal(races.supportedBy("Unknown", "fixture"), false);
@@ -104,7 +104,7 @@ describe("brains", () => {
     assert.equal(races.brainFor("Penchant", "mla"), "Penchant");
     races.register({ id: "legion" });
     assert.equal(races.brainFor("Queller", "legion"), "Queller");
-    assert.equal(races.brainFor("Penchant", "legion"), "Titans");
+    assert.equal(races.brainFor("Penchant", "legion"), "Penchant");
   });
 
   it("lists the brains that support every race in play", () => {
@@ -116,7 +116,12 @@ describe("brains", () => {
       "Queller",
       "Penchant",
     ]);
-    assert.deepEqual(races.brainsFor(["mla", "legion"]), ["Titans", "Queller"]);
+    assert.deepEqual(races.brainsFor(["mla", "legion"]), [
+      "Titans",
+      "Queller",
+      "Penchant",
+    ]);
+    assert.deepEqual(races.brainsFor(["legion", "fixture"]), ["Titans"]);
     assert.deepEqual(races.brainsFor(["fixture"]), ["Titans"]);
   });
 });
@@ -449,6 +454,16 @@ describe("raceOf", () => {
     };
 
     assert.equal(races.raceOf(saved), "fixture");
+  });
+});
+
+describe("liveRootOf", () => {
+  it("gives Penchant the root its race trees read the race mod from, and no other brain one", () => {
+    assert.equal(races.liveRootOf("Penchant"), "/pa/ai/");
+    assert.equal(races.liveRootOf("penchant"), "/pa/ai/");
+    for (const brain of ["Titans", "Queller", "constructor", undefined]) {
+      assert.equal(races.liveRootOf(brain), undefined, String(brain));
+    }
   });
 });
 

@@ -164,17 +164,24 @@ define([
       : ai.bountyModeValue;
   };
 
+  var MLA = races.MLA_ID;
+
+  // `races`: of the races Penchant AI's factionSupport gives a unit-themed
+  // flavour, those GWO ships Penchant AI's files for. A flavour without it
+  // plays any race.
   var PENCHANTS = [
     // Vanilla. Must be an array like every other entry - the caller concats
     // this onto personality_tags, and "" would concat as one empty tag.
     { name: "", tags: [] },
-    { name: "!LOC:Artillery", tags: ["Artillery"] },
+    { name: "!LOC:Artillery", races: [MLA, "legion"], tags: ["Artillery"] },
     {
       name: "!LOC:Fortress",
+      races: [MLA, "legion"],
       tags: ["Fortress", "Minelayer", "PenchantT1Defence", "PenchantT2Defence"],
     },
     {
       name: "!LOC:All-terrain",
+      races: [MLA, "legion"],
       tags: [
         "AllTerrain",
         "PenchantT1Bot",
@@ -185,6 +192,7 @@ define([
     },
     {
       name: "!LOC:Assault",
+      races: [MLA, "legion"],
       tags: [
         "Assault",
         "PenchantT2Air",
@@ -198,10 +206,12 @@ define([
     },
     {
       name: "!LOC:Boomer",
+      races: [MLA, "legion"],
       tags: ["Boomer", "PenchantT1Bot", "PenchantT2Bot"],
     },
     {
       name: "!LOC:Heavy",
+      races: [MLA, "legion"],
       tags: [
         "Heavy",
         "NoPercentage",
@@ -216,6 +226,7 @@ define([
     },
     {
       name: "!LOC:Infernodier",
+      races: [MLA, "legion"],
       tags: [
         "Infernodier",
         "NoPercentage",
@@ -227,6 +238,7 @@ define([
     },
     {
       name: "!LOC:Raider",
+      races: [MLA, "legion"],
       tags: [
         "Raider",
         "PenchantT2Air",
@@ -239,6 +251,7 @@ define([
     },
     {
       name: "!LOC:Sniper",
+      races: [MLA, "legion"],
       tags: [
         "Sniper",
         "NoPercentage",
@@ -251,9 +264,10 @@ define([
         "PenchantT2Naval",
       ],
     },
-    { name: "!LOC:Nuker", tags: ["Nuker"] },
+    { name: "!LOC:Nuker", races: [MLA, "legion"], tags: ["Nuker"] },
     {
       name: "!LOC:Tactical",
+      races: [MLA, "legion"],
       tags: [
         "Tactical",
         "NoPercentage",
@@ -264,7 +278,7 @@ define([
       ],
     },
     { name: "!LOC:Platoon", tags: ["Platoon", "PenchantPlatoon"] },
-    { name: "!LOC:Minelayer", tags: ["Minelayer"] },
+    { name: "!LOC:Minelayer", races: [MLA, "legion"], tags: ["Minelayer"] },
   ];
 
   return {
@@ -405,9 +419,14 @@ define([
     },
 
     // rng is optional. War creation passes the AI's own stream; the play-scene
-    // callers are outside the seeded path and pass nothing.
-    penchants: function (rng) {
-      var penchant = rng ? rng.pick(PENCHANTS) : _.sample(PENCHANTS);
+    // callers are outside the seeded path and pass nothing. Only the flavours
+    // that play the AI's race are drawn. See galaxy.md.
+    penchants: function (rng, race) {
+      var raceId = races.isMla(race) ? races.MLA_ID : races.normalizeId(race);
+      var pool = _.filter(PENCHANTS, function (penchant) {
+        return !penchant.races || _.includes(penchant.races, raceId);
+      });
+      var penchant = rng ? rng.pick(pool) : _.sample(pool);
 
       return {
         penchants: penchant.tags,

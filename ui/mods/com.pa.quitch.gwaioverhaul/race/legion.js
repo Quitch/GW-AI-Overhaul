@@ -63,6 +63,23 @@ define(function () {
         unitMaps: ["unit_maps/legion.json"],
         exclude: ["/mla/", "/unit_maps/mla.json"],
       },
+      // Penchant AI's copies of the gated legion_* files and its Legion
+      // twins; the rest of Legion's AI is the mod's own. See races.md.
+      penchant: {
+        unitMaps: ["/pa/ai/unit_maps/legion.json"],
+        sources: [
+          { dir: "/pa/ai_penchant/fabber_builds/", match: "legion_" },
+          { dir: "/pa/ai_penchant/factory_builds/", match: "legion_" },
+          {
+            dir: "/pa/ai_penchant/fabber_builds/",
+            match: "penchants/legion/",
+          },
+          {
+            dir: "/pa/ai_penchant/factory_builds/",
+            match: "penchants/legion/",
+          },
+        ],
+      },
     },
     units: {
       akula: "/pa/units/sea/l_attack_sub/l_attack_sub.json",

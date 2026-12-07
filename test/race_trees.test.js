@@ -275,6 +275,37 @@ describe("raceLayerTest", () => {
       false
     );
   });
+
+  it("claims a race's Penchant copies in the brain's own root, so no MLA tree takes them", () => {
+    races.register({
+      id: "rival",
+      ai: {
+        penchant: {
+          sources: [
+            { dir: "/pa/ai_penchant/fabber_builds/", match: "rival_" },
+            {
+              dir: "/pa/ai_penchant/factory_builds/",
+              match: "penchants/rival/",
+            },
+          ],
+        },
+      },
+    });
+    const claimed = raceTrees.raceLayerTest();
+
+    assert.equal(
+      claimed("/pa/ai_penchant/fabber_builds/rival_defense.json"),
+      true
+    );
+    assert.equal(
+      claimed("/pa/ai_penchant/factory_builds/penchants/rival/heavy.json"),
+      true
+    );
+    assert.equal(
+      claimed("/pa/ai_penchant/factory_builds/penchants/heavy.json"),
+      false
+    );
+  });
 });
 
 describe("stockBuildFilter", () => {
@@ -530,5 +561,81 @@ describe("treeContext", () => {
       stockBuildFilter("fixture", "Titans", "/pa/ai/")(ADDON_FILE),
       true
     );
+  });
+});
+
+describe("under a brain with a live root", () => {
+  const PENCHANT = "/pa/ai_penchant/";
+  const PENCHANT_RACE = Object.assign({}, FIXTURE_RACE, {
+    id: "pfix",
+    ai: {
+      titans: FIXTURE_RACE.ai.titans,
+      penchant: {
+        unitMaps: ["/pa/ai/unit_maps/fixture.json"],
+        sources: [{ dir: PENCHANT + "factory_builds/", match: "fixture_" }],
+      },
+    },
+  });
+  const SHIPPED = PENCHANT + "factory_builds/fixture_land.json";
+  const LIVE = "/pa/ai/fabber_builds/fixture/fabber_land.json";
+  const context = () => raceTrees.treeContext("pfix", "Penchant", PENCHANT);
+
+  beforeEach(() => {
+    races.register(PENCHANT_RACE);
+  });
+
+  it("reads the race mod's own sources from the live root, and its own layer from the brain", () => {
+    const tree = context();
+
+    assert.equal(tree.liveRoot, "/pa/ai/");
+    assert.deepEqual(tree.liveSources, FIXTURE_RACE.ai.titans.sources);
+    assert.deepEqual(tree.modSources, FIXTURE_RACE.ai.titans.sources);
+    assert.deepEqual(tree.ownLayer, races.layersFor("penchant").pfix);
+  });
+
+  it("takes the brain's copies and base files from the source, and the race mod's files from the live root", () => {
+    const keep = raceTrees.treeFilter(context());
+    const keepLive = raceTrees.liveFilter(context());
+
+    assert.equal(keep(SHIPPED), true);
+    assert.equal(
+      keep(PENCHANT + "fabber_builds/fabber_land_builds.json"),
+      true
+    );
+    assert.equal(keepLive(LIVE), true);
+    assert.equal(keepLive("/pa/ai/factory_builds/fixture_land.json"), true);
+    assert.equal(
+      keepLive("/pa/ai/fabber_builds/fabber_land_builds.json"),
+      false
+    );
+    assert.equal(keepLive("/pa/ai/unit_maps/fixture.json"), false);
+    assert.equal(keepLive("/pa/ai/fabber_builds/fixture/notes.txt"), false);
+    assert.equal(keepLive(SHIPPED), false);
+  });
+
+  it("counts the race mod's live files as its own, not the brain's copies", () => {
+    const owned = raceTrees.raceLayerFilter(context());
+
+    assert.equal(owned(LIVE), true);
+    assert.equal(owned(SHIPPED), false);
+  });
+
+  it("takes nothing live for MLA, a race with no titans layer, or a brain without a live root", () => {
+    races.register({ id: "bare" });
+
+    assert.equal(
+      raceTrees.liveFilter(raceTrees.treeContext("mla", "Penchant", PENCHANT))(
+        "/pa/ai/fabber_builds/mla/x.json"
+      ),
+      false
+    );
+    const bare = raceTrees.treeContext("bare", "Penchant", PENCHANT);
+    assert.deepEqual(bare.liveSources, []);
+    assert.equal(raceTrees.liveFilter(bare)(LIVE), false);
+
+    const titans = raceTrees.treeContext("pfix", "Titans", "/pa/ai/");
+    assert.equal(titans.liveRoot, undefined);
+    assert.deepEqual(titans.liveSources, []);
+    assert.equal(raceTrees.liveFilter(titans)(LIVE), false);
   });
 });

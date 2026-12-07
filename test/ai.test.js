@@ -3,7 +3,7 @@
 // shared/ai.js, which derives the ai_path settings from model.game() and hands them
 // to referee_ai_paths.js. That layer is covered on its own.
 
-const { describe, it } = require("node:test");
+const { describe, it, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { loadCouiModule } = require("../scripts/lib/amd-loader.js");
 const {
@@ -531,6 +531,55 @@ describe("penchants", () => {
     const result = gwoAI.penchants();
     assert.ok(Array.isArray(result.penchants));
     assert.equal(typeof result.penchantName, "string");
+  });
+
+  const drawn = (race) => {
+    const names = new Set();
+    for (let i = 0; i < 200; i++) {
+      names.add(
+        gwoAI.penchants(gwoRng.create("penchant-" + i), race).penchantName
+      );
+    }
+    return names;
+  };
+
+  // A seeded war keeps its MLA picks: MLA's pool is the whole table, in order.
+  it("draws an MLA AI's penchant from the whole table, as with no race", () => {
+    for (let i = 0; i < 40; i++) {
+      const seed = "penchant-" + i;
+      const before = gwoAI.penchants(gwoRng.create(seed));
+      for (const race of ["mla", "MLA"]) {
+        assert.deepEqual(
+          gwoAI.penchants(gwoRng.create(seed), race),
+          before,
+          seed
+        );
+      }
+    }
+    assert.equal(drawn("mla").size, 14);
+  });
+
+  describe("for a race", () => {
+    const races = loadCouiModule(
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"
+    );
+
+    beforeEach(() => {
+      races.register({ id: "legion" });
+      races.register({ id: "bugs" });
+    });
+
+    afterEach(() => {
+      races.reset();
+    });
+
+    it("draws every flavour for Legion, whatever the id's case", () => {
+      assert.deepEqual(drawn("Legion"), drawn("mla"));
+    });
+
+    it("draws only the flavours that play any race for a race Penchant AI has no build orders for", () => {
+      assert.deepEqual([...drawn("bugs")].sort(), ["", "!LOC:Platoon"]);
+    });
   });
 });
 

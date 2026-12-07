@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- The AI settings can give Legion the Penchant AI brain, which plays Legion with Penchant AI's Legion build orders; a war from before the AI settings chose a brain per race now plays its Legion AIs on Penchant too where it chose Penchant
+
 ### API
 
 - AI mods that `replace` a condition's field reach it when its value is `false`, `0`, or an empty string, and AI mods that `append` or `prepend` reach it when it is `0` or an empty string

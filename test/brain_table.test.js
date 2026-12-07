@@ -28,7 +28,11 @@ describe("cellOptions", () => {
       "Queller",
       "Penchant",
     ]);
-    assert.deepEqual(brainTable.cellOptions("legion"), ["Titans", "Queller"]);
+    assert.deepEqual(brainTable.cellOptions("legion"), [
+      "Titans",
+      "Queller",
+      "Penchant",
+    ]);
     assert.deepEqual(brainTable.cellOptions("fixture"), ["Titans"]);
   });
 });
@@ -37,7 +41,7 @@ describe("seedRow", () => {
   it("carries the war-wide choice over, coerced where unsupported", () => {
     assert.deepEqual(brainTable.seedRow("legion", "Queller", "Penchant"), {
       enemy: "Queller",
-      ally: "Titans",
+      ally: "Penchant",
       coop: "Queller",
     });
     assert.deepEqual(brainTable.seedRow("fixture", "Queller", "Penchant"), {
@@ -78,9 +82,10 @@ describe("rowsFor", () => {
       ["mla", "legion", "fixture"]
     );
     assert.equal(rows[1].enemy, "Titans"); // stored
-    assert.equal(rows[1].ally, "Titans"); // seeded: Penchant coerced
+    assert.equal(rows[1].ally, "Penchant"); // seeded
     assert.equal(rows[2].enemy, "Titans"); // seeded: Queller coerced
-    assert.deepEqual(rows[1].options, ["Titans", "Queller"]);
+    assert.equal(rows[2].ally, "Titans"); // seeded: Penchant coerced
+    assert.deepEqual(rows[1].options, ["Titans", "Queller", "Penchant"]);
     assert.equal(
       rows.some((row) => row.stale),
       false
@@ -166,7 +171,7 @@ describe("rowsFor", () => {
     assert.equal(rows[0].coop, "Queller"); // MLA: the war-wide co-op choice
     assert.equal(rows[1].coop, "Queller"); // stored
     assert.equal(rows[2].coop, "Titans"); // the stored opponent
-    assert.deepEqual(rows[1].coopOptions, ["Titans", "Queller"]);
+    assert.deepEqual(rows[1].coopOptions, ["Titans", "Queller", "Penchant"]);
   });
 
   it("seeds an unstored co-op cell from the opponent's choice when none is set", () => {
@@ -179,7 +184,7 @@ describe("rowsFor", () => {
   it("seeds every row from nothing stored", () => {
     const rows = brainTable.rowsFor(
       undefined,
-      ["mla", "legion"],
+      ["mla", "fixture"],
       "Penchant",
       "Titans"
     );
@@ -195,7 +200,7 @@ describe("rowsFor", () => {
       ally: "Titans",
       coop: "Penchant",
     });
-    assert.equal(rows[1].enemy, "Titans"); // Penchant does not know Legion
+    assert.equal(rows[1].enemy, "Titans"); // Penchant does not know the race
   });
 
   // An unset co-op cell follows the opponent, so the modal must not pin it
@@ -265,8 +270,8 @@ describe("rowsFor", () => {
 
   it("follows the opponent where a stored co-op brain cannot run the race", () => {
     const rows = brainTable.rowsFor(
-      { legion: { enemy: "Titans", ally: "Titans", coop: "Penchant" } },
-      ["legion"],
+      { fixture: { enemy: "Titans", ally: "Titans", coop: "Penchant" } },
+      ["fixture"],
       "Titans",
       "Titans"
     );
@@ -377,7 +382,7 @@ describe("resolve", () => {
       "Queller"
     );
     assert.equal(
-      brainTable.resolve({}, "enemy", "legion", "Penchant", undefined),
+      brainTable.resolve({}, "enemy", "fixture", "Penchant", undefined),
       "Titans"
     );
     assert.equal(
@@ -397,7 +402,7 @@ describe("recordFor", () => {
     );
 
     assert.deepEqual(record, {
-      legion: { enemy: "Queller", ally: "Titans", coop: "Queller" },
+      legion: { enemy: "Queller", ally: "Penchant", coop: "Queller" },
       fixture: { enemy: "Titans", ally: "Titans", coop: "Titans" },
     });
   });

@@ -12,12 +12,17 @@ define([
   var TITANS = "Titans";
 
   // Which unit factions each AI brain has build orders for. Titans reads the
-  // race mod's own files; Queller ships Legion beside MLA; Penchant is MLA only.
+  // race mod's own files; Queller ships Legion beside MLA; Penchant ships
+  // Penchant AI's copies of the race's files and reads the rest from the mod.
   var BRAINS = {
     Titans: "*",
     Queller: [MLA_ID, "legion"],
-    Penchant: [MLA_ID],
+    Penchant: [MLA_ID, "legion"],
   };
+
+  // Brains whose race trees also take the race mod's own files, as the race's
+  // `titans` layer names them, from this root. See races.md, "Race trees".
+  var LIVE_ROOTS = { penchant: "/pa/ai/" };
 
   var VANILLA_BIT = "Custom58";
   var VANILLA_UNIT_TYPE = "UNITTYPE_" + VANILLA_BIT;
@@ -582,6 +587,12 @@ define([
     return _.isString(brain) ? brain.toLowerCase() : "";
   };
 
+  var liveRootOf = function (brain) {
+    var key = brainKeyOf(brain);
+
+    return _.has(LIVE_ROOTS, key) ? LIVE_ROOTS[key] : undefined;
+  };
+
   // Every layer a brain's merged source listing carries beside the base
   // files, by race id: each race's own `ai` block plus what every active
   // add-on ships for that race under the brain, MLA's included. An inactive
@@ -863,6 +874,7 @@ define([
     cardUnitsFor: cardUnitsFor,
     unitName: unitName,
     brainKeyOf: brainKeyOf,
+    liveRootOf: liveRootOf,
     layersFor: layersFor,
     supportedBy: supportedBy,
     brainFor: brainFor,

@@ -12,10 +12,21 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { writeZip } = require("../scripts/lib/zip-write.js");
+const { walkFiles } = require("../scripts/lib/walk.js");
+const { claims } = require("../scripts/lib/penchant-factions.js");
 
 const SCRIPT = path.join(__dirname, "..", "scripts", "validate-race-trees.js");
 const RACE_MOD = "com.pa.nik.exiles";
 const BUGS_MOD = "com.pa.ferretmaster.bugs";
+const LEGION_MOD = "com.pa.legion-expansion-server";
+const PENCHANT_DIR = path.join(__dirname, "..", "pa", "ai_penchant");
+// Legion's `ai.penchant` sources, as race/legion.js declares them.
+const LEGION_PENCHANT_SOURCES = [
+  { dir: "/pa/ai_penchant/fabber_builds/", match: "legion_" },
+  { dir: "/pa/ai_penchant/factory_builds/", match: "legion_" },
+  { dir: "/pa/ai_penchant/fabber_builds/", match: "penchants/legion/" },
+  { dir: "/pa/ai_penchant/factory_builds/", match: "penchants/legion/" },
+];
 const SHARED = "pa/ai/platoon_templates/fixture_shared.json";
 
 function writeJson(root, rel, json) {
@@ -65,6 +76,68 @@ function runScript({ media, userData }) {
       PA_USER_DATA: userData,
     }),
   });
+}
+
+// Every key GWO's own Legion Penchant files name, for a Legion map that
+// resolves them all.
+function legionPenchantKeys() {
+  const keys = new Set();
+  for (const file of walkFiles(PENCHANT_DIR, (name) =>
+    name.endsWith(".json")
+  )) {
+    const rel = path.relative(PENCHANT_DIR, file).split(path.sep).join("/");
+    if (!claims(LEGION_PENCHANT_SOURCES, rel)) {
+      continue;
+    }
+    const json = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const entry of json.build_list || []) {
+      (entry.builders || []).forEach((key) => keys.add(key));
+      if (entry.to_build !== undefined) {
+        keys.add(entry.to_build);
+      }
+    }
+  }
+  return keys;
+}
+
+// Legion's descriptor needs its unit map and a file under each titans source.
+// The fabber defense file shares its path with one GWO ships.
+function legionZip(userData, extraKeys, files) {
+  const keys = [...legionPenchantKeys()].concat(extraKeys || []);
+  writeZip(
+    path.join(userData, "download", LEGION_MOD + ".zip"),
+    Object.assign(
+      {
+        "pa/ai/unit_maps/legion.json": JSON.stringify({
+          unit_map: Object.fromEntries(keys.map((key) => [key, {}])),
+        }),
+        "pa/ai/fabber_builds/legion_fabber_defense_builds.json": JSON.stringify(
+          {
+            build_list: [{ name: "Shadowed", builders: ["Unresolved"] }],
+          }
+        ),
+        "pa/ai/fabber_builds/legion_fixture.json": JSON.stringify({
+          build_list: [],
+        }),
+        "pa/ai/factory_builds/legion_fixture.json": JSON.stringify({
+          build_list: [
+            {
+              name: "Fixture",
+              to_build: "LegionFixtureUnit",
+              builders: ["LegionFixtureFactory"],
+            },
+          ],
+        }),
+        "pa/ai/platoon_builds/legion_fixture.json": JSON.stringify({
+          build_list: [{ to_build: "LegionFixturePlatoon" }],
+        }),
+        "pa/ai/platoon_templates/legion_fixture.json": templates(
+          "LegionFixturePlatoon"
+        ),
+      },
+      files
+    )
+  );
 }
 
 function buildFixture(dir, exilesFiles) {
@@ -133,7 +206,64 @@ describe("validate-race-trees.js", () => {
   });
 
   it("reads no race but the fixture's", () => {
-    assert.doesNotMatch(run.stdout, /^(legion|bugs):/m);
+    assert.doesNotMatch(run.stdout, /^(legion|bugs)( \(Penchant\))?:/m);
+  });
+
+  it("checks the scoped MLA Penchant tree", () => {
+    for (const line of [
+      /^mla \(Penchant\): \d+ files match the manual merge exactly$/m,
+      /^mla \(Penchant\): no other layer's files among \d+ with every mod mounted$/m,
+      /^mla \(Penchant\): all [1-9]\d* platoon builds find their template$/m,
+    ]) {
+      assert.match(run.stdout, line);
+    }
+  });
+});
+
+describe("validate-race-trees.js with a race's Penchant layer", () => {
+  let dir;
+
+  before(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-race-trees-penchant-"));
+  });
+
+  after(() => {
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("checks the race's Penchant tree, its own files under GWO's", () => {
+    // The shadowed defense file names a key no map has: only GWO's copy at
+    // the same path may reach the tree.
+    const fixture = buildFixture(path.join(dir, "pass"));
+    legionZip(fixture.userData, ["LegionFixtureUnit", "LegionFixtureFactory"]);
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 0, run.stderr + run.stdout);
+    for (const line of [
+      /^legion \(Penchant\): \d+ files match the manual merge exactly$/m,
+      /^legion \(Penchant\): all [1-9]\d* unit map keys resolve$/m,
+      /^legion \(Penchant\): no other layer's files among \d+ with every mod mounted$/m,
+      /^legion \(Penchant\): all [1-9]\d* platoon builds find their template$/m,
+      /^legion \(Penchant\): descriptor matches the files on disk$/m,
+    ]) {
+      assert.match(run.stdout, line);
+    }
+  });
+
+  it("fails on a key no map the army reads defines", () => {
+    const fixture = buildFixture(path.join(dir, "fail"));
+    legionZip(fixture.userData, ["LegionFixtureFactory"]);
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(
+      run.stderr,
+      /^legion \(Penchant\): keys no unit map the army reads defines$/m
+    );
+    assert.match(
+      run.stderr,
+      /^ {2}factory_builds\/legion_fixture\.json "Fixture" names LegionFixtureUnit$/m
+    );
   });
 });
 
