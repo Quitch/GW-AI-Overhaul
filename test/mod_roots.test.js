@@ -199,8 +199,8 @@ describe("priorityTies", () => {
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), [
-      { rel: "ai/x.json", priority: 100, mods: ["a", "c"] },
-      { rel: "ai/x.json", priority: 100, mods: ["b", "c"] },
+      { rel: "ai/x.json", mods: ["a", "c"], priorities: [100, 100] },
+      { rel: "ai/x.json", mods: ["b", "c"], priorities: [100, 100] },
     ]);
   });
 
@@ -213,8 +213,8 @@ describe("priorityTies", () => {
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), [
-      { rel: "ai/x.json", priority: 100, mods: ["a", "b"] },
-      { rel: "ai/x.json", priority: 90, mods: ["c", "d"] },
+      { rel: "ai/x.json", mods: ["a", "b"], priorities: [100, 100] },
+      { rel: "ai/x.json", mods: ["c", "d"], priorities: [90, 90] },
     ]);
   });
 
@@ -225,7 +225,7 @@ describe("priorityTies", () => {
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), [
-      { rel: "ai/x.json", priority: "100", mods: ["a", "b"] },
+      { rel: "ai/x.json", mods: ["a", "b"], priorities: ["100", 100] },
     ]);
   });
 
@@ -293,7 +293,7 @@ describe("priorityTies", () => {
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), [
-      { rel: "ai/x.txt", priority: 100, mods: ["a", "b"] },
+      { rel: "ai/x.txt", mods: ["a", "b"], priorities: [100, 100] },
     ]);
   });
 });

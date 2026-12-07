@@ -133,7 +133,11 @@ function priorityTies(roots, sub) {
           comparePriority(a.priority, b.priority) === 0 &&
           !sameCopy(a, b, rel)
         ) {
-          ties.push({ rel, priority: a.priority, mods: [a.mod, b.mod] });
+          ties.push({
+            rel,
+            mods: [a.mod, b.mod],
+            priorities: [a.priority, b.priority],
+          });
         }
       }
     });

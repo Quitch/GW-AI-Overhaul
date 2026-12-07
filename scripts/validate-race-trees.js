@@ -334,6 +334,14 @@ function checkUnclaimed(label, configs, own) {
   return true;
 }
 
+// Two priorities that differ but still tie, such as "100" and 100, are both
+// shown, quoted where they are text.
+function priorityText([first, second]) {
+  return first === second
+    ? "priority " + first
+    : "priorities " + JSON.stringify(first) + " and " + JSON.stringify(second);
+}
+
 // A warning, not a failure: the copy in use is set by other mods' priorities,
 // which GWO cannot change.
 function warnPriorityTies(roots) {
@@ -344,8 +352,8 @@ function warnPriorityTies(roots) {
         tie.rel +
         " differs between " +
         tie.mods.join(" and ") +
-        " at priority " +
-        tie.priority +
+        " at " +
+        priorityText(tie.priorities) +
         ": each player's install order picks the copy"
     );
   }
