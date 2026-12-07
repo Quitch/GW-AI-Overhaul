@@ -567,6 +567,7 @@ describe("penchants", () => {
     beforeEach(() => {
       races.register({ id: "legion" });
       races.register({ id: "bugs" });
+      races.register({ id: "exiles" });
       races.register({ id: "rival" });
     });
 
@@ -583,6 +584,19 @@ describe("penchants", () => {
       assert.deepEqual(
         [...drawn("bugs")].sort(),
         [...all].filter((name) => name !== "!LOC:Minelayer").sort()
+      );
+    });
+
+    it("draws every flavour but Artillery, Boomer, Minelayer, and Tactical for Exiles", () => {
+      const left = [
+        "!LOC:Artillery",
+        "!LOC:Boomer",
+        "!LOC:Minelayer",
+        "!LOC:Tactical",
+      ];
+      assert.deepEqual(
+        [...drawn("exiles")].sort(),
+        [...drawn("mla")].filter((name) => !left.includes(name)).sort()
       );
     });
 

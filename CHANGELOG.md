@@ -4,7 +4,7 @@
 
 ### Added
 
-- The AI settings can give Legion and Bugs the Penchant AI brain, which plays each race with Penchant AI's build orders for it; a war from before the AI settings chose a brain per race now plays its Legion and Bugs AIs on Penchant too where it chose Penchant
+- The AI settings can give Legion, Bugs, and Exiles the Penchant AI brain, which plays each race with Penchant AI's build orders for it; a war from before the AI settings chose a brain per race now plays its Legion, Bugs, and Exiles AIs on Penchant too where it chose Penchant
 
 ### API
 

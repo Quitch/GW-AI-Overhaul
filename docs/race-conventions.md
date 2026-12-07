@@ -209,7 +209,7 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
   Server Mods' root mount reaches the server copy.
 - **Brains.** Titans runs every race, with the mod's own `/pa/ai/` files
   layered over the base game's. Queller runs MLA and Legion. Penchant runs
-  MLA, Legion, and Bugs. A brain that does not know a race in play is not offered, and
+  MLA, Legion, Bugs, and Exiles. A brain that does not know a race in play is not offered, and
   `races.brainFor` uses Titans instead.
 - **The enemy pool is every installed race plus MLA.** To keep a race out of a
   war, disable its mod. Cluster is drawn for like any faction. `gwoAI.isCluster`

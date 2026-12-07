@@ -713,11 +713,11 @@ mods do, and so do the Guardians' borrowed player mods.
 
 ## Brains
 
-| Brain    | Races                                                                    |
-| -------- | ------------------------------------------------------------------------ |
-| Titans   | every race, its `/pa/ai/` files layered over the base game's             |
-| Queller  | MLA and Legion - both ship in every tier, stock copy included            |
-| Penchant | MLA, Legion, and Bugs - each race's AI with Penchant AI's copies over it |
+| Brain    | Races                                                                            |
+| -------- | -------------------------------------------------------------------------------- |
+| Titans   | every race, its `/pa/ai/` files layered over the base game's                     |
+| Queller  | MLA and Legion - both ship in every tier, stock copy included                    |
+| Penchant | MLA, Legion, Bugs, and Exiles - each race's AI with Penchant AI's copies over it |
 
 The player picks the brain **per race and per side** in `gw_start`'s AI modal
 (`ai_picker.js` + `shared/brain_table.js`). The modal has one row per
@@ -1009,8 +1009,8 @@ whose art is in blue paint (hue 200). The player icon comes from the server
 mod's own `ui/mods/com.pa.nik.exiles/img/exiles_icon_{fill,outline}.png`. On
 loadout cards it takes Foundation purple (faction 1).
 
-Exiles is Titans only. Its build orders are the `exiles/` sub-directories under
-each build directory, plus `unit_maps/exiles.json`. Exiles has no orbital
+Under Titans its build orders are the `exiles/` sub-directories under each
+build directory, plus `unit_maps/exiles.json`. Exiles has no orbital
 unit beyond its launcher, which builds MLA's orbital units, so those stand for
 themselves (see "Units a race builds itself"), and so do the units MLA's
 orbital fabber builds, the Zeus, Ares, and Helios titans among them. Its
@@ -1019,6 +1019,13 @@ build orders have that fabber build. An MLA teleporter links with an Exiles
 one of the same army, so Exiles fabbers can use it. The deal withholds nothing
 beyond the MLA-only set (`test/race_exiles.test.js` pins the orbital cards).
 The table keys 290 Exiles specs.
+
+Under Penchant GWO ships Penchant AI's copies of the five
+`fabber_builds/exiles/fabber_defense_builds_*` and the three
+`factory_builds/exiles/` lists, and its `penchants/exiles/` lists. The rest is
+the mod's own, but for its vanilla-path `platoon_templates.json` and
+`platoon_land_builds.json`: the Penchant brain ships both, and its copies win
+("Race trees"). Queller defaults to Titans for it.
 
 The mod also ships `platoon_templates.json` and `platoon_land_builds.json` at
 the **vanilla** paths. They are copies of the TITANS files, with the raid and

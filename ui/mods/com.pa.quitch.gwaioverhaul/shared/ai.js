@@ -180,12 +180,12 @@ define([
     },
     {
       name: "!LOC:Fortress",
-      races: [MLA, "legion", "bugs"],
+      races: [MLA, "legion", "bugs", "exiles"],
       tags: ["Fortress", "Minelayer", "PenchantT1Defence", "PenchantT2Defence"],
     },
     {
       name: "!LOC:All-terrain",
-      races: [MLA, "legion", "bugs"],
+      races: [MLA, "legion", "bugs", "exiles"],
       tags: [
         "AllTerrain",
         "PenchantT1Bot",
@@ -196,7 +196,7 @@ define([
     },
     {
       name: "!LOC:Assault",
-      races: [MLA, "legion", "bugs"],
+      races: [MLA, "legion", "bugs", "exiles"],
       tags: [
         "Assault",
         "PenchantT2Air",
@@ -215,7 +215,7 @@ define([
     },
     {
       name: "!LOC:Heavy",
-      races: [MLA, "legion", "bugs"],
+      races: [MLA, "legion", "bugs", "exiles"],
       tags: [
         "Heavy",
         "NoPercentage",
@@ -230,7 +230,7 @@ define([
     },
     {
       name: "!LOC:Infernodier",
-      races: [MLA, "legion", "bugs"],
+      races: [MLA, "legion", "bugs", "exiles"],
       tags: [
         "Infernodier",
         "NoPercentage",
@@ -242,7 +242,7 @@ define([
     },
     {
       name: "!LOC:Raider",
-      races: [MLA, "legion", "bugs"],
+      races: [MLA, "legion", "bugs", "exiles"],
       tags: [
         "Raider",
         "PenchantT2Air",
@@ -255,7 +255,7 @@ define([
     },
     {
       name: "!LOC:Sniper",
-      races: [MLA, "legion", "bugs"],
+      races: [MLA, "legion", "bugs", "exiles"],
       tags: [
         "Sniper",
         "NoPercentage",
@@ -268,7 +268,11 @@ define([
         "PenchantT2Naval",
       ],
     },
-    { name: "!LOC:Nuker", races: [MLA, "legion", "bugs"], tags: ["Nuker"] },
+    {
+      name: "!LOC:Nuker",
+      races: [MLA, "legion", "bugs", "exiles"],
+      tags: ["Nuker"],
+    },
     {
       name: "!LOC:Tactical",
       races: [MLA, "legion", "bugs"],

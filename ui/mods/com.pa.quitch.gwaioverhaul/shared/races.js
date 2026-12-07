@@ -17,7 +17,7 @@ define([
   var BRAINS = {
     Titans: "*",
     Queller: [MLA_ID, "legion"],
-    Penchant: [MLA_ID, "legion", "bugs"],
+    Penchant: [MLA_ID, "legion", "bugs", "exiles"],
   };
 
   // Brains whose race trees also take the race mod's own files, as the race's
