@@ -176,6 +176,13 @@ function markVia(checked) {
       }
     }
   }
+  for (const entry of checked) {
+    for (const field of Object.keys(entry.via)) {
+      entry.via[field] = entry.read[field].filter((rel) =>
+        differing[field].has(rel)
+      );
+    }
+  }
 }
 
 // Each priorityTies pair under units/ that gives the spec there different

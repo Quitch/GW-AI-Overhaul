@@ -260,6 +260,30 @@ describe("harvestUnitTypes ties", () => {
     );
   });
 
+  it("names every marked path on a chain, whatever order the files are in", () => {
+    const chain = (health) => ({
+      [spec("p")]: { unit_types: types(health === 1 ? "Bot" : "Tank") },
+      [spec("q")]: { base_spec: spec("p"), max_health: health },
+      [spec("e")]: { base_spec: spec("q"), max_health: health },
+    });
+    const reversed = (files) =>
+      Object.fromEntries(Object.entries(files).reverse());
+
+    for (const order of [(files) => files, reversed]) {
+      const { ties } = harvestUnitTypes(
+        [],
+        [
+          modRoot("a", 100, memoryRoot(order(chain(1)))),
+          modRoot("b", 100, memoryRoot(order(chain(2)))),
+        ]
+      );
+
+      assert.deepEqual(ties.find((each) => each.rel === rel("e")).via, {
+        unit_types: [rel("q"), rel("p")],
+      });
+    }
+  });
+
   it("names no pair across priorities", () => {
     assert.deepEqual(harvestUnitTypes([stock], [a, lower]).ties, []);
   });
