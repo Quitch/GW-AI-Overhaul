@@ -172,16 +172,17 @@ function raceParts(input, spec, read) {
   return parts;
 }
 
-// The listed units the race's own mod ships that carry its bit, in
-// unit-list order.
+// The listed units the race's mods ship that carry its bit, in unit-list
+// order. A companion's copy counts: commander-merge mounts before Bugs and
+// Exiles, so it supplies their commanders.
 function raceRows(input, source, reader) {
   const bit = "UNITTYPE_" + input.bit;
   const skip = input.skipPaths || [];
   return source.unitList.filter((unit) => {
-    const spec = reader.read(unit);
-    if (!spec || spec.mod !== source.mods[0]) {
+    if (!modShips(reader, unit)) {
       return false;
     }
+    const spec = reader.read(unit);
     if (skip.some((fragment) => unit.includes(fragment))) {
       return false;
     }
@@ -192,7 +193,7 @@ function raceRows(input, source, reader) {
   });
 }
 
-// A table holds the files the race's or add-on's own mod ships; a base-game
+// A table holds the files the race's or add-on's mods ship; a base-game
 // file its units reuse is left out, and so is a part no mod ships. See
 // races.md, "Unit tables".
 function isBaseGame(reader, specPath) {
