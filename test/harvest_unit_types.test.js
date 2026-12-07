@@ -67,14 +67,14 @@ describe("harvest-unit-types.js", () => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-harvest-unit-types-"));
   });
 
+  after(() => {
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   it("reads commander-merge before Bugs in the registry, as the cases need", () => {
     const mods = shippedServerMods();
     assert.ok(mods.includes(MERGE_MOD) && mods.includes(BUGS_MOD));
     assert.ok(mods.indexOf(MERGE_MOD) < mods.indexOf(BUGS_MOD));
-  });
-
-  after(() => {
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   it("gives a shared spec to the server mod first in mount order", () => {
