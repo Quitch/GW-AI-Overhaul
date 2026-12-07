@@ -8,6 +8,8 @@
 // on that builds the same unit with the same builders, under the entry's own
 // name, and is dropped where there is no twin. See races.md, "Race trees".
 
+const { codeUnitCompare } = require("./loc-keys.js");
+
 const PENCHANT_ROOT = "/pa/ai_penchant/";
 
 function isPenchantAiTest(test) {
@@ -54,10 +56,8 @@ function ungated(twin, name) {
   return entry;
 }
 
-// files: { rel: json } under pa/ai/, as AI-Personalities ships them. Returns
-// the same shape for pa/ai_penchant/, in rel order.
-function transform(files) {
-  const rels = Object.keys(files).sort();
+// Every entry gated on, in rel order: the twins entries gated off give way to.
+function collectTwins(files, rels) {
   const twins = [];
   for (const rel of rels) {
     for (const entry of files[rel].build_list || []) {
@@ -66,37 +66,51 @@ function transform(files) {
       }
     }
   }
+  return twins;
+}
+
+// An entry gated on goes; one gated off takes its unused twin's place, or goes
+// with no twin; an ungated one stays.
+function ungatedList(buildList, twins) {
+  const list = [];
+  for (const entry of buildList) {
+    const gate = gateOf(entry);
+    if (gate === undefined) {
+      list.push(entry);
+    } else if (gate === false) {
+      const twin = twins.find(
+        (candidate) => !candidate.used && sameBuild(candidate.entry, entry)
+      );
+      if (twin) {
+        twin.used = true;
+        list.push(ungated(twin.entry, entry.name));
+      }
+    }
+  }
+  return list;
+}
+
+function onlyTwins(buildList) {
+  return (
+    buildList.length > 0 && buildList.every((entry) => gateOf(entry) === true)
+  );
+}
+
+// files: { rel: json } under pa/ai/, as AI-Personalities ships them. Returns
+// the same shape for pa/ai_penchant/, in rel order.
+function transform(files) {
+  const rels = Object.keys(files).sort(codeUnitCompare);
+  const twins = collectTwins(files, rels);
 
   const out = {};
   for (const rel of rels) {
     const json = files[rel];
     if (!Array.isArray(json.build_list)) {
       out[rel] = json;
-      continue;
-    }
-    const list = [];
-    for (const entry of json.build_list) {
-      const gate = gateOf(entry);
-      if (gate === true) {
-        continue;
-      }
-      if (gate === false) {
-        const twin = twins.find(
-          (candidate) => !candidate.used && sameBuild(candidate.entry, entry)
-        );
-        if (twin) {
-          twin.used = true;
-          list.push(ungated(twin.entry, entry.name));
-        }
-        continue;
-      }
-      list.push(entry);
-    }
-    const onlyTwins =
-      json.build_list.length > 0 &&
-      json.build_list.every((entry) => gateOf(entry) === true);
-    if (!onlyTwins) {
-      out[rel] = Object.assign({}, json, { build_list: list });
+    } else if (!onlyTwins(json.build_list)) {
+      out[rel] = Object.assign({}, json, {
+        build_list: ungatedList(json.build_list, twins),
+      });
     }
   }
 

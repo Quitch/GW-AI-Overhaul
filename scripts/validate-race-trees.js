@@ -330,27 +330,29 @@ function checkTemplates(label, actual, destRoot) {
 // build lists is a key of a map the army reads: the tree's two base maps and
 // the race's own. cross-refs.js leaves a race's Penchant files to this check,
 // as CI has no race map.
+function keysNamed(rel, entry) {
+  const names = (entry.builders || []).slice();
+  if (/^(fabber|factory)_builds\//.test(rel) && entry.to_build !== undefined) {
+    names.push(entry.to_build);
+  }
+  return names;
+}
+
 function checkUnitKeys(label, maps, actual, destRoot) {
   const keys = new Set(maps.flatMap((map) => Object.keys(map.unit_map || {})));
   const problems = [];
   let checked = 0;
   for (const [key, value] of actual) {
-    if (!Array.isArray(value.build_list)) {
-      continue;
-    }
     const rel = key.slice(destRoot.length);
-    const buildsUnits = /^(fabber|factory)_builds\//.test(rel);
-    for (const entry of value.build_list) {
-      const names = (entry.builders || []).slice();
-      if (buildsUnits && entry.to_build !== undefined) {
-        names.push(entry.to_build);
-      }
-      for (const name of names) {
-        checked++;
-        if (!keys.has(name)) {
-          problems.push(rel + ' "' + entry.name + '" names ' + name);
-        }
-      }
+    const list = Array.isArray(value.build_list) ? value.build_list : [];
+    for (const entry of list) {
+      const names = keysNamed(rel, entry);
+      checked += names.length;
+      names
+        .filter((name) => !keys.has(name))
+        .forEach((name) =>
+          problems.push(rel + ' "' + entry.name + '" names ' + name)
+        );
     }
   }
   if (problems.length) {

@@ -11,6 +11,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { MOD_ROOT, REPO_ROOT, loadCouiModule } = require("./lib/amd-loader.js");
 const { walkFiles } = require("./lib/walk.js");
+const { codeUnitCompare } = require("./lib/loc-keys.js");
 const { transform, claims } = require("./lib/penchant-factions.js");
 
 const OUT =
@@ -23,51 +24,32 @@ function claimedFiles(root, sources) {
   return walkFiles(root, (name) => name.endsWith(".json"))
     .map((file) => path.relative(root, file).split(path.sep).join("/"))
     .filter((rel) => claims(sources, rel))
-    .sort();
+    .sort(codeUnitCompare);
 }
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  const check = args.includes("--check");
-  const [aipRoot, raceId] = args.filter((arg) => arg !== "--check");
-  if (!aipRoot || !raceId) {
-    console.error(
-      "Usage: node scripts/sync-penchant-factions.js <AI-Personalities checkout> <race> [--check]"
-    );
-    process.exitCode = 1;
-    return;
+function fail(lines) {
+  for (const line of lines) {
+    console.error(line);
   }
+  process.exitCode = 1;
+}
 
-  const races = loadCouiModule(MOD_ROOT + "/shared/races.js");
-  const race = races.byId(raceId);
-  const sources = race && race.ai.penchant && race.ai.penchant.sources;
-  if (!sources) {
-    console.error("sync-penchant-factions: " + raceId + " has no ai.penchant");
-    process.exitCode = 1;
-    return;
-  }
-
-  const aipAi = path.join(aipRoot, "pa", "ai");
+// The race's claimed files in the checkout's pa/ai/, by rel.
+function readInputs(aipAi, sources) {
   const inputs = {};
   for (const rel of claimedFiles(aipAi, sources)) {
     inputs[rel] = readJson(path.join(aipAi, rel));
   }
-  if (!Object.keys(inputs).length) {
-    console.error(
-      "sync-penchant-factions: no " + raceId + " files in " + aipAi
-    );
-    process.exitCode = 1;
-    return;
-  }
+  return inputs;
+}
 
-  const expected = transform(inputs);
-  const present = claimedFiles(OUT, sources);
+// Writes each expected file that differs, or with check lists it.
+function writeExpected(expected, check) {
   const problems = [];
-
   for (const [rel, json] of Object.entries(expected)) {
     const file = path.join(OUT, rel);
     const text = JSON.stringify(json);
@@ -85,6 +67,13 @@ function main() {
       console.log("wrote " + rel);
     }
   }
+  return problems;
+}
+
+// Removes each claimed file the transform no longer gives, or with check
+// lists it.
+function removeExtra(expected, present, check) {
+  const problems = [];
   for (const rel of present) {
     if (Object.prototype.hasOwnProperty.call(expected, rel)) {
       continue;
@@ -96,18 +85,48 @@ function main() {
       console.log("removed " + rel);
     }
   }
+  return problems;
+}
 
+function main() {
+  const args = process.argv.slice(2);
+  const check = args.includes("--check");
+  const [aipRoot, raceId] = args.filter((arg) => arg !== "--check");
+  if (!aipRoot || !raceId) {
+    fail([
+      "Usage: node scripts/sync-penchant-factions.js <AI-Personalities checkout> <race> [--check]",
+    ]);
+    return;
+  }
+
+  const races = loadCouiModule(MOD_ROOT + "/shared/races.js");
+  const race = races.byId(raceId);
+  const sources = race && race.ai.penchant && race.ai.penchant.sources;
+  if (!sources) {
+    fail(["sync-penchant-factions: " + raceId + " has no ai.penchant"]);
+    return;
+  }
+
+  const aipAi = path.join(aipRoot, "pa", "ai");
+  const inputs = readInputs(aipAi, sources);
+  if (!Object.keys(inputs).length) {
+    fail(["sync-penchant-factions: no " + raceId + " files in " + aipAi]);
+    return;
+  }
+
+  const expected = transform(inputs);
+  const problems = writeExpected(expected, check).concat(
+    removeExtra(expected, claimedFiles(OUT, sources), check)
+  );
   if (problems.length) {
-    console.error(
-      "sync-penchant-factions: pa/ai_penchant does not match " +
-        aipRoot +
-        " for " +
-        raceId
+    fail(
+      [
+        "sync-penchant-factions: pa/ai_penchant does not match " +
+          aipRoot +
+          " for " +
+          raceId,
+      ].concat(problems.map((problem) => "  " + problem))
     );
-    for (const problem of problems) {
-      console.error("  " + problem);
-    }
-    process.exitCode = 1;
     return;
   }
   console.log(
