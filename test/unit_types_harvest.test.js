@@ -19,6 +19,7 @@ const TANK = "/pa/units/land/tank/tank.json";
 const MOD_TANK = "/pa/units/land/mod_tank/mod_tank.json";
 const GHOST = "/pa/units/land/ghost/ghost.json";
 const CLASSIC = "/pa/units/land/classic/classic.json";
+const NULLED = "/pa/units/land/nulled/nulled.json";
 
 // A string is a file's text; anything else is written as JSON.
 function memoryRoot(files) {
@@ -44,10 +45,11 @@ const pa = memoryRoot(
     [BOT]: { base_spec: BASE },
     [TANK]: { unit_types: ["UNITTYPE_Tank", "UNITTYPE_Land"] },
     [CLASSIC]: { unit_types: ["UNITTYPE_Land"] },
+    [NULLED]: { unit_types: null },
   })
 );
 const paEx1 = memoryRoot(
-  Object.assign(unitList([SCOUT, CANNON, BOT, TANK, GHOST]), {
+  Object.assign(unitList([SCOUT, CANNON, BOT, TANK, GHOST, NULLED]), {
     [SCOUT]: { unit_types: ["UNITTYPE_Land", "UNITTYPE_CannonBuildable"] },
   })
 );
@@ -94,6 +96,11 @@ describe("harvestUnitTypes", () => {
   it("takes the stock unit list from the last base-game root alone", () => {
     assert.ok(!(CLASSIC in fixture.stock.units));
     assert.ok(!(CLASSIC in fixture.units));
+  });
+
+  it("records a unit_types of null as none, not as a missing spec", () => {
+    assert.deepEqual(fixture.stock.units[NULLED], []);
+    assert.deepEqual(fixture.units[NULLED], []);
   });
 
   it("counts a listed unit with no spec as missing in each view", () => {
@@ -163,6 +170,14 @@ describe("harvestUnitTypes ties", () => {
       { unit_types: types("Bot"), buildable_types: "" },
       { unit_types: types("Bot") },
     ],
+    deep_base: [{ unit_types: types("Bot") }, { unit_types: types("Tank") }],
+    mid: [{ base_spec: spec("deep_base") }, { unit_types: types("Tank") }],
+    top: [
+      { base_spec: spec("mid"), max_health: 1 },
+      { base_spec: spec("mid"), max_health: 2 },
+    ],
+    bom_child: [{ base_spec: spec("bom_base") }, { unit_types: types("Tank") }],
+    nulled: [{ unit_types: null }, { unit_types: [] }],
     broken: ["{", { unit_types: types("Bot") }],
     broken_base: [
       { base_spec: spec("broken_base") },
@@ -181,6 +196,9 @@ describe("harvestUnitTypes ties", () => {
     }
     if (index === 0) {
       out[spec("broken_base")] = "{";
+      out[spec("bom_base")] =
+        String.fromCodePoint(0xfeff) +
+        JSON.stringify({ unit_types: types("Bot") });
     }
     return out;
   };
@@ -208,7 +226,11 @@ describe("harvestUnitTypes ties", () => {
     assert.deepEqual(
       [...ties].sort(byRel),
       [
+        tie("bom_child", ["unit_types"]),
         tie("buildable", ["buildable_types"]),
+        tie("deep_base", ["unit_types"]),
+        tie("mid", ["unit_types"], [rel("deep_base")]),
+        tie("top", ["unit_types"], [rel("mid")]),
         tie("child", ["unit_types"], [rel("tied_base")]),
         tie("inherited", ["unit_types"]),
         tie("own", ["unit_types"]),
