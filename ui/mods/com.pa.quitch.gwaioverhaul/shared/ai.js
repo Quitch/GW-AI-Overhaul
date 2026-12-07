@@ -166,8 +166,9 @@ define([
 
   var MLA = races.MLA_ID;
 
-  // `races`: the races a unit-themed flavour has build orders for, as Penchant
-  // AI's factionSupport lists them. A flavour without it plays any race.
+  // `races`: of the races Penchant AI's factionSupport gives a unit-themed
+  // flavour, those GWO ships Penchant AI's files for. A flavour without it
+  // plays any race.
   var PENCHANTS = [
     // Vanilla. Must be an array like every other entry - the caller concats
     // this onto personality_tags, and "" would concat as one empty tag.
