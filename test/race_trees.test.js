@@ -275,6 +275,37 @@ describe("raceLayerTest", () => {
       false
     );
   });
+
+  it("claims a race's Penchant copies in the brain's own root, so no MLA tree takes them", () => {
+    races.register({
+      id: "rival",
+      ai: {
+        penchant: {
+          sources: [
+            { dir: "/pa/ai_penchant/fabber_builds/", match: "rival_" },
+            {
+              dir: "/pa/ai_penchant/factory_builds/",
+              match: "penchants/rival/",
+            },
+          ],
+        },
+      },
+    });
+    const claimed = raceTrees.raceLayerTest();
+
+    assert.equal(
+      claimed("/pa/ai_penchant/fabber_builds/rival_defense.json"),
+      true
+    );
+    assert.equal(
+      claimed("/pa/ai_penchant/factory_builds/penchants/rival/heavy.json"),
+      true
+    );
+    assert.equal(
+      claimed("/pa/ai_penchant/factory_builds/penchants/heavy.json"),
+      false
+    );
+  });
 });
 
 describe("stockBuildFilter", () => {
