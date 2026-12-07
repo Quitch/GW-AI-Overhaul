@@ -8,6 +8,10 @@
 - AI mods that `append` or `prepend` do nothing without a value or with a number that is not finite; otherwise they extend a list with the value, a string only with a string, and a number only with a finite number, and leave any other field as it is
 - AI mods can `widen` a unit type in the unit type expressions of every build condition and placement rule, so they also count the units of a second type
 
+### Changed
+
+- Once a Planetary Annihilation update supports it, Penchant AIs stop sending land raid and land attack platoons after targets on the seabed just because one of their units can hit them
+
 ### Bugfix
 
 - TITANS AIs attack with Hornets and Wyrms
