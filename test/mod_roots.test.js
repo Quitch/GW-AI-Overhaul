@@ -190,7 +190,7 @@ describe("priorityTies", () => {
     assert.deepEqual(priorityTies(roots, "ai"), []);
   });
 
-  it("names every mod at the priority when their copies differ", () => {
+  it("names each pair at one priority whose copies differ", () => {
     const roots = [
       fakeRoot("a", 100, { "ai/x.json": '{"k":1}', "ai/y.json": "{}" }),
       fakeRoot("b", 100, { "ai/x.json": '{"k":1}' }),
@@ -199,7 +199,8 @@ describe("priorityTies", () => {
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), [
-      { rel: "ai/x.json", priority: 100, mods: ["a", "b", "c"] },
+      { rel: "ai/x.json", priority: 100, mods: ["a", "c"] },
+      { rel: "ai/x.json", priority: 100, mods: ["b", "c"] },
     ]);
   });
 
@@ -243,6 +244,45 @@ describe("priorityTies", () => {
 
       assert.equal(ties.length, 1, JSON.stringify(ties));
       assert.deepEqual([...ties[0].mods].sort(), ["a", "b"]);
+    }
+  });
+
+  function permutations(items) {
+    if (items.length < 2) {
+      return [items];
+    }
+    return items.flatMap((item, index) =>
+      permutations(items.filter((_, other) => other !== index)).map((rest) => [
+        item,
+        ...rest,
+      ])
+    );
+  }
+
+  function tiedPairs(roots) {
+    return priorityTies(roots, "ai")
+      .map((tie) => [...tie.mods].sort().join("+"))
+      .sort();
+  }
+
+  it("finds the same pairs in every order when equality is not transitive", () => {
+    // b equals a and c, but "100" and "1e2" differ as text.
+    const a = fakeRoot("a", "100", { "ai/x.json": '{"k":1}' });
+    const b = fakeRoot("b", 100, { "ai/x.json": '{"k":1}' });
+    const c = fakeRoot("c", "1e2", { "ai/x.json": '{"k":2}' });
+
+    for (const roots of permutations([a, b, c])) {
+      assert.deepEqual(tiedPairs(roots), ["b+c"]);
+    }
+  });
+
+  it("never pairs two numbers that differ through a priority that is text", () => {
+    const high = fakeRoot("high", "high", { "ai/x.json": '{"k":1}' });
+    const n90 = fakeRoot("n90", 90, { "ai/x.json": '{"k":2}' });
+    const n100 = fakeRoot("n100", 100, { "ai/x.json": '{"k":3}' });
+
+    for (const roots of permutations([high, n90, n100])) {
+      assert.deepEqual(tiedPairs(roots), ["high+n100", "high+n90"]);
     }
   });
 

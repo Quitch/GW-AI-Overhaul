@@ -113,21 +113,11 @@ function sameCopy(a, b, rel) {
   }
 }
 
-function addTie(ties, rel, run) {
-  if (run.some((root) => !sameCopy(run[0], root, rel))) {
-    ties.push({
-      rel,
-      priority: run[0].priority,
-      mods: run.map((root) => root.mod),
-    });
-  }
-}
-
-// Each path under `sub` that mods at one priority ship in different copies:
-// they mount in each player's install order. A mod at a lower priority that
-// ships the path too settles it only for players who enable that mod. Equal
-// mods are gathered, not taken as neighbours in the sort: with string and
-// number priorities mixed, comparePriority is not transitive.
+// Each pair of mods at one priority that ship a path under `sub` in different
+// copies: they mount in each player's install order. A mod at a lower
+// priority that ships the path too settles it only for players who enable
+// that mod. Pairs, not groups: with string and number priorities mixed,
+// comparePriority is not transitive.
 function priorityTies(roots, sub) {
   const byRel = new Map();
   for (const root of roots) {
@@ -137,14 +127,16 @@ function priorityTies(roots, sub) {
   }
   const ties = [];
   for (const [rel, shipping] of byRel) {
-    let rest = byMountOrder(shipping);
-    while (rest.length) {
-      const run = rest.filter(
-        (root) => comparePriority(rest[0].priority, root.priority) === 0
-      );
-      addTie(ties, rel, run);
-      rest = rest.filter((root) => !run.includes(root));
-    }
+    shipping.forEach((a, index) => {
+      for (const b of shipping.slice(index + 1)) {
+        if (
+          comparePriority(a.priority, b.priority) === 0 &&
+          !sameCopy(a, b, rel)
+        ) {
+          ties.push({ rel, priority: a.priority, mods: [a.mod, b.mod] });
+        }
+      }
+    });
   }
   return ties;
 }
