@@ -761,11 +761,13 @@ build-file tags that drive `/pa/ai_penchant/`. The flavours are Artillery, Fortr
 All-terrain, Assault, Boomer, Heavy, Infernodier, Raider, Sniper, Nuker, Tactical,
 Platoon, Minelayer, plus a "Vanilla" no-change entry.
 
-The draw takes the AI's race and samples only the flavours that play it. A
-unit-themed flavour lists its `races`: of the races Penchant AI's
-`factionSupport` gives the flavour, those GWO ships Penchant AI's files for.
-Vanilla and Platoon play any race. Every flavour
-plays MLA, so an MLA draw is the one it always was. Each caller passes the race
+The draw takes the AI's race and samples only the flavours that play it.
+`UNSUPPORTED` copies Penchant AI's `factionSupport` for the races GWO ships
+Penchant AI's files for: the flavours each of those races does not play.
+Vanilla and Platoon (`ANY_RACE`) play any race, and a race not in the table
+plays only those two. Every flavour plays MLA, so an MLA draw is the one it
+always was. The pool keeps the table's order, because a seeded draw picks by
+position. Each caller passes the race
 the AI fights as: the enemy's own, the ally's (the player's), a co-op AI's, and
 a dealt Sub Commander's. A war keeps the penchant it recorded, so a flavour
 drawn before its race was known runs as it is, and a flavour the race has no
