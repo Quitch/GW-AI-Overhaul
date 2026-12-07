@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const { shippedServerMods } = require("../scripts/lib/server-mods.js");
 const { writeZip } = require("../scripts/lib/zip-write.js");
 
 const SCRIPT = path.join(__dirname, "..", "scripts", "harvest-unit-types.js");
@@ -64,6 +65,12 @@ describe("harvest-unit-types.js", () => {
 
   before(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-harvest-unit-types-"));
+  });
+
+  it("reads commander-merge before Bugs in the registry, as the cases need", () => {
+    const mods = shippedServerMods();
+    assert.ok(mods.includes(MERGE_MOD) && mods.includes(BUGS_MOD));
+    assert.ok(mods.indexOf(MERGE_MOD) < mods.indexOf(BUGS_MOD));
   });
 
   after(() => {

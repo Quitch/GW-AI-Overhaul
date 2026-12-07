@@ -2,10 +2,7 @@
 
 // The race and add-on server mods GWO ships descriptors for: every race's,
 // then every add-on's, each in registry order, with a mod's companions just
-// before it. harvest-unit-types.js sorts them with mod-roots.js's
-// byMountOrder, so a mod's priority, not its place here, decides whose copy of
-// a shared spec the harvest reads. This order settles only mods at one
-// priority.
+// before it. See testing.md for how harvest-unit-types.js orders them.
 
 const { MOD_ROOT, loadCouiModule } = require("./amd-loader.js");
 

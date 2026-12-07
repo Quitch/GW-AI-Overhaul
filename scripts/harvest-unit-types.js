@@ -3,8 +3,7 @@
 // Writes test/fixtures/unit_types.json: every unit the merged unit list names
 // with its effective unit_types and buildable_types (base_spec chain
 // resolved), from the PA install (pa_ex1 over pa) and the race and add-on
-// server mods' zips under download/ over it. Of the server mods, the first in
-// Community Mods' mount order wins a shared spec, as in game. `stock` holds
+// server mods' zips under download/ over it, in mount order. `stock` holds
 // the same from the PA install alone. CI has none of it, so the fixture is
 // committed - re-run after a PA, race or add-on patch.
 // See testing.md.
