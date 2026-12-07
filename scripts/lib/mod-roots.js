@@ -38,22 +38,19 @@ function withoutBom(text) {
   return text.codePointAt(0) === 0xfeff ? text.slice(1) : text;
 }
 
-// A priority written as a string still ties with the same number; one that is
-// not a number gets the default.
+// The raw value, as Community Mods keeps it, with its default for a falsy one.
 function zipPriority(zip, file) {
   if (!zip.has("modinfo.json")) {
     return DEFAULT_PRIORITY;
   }
   const text = withoutBom(zip.read("modinfo.json").toString("utf8"));
-  let priority;
   try {
-    priority = Number(JSON.parse(text).priority || DEFAULT_PRIORITY);
+    return JSON.parse(text).priority || DEFAULT_PRIORITY;
   } catch (error) {
     throw new Error(
       file + ": cannot read the priority in modinfo.json: " + error.message
     );
   }
-  return Number.isFinite(priority) ? priority : DEFAULT_PRIORITY;
 }
 
 function zipRoot(file) {
@@ -86,11 +83,21 @@ function modRoots(identifiers) {
   return roots;
 }
 
+// Community Mods sorts priorities with lodash 3.9.3's baseCompareAscending,
+// which for a value it has defaulted is plain > and <: two strings compare as
+// text, and a string against a number as numbers.
+function comparePriority(a, b) {
+  if (a > b) {
+    return 1;
+  }
+  return a < b ? -1 : 0;
+}
+
 // Server mods ordered for a merge where the last root wins: Community Mods
 // mounts them in ascending priority, and the first mounted wins a shared
 // path. Equal priorities keep the order given.
 function byMountOrder(roots) {
-  return [...roots].sort((a, b) => b.priority - a.priority);
+  return [...roots].sort((a, b) => comparePriority(b.priority, a.priority));
 }
 
 function sameCopy(a, b, rel) {
@@ -118,8 +125,10 @@ function priorityTies(roots, sub) {
   }
   const ties = [];
   for (const [rel, shipping] of byRel) {
-    const priority = Math.min(...shipping.map((root) => root.priority));
-    const first = shipping.filter((root) => root.priority === priority);
+    const { priority } = byMountOrder(shipping).at(-1);
+    const first = shipping.filter(
+      (root) => comparePriority(root.priority, priority) === 0
+    );
     if (first.some((root) => !sameCopy(first[0], root, rel))) {
       ties.push({ rel, priority, mods: first.map((root) => root.mod) });
     }

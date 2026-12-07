@@ -98,13 +98,13 @@ describe("modRoots priority", () => {
     assert.equal(zipWith("d", { "pa/x.json": "{}" }), 100);
   });
 
-  it("reads a priority behind a byte order mark, or written as a string", () => {
+  it("reads a priority behind a byte order mark, and keeps its raw value", () => {
     assert.equal(zipWith("e", { "modinfo.json": '\uFEFF{"priority":90}' }), 90);
-    assert.equal(zipWith("f", { "modinfo.json": '{"priority":"95"}' }), 95);
-  });
-
-  it("gives 100 for a priority that is not a number", () => {
-    assert.equal(zipWith("h", { "modinfo.json": '{"priority":"high"}' }), 100);
+    assert.equal(zipWith("f", { "modinfo.json": '{"priority":"95"}' }), "95");
+    assert.equal(
+      zipWith("h", { "modinfo.json": '{"priority":1e999}' }),
+      Infinity
+    );
   });
 
   it("names the zip whose modinfo.json gives no priority to read", () => {
@@ -148,6 +148,23 @@ describe("byMountOrder", () => {
     assert.deepEqual(
       roots.map((root) => root.mod),
       ["a", "b", "c", "d"]
+    );
+  });
+
+  it("compares priorities as Community Mods does", () => {
+    const order = (...roots) => byMountOrder(roots).map((root) => root.mod);
+
+    assert.deepEqual(
+      order(fakeRoot("text95", "95", {}), fakeRoot("text100", "100", {})),
+      ["text95", "text100"]
+    );
+    assert.deepEqual(
+      order(fakeRoot("text95", "95", {}), fakeRoot("number100", 100, {})),
+      ["number100", "text95"]
+    );
+    assert.deepEqual(
+      order(fakeRoot("infinite", Infinity, {}), fakeRoot("number", 100, {})),
+      ["infinite", "number"]
     );
   });
 });
@@ -194,6 +211,17 @@ describe("priorityTies", () => {
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), []);
+  });
+
+  it("ties a string priority with the number it spells", () => {
+    const roots = [
+      fakeRoot("a", "100", { "ai/x.json": '{"k":1}' }),
+      fakeRoot("b", 100, { "ai/x.json": '{"k":2}' }),
+    ];
+
+    assert.deepEqual(priorityTies(roots, "ai"), [
+      { rel: "ai/x.json", priority: 100, mods: ["a", "b"] },
+    ]);
   });
 
   it("counts a file that is not JSON as differing when its text does", () => {
