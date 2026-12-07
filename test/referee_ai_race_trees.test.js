@@ -273,6 +273,22 @@ describe("writeRaceTree, live root", () => {
 
       assert.equal(out[WRITTEN], withBrainCopy[BRAIN_COPY]);
     });
+
+    it("keeps the brain's copy over the install's when the race mod is not mounted", async () => {
+      const files = Object.assign({}, shipped, {
+        [BRAIN_COPY]: withBrainCopy[BRAIN_COPY],
+        [OVERRIDE]: { build_list: [{ name: "Install's orbital" }] },
+      });
+      const out = {};
+      const warn = mock.method(console, "warn", () => {});
+      try {
+        await writeRaceTree(overrideJob(), listedTree(files), out);
+      } finally {
+        warn.mock.restore();
+      }
+
+      assert.equal(out[WRITTEN], files[BRAIN_COPY]);
+    });
   });
 
   it("warns when the live root holds none of the race mod's files, whatever the brain ships", async () => {

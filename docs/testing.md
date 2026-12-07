@@ -241,7 +241,7 @@ check without the race mod. The scoped MLA tree under
 `/pa/ai_penchant/player_guardians/` must hold no race's Penchant layer. Each
 race's Penchant tree, and the scoped MLA tree, are checked again with every
 mod mounted, and each race's `ai.penchant` against the merge: a file its
-`live` list names must come from a server mod, not the install.
+`live` list names must come from one of the race's own server mods.
 
 CI has none of those files, so the unit tests pin the same contract on mocked
 listings (`test/race_trees.test.js`, `test/races.test.js`,

@@ -987,11 +987,6 @@ define([
     return _.values(requests);
   };
 
-  // The stock factory and fabber lists lose MLA's orders to the race's
-  // builders, by the keys the race's army maps re-point, and the job's AI
-  // mods are aimed at the race's keys. Without the race's cells neither is
-  // done. A job with a live root also takes the race mod's own files, but
-  // not those the brain ships at the same path. See races.md, "Race trees".
   // { relative path: true } for each file under root.
   var relativePaths = function (filePaths, root) {
     var rels = {};
@@ -1001,6 +996,12 @@ define([
     return rels;
   };
 
+  // The stock factory and fabber lists lose MLA's orders to the race's
+  // builders, by the keys the race's army maps re-point, and the job's AI
+  // mods are aimed at the race's keys. Without the race's cells neither is
+  // done. A job with a live root also takes the race mod's own files, but
+  // not those the brain ships at the same path, unless the race's `live`
+  // list names them and the race mod is mounted. See races.md, "Race trees".
   var writeRaceTree = function (job, treeCache, configFiles) {
     var listed = job.live ? treeCache.list(job.live) : [];
     return Promise.all([treeCache.list(job.source), job.keys(), listed]).then(
@@ -1008,10 +1009,10 @@ define([
         var fileList = loaded[0];
         var keys = loaded[1];
         var liveList = loaded[2];
-        var overridden = relativePaths(
-          _.filter(liveList, job.overridesBrain),
-          job.live
-        );
+        var raceMounted = _.some(job.live ? liveList : fileList, job.raceOwned);
+        var overridden = raceMounted
+          ? relativePaths(_.filter(liveList, job.overridesBrain), job.live)
+          : {};
         var kept = _.filter(fileList, function (filePath) {
           return (
             job.keep(filePath) && !overridden[filePath.slice(job.source.length)]
@@ -1043,7 +1044,7 @@ define([
           configFiles[destinationPath] = json;
         };
 
-        if (!_.some(job.live ? liveList : fileList, job.raceOwned)) {
+        if (!raceMounted) {
           console.warn(
             "gwoRefereeAi: no race build orders under " +
               (job.live || job.source)

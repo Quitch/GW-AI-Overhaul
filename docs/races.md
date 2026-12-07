@@ -649,8 +649,10 @@ each tree's files, from one read of the race's layers per tree
   live listing cannot tell apart, `ai.penchant.liveExclude` names a fragment
   of their file names: Second Wave's Bugs builds end in `_2wa.json`. Where
   GWO ships a file at the same relative path, GWO's copy wins, except for the
-  files `ai.penchant.live` names (`race_trees.liveOverrideFilter`): the race
-  mod's copy of such a file replaces GWO's when the live root has it. Bugs'
+  files `ai.penchant.live` names (`race_trees.liveOverrideFilter`): the live
+  root's copy of such a file replaces GWO's while the race mod is mounted.
+  Without the race mod the live root holds only the install's copy, so
+  GWO's stays. Bugs'
   `platoon_orbital_builds.json` and `platoon_misc_builds.json` are these:
   they point the orbital and unit cannon platoons at Bugs' own templates.
   The race's unit map is the race mod's live map, which

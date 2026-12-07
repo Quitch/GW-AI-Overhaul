@@ -393,9 +393,9 @@ function prefixOf(source) {
 }
 
 // Every `unitMaps` entry and `sources` prefix a mounted descriptor declares
-// names something in the merge, and every `live` prefix something a server
-// mod ships, else the descriptor has gone stale.
-function descriptorProblems(config, merged) {
+// names something in the merge, and every `live` prefix something one of
+// `owners`, the race's server mods, ships, else the descriptor has gone stale.
+function descriptorProblems(config, merged, owners) {
   const problems = [];
   for (const map of config.unitMaps || []) {
     if (!merged.rels.includes(map.replace(/^\/pa\//, ""))) {
@@ -411,17 +411,19 @@ function descriptorProblems(config, merged) {
   for (const source of config.live || []) {
     const prefix = prefixOf(source);
     if (
-      !merged.rels.some((rel) => rel.startsWith(prefix) && merged.modOf(rel))
+      !merged.rels.some(
+        (rel) => rel.startsWith(prefix) && owners.includes(merged.modOf(rel))
+      )
     ) {
-      problems.push("live file no server mod ships: " + prefix);
+      problems.push("live file the race's mods do not ship: " + prefix);
     }
   }
   return problems;
 }
 
-function checkDescriptor(label, configs, merged) {
+function checkDescriptor(label, configs, merged, owners = []) {
   const problems = configs.flatMap((config) =>
-    descriptorProblems(config, merged)
+    descriptorProblems(config, merged, owners)
   );
   if (problems.length) {
     console.error(label + ": stale descriptor");
@@ -552,7 +554,9 @@ async function checkPenchant(candidates, addonRoots, allServerRoots) {
         "ai_penchant"
       ) && ok;
     ok = checkTemplates(label, actual, destRoot) && ok;
-    ok = checkDescriptor(label, [race.ai.penchant], allMounted) && ok;
+    ok =
+      checkDescriptor(label, [race.ai.penchant], allMounted, race.serverMods) &&
+      ok;
   });
   const mlaAll = await refereeTree(
     { aiInUse: "Penchant", enemyType: "guardians" },

@@ -326,19 +326,29 @@ describe("validate-race-trees.js with Bugs' Penchant layer", () => {
     }
   });
 
+  const MISC = "pa/ai/platoon_builds/platoon_misc_builds.json";
+  const staleLive =
+    /^ {2}live file the race's mods do not ship: ai\/platoon_builds\/platoon_misc_builds\.json$/m;
+
   it("fails when no server mod ships a file the descriptor's live list names", () => {
     const fixture = buildFixture(path.join(dir, "stale"));
-    bugsZip(fixture.userData, {
-      "pa/ai/platoon_builds/platoon_misc_builds.json": undefined,
-    });
+    bugsZip(fixture.userData, { [MISC]: undefined });
     const run = runScript(fixture);
 
     assert.equal(run.status, 1, run.stdout);
     assert.match(run.stderr, /^bugs \(Penchant\): stale descriptor$/m);
-    assert.match(
-      run.stderr,
-      /^ {2}live file no server mod ships: ai\/platoon_builds\/platoon_misc_builds\.json$/m
-    );
+    assert.match(run.stderr, staleLive);
+  });
+
+  it("fails when only another race's mod ships a file the live list names", () => {
+    const fixture = buildFixture(path.join(dir, "other"), {
+      [MISC]: JSON.stringify({ build_list: [] }),
+    });
+    bugsZip(fixture.userData, { [MISC]: undefined });
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stderr, staleLive);
   });
 });
 
