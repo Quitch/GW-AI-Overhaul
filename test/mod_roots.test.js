@@ -103,11 +103,23 @@ describe("modRoots priority", () => {
     assert.equal(zipWith("f", { "modinfo.json": '{"priority":"95"}' }), 95);
   });
 
-  it("names the zip whose modinfo.json does not parse", () => {
-    assert.throws(
-      () => zipWith("g", { "modinfo.json": "{" }),
-      /g\.zip: modinfo\.json does not parse: /
-    );
+  it("gives 100 for a priority that is not a number", () => {
+    assert.equal(zipWith("h", { "modinfo.json": '{"priority":"high"}' }), 100);
+  });
+
+  it("names the zip whose modinfo.json gives no priority to read", () => {
+    for (const [id, text] of [
+      ["g", "{"],
+      ["i", "null"],
+    ]) {
+      assert.throws(
+        () => zipWith(id, { "modinfo.json": text }),
+        (error) =>
+          error.message.includes(
+            id + ".zip: cannot read the priority in modinfo.json: "
+          )
+      );
+    }
   });
 });
 

@@ -34,7 +34,8 @@ function folderRoot(dir) {
 }
 
 // Buffer.toString keeps a byte order mark, which JSON.parse rejects. A
-// priority written as a string still ties with the same number.
+// priority written as a string still ties with the same number; one that is
+// not a number gets the default.
 function zipPriority(zip, file) {
   if (!zip.has("modinfo.json")) {
     return DEFAULT_PRIORITY;
@@ -43,13 +44,15 @@ function zipPriority(zip, file) {
     .read("modinfo.json")
     .toString("utf8")
     .replace(/^\uFEFF/, "");
-  let modinfo;
+  let priority;
   try {
-    modinfo = JSON.parse(text);
+    priority = Number(JSON.parse(text).priority || DEFAULT_PRIORITY);
   } catch (error) {
-    throw new Error(file + ": modinfo.json does not parse: " + error.message);
+    throw new Error(
+      file + ": cannot read the priority in modinfo.json: " + error.message
+    );
   }
-  return Number(modinfo.priority || DEFAULT_PRIORITY);
+  return Number.isFinite(priority) ? priority : DEFAULT_PRIORITY;
 }
 
 function zipRoot(file) {
