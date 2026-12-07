@@ -88,11 +88,12 @@ are in `scripts/lib/race-table-inputs.js`:
   left out wherever they sit, so `orbital_anti_nuke_weapon_land.json` is
   `orbitalAntiNukeCannonLandWeapon`.
 - A table holds only the files the race's or add-on's mods ship. Where two of
-  them ship a file, the harvest reads the copy the game loads: the mod first
-  in Community Mods' mount order wins, and at one priority the mod the input
-  lists first. So commander-merge, at priority 90, supplies the Bugs and
-  Exiles commanders. A base-game file its units reuse (the Havoc fires the
-  Gil-E's beam ammo) is left out: a card reaches it by its stock key where
+  them ship a file, the harvest reads the copy the game loads, from the mod
+  first in Community Mods' mount order: commander-merge, at priority 90,
+  supplies the Bugs and Exiles commanders. Mods at one priority mount in each
+  player's install order, so there the harvest takes the mod the input lists
+  first. A base-game file its units reuse (the Havoc fires the Gil-E's beam
+  ammo) is left out: a card reaches it by its stock key where
   `shared/units.js` has one, otherwise by its path, and changes it as a stock
   file. A part that no mod ships is left out too. The generator refuses an
   input that pins a base-game file the harvest read (a `baseGame` table's).
