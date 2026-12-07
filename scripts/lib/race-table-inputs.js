@@ -64,8 +64,8 @@ const TABLES = [
     id: "bugs",
     file: MOD_DIR + "race/bugs.js",
     strategy: "race",
-    // commander-merge supplies files the bugs zip leans on; the race's own
-    // zip shadows it, as it does at runtime.
+    // commander-merge supplies files the bugs zip leans on. It mounts first,
+    // so its copy of a file both ship is the one the game loads.
     mods: ["com.pa.ferretmaster.bugs", "com.pa.ferretmaster.commander-merge"],
     bit: "Custom2",
     // A unit counts when its own unit_types carry the bit, as when the table

@@ -2,7 +2,7 @@
 
 // scripts/lib/mod-roots.js: a server mod is read from its download/ zip, and
 // never from a server_mods/ build, which can hold unreleased changes. Its
-// priority, and the merge order and ties that follow from it.
+// priority, and the merge and lookup orders and ties that follow from it.
 
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -12,6 +12,7 @@ const path = require("node:path");
 const {
   DEFAULT_PRIORITY,
   byMountOrder,
+  inMountOrder,
   modRoots,
   priorityTies,
 } = require("../scripts/lib/mod-roots.js");
@@ -165,6 +166,26 @@ describe("byMountOrder", () => {
     assert.deepEqual(
       order(fakeRoot("infinite", Infinity, {}), fakeRoot("number", 100, {})),
       ["infinite", "number"]
+    );
+  });
+});
+
+describe("inMountOrder", () => {
+  it("puts the lowest priority first, keeping the order of equals", () => {
+    const roots = [
+      fakeRoot("a", 100, {}),
+      fakeRoot("b", 90, {}),
+      fakeRoot("c", 100, {}),
+      fakeRoot("d", "95", {}),
+    ];
+
+    assert.deepEqual(
+      inMountOrder(roots).map((root) => root.mod),
+      ["b", "d", "a", "c"]
+    );
+    assert.deepEqual(
+      roots.map((root) => root.mod),
+      ["a", "b", "c", "d"]
     );
   });
 });

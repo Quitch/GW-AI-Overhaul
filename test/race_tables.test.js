@@ -113,7 +113,9 @@ describe("every commander a race or add-on descriptor offers", () => {
 });
 
 describe("the race spec harvester", () => {
-  it("fails, naming the mod and spec, when a spec does not parse", (t) => {
+  // Runs the harvester over a stub install where every table's mod ships an
+  // empty unit list, but for the zip entries given.
+  const harvest = (t, entries) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-harvest-"));
     t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
     const write = (file, text) => {
@@ -122,22 +124,21 @@ describe("the race spec harvester", () => {
     };
     const media = path.join(tmp, "media");
     const userData = path.join(tmp, "user");
-    const broken = "/pa/units/land/fx_tank/fx_tank.json";
+    const out = path.join(tmp, "race_specs.json");
     for (const dir of ["pa", "pa_ex1"]) {
       write(path.join(media, dir, "units", "unit_list.json"), '{"units":[]}');
     }
     const zips = {};
     for (const table of TABLES) {
       for (const mod of table.mods) {
-        zips[mod] = { "pa/units/unit_list.json": '{"units":[]}' };
+        zips[mod] = {
+          "pa/units/unit_list.json": '{"units":[]}',
+          ...entries[mod],
+        };
       }
     }
-    zips[TABLES[0].mods[0]] = {
-      "pa/units/unit_list.json": JSON.stringify({ units: [broken] }),
-      [broken.slice(1)]: '{"display_name": }',
-    };
-    for (const [mod, entries] of Object.entries(zips)) {
-      writeZip(path.join(userData, "download", mod + ".zip"), entries);
+    for (const [mod, files] of Object.entries(zips)) {
+      writeZip(path.join(userData, "download", mod + ".zip"), files);
     }
 
     const run = spawnSync(
@@ -149,17 +150,66 @@ describe("the race spec harvester", () => {
           ...process.env,
           PA_MEDIA: media,
           PA_USER_DATA: userData,
-          GWO_HARVEST_OUT: path.join(tmp, "race_specs.json"),
+          GWO_HARVEST_OUT: out,
         },
       }
     );
+    return { run, out };
+  };
+
+  it("fails, naming the mod and spec, when a spec does not parse", (t) => {
+    const broken = "/pa/units/land/fx_tank/fx_tank.json";
+    const { run, out } = harvest(t, {
+      [TABLES[0].mods[0]]: {
+        "pa/units/unit_list.json": JSON.stringify({ units: [broken] }),
+        [broken.slice(1)]: '{"display_name": }',
+      },
+    });
 
     assert.notEqual(run.status, 0);
     assert.ok(
       run.stderr.includes(TABLES[0].mods[0] + " " + broken + ": "),
       run.stderr
     );
-    assert.equal(fs.existsSync(path.join(tmp, "race_specs.json")), false);
+    assert.equal(fs.existsSync(out), false);
+  });
+
+  it("reads a spec two mods ship from the mod first in mount order, and at one priority from the mod listed first", (t) => {
+    const [bugs, companion] = TABLES.find((table) => table.id === "bugs").mods;
+    const exiles = TABLES.find((table) => table.id === "exiles").mods;
+    assert.equal(exiles[1], companion);
+    const bugCdr = "/pa/units/commanders/fx_bug_cdr/fx_bug_cdr.json";
+    const exilesCdr = "/pa/units/commanders/fx_exiles_cdr/fx_exiles_cdr.json";
+    const race = (priority, unit) => ({
+      "modinfo.json": JSON.stringify({ priority }),
+      "pa/units/unit_list.json": JSON.stringify({ units: [unit] }),
+      [unit.slice(1)]: '{"display_name":"Race Copy"}',
+    });
+
+    const { run, out } = harvest(t, {
+      [bugs]: race(100, bugCdr),
+      [exiles[0]]: race(90, exilesCdr),
+      [companion]: {
+        "modinfo.json": '{"priority":90}',
+        [bugCdr.slice(1)]: '{"display_name":"Companion Copy"}',
+        [exilesCdr.slice(1)]: '{"display_name":"Companion Copy"}',
+      },
+    });
+
+    assert.equal(run.status, 0, run.stderr);
+    const { tables } = JSON.parse(fs.readFileSync(out, "utf8"));
+    assert.deepEqual(tables.bugs.unitList, [bugCdr]);
+    assert.deepEqual(tables.bugs.specs[companion][bugCdr], {
+      display_name: "Companion Copy",
+    });
+    assert.equal(Object.hasOwn(tables.bugs.specs[bugs], bugCdr), false);
+    assert.deepEqual(tables.exiles.specs[exiles[0]][exilesCdr], {
+      display_name: "Race Copy",
+    });
+    assert.equal(
+      Object.hasOwn(tables.exiles.specs[companion], exilesCdr),
+      false
+    );
   });
 });
 
@@ -314,13 +364,32 @@ describe("race naming rules", () => {
     );
   });
 
-  it("keeps a unit the race's own mod does not ship out", () => {
+  it("keys a listed unit a companion mod ships", () => {
     const own = { ...units };
     const moved = "/pa/units/structure/fx_factory_adv/fx_factory_adv.json";
     delete own[moved];
     const src = {
       ...source(),
       specs: { [OWN]: own, "com.fx.companion": { [moved]: units[moved] } },
+    };
+
+    assert.equal(
+      new Map(table(RACE, src).units).get("fxFactoryAdvanced"),
+      moved
+    );
+  });
+
+  it("keeps a listed unit only the base game ships out", () => {
+    const own = { ...units };
+    const moved = "/pa/units/structure/fx_factory_adv/fx_factory_adv.json";
+    delete own[moved];
+    const src = {
+      ...source(),
+      specs: {
+        [OWN]: own,
+        "com.fx.companion": {},
+        baseGame: { [moved]: units[moved] },
+      },
     };
 
     assert.equal(

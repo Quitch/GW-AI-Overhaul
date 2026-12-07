@@ -100,6 +100,12 @@ function byMountOrder(roots) {
   return [...roots].sort((a, b) => comparePriority(b.priority, a.priority));
 }
 
+// Server mods in Community Mods' mount order, for a lookup where the first
+// root wins. Equal priorities keep the order given.
+function inMountOrder(roots) {
+  return [...roots].sort((a, b) => comparePriority(a.priority, b.priority));
+}
+
 function sameCopy(a, b, rel) {
   const left = withoutBom(a.read(rel));
   const right = withoutBom(b.read(rel));
@@ -149,6 +155,7 @@ module.exports = {
   DEFAULT_PRIORITY,
   byMountOrder,
   folderRoot,
+  inMountOrder,
   modRoots,
   priorityTies,
   zipRoot,
