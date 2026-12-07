@@ -1,13 +1,15 @@
 "use strict";
 
-// The race and add-on server mods GWO ships descriptors for, in the order
-// harvest-unit-types.js mounts them: every race's, then every add-on's, each in
-// registry order, with a mod's companions just before it. A later mod shadows
-// an earlier one.
+// The race and add-on server mods GWO ships descriptors for: every race's,
+// then every add-on's, each in registry order, with a mod's companions just
+// before it. harvest-unit-types.js sorts them with mod-roots.js's
+// byMountOrder, so a mod's priority, not its place here, decides whose copy of
+// a shared spec the harvest reads. This order settles only mods at one
+// priority.
 
 const { MOD_ROOT, loadCouiModule } = require("./amd-loader.js");
 
-// Mods a descriptor's own mod needs but does not list, mounted just before it.
+// Mods a descriptor's own mod needs but does not list.
 // commander-merge supplies the Bugs commander's base spec (race/bugs.js).
 const COMPANIONS = {
   "com.pa.ferretmaster.bugs": ["com.pa.ferretmaster.commander-merge"],
