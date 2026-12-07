@@ -30,8 +30,8 @@ function landAttackBuilds() {
 describe("Penchant land attack target layers", () => {
   const builds = landAttackBuilds();
 
-  it("finds the Land Raid and Land Attack builds", () => {
-    assert.ok(builds.length > 0);
+  it("finds all 25 Land Raid and Land Attack builds", () => {
+    assert.equal(builds.length, 25);
   });
 
   for (const { at, build } of builds) {
