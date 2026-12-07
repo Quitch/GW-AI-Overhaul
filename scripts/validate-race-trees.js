@@ -326,10 +326,6 @@ function checkTemplates(label, actual, destRoot) {
   return true;
 }
 
-// Every builder role, and every fabber or factory to_build, in the tree's
-// build lists is a key of a map the army reads: the tree's two base maps and
-// the race's own. cross-refs.js leaves a race's Penchant files to this check,
-// as CI has no race map.
 function keysNamed(rel, entry) {
   const names = (entry.builders || []).slice();
   if (/^(fabber|factory)_builds\//.test(rel) && entry.to_build !== undefined) {
@@ -338,6 +334,10 @@ function keysNamed(rel, entry) {
   return names;
 }
 
+// Every builder role, and every fabber or factory to_build, in the tree's
+// build lists is a key of a map the army reads: the tree's two base maps and
+// the race's own. cross-refs.js leaves a race's Penchant files to this check,
+// as CI has no race map.
 function checkUnitKeys(label, maps, actual, destRoot) {
   const keys = new Set(maps.flatMap((map) => Object.keys(map.unit_map || {})));
   const problems = [];
