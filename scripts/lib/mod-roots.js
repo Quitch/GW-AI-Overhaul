@@ -33,19 +33,30 @@ function folderRoot(dir) {
   };
 }
 
-function zipPriority(zip) {
+// Buffer.toString keeps a byte order mark, which JSON.parse rejects. A
+// priority written as a string still ties with the same number.
+function zipPriority(zip, file) {
   if (!zip.has("modinfo.json")) {
     return DEFAULT_PRIORITY;
   }
-  const modinfo = JSON.parse(zip.read("modinfo.json").toString("utf8"));
-  return modinfo.priority || DEFAULT_PRIORITY;
+  const text = zip
+    .read("modinfo.json")
+    .toString("utf8")
+    .replace(/^\uFEFF/, "");
+  let modinfo;
+  try {
+    modinfo = JSON.parse(text);
+  } catch (error) {
+    throw new Error(file + ": modinfo.json does not parse: " + error.message);
+  }
+  return Number(modinfo.priority || DEFAULT_PRIORITY);
 }
 
 function zipRoot(file) {
   const zip = new ZipReader(file);
   return {
     name: file,
-    priority: zipPriority(zip),
+    priority: zipPriority(zip, file),
     has: (rel) => zip.has("pa/" + rel),
     read: (rel) => zip.read("pa/" + rel).toString("utf8"),
     list: (sub) =>
@@ -91,25 +102,22 @@ function sameCopy(a, b, rel) {
   }
 }
 
-// Each path under `sub` that mods at one priority ship in different copies.
-// Equal priorities mount in each player's install order, so no one copy wins.
+// Each path under `sub` whose mods at the lowest priority that ships it hold
+// different copies. Equal priorities mount in each player's install order, so
+// no one copy wins.
 function priorityTies(roots, sub) {
-  const groups = new Map();
+  const byRel = new Map();
   for (const root of roots) {
-    groups.set(root.priority, (groups.get(root.priority) || []).concat(root));
+    for (const rel of root.list(sub)) {
+      byRel.set(rel, (byRel.get(rel) || []).concat(root));
+    }
   }
   const ties = [];
-  for (const [priority, group] of groups) {
-    const byRel = new Map();
-    for (const root of group) {
-      for (const rel of root.list(sub)) {
-        byRel.set(rel, (byRel.get(rel) || []).concat(root));
-      }
-    }
-    for (const [rel, shipping] of byRel) {
-      if (shipping.some((root) => !sameCopy(shipping[0], root, rel))) {
-        ties.push({ rel, priority, mods: shipping.map((root) => root.mod) });
-      }
+  for (const [rel, shipping] of byRel) {
+    const priority = Math.min(...shipping.map((root) => root.priority));
+    const first = shipping.filter((root) => root.priority === priority);
+    if (first.some((root) => !sameCopy(first[0], root, rel))) {
+      ties.push({ rel, priority, mods: first.map((root) => root.mod) });
     }
   }
   return ties;

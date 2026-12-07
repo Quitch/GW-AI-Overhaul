@@ -195,9 +195,10 @@ layer before the referee reads, and that layer puts every server mod over
 GWO ([architecture.md](architecture.md), "Battle launch, end to end").
 Among the server mods, the mod first in Community
 Mods' mount order wins a shared path: the lowest `priority` in its
-`modinfo.json`, or 100 where it has none. Mods at the same priority mount in
-each player's install order, so when two of them ship different copies of an
-AI file the validator prints a warning. It does not fail, because GWO cannot
+`modinfo.json`, or 100 where it has none or it is 0. Mods at the same
+priority mount in each player's install order. So when the mods at the lowest
+priority that ships an AI file hold different copies of it, the validator
+prints a warning. It does not fail, because GWO cannot
 change the other mods' priorities. Node has no GW Server Mods to activate
 add-ons, so the validator activates every registered one itself, matching
 its own `descriptorLayers()`. The check requires the Titans race

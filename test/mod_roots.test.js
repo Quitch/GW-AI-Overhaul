@@ -97,6 +97,18 @@ describe("modRoots priority", () => {
     assert.equal(zipWith("c", { "modinfo.json": '{"priority":0}' }), 100);
     assert.equal(zipWith("d", { "pa/x.json": "{}" }), 100);
   });
+
+  it("reads a priority behind a byte order mark, or written as a string", () => {
+    assert.equal(zipWith("e", { "modinfo.json": '\uFEFF{"priority":90}' }), 90);
+    assert.equal(zipWith("f", { "modinfo.json": '{"priority":"95"}' }), 95);
+  });
+
+  it("names the zip whose modinfo.json does not parse", () => {
+    assert.throws(
+      () => zipWith("g", { "modinfo.json": "{" }),
+      /g\.zip: modinfo\.json does not parse: /
+    );
+  });
 });
 
 function fakeRoot(mod, priority, files) {
@@ -147,17 +159,27 @@ describe("priorityTies", () => {
     assert.deepEqual(priorityTies(roots, "ai"), []);
   });
 
-  it("names every mod shipping a path that differs at one priority", () => {
+  it("names every mod at the winning priority when their copies differ", () => {
     const roots = [
       fakeRoot("a", 100, { "ai/x.json": '{"k":1}', "ai/y.json": "{}" }),
       fakeRoot("b", 100, { "ai/x.json": '{"k":1}' }),
       fakeRoot("c", 100, { "ai/x.json": '{"k":2}' }),
-      fakeRoot("d", 90, { "ai/x.json": '{"k":3}' }),
+      fakeRoot("d", 110, { "ai/x.json": '{"k":3}' }),
     ];
 
     assert.deepEqual(priorityTies(roots, "ai"), [
       { rel: "ai/x.json", priority: 100, mods: ["a", "b", "c"] },
     ]);
+  });
+
+  it("ignores a tie that a mod at a lower priority settles", () => {
+    const roots = [
+      fakeRoot("a", 100, { "ai/x.json": '{"k":1}' }),
+      fakeRoot("b", 100, { "ai/x.json": '{"k":2}' }),
+      fakeRoot("c", 90, { "ai/x.json": '{"k":3}' }),
+    ];
+
+    assert.deepEqual(priorityTies(roots, "ai"), []);
   });
 
   it("counts a file that is not JSON as differing when its text does", () => {
