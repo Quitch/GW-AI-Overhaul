@@ -151,12 +151,22 @@ function priorityTies(roots, sub) {
   return ties;
 }
 
+// Two priorities that differ but still tie, such as "100" and 100, are both
+// shown, quoted where they are text.
+function priorityText([first, second]) {
+  return first === second
+    ? "priority " + first
+    : "priorities " + JSON.stringify(first) + " and " + JSON.stringify(second);
+}
+
 module.exports = {
   DEFAULT_PRIORITY,
   byMountOrder,
   folderRoot,
   inMountOrder,
   modRoots,
+  priorityText,
   priorityTies,
+  withoutBom,
   zipRoot,
 };

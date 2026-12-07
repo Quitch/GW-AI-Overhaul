@@ -1,7 +1,8 @@
 "use strict";
 
 // scripts/harvest-unit-types.js, run end to end over fixture installs: a
-// stock unit that two server mods ship different copies of. See testing.md.
+// stock unit that two server mods ship different copies of, and the warning
+// when they share a priority. See testing.md.
 
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -57,7 +58,10 @@ function harvest(dir, priorities) {
     }),
   });
   assert.equal(run.status, 0, run.stderr + run.stdout);
-  return JSON.parse(fs.readFileSync(out, "utf8"));
+  return {
+    fixture: JSON.parse(fs.readFileSync(out, "utf8")),
+    warnings: run.stderr.match(/^warning:.*$/gm) || [],
+  };
 }
 
 describe("harvest-unit-types.js", () => {
@@ -78,7 +82,7 @@ describe("harvest-unit-types.js", () => {
   });
 
   it("gives a shared spec to the server mod first in mount order", () => {
-    const fixture = harvest(path.join(dir, "priority"), {
+    const { fixture, warnings } = harvest(path.join(dir, "priority"), {
       merge: 90,
       bugs: 100,
     });
@@ -86,11 +90,22 @@ describe("harvest-unit-types.js", () => {
     assert.equal(fixture.buildable[UNIT], "Merge");
     assert.deepEqual(fixture.stock.units[UNIT], ["UNITTYPE_Stock"]);
     assert.equal(fixture.stock.buildable[UNIT], "Stock");
+    assert.deepEqual(warnings, []);
   });
 
-  it("gives it to the mod later in the registry when the priorities are equal", () => {
-    const fixture = harvest(path.join(dir, "tie"), {});
+  it("gives it to the mod later in the registry when the priorities are equal, and warns", () => {
+    const { fixture, warnings } = harvest(path.join(dir, "tie"), {});
     assert.deepEqual(fixture.units[UNIT], ["UNITTYPE_Bugs"]);
     assert.equal(fixture.buildable[UNIT], "Bugs");
+    assert.deepEqual(warnings, [
+      "warning: " +
+        SPEC +
+        " differs between " +
+        MERGE_MOD +
+        " and " +
+        BUGS_MOD +
+        " at priority 100 in its unit_types and buildable_types:" +
+        " each player's install order picks the copy",
+    ]);
   });
 });

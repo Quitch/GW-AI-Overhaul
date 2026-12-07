@@ -11,6 +11,7 @@ const {
   byMountOrder,
   folderRoot,
   modRoots,
+  priorityText,
   priorityTies,
 } = require("./lib/mod-roots.js");
 const { codeUnitCompare } = require("./lib/loc-keys.js");
@@ -332,14 +333,6 @@ function checkUnclaimed(label, configs, own) {
   }
   console.log(label + ": every shipped AI file is claimed");
   return true;
-}
-
-// Two priorities that differ but still tie, such as "100" and 100, are both
-// shown, quoted where they are text.
-function priorityText([first, second]) {
-  return first === second
-    ? "priority " + first
-    : "priorities " + JSON.stringify(first) + " and " + JSON.stringify(second);
 }
 
 // A warning, not a failure: the copy in use is set by other mods' priorities,

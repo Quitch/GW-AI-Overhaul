@@ -141,7 +141,13 @@ descriptor does not list, such as the Bugs commander-merge, is in
 Mods' mount order wins a shared spec: commander-merge, at priority 90, beats
 Bugs, at 100, on the Bugs commander. Mods at one priority keep that list
 order, and the later one wins. In game they mount in each player's install
-order.
+order. So when two of them ship copies of a spec under `units/` that give it
+different `unit_types` or `buildable_types`, up its `base_spec` chain, the
+harvest prints a warning. It also warns for a field that the copies agree on,
+when the chain they read for that field reaches a spec that it warns about
+for the field. It skips a pair when a copy is not a JSON object, or when a
+chain cannot be followed. The harvest does not fail, because GWO cannot
+change the other mods' priorities.
 
 The top-level `units` and `buildable` are that runtime view, so a mod's copy of
 a stock spec replaces the stock one there. `stock` holds the same two tables
