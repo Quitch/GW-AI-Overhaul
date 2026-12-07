@@ -7,7 +7,12 @@
 const path = require("node:path");
 const util = require("node:util");
 const { mediaDir, userDataDir } = require("./lib/pa-install.js");
-const { folderRoot, modRoots } = require("./lib/mod-roots.js");
+const {
+  byMountOrder,
+  folderRoot,
+  modRoots,
+  priorityTies,
+} = require("./lib/mod-roots.js");
 const { codeUnitCompare } = require("./lib/loc-keys.js");
 const { MOD_ROOT, loadCouiModule } = require("./lib/amd-loader.js");
 const { buildGame, installModel } = require("./lib/ai-path-fixtures.js");
@@ -27,12 +32,14 @@ const GUARDIANS_ROOT = "/pa/ai/player_guardians/";
 const EMPTY_UNIT_LIST_WARNING =
   /^gwoRaces: no \S+ unit in the unit list read \(0 units\)/;
 
-function baseRoots() {
+// GWO's shadows go under every server mod: from the referee's teardown on,
+// GW Server Mods' server-mod layer sits over the client mods.
+function layeredRoots(serverRoots) {
   return [
     folderRoot(path.join(MEDIA, "pa")),
     folderRoot(path.join(MEDIA, "pa_ex1")),
     folderRoot(path.join(REPO_ROOT, "pa")),
-  ];
+  ].concat(byMountOrder(serverRoots));
 }
 
 // The mount-order merge: every "ai/..." path any root holds, read from the
@@ -327,6 +334,36 @@ function checkUnclaimed(label, configs, own) {
   return true;
 }
 
+// Two priorities that differ but still tie, such as "100" and 100, are both
+// shown, quoted where they are text.
+function priorityText([first, second]) {
+  return first === second
+    ? "priority " + first
+    : "priorities " + JSON.stringify(first) + " and " + JSON.stringify(second);
+}
+
+// A warning, not a failure: the copy in use is set by other mods' priorities,
+// which GWO cannot change.
+function warnPriorityTies(roots) {
+  const ties = priorityTies(roots, "ai");
+  for (const tie of ties) {
+    console.warn(
+      "warning: " +
+        tie.rel +
+        " differs between " +
+        tie.mods.join(" and ") +
+        " at " +
+        priorityText(tie.priorities) +
+        ": each player's install order picks the copy"
+    );
+  }
+  if (!ties.length) {
+    console.log(
+      "server mods: none at one priority ship different copies of an AI file"
+    );
+  }
+}
+
 async function main() {
   const candidates = races
     .all()
@@ -355,7 +392,7 @@ async function main() {
   await inTurn(candidates, async (race) => {
     const destRoot = races.aiRoot(race.id, "/pa/ai/");
     const merged = mergeRoots(
-      baseRoots().concat(modRoots(race.serverMods), addonRoots)
+      layeredRoots(modRoots(race.serverMods).concat(addonRoots))
     );
     const actual = await refereeTree({ enemyRace: race.id }, merged, destRoot);
     ok =
@@ -366,7 +403,7 @@ async function main() {
       ) && ok;
   });
 
-  const mlaMerged = mergeRoots(baseRoots().concat(addonRoots));
+  const mlaMerged = mergeRoots(layeredRoots(addonRoots));
   const mlaActual = await refereeTree(
     { enemyType: "guardians" },
     mlaMerged,
@@ -379,12 +416,11 @@ async function main() {
       mlaActual
     ) && ok;
 
-  const allMounted = mergeRoots(
-    baseRoots().concat(
-      candidates.flatMap((race) => modRoots(race.serverMods)),
-      addonRoots
-    )
-  );
+  const allServerRoots = candidates
+    .flatMap((race) => modRoots(race.serverMods))
+    .concat(addonRoots);
+  warnPriorityTies(allServerRoots);
+  const allMounted = mergeRoots(layeredRoots(allServerRoots));
   await inTurn(candidates, async (race) => {
     const destRoot = races.aiRoot(race.id, "/pa/ai/");
     const actual = await refereeTree(
