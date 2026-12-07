@@ -143,11 +143,11 @@ Bugs, at 100, on the Bugs commander. Mods at one priority keep that list
 order, and the later one wins. In game they mount in each player's install
 order. So when two of them ship copies of a spec under `units/` that give it
 different `unit_types` or `buildable_types`, up its `base_spec` chain, the
-harvest prints a warning. It warns too for a pair whose copies agree, when
-the chain they read for a field reaches a spec that a pair it warns for
-differs on. It skips a pair when a copy is not a JSON object, or when a chain
-cannot be followed. The harvest does not fail, because GWO cannot change the
-other mods' priorities.
+harvest prints a warning. It also warns for a field that the copies agree on,
+when the chain they read for that field reaches a spec that it warns about
+for the field. It skips a pair when a copy is not a JSON object, or when a
+chain cannot be followed. The harvest does not fail, because GWO cannot
+change the other mods' priorities.
 
 The top-level `units` and `buildable` are that runtime view, so a mod's copy of
 a stock spec replaces the stock one there. `stock` holds the same two tables

@@ -125,9 +125,11 @@ describe("harvestUnitTypes ties", () => {
   const types = (...names) => names.map((name) => "UNITTYPE_" + name);
   const BASE_BOT = spec("base_bot");
   const BASE_TANK = spec("base_tank");
+  const BASE_NAVAL = spec("base_naval");
   const stock = memoryRoot({
     [BASE_BOT]: { unit_types: types("Bot"), buildable_types: "Land" },
     [BASE_TANK]: { unit_types: types("Tank") },
+    [BASE_NAVAL]: { unit_types: types("Naval"), buildable_types: "Naval" },
   });
 
   const copies = {
@@ -178,6 +180,19 @@ describe("harvestUnitTypes ties", () => {
     ],
     bom_child: [{ base_spec: spec("bom_base") }, { unit_types: types("Tank") }],
     nulled: [{ unit_types: null }, { unit_types: [] }],
+    build_base: [{ buildable_types: "Land" }, { buildable_types: "Naval" }],
+    build_mid: [
+      { base_spec: spec("build_base"), unit_types: types("Bot") },
+      { base_spec: BASE_NAVAL, unit_types: types("Tank") },
+    ],
+    build_top: [
+      { base_spec: spec("build_mid"), unit_types: types("Land") },
+      {
+        base_spec: spec("build_mid"),
+        unit_types: types("Land"),
+        max_health: 2,
+      },
+    ],
     broken: ["{", { unit_types: types("Bot") }],
     broken_base: [
       { base_spec: spec("broken_base") },
@@ -229,9 +244,14 @@ describe("harvestUnitTypes ties", () => {
         tie("bom_child", ["unit_types"]),
         tie("buildable", ["buildable_types"]),
         tie("deep_base", ["unit_types"]),
-        tie("mid", ["unit_types"], [rel("deep_base")]),
-        tie("top", ["unit_types"], [rel("mid")]),
-        tie("child", ["unit_types"], [rel("tied_base")]),
+        tie("mid", [], { unit_types: [rel("deep_base")] }),
+        tie("top", [], { unit_types: [rel("mid")] }),
+        tie("child", [], { unit_types: [rel("tied_base")] }),
+        tie("build_base", ["buildable_types"]),
+        tie("build_mid", ["unit_types"], {
+          buildable_types: [rel("build_base")],
+        }),
+        tie("build_top", [], { buildable_types: [rel("build_mid")] }),
         tie("inherited", ["unit_types"]),
         tie("own", ["unit_types"]),
         tie("rebased", ["unit_types", "buildable_types"]),
@@ -244,7 +264,7 @@ describe("harvestUnitTypes ties", () => {
     assert.deepEqual(harvestUnitTypes([stock], [a, lower]).ties, []);
   });
 
-  it("words a pair that differs itself, and one that differs through its chain", () => {
+  it("words a pair that differs itself, through its chain, or both", () => {
     assert.equal(
       tieText(tie("rebased", ["unit_types", "buildable_types"])),
       "units/land/rebased/rebased.json differs between a and b at priority" +
@@ -253,7 +273,7 @@ describe("harvestUnitTypes ties", () => {
     );
     assert.equal(
       tieText(
-        Object.assign(tie("child", ["unit_types"], [rel("tied_base")]), {
+        Object.assign(tie("child", [], { unit_types: [rel("tied_base")] }), {
           priorities: ["100", 100],
         })
       ),
@@ -261,6 +281,29 @@ describe("harvestUnitTypes ties", () => {
         ' "100" and 100, and its unit_types come from' +
         " units/land/tied_base/tied_base.json: each player's install order" +
         " picks the copy"
+    );
+    assert.equal(
+      tieText(
+        tie("build_mid", ["unit_types"], {
+          buildable_types: [rel("build_base")],
+        })
+      ),
+      "units/land/build_mid/build_mid.json differs between a and b at" +
+        " priority 100 in its unit_types, and its buildable_types come from" +
+        " units/land/build_base/build_base.json: each player's install order" +
+        " picks the copy"
+    );
+    assert.equal(
+      tieText(
+        tie("top", [], {
+          unit_types: [rel("mid"), rel("deep_base")],
+          buildable_types: [rel("mid"), rel("deep_base")],
+        })
+      ),
+      "units/land/top/top.json differs between a and b at priority 100, and" +
+        " its unit_types and buildable_types come from units/land/mid/mid.json" +
+        " and units/land/deep_base/deep_base.json: each player's install" +
+        " order picks the copy"
     );
   });
 });

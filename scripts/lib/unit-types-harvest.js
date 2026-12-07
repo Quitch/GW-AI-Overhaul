@@ -133,7 +133,9 @@ function compareCopies(chainValue, root, otherRoot, rel) {
       if (first !== second) {
         fields.push(field);
       }
-      read[field] = seen.flatMap((paths) => [...paths].map(relOf));
+      read[field] = [...new Set(seen.flatMap((paths) => [...paths]))].map(
+        relOf
+      );
     }
     return { fields, read };
   } catch {
@@ -141,8 +143,21 @@ function compareCopies(chainValue, root, otherRoot, rel) {
   }
 }
 
-// Marks each pair whose copies agree but whose chain for a field reads a path
-// that a marked pair differs on, until no more can be marked.
+// Marks `field` on a pair whose copies agree on it, when its chain for it
+// reads a path that a pair differs on or is marked on.
+function markField(entry, field, differing) {
+  if (entry.fields.includes(field) || entry.via[field]) {
+    return false;
+  }
+  const through = entry.read[field].filter((rel) => differing[field].has(rel));
+  if (!through.length) {
+    return false;
+  }
+  entry.via[field] = through;
+  differing[field].add(entry.tie.rel);
+  return true;
+}
+
 function markVia(checked) {
   const differing = {};
   for (const field of FIELDS) {
@@ -152,28 +167,20 @@ function markVia(checked) {
         .map((entry) => entry.tie.rel)
     );
   }
-  let pending = checked.filter((entry) => !entry.fields.length);
   let marked = true;
   while (marked) {
     marked = false;
-    for (const entry of pending) {
-      const through = FIELDS.map((field) =>
-        entry.read[field].filter((rel) => differing[field].has(rel))
-      );
-      entry.fields = FIELDS.filter((field, index) => through[index].length);
-      if (entry.fields.length) {
-        entry.via = [...new Set(through.flat())];
-        entry.fields.forEach((field) => differing[field].add(entry.tie.rel));
-        marked = true;
+    for (const entry of checked) {
+      for (const field of FIELDS) {
+        marked = markField(entry, field, differing) || marked;
       }
     }
-    pending = pending.filter((entry) => !entry.via);
   }
 }
 
-// Each priorityTies pair under units/ whose two copies give the spec there
-// different `fields`, over `roots`, and each pair markVia marks, with `via`
-// naming the paths it reads.
+// Each priorityTies pair under units/ that gives the spec there different
+// `fields` over `roots`, or that markVia marks: `via` gives, per field, the
+// paths on its chain that a pair differs on or is marked on.
 function typeTies(roots, modRoots) {
   const chainValue = chainReader(roots);
   const rootOf = new Map(modRoots.map((root) => [root.mod, root]));
@@ -182,28 +189,38 @@ function typeTies(roots, modRoots) {
     const [root, otherRoot] = tie.mods.map((mod) => rootOf.get(mod));
     const compared = compareCopies(chainValue, root, otherRoot, tie.rel);
     if (compared) {
-      checked.push(Object.assign({ tie }, compared));
+      checked.push(Object.assign({ tie, via: {} }, compared));
     }
   }
   markVia(checked);
   return checked
-    .filter((entry) => entry.fields.length)
+    .filter((entry) => entry.fields.length || Object.keys(entry.via).length)
     .map(({ tie, fields, via }) =>
-      Object.assign(via ? { fields, via } : { fields }, tie)
+      Object.assign(Object.keys(via).length ? { fields, via } : { fields }, tie)
     );
 }
 
 function tieText(tie) {
-  const fields = tie.fields.join(" and ");
+  const sources = new Map();
+  for (const field of FIELDS) {
+    if (tie.via && tie.via[field]) {
+      const source = tie.via[field].join(" and ");
+      sources.set(source, (sources.get(source) || []).concat(field));
+    }
+  }
   return (
     tie.rel +
     " differs between " +
     tie.mods.join(" and ") +
     " at " +
     priorityText(tie.priorities) +
-    (tie.via
-      ? ", and its " + fields + " come from " + tie.via.join(" and ")
-      : " in its " + fields) +
+    (tie.fields.length ? " in its " + tie.fields.join(" and ") : "") +
+    [...sources]
+      .map(
+        ([source, fields]) =>
+          ", and its " + fields.join(" and ") + " come from " + source
+      )
+      .join("") +
     ": each player's install order picks the copy"
   );
 }
