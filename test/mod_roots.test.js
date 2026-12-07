@@ -228,6 +228,24 @@ describe("priorityTies", () => {
     ]);
   });
 
+  it("finds a tie in any order when string and number priorities mix", () => {
+    const a = fakeRoot("a", "100", { "ai/x.json": '{"k":1}' });
+    const b = fakeRoot("b", 100, { "ai/x.json": '{"k":2}' });
+    const c = fakeRoot("c", "95", { "ai/x.json": '{"k":3}' });
+
+    for (const roots of [
+      [a, b, c],
+      [b, c, a],
+      [c, a, b],
+      [c, b, a],
+    ]) {
+      const ties = priorityTies(roots, "ai");
+
+      assert.equal(ties.length, 1, JSON.stringify(ties));
+      assert.deepEqual([...ties[0].mods].sort(), ["a", "b"]);
+    }
+  });
+
   it("counts a file that is not JSON as differing when its text does", () => {
     const roots = [
       fakeRoot("a", 100, { "ai/x.txt": "one" }),

@@ -125,7 +125,9 @@ function addTie(ties, rel, run) {
 
 // Each path under `sub` that mods at one priority ship in different copies:
 // they mount in each player's install order. A mod at a lower priority that
-// ships the path too settles it only for players who enable that mod.
+// ships the path too settles it only for players who enable that mod. Equal
+// mods are gathered, not taken as neighbours in the sort: with string and
+// number priorities mixed, comparePriority is not transitive.
 function priorityTies(roots, sub) {
   const byRel = new Map();
   for (const root of roots) {
@@ -135,15 +137,14 @@ function priorityTies(roots, sub) {
   }
   const ties = [];
   for (const [rel, shipping] of byRel) {
-    let run = [];
-    for (const root of byMountOrder(shipping)) {
-      if (run.length && comparePriority(run[0].priority, root.priority) !== 0) {
-        addTie(ties, rel, run);
-        run = [];
-      }
-      run.push(root);
+    let rest = byMountOrder(shipping);
+    while (rest.length) {
+      const run = rest.filter(
+        (root) => comparePriority(rest[0].priority, root.priority) === 0
+      );
+      addTie(ties, rel, run);
+      rest = rest.filter((root) => !run.includes(root));
     }
-    addTie(ties, rel, run);
   }
   return ties;
 }
