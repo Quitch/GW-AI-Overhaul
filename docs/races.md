@@ -1025,7 +1025,11 @@ Under Penchant GWO ships Penchant AI's copies of the five
 `factory_builds/exiles/` lists, and its `penchants/exiles/` lists. The rest is
 the mod's own, but for its vanilla-path `platoon_templates.json` and
 `platoon_land_builds.json`: the Penchant brain ships both, and its copies win
-("Race trees"). Queller defaults to Titans for it.
+("Race trees"). So a Penchant Exiles army's raid and attack platoons lack the
+exclusions that Exiles' own copies add (below), and its Boom counts take
+`tin_ded` ([`shadowing.md`](shadowing.md) item 13). An AI-Personalities
+skirmish does the same: AI-Personalities (priority 90) mounts before Exiles
+(99), so its copies win there too. Queller defaults to Titans for it.
 
 The mod also ships `platoon_templates.json` and `platoon_land_builds.json` at
 the **vanilla** paths. They are copies of the TITANS files, with the raid and

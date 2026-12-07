@@ -226,7 +226,7 @@ describe("gwaio_start_nomad AI counts", () => {
 
   for (const [expression, widened] of pairs) {
     it(
-      "counts the loadout's units as before, or by their new types, in " +
+      "counts the loadout's units by their old types plus their new ones in " +
         expression,
       () => {
         const changed = structures.filter(
@@ -239,7 +239,7 @@ describe("gwaio_start_nomad AI counts", () => {
     );
 
     it(
-      "counts the Planetary Radar as before, or by its new types, in " +
+      "counts the Planetary Radar by its old types plus its new ones in " +
         expression,
       () => {
         const radarMods = captured(planetaryRadar, []).mods;
