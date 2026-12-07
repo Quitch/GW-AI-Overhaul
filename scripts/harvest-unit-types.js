@@ -13,7 +13,7 @@ const path = require("node:path");
 const { mediaDir } = require("./lib/pa-install.js");
 const { byMountOrder, folderRoot, modRoots } = require("./lib/mod-roots.js");
 const { shippedServerMods } = require("./lib/server-mods.js");
-const { harvestUnitTypes } = require("./lib/unit-types-harvest.js");
+const { harvestUnitTypes, tieText } = require("./lib/unit-types-harvest.js");
 const { writeText } = require("./lib/write-text.js");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -33,7 +33,7 @@ function main() {
     folderRoot(path.join(MEDIA, "pa_ex1")),
   ];
   const serverModRoots = byMountOrder(modRoots(shippedServerMods()));
-  const { fixture, shadows, missing } = harvestUnitTypes(
+  const { fixture, shadows, missing, ties } = harvestUnitTypes(
     stockRoots,
     serverModRoots
   );
@@ -57,6 +57,9 @@ function main() {
   }
   for (const { unit, field } of shadows) {
     console.log("  a mod changes the stock " + field + " of " + unit);
+  }
+  for (const tie of ties) {
+    console.warn("warning: " + tieText(tie));
   }
 }
 
