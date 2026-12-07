@@ -167,8 +167,8 @@ define([
   var MLA = races.MLA_ID;
 
   // Penchant AI's factionSupport, for the races GWO ships Penchant AI's files
-  // for: the flavours each race does not play. MLA plays every flavour, and
-  // any other race only those in ANY_RACE.
+  // for: the flavours each race does not play. MLA plays every flavour, and a
+  // race not in the table only those in ANY_RACE.
   var UNSUPPORTED = {
     legion: [],
     bugs: ["!LOC:Minelayer"],
