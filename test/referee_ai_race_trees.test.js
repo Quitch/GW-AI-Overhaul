@@ -283,6 +283,7 @@ describe("writeRaceTree, live root", () => {
       const warn = mock.method(console, "warn", () => {});
       try {
         await writeRaceTree(overrideJob(), listedTree(files), out);
+        assert.equal(warn.mock.callCount(), 1);
       } finally {
         warn.mock.restore();
       }
