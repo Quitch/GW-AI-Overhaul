@@ -165,6 +165,7 @@ copy was therefore derived from the `pa_ex1/` copy, and the diff must be against
 | `factory_land_builds.json`            | `pa_ex1/`                 |
 | `platoon_templates.json`              | `pa_ex1/`                 |
 | `platoon_air_builds.json`             | `pa_ex1/`                 |
+| `platoon_orbital_builds.json`         | `pa_ex1/`                 |
 | `factory_air_builds_additional.json`  | `pa_ex1/`                 |
 | `factory_land_builds_additional.json` | `pa_ex1/`                 |
 | `factory_land_builds_x1.json`         | `pa_ex1/`                 |
@@ -172,7 +173,7 @@ copy was therefore derived from the `pa_ex1/` copy, and the diff must be against
 | `platoon_tutorial_templates.json`     | `pa_ex1/` (the only one)  |
 
 The `_additional`, `_x1`, and tutorial files are TITANS-only and exist nowhere else, so
-they are easy to get right. The trap is the middle four, which exist in **both**
+they are easy to get right. The trap is the middle five, which exist in **both**
 trees under the same name. `pa/platoon_templates.json` is half the size of the
 `pa_ex1/` one. A re-sync against the wrong copy therefore silently discards every
 TITANS-era entry rather than fail. See [`ai-paths.md`](ai-paths.md) for why the
@@ -180,7 +181,7 @@ overlay is addressed as `/pa/…` regardless.
 
 #### What GWO changes in the `pa/ai/` files, and why
 
-Against the base copies of PA 124739, GWO's eleven files differ in 50 entries.
+Against the base copies of PA 124749, GWO's twelve files differ in 61 entries.
 Every other entry is identical. A `1` in GWO against a `1.0` in base is the same
 value, from the minification, and is not counted. The list is the work to hand to
 the base game so that GWO can stop shipping these copies.
@@ -192,9 +193,9 @@ match. See [`testing.md`](testing.md), "The validators".
 GWO deleted its earlier copies of these files in c6165f792 (2023) and added the
 current ones in 2402ecbfb (2024), 958d2a07c (2025) and e272959a6 (2025). Some
 changes are older than the current copy, and the item says so. #757 (2026) added
-`platoon_air_builds.json`, #767 (2026) added `factory_misc_builds.json`, and a
+`platoon_air_builds.json`, and #767 (2026) added `factory_misc_builds.json`. A
 follow-up to #759 (2026) added `platoon_tutorial_templates.json`, which GWO had
-not copied before.
+not copied before, and #827 (2026) added `platoon_orbital_builds.json`.
 
 A `GalacticWar` `true` group applies only to an AI with the `GalacticWar`
 personality tag. The base game gives the tag to every Galactic War AI. GWO gave it
@@ -349,10 +350,40 @@ and 2 reached no enemy.
     brain's `platoon_land_builds.json`, not Exiles'. The Penchant copy of the five
     templates takes the same change. Why: a Boom raid takes only units that can move, as
     the Boom row of the transfer templates does since #772 (#807, 2026).
+14. **Orbital Titan Attack** (`platoon_orbital_builds.json`). The group for an
+    enemy with surface units on the planet tests `CanAttackWithPoolUnits` with
+    `WL_AnySurface`. Base tests `WL_Orbital`. For this test the layer only
+    filters targets, so base's group also waits for a known enemy orbital unit,
+    which the group for an enemy in orbit already covers. Against an enemy with
+    no orbital units, a base AI never attacks with the Helios or Legion's Tyr.
+    `Orbital Death Laser Attack Platoon` in the same file already tests
+    `WL_AnySurface`. The Penchant copy has had this change since 969b015ea
+    (2026). While Bug Faction is active, its own copy of the file replaces
+    GWO's (item 15), and that copy still tests `WL_Orbital`. Why: "TITANS AIs'
+    Helios and Legion's Tyr attack the surface even when the enemy has no
+    orbital units" (#827, 2026).
+15. **Every entry in `platoon_orbital_builds.json`**, and **Orbital_Fighter_Attack,
+    Orbital_Titan_Attack, Orbital_Laser_Attack, Orbital_Offense_Transfer, and
+    Orbital_Radar** (`platoon_templates.json`). Each unit count and template row
+    requires `Mobile`, as in `Orbital & Titan & Mobile` and
+    `Orbital & (Recon | Scout) & Mobile - Structure`. Base's expressions also
+    match Bugs units that cannot move: three orbital research tokens, and the
+    Cataclysm (`bug_rag`), a structure. A platoon that takes one stalls. Every
+    base, Legion, and Exiles unit that matches is mobile, so an army without
+    Bugs does not change. Bug Faction's own copy of the file, and its
+    `Bugs_Orbital_*` templates, make the same change. From GW Server Mods 1.6.3,
+    Bug Faction's copy of the file replaces GWO's while Bug Faction is active
+    ([`testing.md`](testing.md), "The validators"). Without that layer GWO's
+    copy wins, and a Bugs army reads it. With Exiles active, Exiles' own
+    `platoon_templates.json` replaces GWO's, and its five templates do not
+    require `Mobile`. The Penchant copies of the file and the five templates
+    take the same change, so GWO's two copies of the file are the same. Why: an
+    orbital platoon takes only units that can move, as Bug Faction's do (#827,
+    2026).
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
-to every AI that loads these files. Items 6 to 9 and 13 are platoon fixes. Item 10
+to every AI that loads these files. Items 6 to 9 and 13 to 15 are platoon fixes. Item 10
 works around an engine fault. Item 11 is a target count. Item 12 removes
 duplicate template definitions.
 
