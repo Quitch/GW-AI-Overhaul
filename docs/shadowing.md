@@ -358,8 +358,10 @@ and 2 reached no enemy.
     no orbital units, a base AI never attacks with the Helios or Legion's Tyr.
     `Orbital Death Laser Attack Platoon` in the same file already tests
     `WL_AnySurface`. The Penchant copy has had this change since 969b015ea
-    (2026). Why: "TITANS AIs' Helios and Legion's Tyr attack the surface even
-    when the enemy has no orbital units" (#827, 2026).
+    (2026). While Bug Faction is active, its own copy of the file replaces
+    GWO's (item 15), and that copy still tests `WL_Orbital`. Why: "TITANS AIs'
+    Helios and Legion's Tyr attack the surface even when the enemy has no
+    orbital units" (#827, 2026).
 15. **Every entry in `platoon_orbital_builds.json`**, and **Orbital_Fighter_Attack,
     Orbital_Titan_Attack, Orbital_Laser_Attack, Orbital_Offense_Transfer, and
     Orbital_Radar** (`platoon_templates.json`). Each unit count and template row
