@@ -135,6 +135,7 @@
     "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv.json",
     "/pa/units/land/fabrication_vehicle/fabrication_vehicle.json",
     "/pa/units/land/fabrication_vehicle_adv/fabrication_vehicle_adv.json",
+    "/pa/units/land/geothermal/geothermal.json",
     "/pa/units/land/land_barrier/land_barrier.json",
     "/pa/units/land/land_mine/land_mine.json",
     "/pa/units/land/land_scout/land_scout.json",
