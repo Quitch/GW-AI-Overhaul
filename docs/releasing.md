@@ -39,17 +39,21 @@ special-cases the `-dev` identifier.
    gives it the release identity:
 
    ```sh
+   git fetch origin
    git worktree add --detach <folder outside client_mods> origin/master
    cd <that folder>
    git merge origin/develop
    git diff origin/develop HEAD
    git push origin HEAD:master
+   git rev-parse HEAD
    ```
 
    Before you push, the diff must show exactly three changed lines, all in
    `modinfo.json`: `identifier`, `display_name`, and `icon`, whose URL names
    the branch. The merge keeps `master`'s versions of them, because `develop`
    never changes those lines. Anything else in the diff is a merge fault.
+   `git rev-parse HEAD` prints the merge SHA that step 6 needs. Remove the
+   worktree after step 6 (`git worktree remove <folder>`).
 
 6. Publish a GitHub release tagged `v<version>` on `master`'s merge commit,
    with that version's `CHANGELOG.md` section, without its heading, as its
@@ -127,5 +131,9 @@ changes cards, tiers, or options needs a wiki edit to match.
   The wiki reads a relative path into a subfolder as a page name and a version,
   and shows "Could not find version".
 - To lint, copy this repo's `.prettierrc` and `.markdownlint.json` into the
-  clone, run this repo's `prettier --write "*.md"` and
-  `markdownlint-cli2 "*.md"` there, then delete the copies.
+  clone, run this repo's pinned tools there, then delete the copies:
+
+  ```sh
+  <repo>/node_modules/.bin/prettier --write "*.md"
+  <repo>/node_modules/.bin/markdownlint-cli2 "*.md"
+  ```

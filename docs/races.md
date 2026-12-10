@@ -843,10 +843,12 @@ least one race. `race_picker.js` fills it last, once `raceMods.installedRaces()`
 has resolved and the picker is set, so a throw on the way leaves the war blocked
 rather than started on a half-applied race. If the race modules fail to load, or
 `race_picker.js` does not run, `gwoRaceInfo` is never filled, and Go To War stays
-disabled with the reason in the log only.
+disabled with no message. A failed load or a throw writes the reason to the log.
+A read of the installed races that never settles, such as a GW Server Mods manifest
+load that hangs, writes nothing, because PA's Chromium has no HTTP response timeout.
 
-That block is ruled (#274), and it stays silent. A race that fails to load stops
-the war. Never fall back to an MLA-only war: it would differ from the war the
+The block was added in #274. The owner ruled on 2026-09-23 that it stays silent. A
+race that fails to load stops the war. Never fall back to an MLA-only war: it would differ from the war the
 player set up, and it would hide the broken race. Never add a timeout that
 unlocks the button. A visible message for this block was planned and shelved,
 so a review should not raise its absence as a finding.
