@@ -34,13 +34,36 @@ special-cases the `-dev` identifier.
    Mods manager checks `modinfo.json` on `master` once a day, at around 22:30
    UTC, and offers players the new version after the first check that finds it
    changed. A merge just after that time reaches players about a day later.
-   The merge keeps `master`'s release identifier and display name, because
-   `develop` never changes those lines.
-6. Publish a GitHub release tagged `v<version>` on `master`, with that
-   version's `CHANGELOG.md` section as its notes. Tick "Create a discussion for
-   this release" in the Announcements category (`gh release create` takes
-   `--discussion-category Announcements`). The tag is for GitHub's records only;
-   the Community Mods manager does not read it.
+   Merge in a separate worktree outside `client_mods/`. A checkout in
+   `client_mods/` is the DEV mod PA loads, and checking out `master` there
+   gives it the release identity:
+
+   ```sh
+   git worktree add --detach <folder outside client_mods> origin/master
+   cd <that folder>
+   git merge origin/develop
+   git diff origin/develop HEAD
+   git push origin HEAD:master
+   ```
+
+   Before you push, the diff must show exactly three changed lines, all in
+   `modinfo.json`: `identifier`, `display_name`, and `icon`, whose URL names
+   the branch. The merge keeps `master`'s versions of them, because `develop`
+   never changes those lines. Anything else in the diff is a merge fault.
+
+6. Publish a GitHub release tagged `v<version>` on `master`'s merge commit,
+   with that version's `CHANGELOG.md` section, without its heading, as its
+   notes. Tick "Create a discussion for this release" in the Announcements
+   category:
+
+   ```sh
+   gh release create v<version> --target <merge SHA> --title v<version> --notes-file <file> --discussion-category Announcements
+   ```
+
+   Without `--target`, `gh release create` tags the default branch, which is
+   `develop`. Releases on this repo are immutable, so a tag on the wrong commit
+   cannot be moved. The tag is for GitHub's records only; the Community Mods
+   manager does not read it.
 
 `npm run release` (`scripts/release.js`) needs the PA install and PA's user data
 folder, found as [testing.md](testing.md) describes. It stops at the first step
