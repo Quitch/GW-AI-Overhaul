@@ -33,7 +33,7 @@
 - The Ward shoots down the Bugs nuke and the Exiles missiles
 - TITANS AIs' Helios and Legion's Tyr attack the surface even when the enemy has no orbital units
 - Penchant AIs no longer mistake a Unit Cannon or Hydra research structure for long-range artillery
-- Penchant AIs no longer count a Unit Cannon, Hydra research structure, or Orbital Dropper as artillery when they limit their artillery, tactical missile launchers, and Lilu Nests
+- Penchant AIs no longer count a Unit Cannon, Hydra research structure, or Legion Starcannon as artillery when they limit their artillery, tactical missile launchers, and Lilu Nests
 
 ## v7.13.0 - 2026-11-29
 
