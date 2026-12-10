@@ -162,10 +162,12 @@ copy was therefore derived from the `pa_ex1/` copy, and the diff must be against
 | `factory_air_builds.json`             | `pa/` (the only one)      |
 | `factory_misc_builds.json`            | `pa/` (the only one)      |
 | `fabber_defense_builds.json`          | `pa_ex1/`                 |
+| `fabber_orbital_builds.json`          | `pa_ex1/`                 |
 | `factory_land_builds.json`            | `pa_ex1/`                 |
 | `platoon_templates.json`              | `pa_ex1/`                 |
 | `platoon_air_builds.json`             | `pa_ex1/`                 |
 | `platoon_orbital_builds.json`         | `pa_ex1/`                 |
+| `fabber_orbital_additional.json`      | `pa_ex1/`                 |
 | `factory_air_builds_additional.json`  | `pa_ex1/`                 |
 | `factory_land_builds_additional.json` | `pa_ex1/`                 |
 | `factory_land_builds_x1.json`         | `pa_ex1/`                 |
@@ -173,7 +175,7 @@ copy was therefore derived from the `pa_ex1/` copy, and the diff must be against
 | `platoon_tutorial_templates.json`     | `pa_ex1/` (the only one)  |
 
 The `_additional`, `_x1`, and tutorial files are TITANS-only and exist nowhere else, so
-they are easy to get right. The trap is the middle five, which exist in **both**
+they are easy to get right. The trap is the middle six, which exist in **both**
 trees under the same name. `pa/platoon_templates.json` is half the size of the
 `pa_ex1/` one. A re-sync against the wrong copy therefore silently discards every
 TITANS-era entry rather than fail. See [`ai-paths.md`](ai-paths.md) for why the
@@ -181,7 +183,7 @@ overlay is addressed as `/pa/…` regardless.
 
 #### What GWO changes in the `pa/ai/` files, and why
 
-Against the base copies of PA 124749, GWO's twelve files differ in 61 entries.
+Against the base copies of PA 124751, GWO's fourteen files differ in 63 entries.
 Every other entry is identical. A `1` in GWO against a `1.0` in base is the same
 value, from the minification, and is not counted. The list is the work to hand to
 the base game so that GWO can stop shipping these copies.
@@ -195,7 +197,8 @@ current ones in 2402ecbfb (2024), 958d2a07c (2025) and e272959a6 (2025). Some
 changes are older than the current copy, and the item says so. #757 (2026) added
 `platoon_air_builds.json`, and #767 (2026) added `factory_misc_builds.json`. A
 follow-up to #759 (2026) added `platoon_tutorial_templates.json`, which GWO had
-not copied before, and #827 (2026) added `platoon_orbital_builds.json`.
+not copied before, #827 (2026) added `platoon_orbital_builds.json`, and #845
+(2026) added `fabber_orbital_builds.json` and `fabber_orbital_additional.json`.
 
 A `GalacticWar` `true` group applies only to an AI with the `GalacticWar`
 personality tag. The base game gives the tag to every Galactic War AI. GWO gave it
@@ -380,12 +383,28 @@ and 2 reached no enemy.
     take the same change, so GWO's two copies of the file are the same. Why: an
     orbital platoon takes only units that can move, as Bug Faction's do (#827,
     2026).
+16. **Orbital Launcher - Rush** (`fabber_orbital_builds.json`) and **Orbital
+    Launcher - Rush - Commander** (`fabber_orbital_additional.json`). Each of
+    the three groups counts `Fabber - Orbital` on the planet: at least three
+    where the Commander wants to leave the planet, and at least two in the
+    other two groups. Base counts `Fabber - (Naval & Orbital)` in the first
+    group and `Fabber` in the other two. No unit is both `Naval` and
+    `Orbital`, so the bracket takes nothing away, and all three groups count
+    an orbital fabber, which cannot build the Orbital Launcher. Base's metal
+    extractor expansion entries (`fabber_economy_builds.json`) already count
+    `Fabber - Orbital`. `Move Fabber To Planet`, in the same file as the first
+    entry, still counts `Fabber`. The Penchant copies of both entries take the
+    same change, as does the Rapid Deployment entry
+    `gwaio_start_rapid - Orbital Launcher - Rush`
+    (`pa/ai_tech/fabber_builds/gwaio_start_rapid.json`). Why: an orbital
+    fabber cannot build the launcher, so it does not count toward the rush
+    (#845, 2026).
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
 to every AI that loads these files. Items 6 to 9 and 13 to 15 are platoon fixes. Item 10
 works around an engine fault. Item 11 is a target count. Item 12 removes
-duplicate template definitions.
+duplicate template definitions. Item 16 is a fabber count.
 
 #### Which copy each `pa/ai_queller/` file replaces
 
