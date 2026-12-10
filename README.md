@@ -12,14 +12,14 @@ This mod works with Planetary Annihilation: TITANS only. It changes the followin
   - Unique personality
   - Unique colour
   - Fight according to their faction's preferred style
-- Nine new difficulties suitable for anyone from a new player to a veteran of the game
+- Nine new difficulties
 - Reduced Sub Commander effectiveness
 - Adds the possibility of multiple factions in a system and an FFA occurring
 - Adds the possibility of an allied Commander joining you in a system
 - Adds support for shared army enemies
 - Bosses are distinctly more difficult than the surrounding systems
-- Added planetary intelligence to allow you to make meaningful decisions on the galactic map
-- Randomised spawn assignments so maps remain fresh on replay
+- Adds planetary intelligence to the galactic map
+- Randomised spawn assignments
 - Uses all game modes:
   - Bounty mode
   - Land anywhere
