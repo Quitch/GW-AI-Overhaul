@@ -415,10 +415,10 @@ moves last: the Ward, typed `Heavy`, `NukeDefense`, and `Hover`, lists
 `Deconstruction` first.
 
 `buildIndex` does not read the Icarus's jobs off its types. `PINNED_JOBS`
-gives it `EnergyProduction` and `Economy`, but only while it classifies as a
-combat unit. PA 124751 also types it `Fighter`. As a fighter, it would share
-the Hummingbird's job, and the basic air cell would have no leftover unit
-(rule 4 below). Every basic air unit would then stand for the race air units
+gives it `EnergyProduction` and `Economy`, but only while its types give it
+both, so a mod that retypes it keeps the jobs its types give. PA 124751 also
+types it `Fighter`. As a fighter, it would share the Hummingbird's job, and
+the basic air cell would have no leftover unit (rule 4 below). Every basic air unit would then stand for the race air units
 that match no job: Legion's air bombs, for example, would take the Firefly's
 intel cost card (#839).
 

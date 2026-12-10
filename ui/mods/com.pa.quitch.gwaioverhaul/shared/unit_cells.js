@@ -116,10 +116,17 @@ define([
     Superweapon: STRUCTURE_JOBS,
     Intel: INTEL_JOBS,
   };
-  // Combat units whose jobs are pinned, not read off their types. PA 124751
-  // also types the Icarus a Fighter. See races.md, "Jobs".
+  // Units whose jobs are pinned while their types give every pinned job: PA
+  // 124751 also types the Icarus a Fighter. See races.md, "Jobs".
   var PINNED_JOBS = {};
   PINNED_JOBS[gwoUnit.icarus] = ["EnergyProduction", "Economy"];
+
+  var pinnedJobs = function (path, jobs) {
+    var pinned = Object.prototype.hasOwnProperty.call(PINNED_JOBS, path)
+      ? PINNED_JOBS[path]
+      : undefined;
+    return pinned && !_.difference(pinned, jobs).length ? pinned.slice() : jobs;
+  };
 
   var firstMatch = function (table, has, fallback) {
     var found = _.find(table, function (row) {
@@ -351,10 +358,7 @@ define([
       var classified = classify(types);
       var cell = classified.key;
       index.cellOf[path] = cell;
-      index.jobsOf[path] =
-        classified.cls === COMBAT && _.has(PINNED_JOBS, path)
-          ? PINNED_JOBS[path].slice()
-          : classified.jobs;
+      index.jobsOf[path] = pinnedJobs(path, classified.jobs);
       index.tagsOf[path] = _.map(types, bare);
       var buildable = chainValue(path, specs, "buildable_types");
       if (_.isString(buildable) && buildable.length) {

@@ -1437,18 +1437,22 @@ describe("jobs", () => {
     assert.deepEqual(standIns(ICARUS), [R("bomb")]);
   });
 
-  it("reads the Icarus's jobs off its types when it is no combat unit", () => {
-    const v = cells.buildIndex(
-      [ICARUS],
-      {
-        [ICARUS]: {
-          unit_types: T("Basic AirDefense Defense Land Structure Custom58"),
-        },
-      },
-      cells.vanillaMember
-    );
+  it("reads the Icarus's jobs off its types when they no longer give the pinned jobs", () => {
+    const jobsAs = (types) =>
+      cells.buildIndex(
+        [ICARUS],
+        { [ICARUS]: { unit_types: T(types + " Custom58") } },
+        cells.vanillaMember
+      ).jobsOf[ICARUS];
 
-    assert.deepEqual(v.jobsOf[ICARUS], ["AirDefense"]);
+    assert.deepEqual(jobsAs("Basic Air Mobile Offense Bomber"), ["Bomber"]);
+    assert.deepEqual(
+      jobsAs("Basic Air Mobile Offense Fighter EnergyProduction"),
+      ["Fighter", "EnergyProduction"]
+    );
+    assert.deepEqual(jobsAs("Basic AirDefense Defense Land Structure"), [
+      "AirDefense",
+    ]);
   });
 
   it("leaves a unit whose job no race unit shares, and no home, standing for nothing", () => {
