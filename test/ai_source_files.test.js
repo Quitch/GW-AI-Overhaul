@@ -20,6 +20,8 @@ const REQUIRED_FILES = [
   "pa/ai_penchant/unit_maps/ai_unit_map_x1.json",
   // Files GWO shadows over the base game.
   "pa/ai/fabber_builds/fabber_defense_builds.json",
+  "pa/ai/fabber_builds/fabber_orbital_additional.json",
+  "pa/ai/fabber_builds/fabber_orbital_builds.json",
   "pa/ai/factory_builds/factory_air_builds.json",
   "pa/ai/factory_builds/factory_air_builds_additional.json",
   "pa/ai/factory_builds/factory_land_builds.json",
