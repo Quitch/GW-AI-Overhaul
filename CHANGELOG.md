@@ -4,7 +4,7 @@
 
 ### Added
 
-- The AI settings can give Legion, Bugs, and Exiles the Penchant AI brain, which plays each race with Penchant AI's build orders for it; a war from before the AI settings chose a brain per race now plays its Legion, Bugs, and Exiles AIs on Penchant too where it chose Penchant
+- The AI settings can give Legion, Bugs, and Exiles the Penchant AI brain, and a war that chose Penchant before brains were set per race uses it for them too
 
 ### API
 
@@ -19,16 +19,15 @@
 ### Bugfix
 
 - TITANS AIs attack with Hornets and Wyrms
-- Queller AIs no longer wait for extra metal income before teching up when alone on a planet, matching Queller's own settings
-- AIs with Phoenix Upgrade Tech build and use the Phoenix as a gunship, not as an anti-air fighter
-- Single Laser Defense Tower Upgrade Tech no longer stops the AIs that use your tech building the tower in a base that has a basic factory
-- The AIs that use your tech no longer count a tower upgraded by Single Laser Defense Tower Upgrade Tech as one of their defences
+- Queller AIs no longer wait for extra metal income before teching up when alone on a planet
+- AIs with Phoenix Upgrade Tech use the Phoenix as a gunship
+- With Single Laser Defense Tower Upgrade Tech, the AIs that use your tech correctly count their defences
 - TITANS and Penchant Sub Commanders keep to their own Unit Cannon limit with Paratrooper Commander, and build Levelers from a Unit Cannon only when they can afford them
 - TITANS and Penchant AIs build anti-nuke missiles beside a full Nuclear Missile Launcher
-- TITANS AIs no longer build Pelters, and Penchant AIs no longer build artillery, because of enemy structures in orbit
+- TITANS and Penchant AIs correctly count targets for their artillery
 - With Paratrooper Commander, the AIs that use your tech no longer put Levelers behind their other advanced tanks and bots in the Unit Cannon
-- Penchant AIs no longer send Hornets, Wyrms, or Zeus with their Bumblebees and gunships, or tactical missile bots as scouts, and escort their SXX-1304 Laser Platforms with orbital fighters instead of the Helios
-- With Nomad Commander, the AIs that use your tech count your mobile structures as structures again, so they no longer build radars and defences past their limits
+- Penchant AIs correctly form their air, scout, and orbital platoons
+- With Nomad Commander, the AIs that use your tech correctly count their structures
 - The Ward shoots down the Bugs nuke and the Exiles missiles
 - TITANS AIs' Helios and Legion's Tyr attack the surface even when the enemy has no orbital units
 
