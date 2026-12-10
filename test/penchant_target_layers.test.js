@@ -27,12 +27,12 @@ function landAttackBuilds() {
   });
 }
 
-const TITAN = "Land Attack Titan";
+const TITAN = "Land_Attack_Titan";
 
 describe("Penchant land attack target layers", () => {
   const builds = landAttackBuilds();
-  const surface = builds.filter(({ build }) => build.name !== TITAN);
-  const titans = builds.filter(({ build }) => build.name === TITAN);
+  const surface = builds.filter(({ build }) => build.to_build !== TITAN);
+  const titans = builds.filter(({ build }) => build.to_build === TITAN);
 
   it("finds 24 Land Raid and Land Attack builds and one Titan build", () => {
     assert.equal(surface.length, 24);
