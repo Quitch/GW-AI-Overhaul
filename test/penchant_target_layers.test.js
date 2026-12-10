@@ -27,16 +27,27 @@ function landAttackBuilds() {
   });
 }
 
+const TITAN = "Land_Attack_Titan";
+
 describe("Penchant land attack target layers", () => {
   const builds = landAttackBuilds();
+  const surface = builds.filter(({ build }) => build.to_build !== TITAN);
+  const titans = builds.filter(({ build }) => build.to_build === TITAN);
 
-  it("finds all 25 Land Raid and Land Attack builds", () => {
-    assert.equal(builds.length, 25);
+  it("finds 24 Land Raid and Land Attack builds and one Titan build", () => {
+    assert.equal(surface.length, 24);
+    assert.equal(titans.length, 1);
   });
 
-  for (const { at, build } of builds) {
+  for (const { at, build } of surface) {
     it(at + ", " + build.name + ": targets surface layers only", () => {
       assert.deepEqual(build.target_layers, ["WL_AnySurface"]);
+    });
+  }
+
+  for (const { at, build } of titans) {
+    it(at + ", " + build.name + ": has no target layers, as in base", () => {
+      assert.equal(build.target_layers, undefined);
     });
   }
 });
