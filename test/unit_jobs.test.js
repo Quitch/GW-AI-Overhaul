@@ -39,7 +39,7 @@ const JOBS = {
   hornet: "Bomber",
   horsefly: "Heavy",
   hummingbird: "Fighter",
-  icarus: "Fighter",
+  icarus: "EnergyProduction",
   inferno: "Heavy",
   kaiju: "Hover",
   kestrel: "Gunship",

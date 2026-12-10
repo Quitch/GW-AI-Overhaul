@@ -13,6 +13,9 @@ const cells = loadCouiModule(
 const specs = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/specs.js"
 );
+const ICARUS = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"
+).icarus;
 
 const T = (list) => list.split(" ").map((tag) => "UNITTYPE_" + tag);
 
@@ -1414,6 +1417,38 @@ describe("jobs", () => {
 
     assert.deepEqual(standIns(V("aa")), [R("aa"), R("plain")]);
     assert.deepEqual(standIns(V("artillery")), [R("artillery"), R("plain")]);
+  });
+
+  it("pins the Icarus's jobs, so a Fighter type leaves it the home of unmatched units", () => {
+    const { v, standIns } = indexes(
+      { fighter: "FactoryBuild Fighter" },
+      { fighter: "Fighter", bomb: "SelfDestruct" },
+      (specs) => {
+        specs[ICARUS] = {
+          unit_types: T(
+            "Basic Land Mobile Offense Tank Custom58 FactoryBuild Fighter EnergyProduction Economy"
+          ),
+        };
+      }
+    );
+
+    assert.deepEqual(v.jobsOf[ICARUS], ["EnergyProduction", "Economy"]);
+    assert.deepEqual(standIns(V("fighter")), [R("fighter")]);
+    assert.deepEqual(standIns(ICARUS), [R("bomb")]);
+  });
+
+  it("reads the Icarus's jobs off its types when it is no combat unit", () => {
+    const v = cells.buildIndex(
+      [ICARUS],
+      {
+        [ICARUS]: {
+          unit_types: T("Basic AirDefense Defense Land Structure Custom58"),
+        },
+      },
+      cells.vanillaMember
+    );
+
+    assert.deepEqual(v.jobsOf[ICARUS], ["AirDefense"]);
   });
 
   it("leaves a unit whose job no race unit shares, and no home, standing for nothing", () => {

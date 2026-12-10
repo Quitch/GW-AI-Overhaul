@@ -414,6 +414,14 @@ moves last: the Ward, typed `Heavy`, `NukeDefense`, and `Hover`, lists
 `Heavy` first, and the Locusts, typed `Deconstruction` and `Hover`, list
 `Deconstruction` first.
 
+`buildIndex` does not read the Icarus's jobs off its types. `PINNED_JOBS`
+gives it `EnergyProduction` and `Economy`, but only while it classifies as a
+combat unit. PA 124751 also types it `Fighter`. As a fighter, it would share
+the Hummingbird's job, and the basic air cell would have no leftover unit
+(rule 4 below). Every basic air unit would then stand for the race air units
+that match no job: Legion's air bombs, for example, would take the Firefly's
+intel cost card (#839).
+
 A defence or superweapon structure reads its jobs from a second table,
 `STRUCTURE_JOBS`, in this order: `Wall`, `Nuke`, `ControlModule`,
 `PlanetEngine`, `Tactical`, `AirDefense`, `OrbitalDefense`, `NukeDefense`,
