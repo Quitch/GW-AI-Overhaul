@@ -4,9 +4,9 @@
 // AI's build conditions count structures by that type. The loadout marks those
 // units Custom49 and widens Structure in the fabber and factory builds, so
 // each count sees them as it did before the loadout and every other unit as
-// it always has. Platoons are left to take the units as mobile. A count that
-// matches the units by the Mobile or Hover the loadout gives them is by
-// design (#802).
+// it always has. A count that matches the units by the Mobile or Hover the
+// loadout gives them is by design (#802). Each land attack squad also takes
+// the units that can do its job, as it takes a tank or bot that can (#804).
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
@@ -119,6 +119,10 @@ function shippedBuildFiles() {
   );
 }
 
+function isBuildCountMod(mod) {
+  return BUILD_DIRS.includes(mod.type + "_builds");
+}
+
 function expressionsIn(json) {
   const found = [];
   for (const build of json.build_list || []) {
@@ -169,7 +173,7 @@ describe("gwaio_start_nomad AI counts", () => {
   });
 
   it("widens Structure in the fabber and factory builds only", () => {
-    assert.deepEqual(aiMods, [
+    assert.deepEqual(aiMods.filter(isBuildCountMod), [
       {
         type: "fabber",
         op: "widen",
@@ -188,7 +192,7 @@ describe("gwaio_start_nomad AI counts", () => {
   for (const file of files) {
     const json = JSON.parse(fs.readFileSync(file, "utf8"));
     const before = expressionsIn(json);
-    applyAiMods(json, aiMods);
+    applyAiMods(json, aiMods.filter(isBuildCountMod));
     const after = expressionsIn(json);
     before.forEach((expression, i) => {
       if (STRUCTURE.test(expression)) {
@@ -303,6 +307,208 @@ describe("gwaio_start_nomad with Single Laser Defense Tower Upgrade Tech", () =>
         typesAfter(TOWER, mods)
       ),
       true
+    );
+  });
+});
+
+describe("gwaio_start_nomad land attacks", () => {
+  const TOWER = gwoUnit.singleLaserDefenseTower;
+  const { mods, aiMods } = captured(nomad, []);
+  const nomadUnits = filesWith(mods, "push", MARK);
+  const squads = aiMods.filter((mod) => mod.op === "squad");
+  const poolCounts = aiMods.filter((mod) => mod.type === "platoon");
+  const NOMAD = "Custom49 & Hover & Mobile & ";
+  const shipped = (file) =>
+    JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), "utf8"));
+  const templateFiles = [
+    "pa/ai/platoon_templates/platoon_templates.json",
+    "pa/ai_penchant/platoon_templates/platoon_templates.json",
+    "pa/ai_penchant/platoon_templates/penchants/no_percentage.json",
+  ];
+  // The TITANS land builds are stock; Penchant's have the same names.
+  const buildFiles = [
+    "pa/ai_penchant/platoon_builds/platoon_land_builds.json",
+    "pa/ai_penchant/platoon_builds/penchants/platoon_land.json",
+    "pa/ai_penchant/platoon_builds/penchants/no_percentage.json",
+  ];
+  const landAttack = /^(NoPercentage_)?Land_Attack_(?!Titan$)/;
+  const COUNTED_ROLES = [
+    "SurfaceDefense - Tactical - Construction",
+    "(Artillery | Tactical)",
+  ];
+
+  // The new rows each unit matches, by the types after the loadout's prefix.
+  const rowsFor = (types) =>
+    squads
+      .filter((mod) => buildTypes.matches(mod.value.unit_types, types))
+      .map((mod) => mod.value.unit_types.slice(NOMAD.length));
+  const roles = (towerRole) => ({
+    [gwoUnit.laserDefenseTower]: ["SurfaceDefense - Tactical - Construction"],
+    [gwoUnit.laserDefenseTowerAdvanced]: [
+      "SurfaceDefense - Tactical - Construction",
+    ],
+    [TOWER]: [towerRole],
+    [gwoUnit.galata]: ["AirDefense"],
+    [gwoUnit.flak]: ["AirDefense"],
+    [gwoUnit.umbrella]: ["OrbitalDefense"],
+    [gwoUnit.catapult]: ["(Artillery | Tactical)", "OrbitalDefense"],
+    [gwoUnit.pelter]: ["(Artillery | Tactical)"],
+    [gwoUnit.lob]: ["(Artillery | Tactical)"],
+    [gwoUnit.holkins]: ["(Artillery | Tactical)"],
+  });
+
+  function assertRoles(unitMods, towerRole) {
+    const expected = roles(towerRole);
+    for (const unit of nomadUnits) {
+      const matched = [...new Set(rowsFor(typesAfter(unit, unitMods)))];
+      assert.deepEqual(matched.sort(), (expected[unit] || []).sort(), unit);
+    }
+  }
+
+  it("puts each unit only in the squad rows of its role", () => {
+    assertRoles(mods, "SurfaceDefense - Tactical - Construction");
+  });
+
+  it("puts the upgraded tower in the Construction row", () => {
+    const held = ["gwaio_start_nomad"];
+    const both = captured(nomad, held).mods.concat(
+      captured(towerUpgrade, held).mods
+    );
+    assertRoles(both, "Construction");
+  });
+
+  it("adds rows that take no stock, race, or add-on unit", () => {
+    const taken = Object.keys(allUnits).filter(
+      (unit) => rowsFor(bare(allUnits[unit])).length > 0
+    );
+    assert.deepEqual(taken, []);
+  });
+
+  const templates = templateFiles.map((file) => {
+    const json = shipped(file);
+    const before = JSON.parse(JSON.stringify(json));
+    applyAiMods(json, squads);
+    return { file, before, after: json };
+  });
+  const attackNames = [
+    ...new Set(
+      templates.flatMap(({ before }) =>
+        Object.keys(before.platoon_templates).filter((name) =>
+          landAttack.test(name)
+        )
+      )
+    ),
+  ].sort();
+
+  it("adds rows to every land attack template but the Titan's", () => {
+    assert.ok(attackNames.length > 0);
+    assert.deepEqual(
+      [...new Set(squads.map((mod) => mod.toBuild))].sort(),
+      attackNames
+    );
+  });
+
+  for (const { file, before, after } of templates) {
+    for (const name of Object.keys(before.platoon_templates)) {
+      if (!landAttack.test(name)) {
+        continue;
+      }
+      const old = before.platoon_templates[name].units;
+      const added = after.platoon_templates[name].units.slice(old.length);
+      // A Penchant NoPercentage template has no OrbitalDefense row of its own.
+      const ownRow = (row) => {
+        const role = row.unit_types.slice(NOMAD.length);
+        const token = role.startsWith("(") ? role : "& " + role + ")";
+        return old.find(
+          (own) =>
+            own.squad === row.squad &&
+            /\(Tank \| Bot/.test(own.unit_types) &&
+            (row.squad === "General" || own.unit_types.includes(token))
+        );
+      };
+
+      it(`keeps the existing rows of ${name} in ${file}`, () => {
+        assert.deepEqual(
+          after.platoon_templates[name].units.slice(0, old.length),
+          old
+        );
+        assert.ok(added.length > 0);
+        assert.ok(added.every((row) => row.unit_types.startsWith(NOMAD)));
+      });
+
+      it(`caps each new row of ${name} in ${file} as its tank and bot row`, () => {
+        for (const row of added) {
+          const own = ownRow(row);
+          if (!own) {
+            assert.ok(name.startsWith("NoPercentage_"), row.unit_types);
+            assert.equal(row.unit_types, NOMAD + "OrbitalDefense");
+            continue;
+          }
+          assert.deepEqual(
+            { max_count: row.max_count, percent: row.percent },
+            { max_count: own.max_count, percent: own.percent },
+            row.unit_types
+          );
+        }
+      });
+    }
+  }
+
+  for (const file of buildFiles) {
+    const json = shipped(file);
+    const before = JSON.parse(JSON.stringify(json));
+    applyAiMods(json, poolCounts);
+    const counted = (build) =>
+      build.build_conditions
+        .flat()
+        .filter((test) => test.test_type === "UnitPoolCount")
+        .map((test) => test.unit_type_string0);
+    const pairs = before.build_list
+      .map((build, i) => [build, json.build_list[i]])
+      .filter(
+        ([build]) =>
+          landAttack.test(build.to_build) &&
+          !build.to_build.endsWith("_Transfer")
+      );
+
+    it(`finds the land attack pool counts in ${file}`, () => {
+      assert.ok(pairs.length > 0);
+      for (const [build, widened] of pairs) {
+        assert.equal(counted(widened).length, 1, build.to_build);
+      }
+    });
+
+    for (const [build, widened] of pairs) {
+      const [old] = counted(build);
+      const [now] = counted(widened);
+
+      it(`counts the armed units and artillery in ${build.to_build} in ${file}`, () => {
+        const changed = nomadUnits.filter(
+          (unit) =>
+            buildTypes.matches(now, typesAfter(unit, mods)) !==
+            (buildTypes.matches(old, typesAfter(unit, mods)) ||
+              rowsFor(typesAfter(unit, mods)).some((role) =>
+                COUNTED_ROLES.includes(role)
+              ))
+        );
+        assert.deepEqual(changed, []);
+      });
+
+      it(`counts every other unit as before in ${build.to_build} in ${file}`, () => {
+        const changed = Object.keys(allUnits).filter(
+          (unit) =>
+            buildTypes.matches(now, bare(allUnits[unit])) !==
+            buildTypes.matches(old, bare(allUnits[unit]))
+        );
+        assert.deepEqual(changed, []);
+      });
+    }
+  }
+
+  it("leaves the transfer pool counts, which already count Hover", () => {
+    assert.ok(
+      poolCounts.every((mod) => !mod.toBuild.endsWith("_Transfer")) &&
+        poolCounts.length > 0
     );
   });
 });

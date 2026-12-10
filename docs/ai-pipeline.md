@@ -78,7 +78,11 @@ only. One works on `json.platoon_templates` and is valid for `template` only.
 Commander pulls `Structure` from the structures it makes mobile and pushes
 `Custom49` onto them, then widens `Structure` by `Custom49` in the fabber and
 factory builds. The conditions and placement rules there then count those
-units as structures again, and platoons still take them as mobile.
+units as structures again, and platoons still take them as mobile. The land
+attack templates select by `Tank | Bot`, so the card also pushes a `squad` row
+for each role those units can fill, and appends the armed ones and the
+artillery to the land attack pool counts, as a tank or bot of that role is
+counted.
 
 `load` is **not in this table**. It is not an op at all.
 `addApplicableAiLoadModsToFileList` handles it separately. That function appends
