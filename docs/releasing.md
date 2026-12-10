@@ -97,3 +97,35 @@ workflow in [translations.md](translations.md).
 It runs after the release is published, and players have the new version from
 the merge to `master` before that, so it is an alarm rather than a gate:
 `npm run release` makes the same checks before you merge.
+
+## The player wiki
+
+The [player wiki](https://github.com/Quitch/GW-AI-Overhaul/wiki) holds what the
+README leaves out: each card's effect and weight, the tier tables, and what
+each option does. Nothing keeps it in step with the code, so a release that
+changes cards, tiers, or options needs a wiki edit to match.
+
+- The wiki documents `develop`. A change that has not shipped yet is labelled
+  "From the next release". After a release, drop the labels for what it
+  shipped, and bump the version on `Home` and `_Footer` in a commit titled
+  `Document v<version>`. Compare those commits with the release tags to catch a
+  release that was skipped.
+- Edit it in a clone of `https://github.com/Quitch/GW-AI-Overhaul.wiki.git`
+  (branch `master`), kept outside `client_mods/`. The wiki takes no pull
+  requests: push a change only after the pull request it documents has merged.
+- It is for players only. Technical pages, such as the card modding API, do not
+  belong there; the New-GW-Cards README covers that. Each fact has one home
+  page, and other pages link to it.
+- Write for players: no file paths, no `gwc_` or `gwaio_` ids, and no code
+  terms such as "helper". In card tables say "weight", never "chance". Say
+  "data bank", never "slot". Use in-game names exactly as the game shows them,
+  in British English with the Oxford comma.
+- Card tables have the columns Name, Description, Effect, Requires, and Weight.
+  The Loadouts tables have no Requires or Weight column.
+- Link an image by its absolute URL,
+  `https://raw.githubusercontent.com/wiki/Quitch/GW-AI-Overhaul/images/<file>`.
+  The wiki reads a relative path into a subfolder as a page name and a version,
+  and shows "Could not find version".
+- To lint, copy this repo's `.prettierrc` and `.markdownlint.json` into the
+  clone, run this repo's `prettier --write "*.md"` and
+  `markdownlint-cli2 "*.md"` there, then delete the copies.

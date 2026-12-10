@@ -38,7 +38,7 @@ Then read the doc for the subsystem you are changing.
 | [translations.md](translations.md)         | Translation files, the i18n tooling, the catalog and the scope rule             | `scripts/lib/loc-keys.js`    |
 | [live-testing.md](live-testing.md)         | Checking a change in a running game: clients, logs, and console recipes         | -                            |
 | [accessibility.md](accessibility.md)       | The WCAG 2.2 AAA audit, what the engine rules out, and the rules for new markup | `shared/tooltips.js`         |
-| [releasing.md](releasing.md)               | Where the version lives, and cutting a release with `npm run release`           | `scripts/release.js`         |
+| [releasing.md](releasing.md)               | Where the version lives, cutting a release, and the player wiki                 | `scripts/release.js`         |
 
 ## Things that surprise people
 
