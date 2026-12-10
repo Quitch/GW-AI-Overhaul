@@ -692,6 +692,7 @@
       "UNITTYPE_Custom58",
       "UNITTYPE_Offense",
       "UNITTYPE_Air",
+      "UNITTYPE_Fighter",
       "UNITTYPE_EnergyProduction",
       "UNITTYPE_Mobile",
       "UNITTYPE_Basic",
@@ -2829,6 +2830,17 @@
       "UNITTYPE_Land",
       "UNITTYPE_Naval",
       "UNITTYPE_Defense"
+    ],
+    "/pa/units/land/geothermal/geothermal.json": [
+      "UNITTYPE_Custom58",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Basic",
+      "UNITTYPE_EnergyProduction",
+      "UNITTYPE_MetalProduction",
+      "UNITTYPE_CmdBuild",
+      "UNITTYPE_FabBuild",
+      "UNITTYPE_Economy",
+      "UNITTYPE_FabOrbBuild"
     ],
     "/pa/units/land/hail/hail.json": [
       "UNITTYPE_Tank",
@@ -6984,6 +6996,7 @@
         "UNITTYPE_Custom58",
         "UNITTYPE_Offense",
         "UNITTYPE_Air",
+        "UNITTYPE_Fighter",
         "UNITTYPE_EnergyProduction",
         "UNITTYPE_Mobile",
         "UNITTYPE_Basic",
@@ -8201,6 +8214,17 @@
         "UNITTYPE_FactoryBuild",
         "UNITTYPE_CannonBuildable"
       ],
+      "/pa/units/land/geothermal/geothermal.json": [
+        "UNITTYPE_Custom58",
+        "UNITTYPE_Structure",
+        "UNITTYPE_Basic",
+        "UNITTYPE_EnergyProduction",
+        "UNITTYPE_MetalProduction",
+        "UNITTYPE_CmdBuild",
+        "UNITTYPE_FabBuild",
+        "UNITTYPE_Economy",
+        "UNITTYPE_FabOrbBuild"
+      ],
       "/pa/units/land/land_barrier/land_barrier.json": [
         "UNITTYPE_Custom58",
         "UNITTYPE_Structure",
@@ -8278,7 +8302,8 @@
         "UNITTYPE_Advanced",
         "UNITTYPE_MetalProduction",
         "UNITTYPE_FabAdvBuild",
-        "UNITTYPE_Economy"
+        "UNITTYPE_Economy",
+        "UNITTYPE_CmdBuild"
       ],
       "/pa/units/land/metal_storage/metal_storage.json": [
         "UNITTYPE_Custom58",
