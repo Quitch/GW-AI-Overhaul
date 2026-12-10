@@ -19,6 +19,7 @@
 
 ### Bugfix
 
+- When a Planetary Annihilation update makes the Icarus a fighter, tech cards still reach the same Legion, Bugs, Exiles, and add-on air units
 - TITANS AIs attack with Hornets and Wyrms
 - Queller AIs no longer wait for extra metal income before teching up when alone on a planet
 - AIs with Phoenix Upgrade Tech use the Phoenix as a gunship

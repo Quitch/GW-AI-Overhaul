@@ -4,7 +4,8 @@
 // stand-ins in the same role. Pure: no engine globals, no model. See races.md.
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/build_types.js",
-], function (buildTypes) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js",
+], function (buildTypes, gwoUnit) {
   var PREFIX = "UNITTYPE_";
   // Faction bits, build permissions and flavour say nothing about what a unit
   // is for.
@@ -114,6 +115,16 @@ define([
     Defense: STRUCTURE_JOBS,
     Superweapon: STRUCTURE_JOBS,
     Intel: INTEL_JOBS,
+  };
+  // Jobs a unit's types give that its cell ignores: PA 124751 also types the
+  // Icarus a Fighter. See races.md, "Jobs".
+  var DROPPED_JOBS = {};
+  DROPPED_JOBS[gwoUnit.icarus] = ["Fighter"];
+
+  var keptJobs = function (path, jobs) {
+    return Object.prototype.hasOwnProperty.call(DROPPED_JOBS, path)
+      ? _.difference(jobs, DROPPED_JOBS[path])
+      : jobs;
   };
 
   var firstMatch = function (table, has, fallback) {
@@ -346,7 +357,7 @@ define([
       var classified = classify(types);
       var cell = classified.key;
       index.cellOf[path] = cell;
-      index.jobsOf[path] = classified.jobs;
+      index.jobsOf[path] = keptJobs(path, classified.jobs);
       index.tagsOf[path] = _.map(types, bare);
       var buildable = chainValue(path, specs, "buildable_types");
       if (_.isString(buildable) && buildable.length) {
