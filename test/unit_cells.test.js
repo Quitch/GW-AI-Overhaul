@@ -1419,7 +1419,7 @@ describe("jobs", () => {
     assert.deepEqual(standIns(V("artillery")), [R("artillery"), R("plain")]);
   });
 
-  it("pins the Icarus's jobs, so a Fighter type leaves it the home of unmatched units", () => {
+  it("drops the Icarus's Fighter job, so it stays the home of unmatched units", () => {
     const { v, standIns } = indexes(
       { fighter: "FactoryBuild Fighter" },
       { fighter: "Fighter", bomb: "SelfDestruct" },
@@ -1437,7 +1437,7 @@ describe("jobs", () => {
     assert.deepEqual(standIns(ICARUS), [R("bomb")]);
   });
 
-  it("reads the Icarus's jobs off its types when they no longer give the pinned jobs", () => {
+  it("keeps every other job the Icarus's types give", () => {
     const jobsAs = (types) =>
       cells.buildIndex(
         [ICARUS],
@@ -1447,8 +1447,12 @@ describe("jobs", () => {
 
     assert.deepEqual(jobsAs("Basic Air Mobile Offense Bomber"), ["Bomber"]);
     assert.deepEqual(
-      jobsAs("Basic Air Mobile Offense Fighter EnergyProduction"),
-      ["Fighter", "EnergyProduction"]
+      jobsAs("Basic Air Mobile Offense Bomber EnergyProduction Economy"),
+      ["Bomber", "EnergyProduction", "Economy"]
+    );
+    assert.deepEqual(
+      jobsAs("Basic Air Mobile Offense Heavy Fighter EnergyProduction Economy"),
+      ["Heavy", "EnergyProduction", "Economy"]
     );
     assert.deepEqual(jobsAs("Basic AirDefense Defense Land Structure"), [
       "AirDefense",
