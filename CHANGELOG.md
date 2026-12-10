@@ -30,6 +30,7 @@
 - With Paratrooper Commander, the AIs that use your tech no longer put Levelers behind their other advanced tanks and bots in the Unit Cannon
 - Penchant AIs correctly form their air, scout, and orbital platoons
 - With Nomad Commander, the AIs that use your tech correctly count their structures
+- With Nomad Commander, TITANS and Penchant AIs that use your tech send their mobile defences and artillery with their land attacks
 - The Ward shoots down the Bugs nuke and the Exiles missiles
 - TITANS AIs' Helios and Legion's Tyr attack the surface even when the enemy has no orbital units
 - Penchant AIs no longer mistake a Unit Cannon or Hydra research structure for long-range artillery

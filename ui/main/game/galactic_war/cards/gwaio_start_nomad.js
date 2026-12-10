@@ -10,6 +10,63 @@ define([
   // Marks the structures the loadout makes mobile, so the AI's build
   // conditions still count them as structures.
   var MOBILE_STRUCTURE = "Custom49";
+  var GROUND_STRUCTURE = MOBILE_STRUCTURE + " & Hover & Mobile & ";
+  var LAND_ATTACK_SIZES = {
+    Small: 3,
+    Medium: 10,
+    Large: 20,
+    XLarge: 40,
+    Max: -1,
+    XLarge_Transfer: 40,
+    Max_Transfer: -1,
+  };
+
+  var landAttackMods = function (prefix, size, count) {
+    var name = prefix + "Land_Attack_" + size;
+    var row = function (types, squad, cap) {
+      return {
+        type: "template",
+        op: "squad",
+        toBuild: name,
+        value: _.assign(
+          { unit_types: GROUND_STRUCTURE + types, min_count: 0 },
+          cap,
+          { squad: squad }
+        ),
+      };
+    };
+    var rows = [
+      row(
+        "(Artillery | Tactical)",
+        "Artillery",
+        prefix ? { max_count: count } : { percent: 0.35 }
+      ),
+      row("AirDefense", "Defense", { percent: 0.25 }),
+      row("OrbitalDefense", "Defense", { percent: 0.1 }),
+      row("Construction", "Defense", { percent: 0.1 }),
+    ];
+    // A transfer attack's General squad and pool count already take Hover.
+    if (_.endsWith(size, "_Transfer")) {
+      return rows;
+    }
+    return [
+      row("SurfaceDefense - Tactical - Construction", "General", {
+        max_count: count,
+      }),
+    ].concat(rows, {
+      type: "platoon",
+      op: "append",
+      toBuild: name,
+      idToMod: "unit_type_string0",
+      refId: "test_type",
+      refValue: "UnitPoolCount",
+      value:
+        " | " +
+        GROUND_STRUCTURE +
+        "(SurfaceDefense | Artillery | Tactical) - Construction",
+    });
+  };
+
   var loadout = gwoCard.loadout(CARD, {
     bank: gwoBank,
     start: GWCStart,
@@ -113,7 +170,6 @@ define([
       );
       inventory.addMods(mods);
 
-      // Platoons are left to take the units as mobile.
       inventory.addAIMods(
         _.map(["fabber", "factory"], function (type) {
           return {
@@ -121,7 +177,16 @@ define([
             op: "widen",
             value: { type: "Structure", also: MOBILE_STRUCTURE },
           };
-        })
+        }).concat(
+          _.flatten(
+            _.map(["", "NoPercentage_"], function (prefix) {
+              return _.map(LAND_ATTACK_SIZES, function (count, size) {
+                return landAttackMods(prefix, size, count);
+              });
+            }),
+            true
+          )
+        )
       );
     },
   });
