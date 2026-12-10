@@ -44,16 +44,23 @@ special-cases the `-dev` identifier.
    cd <that folder>
    git merge origin/develop
    git diff origin/develop HEAD
+   ```
+
+   The diff must show exactly three changed lines, all in `modinfo.json`:
+   `identifier`, `display_name`, and `icon`, whose URL names the branch. The
+   merge keeps `master`'s versions of them, because `develop` never changes
+   those lines. Anything else in the diff is a merge fault: stop, and do not
+   push. When the diff is right, push, and note the merge SHA that step 6
+   needs:
+
+   ```sh
    git push origin HEAD:master
    git rev-parse HEAD
    ```
 
-   Before you push, the diff must show exactly three changed lines, all in
-   `modinfo.json`: `identifier`, `display_name`, and `icon`, whose URL names
-   the branch. The merge keeps `master`'s versions of them, because `develop`
-   never changes those lines. Anything else in the diff is a merge fault.
-   `git rev-parse HEAD` prints the merge SHA that step 6 needs. Remove the
-   worktree after step 6 (`git worktree remove <folder>`).
+   After step 6, remove the worktree from your main checkout, not from inside
+   it: `git worktree remove <folder>`. Delete any untracked file you left in
+   it first, such as a notes file, or `remove` refuses.
 
 6. Publish a GitHub release tagged `v<version>` on `master`'s merge commit,
    with that version's `CHANGELOG.md` section, without its heading, as its
