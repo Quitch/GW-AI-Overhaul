@@ -286,9 +286,9 @@ rules, run `npm run generate:army-colours`, then
 `node scripts/generate-army-colours.js --check` to confirm the file is current.
 
 Player colours are the base game's, and keep only a looser bar: no player may
-show a black symbol worse than the lobby's worst colour does, Indigo
-`[75, 0, 130]` (1.62:1). The test checks against the PA install that Indigo is
-still the lobby's worst.
+show a black symbol worse than the lobby's worst colour does, a dark brown,
+`[74, 43, 0]` (1.64:1). The test checks against the PA install that it is still
+the lobby's worst.
 
 `gw_play/referee_coop.js` provides the ordering for the player side:
 

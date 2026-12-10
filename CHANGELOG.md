@@ -15,6 +15,7 @@
 ### Changed
 
 - Once a Planetary Annihilation update supports it, Penchant AIs stop sending land raid and land attack platoons after targets on the seabed just because one of their units can hit them
+- Sub Commander and enemy army colours follow the base game's new lobby colours, so they stay distinct from the colours of co-op players 7 to 12
 
 ### Bugfix
 

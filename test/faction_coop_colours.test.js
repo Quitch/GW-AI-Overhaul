@@ -15,9 +15,9 @@ const colours = require("../scripts/lib/army-colours.js");
 
 const FACTIONS = colours.loadFactions();
 const SYNCHRONOUS = 2;
-// The base game's lobby Indigo, the colour its picker offers that shows a
-// strategic icon's black symbol worst.
-const DARKEST_LOBBY_COLOUR = [75, 0, 130];
+// The colour the base game's lobby picker offers that shows a strategic icon's
+// black symbol worst.
+const DARKEST_LOBBY_COLOUR = [74, 43, 0];
 
 const LISTS = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/army_colours.js"
