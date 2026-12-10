@@ -396,8 +396,9 @@ and 2 reached no enemy.
     entry, still counts `Fabber`. The Penchant copies of both entries take the
     same change, as does the Rapid Deployment entry
     `gwaio_start_rapid - Orbital Launcher - Rush`
-    (`pa/ai_tech/fabber_builds/gwaio_start_rapid.json`). Why: the rush waits
-    for fabbers that can build the launcher (#845, 2026).
+    (`pa/ai_tech/fabber_builds/gwaio_start_rapid.json`). Why: an orbital
+    fabber cannot build the launcher, so it does not count toward the rush
+    (#845, 2026).
 
 Items 1 to 5 are one change: the AI builds anti-air only when someone has
 aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
