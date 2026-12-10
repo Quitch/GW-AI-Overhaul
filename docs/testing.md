@@ -125,7 +125,15 @@ fires. That is how `HasEcoForAdvanced` (the real test is `HaveEcoForAdvanced`)
 went unnoticed.
 
 CI has no base install, so this list has to be committed. **Collect it again, by
-hand, after a PA patch adds tests.**
+hand, after a PA patch adds tests.** With `PA_MEDIA` set to the install's media
+folder, this lists every `test_type` the base game's AI data uses, the stock AI
+and its Queller copy included. Compare it with `KNOWN_TEST_TYPES` in
+`scripts/validate/schemas.js`:
+
+```sh
+grep -rhoE '"test_type" *: *"[A-Za-z0-9_]+"' "$PA_MEDIA"/pa/ai* "$PA_MEDIA"/pa_ex1/ai* \
+  | sed -E 's/.*"([A-Za-z0-9_]+)"$/\1/' | sort -u
+```
 
 **`test/fixtures/unit_types.json` is harvested from the install too, by a
 script.** `npm run harvest:unit-types` writes it. It holds every listed unit's
