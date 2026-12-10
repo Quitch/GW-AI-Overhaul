@@ -837,6 +837,20 @@ War shows a message that says to switch a race on, and no war is created
 ([`galaxy.md`](galaxy.md), "Retries"). It never falls back to MLA or to the
 whole pool.
 
+Go To War also waits for the installed races, and that wait shows no message.
+`gw_start/setup.js` keeps `model.ready` false until `model.gwoRaceInfo` lists at
+least one race. `race_picker.js` fills it last, once `raceMods.installedRaces()`
+has resolved and the picker is set, so a throw on the way leaves the war blocked
+rather than started on a half-applied race. If the race modules fail to load, or
+`race_picker.js` does not run, `gwoRaceInfo` is never filled, and Go To War stays
+disabled with the reason in the log only.
+
+That block is ruled (#274), and it stays silent. A race that fails to load stops
+the war. Never fall back to an MLA-only war: it would differ from the war the
+player set up, and it would hide the broken race. Never add a timeout that
+unlocks the button. A visible message for this block was planned and shelved,
+so a review should not raise its absence as a finding.
+
 `races.assign` draws one race per faction from the `teams` stream. By default
 each draw is independent. Under **Unique Races** it draws without replacement
 until the pool is spent, then refills the pool. The host's race counts as the
