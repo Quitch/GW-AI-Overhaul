@@ -29,7 +29,8 @@ special-cases the `-dev` identifier.
    cannot tell that one is out of date.
 2. Retitle `## Unreleased` in `CHANGELOG.md` as `## v<version> - <date>`.
 3. Run `npm run release`.
-4. Review the diff and commit it to `develop`.
+4. Review the diff, commit it to `develop`, and push `develop`. Step 5 merges
+   `origin/develop`, so an unpushed release commit would not ship.
 5. Merge `develop` into `master`. This is the step that ships: the Community
    Mods manager checks `modinfo.json` on `master` once a day, at around 22:30
    UTC, and offers players the new version after the first check that finds it
