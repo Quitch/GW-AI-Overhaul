@@ -81,8 +81,8 @@ factory builds. The conditions and placement rules there then count those
 units as structures again, and platoons still take them as mobile. The land
 attack templates select by `Tank | Bot`, so the card also pushes a `squad` row
 for each role those units can fill, and appends the armed ones and the
-artillery to the land attack pool counts, as a tank or bot of that role is
-counted.
+artillery to the land attack pool counts. Those counts leave out a tank or bot
+that is `OrbitalDefense`, but not the Catapult.
 
 `load` is **not in this table**. It is not an op at all.
 `addApplicableAiLoadModsToFileList` handles it separately. That function appends

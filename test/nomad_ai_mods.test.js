@@ -505,6 +505,25 @@ describe("gwaio_start_nomad land attacks", () => {
     }
   }
 
+  it("adds no AI mod but the build widens, squad rows, and pool counts", () => {
+    const other = aiMods.filter(
+      (mod) =>
+        !isBuildCountMod(mod) &&
+        !(
+          mod.type === "template" &&
+          mod.op === "squad" &&
+          landAttack.test(mod.toBuild)
+        ) &&
+        !(
+          mod.type === "platoon" &&
+          mod.op === "append" &&
+          mod.refValue === "UnitPoolCount" &&
+          landAttack.test(mod.toBuild)
+        )
+    );
+    assert.deepEqual(other, []);
+  });
+
   it("leaves the transfer pool counts, which already count Hover", () => {
     assert.ok(
       poolCounts.every((mod) => !mod.toBuild.endsWith("_Transfer")) &&
