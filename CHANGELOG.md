@@ -32,6 +32,7 @@
 - With Nomad Commander, the AIs that use your tech correctly count their structures
 - The Ward shoots down the Bugs nuke and the Exiles missiles
 - TITANS AIs' Helios and Legion's Tyr attack the surface even when the enemy has no orbital units
+- Penchant AIs no longer mistake a Unit Cannon or Hydra research structure for long-range artillery
 
 ## v7.13.0 - 2026-11-29
 
