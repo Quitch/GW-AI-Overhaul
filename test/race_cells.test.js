@@ -135,6 +135,10 @@ describe("a read in which a spec failed", () => {
     assert.equal(disabled.race.cellOf[FX_TANK], undefined);
     assert.ok(enabled.race.units.includes(FX_TANK));
     assert.equal(races.cellsOf("fixture"), enabled);
+
+    races.setActiveServerMods([]);
+    assert.equal(await raceCells.indexFor("fixture", units), disabled);
+    assert.equal(races.cellsOf("fixture"), disabled);
   });
 
   it("still hands the partial cells to the caller that read them", async () => {

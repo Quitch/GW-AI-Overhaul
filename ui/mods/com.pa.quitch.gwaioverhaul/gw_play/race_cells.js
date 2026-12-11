@@ -249,6 +249,7 @@ define([
         gwoRaces.setCells(race.id, index);
         return keepIndex(key, index, loaded.failed);
       }
+      gwoRaces.setCells(race.id, indexes[key]);
       return indexes[key];
     });
   };
