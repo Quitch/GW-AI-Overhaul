@@ -38,6 +38,7 @@ const KNOWN_TEST_TYPES = new Set([
   "CanDeployLandFromBase",
   "CanDeployNavalFromBase",
   "CanFindControlPointToBuild",
+  "CanFindEnergySpotToBuild",
   "CanFindMetalSpotToBuildAdvanced",
   "CanFindMetalSpotToBuildBasic",
   "CanFindPlaceToBuild",
