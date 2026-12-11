@@ -75,6 +75,31 @@ describe("the Exiles descriptor", () => {
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
 
+  it("disables both Ambush Turret units unless a copy of AI Bugfixes is active", () => {
+    const TURRETS = [
+      exiles.units.ambushTurret,
+      exiles.units.ambushTurretDeployed,
+    ];
+    const RELEASE = "com.pa.quitch.AIBugfixEnhancement";
+    const disabledWith = (mods) => {
+      races.setActiveServerMods(mods);
+      return Object.keys(races.disabledUnits());
+    };
+
+    try {
+      assert.deepEqual(
+        disabledWith([{ identifier: "com.pa.nik.exiles" }]),
+        TURRETS
+      );
+      assert.deepEqual(disabledWith([]), TURRETS);
+      assert.deepEqual(disabledWith([{ identifier: RELEASE }]), []);
+      assert.deepEqual(disabledWith([{ identifier: RELEASE + "-dev" }]), []);
+    } finally {
+      races.reset();
+      races.registerShipped();
+    }
+  });
+
   it("keys every Exiles spec by an Exiles name and names the units", () => {
     for (const [key, value] of Object.entries(exiles.units)) {
       assert.match(key, /^[a-z][A-Za-z0-9]*$/, key);
@@ -198,6 +223,57 @@ describe("Exiles under capability cells", () => {
       t.skip("fixture harvested without Exiles");
       return;
     }
+    assert.deepEqual(unnamedCardUnits("exiles"), []);
+  });
+});
+
+// What every player without AI Bugfixes gets. See races.md, "Disabled units".
+describe("Exiles with the Ambush Turret disabled", () => {
+  before(() => {
+    races.setActiveServerMods([]);
+    if (exilesUnits.length) {
+      races.setCells("exiles", fixtureIndex("exiles"));
+    }
+  });
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
+  it("puts the turret in no cell, so both laser towers stand for nothing (skipped without Exiles in the fixture)", (t) => {
+    if (!exilesUnits.length) {
+      t.skip("fixture harvested without Exiles");
+      return;
+    }
+    const index = races.cellsOf("exiles");
+    const standIns = cells.standInsFor(index.vanilla, index.race);
+
+    for (const turret of [
+      exiles.units.ambushTurret,
+      exiles.units.ambushTurretDeployed,
+    ]) {
+      assert.equal(index.race.cellOf[turret], undefined, turret);
+    }
+    for (const tower of [
+      gwoUnit.laserDefenseTower,
+      gwoUnit.singleLaserDefenseTower,
+    ]) {
+      assert.deepEqual(standIns(tower), [], tower);
+      assert.equal(
+        cells.cardUsable([tower], index.vanilla, index.race),
+        false,
+        tower
+      );
+    }
+    assert.ok(index.race.unitsByCell["Land/Basic/Defense"].length);
+  });
+
+  it("is dealt every card it is dealt with the turret (skipped without Exiles in the fixture)", (t) => {
+    if (!exilesUnits.length) {
+      t.skip("fixture harvested without Exiles");
+      return;
+    }
+    assert.deepEqual(withheldCards("exiles"), expectedWithheld([]));
     assert.deepEqual(unnamedCardUnits("exiles"), []);
   });
 });

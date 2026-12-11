@@ -40,6 +40,20 @@ define(function () {
       "/pa/units/land/teleporter/teleporter.json",
       "/pa/units/land/metal_extractor/metal_extractor.json",
     ],
+    // Every AI that sees a deployed Ambush Turret keeps its army at home.
+    // See races.md, "Disabled units".
+    disabledUnits: [
+      {
+        units: [
+          "/pa/units/land/ambush_twr/hid/ambush_twr_hid.json",
+          "/pa/units/land/ambush_twr/ambush_twr.json",
+        ],
+        unlessServerMods: [
+          "com.pa.quitch.AIBugfixEnhancement",
+          "com.pa.quitch.AIBugfixEnhancement-dev",
+        ],
+      },
+    ],
     commanders: [
       { spec: "/pa/units/commanders/exiles_maxim/exiles_maxim.json" },
       { spec: "/pa/units/commanders/exiles_taurus/exiles_taurus.json" },
