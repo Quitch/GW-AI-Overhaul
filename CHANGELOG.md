@@ -36,7 +36,7 @@
 - Penchant AIs no longer mistake a Unit Cannon or Hydra research structure for long-range artillery
 - Penchant AIs no longer count a Unit Cannon, Hydra research structure, or Legion Starcannon as artillery when they limit their artillery, tactical missile launchers, and Lilu Nests
 - TITANS and Penchant AIs, and with Rapid Deployment Commander the AIs that use your tech, no longer count orbital fabbers among the fabbers they need to rush an Orbital Launcher
-- Once a Planetary Annihilation update adds them, Queller AIs build Geothermal Plants on energy spots
+- Once a Planetary Annihilation update adds them, MLA Queller AIs build Geothermal Plants on energy spots
 
 ## v7.13.0 - 2026-11-29
 
