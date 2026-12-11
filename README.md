@@ -180,7 +180,7 @@ The game also writes these details to its logs, which every bug report attaches.
 - Show AI Personality Names
 - Galactic War Server Mods
 - Queller AI
-- AI Bugfix
+- AI Bugfixes and Enhancements
 
 ## Supported unit mods
 
