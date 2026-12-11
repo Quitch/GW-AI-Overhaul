@@ -415,7 +415,6 @@ describe("gwaio_start_nomad land attacks", () => {
       }
       const old = before.platoon_templates[name].units;
       const added = after.platoon_templates[name].units.slice(old.length);
-      // A Penchant NoPercentage template has no OrbitalDefense row of its own.
       const ownRow = (row) => {
         const role = row.unit_types.slice(NOMAD.length);
         const token = role.startsWith("(") ? role : "& " + role + ")";
@@ -439,11 +438,7 @@ describe("gwaio_start_nomad land attacks", () => {
       it(`caps each new row of ${name} in ${file} as its tank and bot row`, () => {
         for (const row of added) {
           const own = ownRow(row);
-          if (!own) {
-            assert.ok(name.startsWith("NoPercentage_"), row.unit_types);
-            assert.equal(row.unit_types, NOMAD + "OrbitalDefense");
-            continue;
-          }
+          assert.ok(own, row.unit_types);
           assert.deepEqual(
             { max_count: row.max_count, percent: row.percent },
             { max_count: own.max_count, percent: own.percent },
