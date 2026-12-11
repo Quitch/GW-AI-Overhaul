@@ -14,7 +14,9 @@ race needs something new.
    relies on" below), `commanders`, `commanderArtHue`, `colourFaction`, `playerIcon`, `ai`, `units`, and `unitNames`. `stockUnits` is optional: the stock units the race
    builds with an MLA builder it fields, although a race unit shares their cell
    (Exiles' teleporter and basic metal extractor; [`races.md`](races.md),
-   "Units a race builds itself").
+   "Units a race builds itself"). `disabledUnits` is optional too: units no
+   army may build unless a server mod that fixes them is active (Exiles'
+   Ambush Turret; [`races.md`](races.md), "Disabled units").
 2. **Unit table.** `units` keys every spec the race ships by a name of the
    race's own (`shank`, `crusher`). It keys parts by owner plus role
    (`shankAmmo`, `crusherWeapon`, `fabBuildArm`), research factories as
@@ -144,7 +146,7 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
   units by type: a factory key wants the race's basic factory of that kind.
   `null` keeps the stock unit where the race has none (Bugs have no bot
   factory). `test/race_*.test.js` pins the table. `test/races.test.js`
-  checks that every unit it and `stockUnits` name is in the harvested unit
+  checks that every unit it, `stockUnits`, and `disabledUnits` name is in the harvested unit
   list (`test/fixtures/unit_types.json`), so a renamed unit fails; nothing
   checks that each is the right unit.
 - **Cells and jobs decide what a race player fields.** Nothing per race is

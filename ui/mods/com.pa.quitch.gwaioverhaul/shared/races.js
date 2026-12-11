@@ -52,6 +52,10 @@ define([
   var cellsById = {};
   // foreignUnitPaths, rebuilt after any registration.
   var foreignCache;
+  // { identifier: true } for the active server mods, as race_mods.js last
+  // read them. Undefined until then, and nothing is disabled.
+  var activeMods;
+  var disabledCache;
 
   var normalizeId = ids.normalize;
 
@@ -77,6 +81,34 @@ define([
     return byPath;
   };
 
+  // Only a race tree's builds are silenced, so an entry names race units
+  // alone. This refuses the stock paths it can tell (a table can key one),
+  // not every one. See races.md, "Disabled units".
+  var compileDisabled = function (entries, unitPaths) {
+    var valid =
+      _.isArray(entries) &&
+      _.every(entries, function (entry) {
+        return (
+          _.isPlainObject(entry) &&
+          _.isArray(entry.units) &&
+          _.every(entry.units, function (path) {
+            return unitPaths[path] === true && !stockPaths[path];
+          }) &&
+          _.isArray(entry.unlessServerMods) &&
+          _.every(entry.unlessServerMods, _.isString)
+        );
+      });
+
+    if (!valid) {
+      throw new Error(
+        "gwoRaces: disabledUnits takes [{ units, unlessServerMods }], with" +
+          " units from the race's own table that are not stock"
+      );
+    }
+
+    return entries;
+  };
+
   // `units` is the race's own table (race key -> race path), for cards
   // written for the race alone.
   var compile = function (descriptor) {
@@ -94,6 +126,7 @@ define([
       serverMods: _.map(descriptor.serverMods || [], normalizeId),
       commanders: descriptor.commanders || [],
       ai: descriptor.ai || {},
+      disabledUnits: compileDisabled(descriptor.disabledUnits || [], unitPaths),
       units: units,
       unitPaths: unitPaths,
       unitNames: compileNames(units, descriptor.unitNames),
@@ -136,12 +169,15 @@ define([
       throw new Error("gwoRaces: a race needs an id other than mla");
     }
 
+    var compiled = compile(descriptor);
+
     if (!registry[id]) {
       order.push(id);
     }
 
-    registry[id] = compile(descriptor);
+    registry[id] = compiled;
     foreignCache = undefined;
+    disabledCache = undefined;
 
     return registry[id];
   };
@@ -285,24 +321,76 @@ define([
     return !isMla(raceId) && hasOwn(byId(raceId).unitPaths, path);
   };
 
+  // Replaces the set. `mods` is [{ identifier, fileSystem }]. A mod installed
+  // as a folder is left out: its files reach no Galactic War battle.
+  var setActiveServerMods = function (mods) {
+    activeMods = {};
+    _.forEach(mods || [], function (mod) {
+      var identifier = normalizeId(mod && mod.identifier);
+      if (identifier && !mod.fileSystem) {
+        activeMods[identifier] = true;
+      }
+    });
+    disabledCache = undefined;
+  };
+
+  var serverModActive = function (identifier) {
+    return hasOwn(activeMods, normalizeId(identifier));
+  };
+
+  // { path: true } for every unit a race disables while none of the server
+  // mods its entry names is active. See races.md, "Disabled units".
+  var disabledUnits = function () {
+    if (!disabledCache) {
+      disabledCache = {};
+      _.forEach(activeMods ? all() : [], function (race) {
+        _.forEach(race.disabledUnits, function (entry) {
+          if (!_.some(entry.unlessServerMods, serverModActive)) {
+            _.forEach(entry.units, function (path) {
+              disabledCache[path] = true;
+            });
+          }
+        });
+      });
+    }
+
+    return disabledCache;
+  };
+
+  var withoutDisabled = function (paths) {
+    var disabled = disabledUnits();
+
+    if (_.isEmpty(disabled)) {
+      return paths;
+    }
+
+    return _.reject(paths, function (path) {
+      return hasOwn(disabled, path);
+    });
+  };
+
   // What a player of this race fields for the paths held, through its cells.
-  // A path in `removed` is never brought in by translation. See races.md,
-  // "Capability cells".
+  // A path in `removed` is never brought in by translation, and a disabled
+  // unit is never fielded. See races.md, "Capability cells".
   var fieldedFor = function (raceId, held, cells, removed) {
     if (!cells) {
-      return held || [];
+      return withoutDisabled(held || []);
     }
 
     if (isMla(raceId)) {
-      return unitCells.addonUnitsFor(held, cells.vanilla, cells.race, removed);
+      return withoutDisabled(
+        unitCells.addonUnitsFor(held, cells.vanilla, cells.race, removed)
+      );
     }
 
-    return unitCells.buildableStockUnits(
-      unitCells.raceUnitsFor(held, cells.vanilla, cells.race, removed),
-      held,
-      stockUnitsFor(raceId),
-      cells.vanilla,
-      cells.race
+    return withoutDisabled(
+      unitCells.buildableStockUnits(
+        unitCells.raceUnitsFor(held, cells.vanilla, cells.race, removed),
+        held,
+        stockUnitsFor(raceId),
+        cells.vanilla,
+        cells.race
+      )
     );
   };
 
@@ -328,6 +416,10 @@ define([
   // `index` defaults to the race's published cells. See races.md,
   // "Capability cells".
   var fieldsUnit = function (raceId, path, index) {
+    if (hasOwn(disabledUnits(), path)) {
+      return false;
+    }
+
     if (ownTable(raceId, path)) {
       return true;
     }
@@ -863,6 +955,9 @@ define([
     detectAddons: detectAddons,
     activateAddons: activateAddons,
     activeAddons: activeAddons,
+    setActiveServerMods: setActiveServerMods,
+    disabledUnits: disabledUnits,
+    withoutDisabled: withoutDisabled,
     knownBits: knownBits,
     addonUnitPaths: addonUnitPaths,
     foreignUnitPaths: foreignUnitPaths,
@@ -909,6 +1004,8 @@ define([
       activeAddonIds = [];
       cellsById = {};
       foreignCache = undefined;
+      activeMods = undefined;
+      disabledCache = undefined;
       reachable = {};
     },
     registerShipped: registerShipped,

@@ -37,6 +37,7 @@ A descriptor:
   },
   engineKeys: { BasicVehicleFactory: "/pa/units/land/l_vehicle_factory/l_vehicle_factory.json", … }, // stock key the engine reads -> the race's unit, or null
   stockUnits: [paths], // optional: stock units the race builds with an MLA builder
+  disabledUnits: [{ units: [paths], unlessServerMods: [identifiers] }], // optional: see "Disabled units"
   commanders: [{ spec: "/pa/units/commanders/l_raptor/l_raptor.json" }, …],
   commanderArtHue: 0, // the paint the preview art ships in; MLA's is 210 (blue)
   colourFaction: 3, // the GW faction whose colour the race's loadout icons take
@@ -486,6 +487,8 @@ build stands for nothing in any shipped race, so the split adds no dead
 unit-map keys.
 `test/unit_jobs.test.js` checks that for every shipped race and the add-on
 index, and that a card can grant a vanilla unit that stands for each one.
+A disabled unit is the exception: while Exiles' Ambush Turret is disabled,
+the two laser towers stand for nothing ("Disabled units").
 
 In the advanced intel cell, the Advanced Radar stands for each race's radars
 and the Radar Jamming Station for its jammers. Legion's Overseer has no job,
@@ -572,6 +575,60 @@ units. The army's map keeps each key on such a unit (`raceUnitMap`), so the
 stock items that build it stay in the race's tree (see "Race trees").
 `standInsFor` does not change, so the deal and the tooltips do not either:
 the teleporter card's tooltip lists the Exiles teleporter alone.
+
+### Disabled units
+
+A descriptor's `disabledUnits` names units that no army may build while a
+fault in them is not fixed. Each entry is `{ units, unlessServerMods }`.
+`units` lists the unit specs, each a unit that the race's own server mod
+adds. Only a race tree has the builds of a disabled unit silenced, so an entry
+must not name a unit that an MLA army builds: a stock unit, or an add-on's.
+`unlessServerMods` lists the identifiers of the server mods that fix the
+fault. The entry's units are disabled while none of those mods is active. The
+check reads the identifier alone, not the version. A server mod installed as a
+folder does not count: GW Server Mods lists it (`fileSystem: true`), but its
+files reach neither the referee nor the battle's server.
+
+`register` refuses a descriptor whose `disabledUnits` has another shape, or
+names a path that is not in the race's own `units` table, or names a stock
+path that `shared/units.js` keys. It cannot tell any other stock path (the
+Geothermal Plant, a stock commander) or an add-on's path from a race unit, so
+keeping those out of an entry is the descriptor's job.
+
+`race_mods.installedRaces` hands the registry the active server mods from the
+GW Server Mods manifest (`races.setActiveServerMods`), at each scene load and
+at each hire. `races.disabledUnits` gives the disabled paths. Nothing is
+disabled before the first read, and the Node harness never makes one. Without
+GW Server Mods every entry is disabled, and no race unit is mounted.
+
+A disabled unit is taken out in four places:
+
+- `race_cells.buildIndex` leaves it out of the unit list, so it is in no
+  cell. No vanilla unit stands for it, no tooltip lists it, and no stock
+  unit-map key falls back to it. A vanilla unit that stood for it alone stands
+  for nothing, so a card that names only that unit is not dealt.
+- `races.fieldedFor` drops it from what a player fields, and
+  `races.fieldsUnit` is false for it, so a card that names it directly does
+  not bring it.
+- `referee_game_files.js` drops it from the unit list every enemy army's
+  specs are made from.
+- `writeRaceTree` sets `priority` to 0 on every fabber and factory build
+  whose `to_build` key names it in the army's map
+  (`referee_game_file_paths.silenceBuilds`, with the keys from `raceKeysFor`).
+  This runs after the tree's AI mods, a `load` file included, so a card cannot
+  bring the build back. Without it the AI would order a unit that no builder
+  has. The race's own unit-map key keeps naming the unit, so the server logs
+  one `Error opening struct UnitSpec` line for it at load
+  ([`live-testing.md`](live-testing.md) lists that line as noise).
+
+The unit's parts (its tools and ammo) stay in the race's table. No army holds
+them once the unit is gone, so a card mod that names one is skipped with the
+`File not found in mod` warning.
+
+Exiles disables the Ambush Turret this way (see "Exiles").
+
+A co-op viewer reads its own active server mods, not the host's, for its
+tooltips. The battle follows the host's.
 
 ## Race trees
 
@@ -1043,6 +1100,28 @@ build orders have that fabber build. An MLA teleporter links with an Exiles
 one of the same army, so Exiles fabbers can use it. The deal withholds nothing
 beyond the MLA-only set (`test/race_exiles.test.js` pins the orbital cards).
 The table keys 290 Exiles specs.
+
+The Ambush Turret is a disabled unit (see "Disabled units"): its hidden form
+`ambush_twr_hid` and its deployed form `ambush_twr`. The deployed form's
+recover tool is a zero-damage self-destruct weapon with a range of 5000, and
+the engine counts that range as the turret's threat reach. Every AI that has
+seen a deployed turret then reads all its bases as under threat, and keeps its
+army at home for the rest of the battle. AI Bugfixes and Enhancements carries
+a fix in the versions after 2.14.0, so the turret is enabled while
+`com.pa.quitch.AIBugfixEnhancement` or its `-dev` copy is active as a zip. The
+check does not read the version: with 2.14.0 active the turret is enabled and
+the fault remains. While neither is active as a zip, no army builds the
+turret, and the Laser Defense Tower and the Single Laser Defense Tower stand
+for no Exiles unit. A folder copy does not count: in a battle with the `-dev`
+folder enabled, the server received the turret without the fix. No card is
+lost: the cards that name one of those towers alone are `_upgrade_` cards,
+which no race is dealt. The `ExilesBasicLandDefense` builds have priority 0.
+Under Titans those are the three in the mod's
+`fabber_builds/exiles/fabber_defense_builds_land.json`. Under Penchant they
+are the three in GWO's copy of that file and the three in
+`fabber_builds/penchants/exiles/fortress.json`. Nothing tells the player why
+the turret is missing. If an Exiles release fixes the turret, remove the
+entry.
 
 Under Penchant GWO ships Penchant AI's copies of the five
 `fabber_builds/exiles/fabber_defense_builds_*` and the three

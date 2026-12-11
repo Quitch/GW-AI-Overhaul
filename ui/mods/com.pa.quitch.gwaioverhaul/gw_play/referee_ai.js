@@ -460,6 +460,14 @@ define([
     return _.startsWith(filePath, aiTechPath);
   };
 
+  // A platoon build's to_build names a template, not a unit.
+  var isUnitBuildList = function (filePath) {
+    return (
+      _.includes(filePath, "/fabber_builds/") ||
+      _.includes(filePath, "/factory_builds/")
+    );
+  };
+
   var fileOwner = function (filePath, aiPaths) {
     var aisShareAPath = aiPaths.enemySource === aiPaths.subCommanderSource;
 
@@ -1033,6 +1041,7 @@ define([
             ? aimer.mods(_.reject(job.aiMods, { op: "load" }))
             : [],
         };
+        var disabled = (keys && keys.disabled) || {};
         var write = function (filePath, json, destinationPath) {
           applyAiMods(
             json,
@@ -1041,6 +1050,10 @@ define([
               context
             )
           );
+          // After the mods: a card's `replace` must not bring the build back.
+          if (!_.isEmpty(disabled) && isUnitBuildList(filePath)) {
+            gameFilePaths.silenceBuilds(json, disabled);
+          }
           configFiles[destinationPath] = json;
         };
 

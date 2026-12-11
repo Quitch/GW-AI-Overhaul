@@ -351,6 +351,11 @@ Conditions and their `string0` keys, which the army's map resolves. `platoon`
 and `template` descriptors. `silence` has its `builders` and `except` aimed
 without the guard, and is dropped when no builder is left.
 
+**Disabled units.** After a file's descriptors are applied, every fabber and
+factory build of a unit the race disables has its `priority` set to 0
+([`races.md`](races.md), "Disabled units"). A `replace` of that `priority`
+therefore does not bring the build back.
+
 **Passes.** As `expandMods` lands a spec mod ([`races.md`](races.md),
 "Capability cells"), a target and a change land once per pass. Two stock keys
 that reach one race key change it once. A pass ends when a stock key already
