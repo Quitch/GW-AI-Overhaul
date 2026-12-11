@@ -145,6 +145,33 @@ define([
     return _.assign({}, json, { build_list: items });
   };
 
+  // The keys of `maps` that name a unit in `units` ({ path: true }).
+  var keysNaming = function (maps, units) {
+    var keys = {};
+
+    _.forEach(maps, function (map) {
+      _.forEach(map && map.unit_map, function (entry, key) {
+        if (entry && units[entry.spec_id] === true) {
+          keys[key] = true;
+        }
+      });
+    });
+
+    return keys;
+  };
+
+  // Zeroes the priority of every build of a unit `keys` names, so no builder
+  // is ordered to build it. See races.md, "Disabled units".
+  var silenceBuilds = function (json, keys) {
+    _.forEach(json && json.build_list, function (build) {
+      if (build && keys[build.to_build] === true) {
+        build.priority = 0;
+      }
+    });
+
+    return json;
+  };
+
   // An army's classic and Titans maps (raceUnitMap over the brain's two maps),
   // with the maps they came from: bases and raceMaps. A native Promise.
   // params: race, brain, source, cells, unitCells, gwoRaces.
@@ -214,6 +241,10 @@ define([
         race: mergeUnitMaps(undefined, maps.raceMaps).unit_map,
         cells: cells,
         engineKeys: params.gwoRaces.engineKeysFor(params.race),
+        disabled: keysNaming(
+          [maps.classic, maps.x1],
+          params.gwoRaces.disabledUnits()
+        ),
       };
     });
   };
@@ -498,6 +529,7 @@ define([
     raceUnitMap: raceUnitMap,
     repointedKeys: repointedKeys,
     stripStockBuilds: stripStockBuilds,
+    silenceBuilds: silenceBuilds,
     armyUnitMaps: armyUnitMaps,
     raceKeysFor: raceKeysFor,
     clusterArmyIndex: clusterArmyIndex,

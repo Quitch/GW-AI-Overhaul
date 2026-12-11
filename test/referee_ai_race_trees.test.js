@@ -363,6 +363,44 @@ describe("writeRaceTree, AI mods", () => {
     );
   });
 
+  it("zeroes every build of a disabled unit after the mods, in the tree's and a load's unit lists alone", async () => {
+    const out = {};
+    const tree = Object.assign(files(), {
+      [PLATOONS]: { build_list: [{ to_build: "FixtureTank", priority: 3 }] },
+      [LOAD]: { build_list: [item("Tank", ["BasicVehicleFactory"], 4)] },
+    });
+
+    await writeRaceTree(
+      jobFor(
+        Object.assign(fixtureRaceKeys(), { disabled: { FixtureTank: true } }),
+        [
+          { type: "fabber", op: "load", value: "card.json" },
+          priority("fabber", "Tank", 9),
+        ]
+      ),
+      treeOf(tree),
+      out
+    );
+
+    assert.deepEqual(
+      out["/pa/ai_race_fixture/fabber_builds/fixture/fabber_land.json"],
+      { build_list: [item("FixtureTank", ["FixtureFactory"], 0)] }
+    );
+    assert.deepEqual(
+      out["/pa/ai_race_fixture/factory_builds/factory_builds.json"],
+      { build_list: [item("FixtureTank", ["FixtureFactory"], 0)] }
+    );
+    assert.deepEqual(out["/pa/ai_race_fixture/fabber_builds/card.json"], {
+      build_list: [
+        item("FixtureTank", ["FixtureFactory", "AnyFixtureFactory"], 0),
+      ],
+    });
+    assert.deepEqual(
+      out["/pa/ai_race_fixture/platoon_builds/platoon_land_builds.json"],
+      tree[PLATOONS]
+    );
+  });
+
   it("writes a load's file aimed at the destination, where only mods not tree-only land", async () => {
     const out = {};
 

@@ -1207,6 +1207,11 @@ describe("race army maps", () => {
       addonUnitPaths: () => ({}),
       engineKeysFor: () => ({ Launcher: "/pa/units/r_launcher.json" }),
       stockUnitsFor: () => [],
+      disabledUnits: () => ({
+        "/pa/units/r_tank.json": true,
+        "/pa/units/r_launcher.json": true,
+        "/pa/units/tank.json": true,
+      }),
     };
     const unitCells = { unitMapFallback: fallback };
     try {
@@ -1249,6 +1254,11 @@ describe("race army maps", () => {
       assert.deepEqual(keys.engineKeys, {
         Launcher: "/pa/units/r_launcher.json",
       });
+      assert.deepEqual(keys.disabled, {
+        Tank: true,
+        RaceTank: true,
+        Launcher: true,
+      });
     } finally {
       stubs.restoreGlobals();
     }
@@ -1282,15 +1292,50 @@ describe("race army maps", () => {
           addonUnitPaths: () => ({}),
           engineKeysFor: () => ({}),
           stockUnitsFor: () => [],
+          disabledUnits: () => ({}),
         },
       });
 
       assert.equal(keys.cells, given);
       assert.deepEqual(seen, [given.vanilla, given.vanilla]);
       assert.deepEqual(keys.repointed, {});
+      assert.deepEqual(keys.disabled, {});
     } finally {
       stubs.restoreGlobals();
     }
+  });
+});
+
+describe("silenceBuilds", () => {
+  it("zeroes the priority of every build of a named unit and leaves the rest", () => {
+    const json = {
+      build_list: [
+        { to_build: "Turret", priority: 261 },
+        { to_build: "Tank", priority: 90 },
+        { to_build: "Turret" },
+        null,
+        { to_build: "constructor", priority: 5 },
+      ],
+    };
+
+    assert.equal(refereeGameFiles.silenceBuilds(json, { Turret: true }), json);
+    assert.deepEqual(json.build_list, [
+      { to_build: "Turret", priority: 0 },
+      { to_build: "Tank", priority: 90 },
+      { to_build: "Turret", priority: 0 },
+      null,
+      { to_build: "constructor", priority: 5 },
+    ]);
+  });
+
+  it("passes a file with no build list through", () => {
+    const templates = { platoon_templates: {} };
+
+    assert.equal(
+      refereeGameFiles.silenceBuilds(templates, { Turret: true }),
+      templates
+    );
+    assert.equal(refereeGameFiles.silenceBuilds(undefined, {}), undefined);
   });
 });
 
