@@ -810,6 +810,17 @@ describe("disabled units", () => {
     refused([{ units: [FX_TANK] }]);
     refused([{ units: [gwoUnit.ant], unlessServerMods: [FIX] }]);
     refused([{ units: ["constructor"], unlessServerMods: [FIX] }]);
+    assert.throws(
+      () =>
+        races.register(
+          Object.assign({}, FIXTURE_RACE, {
+            id: "refused",
+            units: Object.assign({ ant: gwoUnit.ant }, FIXTURE_RACE.units),
+            disabledUnits: [{ units: [gwoUnit.ant], unlessServerMods: [FIX] }],
+          })
+        ),
+      /disabledUnits takes/
+    );
 
     assert.ok(!races.all().some((race) => race.id === "refused"));
     races.setActiveServerMods([]);

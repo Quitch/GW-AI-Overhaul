@@ -81,8 +81,9 @@ define([
     return byPath;
   };
 
-  // An entry's units are the race's own: only a race tree's builds of them
-  // are silenced. See races.md, "Disabled units".
+  // An entry's units are the race's own, and a table can key a stock path:
+  // only a race tree's builds of them are silenced. See races.md, "Disabled
+  // units".
   var compileDisabled = function (entries, unitPaths) {
     var valid =
       _.isArray(entries) &&
@@ -91,7 +92,7 @@ define([
           _.isPlainObject(entry) &&
           _.isArray(entry.units) &&
           _.every(entry.units, function (path) {
-            return unitPaths[path] === true;
+            return unitPaths[path] === true && !stockPaths[path];
           }) &&
           _.isArray(entry.unlessServerMods) &&
           _.every(entry.unlessServerMods, _.isString)
@@ -101,7 +102,7 @@ define([
     if (!valid) {
       throw new Error(
         "gwoRaces: disabledUnits takes [{ units, unlessServerMods }], with" +
-          " units from the race's own table"
+          " units from the race's own table that are not stock"
       );
     }
 

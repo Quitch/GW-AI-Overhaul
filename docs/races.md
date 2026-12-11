@@ -580,9 +580,10 @@ the teleporter card's tooltip lists the Exiles teleporter alone.
 
 A descriptor's `disabledUnits` names units that no army may build while a
 fault in them is not fixed. Each entry is `{ units, unlessServerMods }`.
-`units` lists the unit specs, each a unit of the race's own `units` table:
-only a race tree has the builds of a disabled unit silenced, so a stock or
-add-on unit cannot be disabled this way. `unlessServerMods` lists the
+`units` lists the unit specs, each a path of the race's own `units` table
+that is not a stock path: only a race tree has the builds of a disabled unit
+silenced, so a stock unit cannot be disabled this way, even one the table
+keys. `unlessServerMods` lists the
 identifiers of the server mods that fix the fault. The entry's units are
 disabled while none of those mods is active. The check reads the identifier
 alone, not the version. `register` refuses a descriptor whose `disabledUnits`
