@@ -81,6 +81,33 @@ define([
     return byPath;
   };
 
+  // An entry's units are the race's own: only a race tree's builds of them
+  // are silenced. See races.md, "Disabled units".
+  var compileDisabled = function (entries, unitPaths) {
+    var valid =
+      _.isArray(entries) &&
+      _.every(entries, function (entry) {
+        return (
+          _.isPlainObject(entry) &&
+          _.isArray(entry.units) &&
+          _.every(entry.units, function (path) {
+            return unitPaths[path] === true;
+          }) &&
+          _.isArray(entry.unlessServerMods) &&
+          _.every(entry.unlessServerMods, _.isString)
+        );
+      });
+
+    if (!valid) {
+      throw new Error(
+        "gwoRaces: disabledUnits takes [{ units, unlessServerMods }], with" +
+          " units from the race's own table"
+      );
+    }
+
+    return entries;
+  };
+
   // `units` is the race's own table (race key -> race path), for cards
   // written for the race alone.
   var compile = function (descriptor) {
@@ -98,7 +125,7 @@ define([
       serverMods: _.map(descriptor.serverMods || [], normalizeId),
       commanders: descriptor.commanders || [],
       ai: descriptor.ai || {},
-      disabledUnits: descriptor.disabledUnits || [],
+      disabledUnits: compileDisabled(descriptor.disabledUnits || [], unitPaths),
       units: units,
       unitPaths: unitPaths,
       unitNames: compileNames(units, descriptor.unitNames),
@@ -141,11 +168,13 @@ define([
       throw new Error("gwoRaces: a race needs an id other than mla");
     }
 
+    var compiled = compile(descriptor);
+
     if (!registry[id]) {
       order.push(id);
     }
 
-    registry[id] = compile(descriptor);
+    registry[id] = compiled;
     foreignCache = undefined;
     disabledCache = undefined;
 

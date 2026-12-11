@@ -580,9 +580,13 @@ the teleporter card's tooltip lists the Exiles teleporter alone.
 
 A descriptor's `disabledUnits` names units that no army may build while a
 fault in them is not fixed. Each entry is `{ units, unlessServerMods }`.
-`units` lists the unit specs. `unlessServerMods` lists the identifiers of the
-server mods that fix the fault. The entry's units are disabled while none of
-those mods is active. The check reads the identifier alone, not the version.
+`units` lists the unit specs, each a unit of the race's own `units` table:
+only a race tree has the builds of a disabled unit silenced, so a stock or
+add-on unit cannot be disabled this way. `unlessServerMods` lists the
+identifiers of the server mods that fix the fault. The entry's units are
+disabled while none of those mods is active. The check reads the identifier
+alone, not the version. `register` refuses a descriptor whose `disabledUnits`
+has another shape or names another unit.
 
 `race_mods.installedRaces` hands the registry the active server mods from the
 GW Server Mods manifest (`races.setActiveServerMods`), at each scene load and
@@ -609,6 +613,10 @@ A disabled unit is taken out in four places:
   has. The race's own unit-map key keeps naming the unit, so the server logs
   one `Error opening struct UnitSpec` line for it at load
   ([`live-testing.md`](live-testing.md) lists that line as noise).
+
+The unit's parts (its tools and ammo) stay in the race's table. No army holds
+them once the unit is gone, so a card mod that names one is skipped with the
+`File not found in mod` warning.
 
 Exiles disables the Ambush Turret this way (see "Exiles").
 

@@ -792,6 +792,30 @@ describe("disabled units", () => {
     assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
   });
 
+  it("refuses a descriptor whose entries are not units of its own table and server mod identifiers", () => {
+    const refused = (disabledUnits) =>
+      assert.throws(
+        () =>
+          races.register(
+            Object.assign({}, FIXTURE_RACE, { id: "refused", disabledUnits })
+          ),
+        /disabledUnits takes/
+      );
+
+    refused({ units: [FX_TANK], unlessServerMods: [FIX] });
+    refused([null]);
+    refused([{ units: FX_TANK, unlessServerMods: [FIX] }]);
+    refused([{ units: [FX_TANK], unlessServerMods: FIX }]);
+    refused([{ units: [FX_TANK], unlessServerMods: [7] }]);
+    refused([{ units: [FX_TANK] }]);
+    refused([{ units: [gwoUnit.ant], unlessServerMods: [FIX] }]);
+    refused([{ units: ["constructor"], unlessServerMods: [FIX] }]);
+
+    assert.ok(!races.all().some((race) => race.id === "refused"));
+    races.setActiveServerMods([]);
+    assert.deepEqual(races.disabledUnits(), {});
+  });
+
   it("reads a descriptor registered after the server mods", () => {
     races.setActiveServerMods([]);
     assert.deepEqual(races.disabledUnits(), {});
