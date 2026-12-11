@@ -1110,9 +1110,10 @@ army at home for the rest of the battle. AI Bugfixes and Enhancements carries
 a fix in the versions after 2.14.0, so the turret is enabled while
 `com.pa.quitch.AIBugfixEnhancement` or its `-dev` copy is active as a zip. The
 check does not read the version: with 2.14.0 active the turret is enabled and
-the fault remains. A folder copy does not count: in a battle with the `-dev`
-folder enabled, the server received the turret without the fix. Otherwise no army builds the turret, and the Laser Defense
-Tower and the Single Laser Defense Tower stand for no Exiles unit. No card is
+the fault remains. While neither is active as a zip, no army builds the
+turret, and the Laser Defense Tower and the Single Laser Defense Tower stand
+for no Exiles unit. A folder copy does not count: in a battle with the `-dev`
+folder enabled, the server received the turret without the fix. No card is
 lost: the cards that name one of those towers alone are `_upgrade_` cards,
 which no race is dealt. The `ExilesBasicLandDefense` builds have priority 0.
 Under Titans those are the three in the mod's
