@@ -81,9 +81,9 @@ define([
     return byPath;
   };
 
-  // An entry's units are the race's own, and a table can key a stock path:
-  // only a race tree's builds of them are silenced. See races.md, "Disabled
-  // units".
+  // Only a race tree's builds are silenced, so an entry names race units
+  // alone. This refuses the stock paths it can tell (a table can key one),
+  // not every one. See races.md, "Disabled units".
   var compileDisabled = function (entries, unitPaths) {
     var valid =
       _.isArray(entries) &&

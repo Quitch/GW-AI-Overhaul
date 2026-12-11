@@ -580,14 +580,18 @@ the teleporter card's tooltip lists the Exiles teleporter alone.
 
 A descriptor's `disabledUnits` names units that no army may build while a
 fault in them is not fixed. Each entry is `{ units, unlessServerMods }`.
-`units` lists the unit specs, each a path of the race's own `units` table
-that is not a stock path: only a race tree has the builds of a disabled unit
-silenced, so a stock unit cannot be disabled this way, even one the table
-keys. `unlessServerMods` lists the
-identifiers of the server mods that fix the fault. The entry's units are
-disabled while none of those mods is active. The check reads the identifier
-alone, not the version. `register` refuses a descriptor whose `disabledUnits`
-has another shape or names another unit.
+`units` lists the unit specs, each a unit that the race's own server mod
+adds. Only a race tree has the builds of a disabled unit silenced, so an entry
+must not name a unit that an MLA army builds: a stock unit, or an add-on's.
+`unlessServerMods` lists the identifiers of the server mods that fix the
+fault. The entry's units are disabled while none of those mods is active. The
+check reads the identifier alone, not the version.
+
+`register` refuses a descriptor whose `disabledUnits` has another shape, or
+names a path that is not in the race's own `units` table, or names a stock
+path that `shared/units.js` keys. It cannot tell any other stock path (the
+Geothermal Plant, a stock commander) or an add-on's path from a race unit, so
+keeping those out of an entry is the descriptor's job.
 
 `race_mods.installedRaces` hands the registry the active server mods from the
 GW Server Mods manifest (`races.setActiveServerMods`), at each scene load and
