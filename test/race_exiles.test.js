@@ -75,7 +75,7 @@ describe("the Exiles descriptor", () => {
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
 
-  it("disables both Ambush Turret units unless a copy of AI Bugfixes is active", () => {
+  it("disables both Ambush Turret units unless a zip copy of AI Bugfixes is active", () => {
     const TURRETS = [
       exiles.units.ambushTurret,
       exiles.units.ambushTurretDeployed,
@@ -94,6 +94,10 @@ describe("the Exiles descriptor", () => {
       assert.deepEqual(disabledWith([]), TURRETS);
       assert.deepEqual(disabledWith([{ identifier: RELEASE }]), []);
       assert.deepEqual(disabledWith([{ identifier: RELEASE + "-dev" }]), []);
+      assert.deepEqual(
+        disabledWith([{ identifier: RELEASE + "-dev", fileSystem: true }]),
+        TURRETS
+      );
     } finally {
       races.reset();
       races.registerShipped();

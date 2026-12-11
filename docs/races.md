@@ -585,7 +585,9 @@ adds. Only a race tree has the builds of a disabled unit silenced, so an entry
 must not name a unit that an MLA army builds: a stock unit, or an add-on's.
 `unlessServerMods` lists the identifiers of the server mods that fix the
 fault. The entry's units are disabled while none of those mods is active. The
-check reads the identifier alone, not the version.
+check reads the identifier alone, not the version. A server mod installed as a
+folder does not count: GW Server Mods lists it (`fileSystem: true`), but its
+files reach neither the referee nor the battle's server.
 
 `register` refuses a descriptor whose `disabledUnits` has another shape, or
 names a path that is not in the race's own `units` table, or names a stock
@@ -1106,9 +1108,10 @@ the engine counts that range as the turret's threat reach. Every AI that has
 seen a deployed turret then reads all its bases as under threat, and keeps its
 army at home for the rest of the battle. AI Bugfixes and Enhancements carries
 a fix in the versions after 2.14.0, so the turret is enabled while
-`com.pa.quitch.AIBugfixEnhancement` or its `-dev` copy is active. The check
-does not read the version: with 2.14.0 active the turret is enabled and the
-fault remains. Otherwise no army builds the turret, and the Laser Defense
+`com.pa.quitch.AIBugfixEnhancement` or its `-dev` copy is active as a zip. The
+check does not read the version: with 2.14.0 active the turret is enabled and
+the fault remains. A folder copy does not count: in a battle with the `-dev`
+folder enabled, the server received the turret without the fix. Otherwise no army builds the turret, and the Laser Defense
 Tower and the Single Laser Defense Tower stand for no Exiles unit. No card is
 lost: the cards that name one of those towers alone are `_upgrade_` cards,
 which no race is dealt. The `ExilesBasicLandDefense` builds have priority 0.

@@ -321,12 +321,13 @@ define([
     return !isMla(raceId) && hasOwn(byId(raceId).unitPaths, path);
   };
 
-  // Replaces the set. `mods` is [{ identifier }].
+  // Replaces the set. `mods` is [{ identifier, fileSystem }]. A mod installed
+  // as a folder is left out: its files reach no Galactic War battle.
   var setActiveServerMods = function (mods) {
     activeMods = {};
     _.forEach(mods || [], function (mod) {
       var identifier = normalizeId(mod && mod.identifier);
-      if (identifier) {
+      if (identifier && !mod.fileSystem) {
         activeMods[identifier] = true;
       }
     });

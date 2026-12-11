@@ -792,6 +792,16 @@ describe("disabled units", () => {
     assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
   });
 
+  it("does not count a server mod installed as a folder", () => {
+    disable([FIX]);
+
+    races.setActiveServerMods([{ identifier: FIX, fileSystem: true }]);
+    assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+
+    races.setActiveServerMods([{ identifier: FIX, fileSystem: false }]);
+    assert.deepEqual(races.disabledUnits(), {});
+  });
+
   it("refuses a descriptor whose entries are not units of its own table and server mod identifiers", () => {
     const refused = (disabledUnits) =>
       assert.throws(
