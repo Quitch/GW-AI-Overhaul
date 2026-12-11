@@ -115,6 +115,28 @@ describe("a read in which a spec failed", () => {
     assert.equal(third, second);
   });
 
+  it("builds the race's cells again when its disabled units change", async () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        disabledUnits: [
+          { units: [FX_TANK], unlessServerMods: ["com.example.fix"] },
+        ],
+      })
+    );
+    serveSpecs(new Set());
+    const units = FIXTURE_UNITS.concat(["/pa/units/disabled_test.json"]);
+
+    races.setActiveServerMods([]);
+    const disabled = await raceCells.indexFor("fixture", units);
+    races.setActiveServerMods([{ identifier: "com.example.fix" }]);
+    const enabled = await raceCells.indexFor("fixture", units);
+
+    assert.ok(!disabled.race.units.includes(FX_TANK));
+    assert.equal(disabled.race.cellOf[FX_TANK], undefined);
+    assert.ok(enabled.race.units.includes(FX_TANK));
+    assert.equal(races.cellsOf("fixture"), enabled);
+  });
+
   it("still hands the partial cells to the caller that read them", async () => {
     races.register(FIXTURE_RACE);
     serveSpecs(new Set([FX_TANK]));

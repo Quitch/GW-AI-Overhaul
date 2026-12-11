@@ -422,7 +422,7 @@ define([
             armyMaps: armyMaps,
             // Identical for every faction - build it once rather than per
             // iteration.
-            aiSpecs: units.concat(model.gwoSpecs),
+            aiSpecs: gwoRaces.withoutDisabled(units.concat(model.gwoSpecs)),
             // A race's capability cells, from the same specs genUnitSpecs
             // will fetch. MLA's are its add-on cells, and undefined while
             // no add-on is mounted. See races.md, "Add-ons".

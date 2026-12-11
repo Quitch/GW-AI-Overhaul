@@ -52,6 +52,10 @@ define([
   var cellsById = {};
   // foreignUnitPaths, rebuilt after any registration.
   var foreignCache;
+  // { identifier: true } for the active server mods, as race_mods.js last
+  // read them. Undefined until then, and nothing is disabled.
+  var activeMods;
+  var disabledCache;
 
   var normalizeId = ids.normalize;
 
@@ -94,6 +98,7 @@ define([
       serverMods: _.map(descriptor.serverMods || [], normalizeId),
       commanders: descriptor.commanders || [],
       ai: descriptor.ai || {},
+      disabledUnits: descriptor.disabledUnits || [],
       units: units,
       unitPaths: unitPaths,
       unitNames: compileNames(units, descriptor.unitNames),
@@ -142,6 +147,7 @@ define([
 
     registry[id] = compile(descriptor);
     foreignCache = undefined;
+    disabledCache = undefined;
 
     return registry[id];
   };
@@ -285,24 +291,75 @@ define([
     return !isMla(raceId) && hasOwn(byId(raceId).unitPaths, path);
   };
 
+  // Replaces the set. `mods` is [{ identifier }].
+  var setActiveServerMods = function (mods) {
+    activeMods = {};
+    _.forEach(mods || [], function (mod) {
+      var identifier = normalizeId(mod && mod.identifier);
+      if (identifier) {
+        activeMods[identifier] = true;
+      }
+    });
+    disabledCache = undefined;
+  };
+
+  var serverModActive = function (identifier) {
+    return hasOwn(activeMods, normalizeId(identifier));
+  };
+
+  // { path: true } for every unit a race disables while none of the server
+  // mods its entry names is active. See races.md, "Disabled units".
+  var disabledUnits = function () {
+    if (!disabledCache) {
+      disabledCache = {};
+      _.forEach(activeMods ? all() : [], function (race) {
+        _.forEach(race.disabledUnits, function (entry) {
+          if (!_.some(entry.unlessServerMods, serverModActive)) {
+            _.forEach(entry.units, function (path) {
+              disabledCache[path] = true;
+            });
+          }
+        });
+      });
+    }
+
+    return disabledCache;
+  };
+
+  var withoutDisabled = function (paths) {
+    var disabled = disabledUnits();
+
+    if (_.isEmpty(disabled)) {
+      return paths;
+    }
+
+    return _.reject(paths, function (path) {
+      return hasOwn(disabled, path);
+    });
+  };
+
   // What a player of this race fields for the paths held, through its cells.
-  // A path in `removed` is never brought in by translation. See races.md,
-  // "Capability cells".
+  // A path in `removed` is never brought in by translation, and a disabled
+  // unit is never fielded. See races.md, "Capability cells".
   var fieldedFor = function (raceId, held, cells, removed) {
     if (!cells) {
-      return held || [];
+      return withoutDisabled(held || []);
     }
 
     if (isMla(raceId)) {
-      return unitCells.addonUnitsFor(held, cells.vanilla, cells.race, removed);
+      return withoutDisabled(
+        unitCells.addonUnitsFor(held, cells.vanilla, cells.race, removed)
+      );
     }
 
-    return unitCells.buildableStockUnits(
-      unitCells.raceUnitsFor(held, cells.vanilla, cells.race, removed),
-      held,
-      stockUnitsFor(raceId),
-      cells.vanilla,
-      cells.race
+    return withoutDisabled(
+      unitCells.buildableStockUnits(
+        unitCells.raceUnitsFor(held, cells.vanilla, cells.race, removed),
+        held,
+        stockUnitsFor(raceId),
+        cells.vanilla,
+        cells.race
+      )
     );
   };
 
@@ -328,6 +385,10 @@ define([
   // `index` defaults to the race's published cells. See races.md,
   // "Capability cells".
   var fieldsUnit = function (raceId, path, index) {
+    if (hasOwn(disabledUnits(), path)) {
+      return false;
+    }
+
     if (ownTable(raceId, path)) {
       return true;
     }
@@ -863,6 +924,9 @@ define([
     detectAddons: detectAddons,
     activateAddons: activateAddons,
     activeAddons: activeAddons,
+    setActiveServerMods: setActiveServerMods,
+    disabledUnits: disabledUnits,
+    withoutDisabled: withoutDisabled,
     knownBits: knownBits,
     addonUnitPaths: addonUnitPaths,
     foreignUnitPaths: foreignUnitPaths,
@@ -909,6 +973,8 @@ define([
       activeAddonIds = [];
       cellsById = {};
       foreignCache = undefined;
+      activeMods = undefined;
+      disabledCache = undefined;
       reachable = {};
     },
     registerShipped: registerShipped,

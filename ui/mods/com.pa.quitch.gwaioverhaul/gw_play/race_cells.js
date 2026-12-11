@@ -158,7 +158,9 @@ define([
     });
   };
 
-  var buildIndex = function (raceId, units, specs) {
+  var buildIndex = function (raceId, listed, specs) {
+    // A disabled unit is in no cell. See races.md, "Disabled units".
+    var units = gwoRaces.withoutDisabled(listed);
     var race = gwoRaces.byId(raceId);
     var isMla = gwoRaces.isMla(raceId);
     var addonPaths = gwoRaces.addonUnitPaths();
@@ -219,7 +221,8 @@ define([
       return Promise.resolve(undefined);
     }
     return load(units).then(function (loaded) {
-      var key = race.id + "@" + signatureOf(loaded.units);
+      var key =
+        race.id + "@" + signatureOf(gwoRaces.withoutDisabled(loaded.units));
       if (!indexes[key]) {
         var index = buildIndex(race.id, loaded.units, loaded.specs);
         if (!index.race.units.length) {

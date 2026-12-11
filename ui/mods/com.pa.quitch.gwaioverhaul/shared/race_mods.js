@@ -46,13 +46,15 @@ define([
   // not mistake for "not installed". `gwsm` false is not that: no race can be
   // mounted whatever is installed, so the answer is a definite none, and it
   // is the thing to tell the player about. Also activates the detected
-  // add-ons in the registry, so only their layers apply. See races.md.
+  // add-ons in the registry, so only their layers apply, and hands it the
+  // active server mods, which decide its disabled units. See races.md.
   var installedRaces = function () {
     var done = $.Deferred();
     var mfst = manifest();
 
     if (!mfst) {
       races.activateAddons([]);
+      races.setActiveServerMods([]);
       done.resolve({
         races: races.detect([]),
         mods: [],
@@ -71,6 +73,7 @@ define([
       try {
         var known = !_.isFunction(mfst.listed) || !!mfst.listed();
         var active = mfst.activeServerMods();
+        races.setActiveServerMods(active);
         var identifiers = _.map(active, "identifier");
         var detected = races.detect(identifiers);
         var detectedAddons = races.detectAddons(identifiers);

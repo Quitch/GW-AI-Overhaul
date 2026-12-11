@@ -110,6 +110,41 @@ describe("installedRaces", () => {
     );
   });
 
+  describe("the registry's disabled units", () => {
+    const FX_TANK = FIXTURE_RACE.units.fxTank;
+    const FIX = { identifier: "com.example.fix", version: "1.0.0" };
+
+    beforeEach(() => {
+      races.register(
+        Object.assign({}, FIXTURE_RACE, {
+          disabledUnits: [
+            { units: [FX_TANK], unlessServerMods: [FIX.identifier] },
+          ],
+        })
+      );
+    });
+
+    it("follow the active server mods", async () => {
+      window.GwServerMods = {
+        manifest: fakeManifest({ active: [FIXTURE_MOD, FIX] }),
+      };
+      await raceMods.installedRaces();
+      assert.deepEqual(races.disabledUnits(), {});
+
+      window.GwServerMods = {
+        manifest: fakeManifest({ active: [FIXTURE_MOD] }),
+      };
+      await raceMods.installedRaces();
+      assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+    });
+
+    it("are every entry's without GW Server Mods", async () => {
+      await raceMods.installedRaces();
+
+      assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+    });
+  });
+
   it("treats GW Server Mods being absent as a knowable none", async () => {
     const info = await raceMods.installedRaces();
 

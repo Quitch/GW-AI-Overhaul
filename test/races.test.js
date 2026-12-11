@@ -758,12 +758,88 @@ describe("stockUnitsFor", () => {
   });
 });
 
-describe("every unit a shipped descriptor's engineKeys and stockUnits name", () => {
+describe("disabled units", () => {
+  const FX_TANK = FIXTURE_RACE.units.fxTank;
+  const FX_FACTORY = FIXTURE_RACE.units.fxVehicleFactory;
+  const FIX = "com.example.Fix";
+  const disable = (unlessServerMods) =>
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        disabledUnits: [{ units: [FX_TANK], unlessServerMods }],
+      })
+    );
+
+  it("disables nothing until the active server mods are read", () => {
+    disable([FIX]);
+
+    assert.deepEqual(races.disabledUnits(), {});
+    assert.deepEqual(races.withoutDisabled([FX_TANK]), [FX_TANK]);
+  });
+
+  it("disables an entry's units while none of its server mods is active", () => {
+    disable([FIX, "com.example.other-fix"]);
+
+    races.setActiveServerMods([{ identifier: "com.example.unrelated" }]);
+    assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+    assert.deepEqual(races.withoutDisabled([FX_TANK, FX_FACTORY]), [
+      FX_FACTORY,
+    ]);
+
+    races.setActiveServerMods([{ identifier: " com.example.fix " }]);
+    assert.deepEqual(races.disabledUnits(), {});
+
+    races.setActiveServerMods([]);
+    assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+  });
+
+  it("reads a descriptor registered after the server mods", () => {
+    races.setActiveServerMods([]);
+    assert.deepEqual(races.disabledUnits(), {});
+
+    disable([FIX]);
+    assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+  });
+
+  it("never fields a disabled unit, held or brought by a cell", () => {
+    disable([FIX]);
+    const cells = fixtureIndex();
+    const fielded = () => ({
+      byCell: races.fieldedFor("fixture", [gwoUnit.ant], cells),
+      held: races.fieldedFor("fixture", [FX_TANK, FX_FACTORY], cells),
+      cellLess: races.fieldedFor("fixture", [FX_TANK, FX_FACTORY]),
+      owned: races.ownedPaths("fixture", [FX_TANK, FX_FACTORY], cells),
+      fields: races.fieldsUnit("fixture", FX_TANK, cells),
+    });
+
+    assert.deepEqual(fielded(), {
+      byCell: [FX_TANK],
+      held: [FX_TANK, FX_FACTORY],
+      cellLess: [FX_TANK, FX_FACTORY],
+      owned: [FX_TANK, FX_FACTORY],
+      fields: true,
+    });
+
+    races.setActiveServerMods([]);
+
+    assert.deepEqual(fielded(), {
+      byCell: [],
+      held: [FX_FACTORY],
+      cellLess: [FX_FACTORY],
+      owned: [FX_FACTORY],
+      fields: false,
+    });
+  });
+});
+
+describe("every unit a shipped descriptor's engineKeys, stockUnits and disabledUnits name", () => {
   for (const descriptor of shipped) {
     it(descriptor.id + ": is in the harvested unit list", () => {
       const named = Object.values(descriptor.engineKeys)
         .filter((unit) => unit !== null)
-        .concat(descriptor.stockUnits || []);
+        .concat(descriptor.stockUnits || [])
+        .concat(
+          (descriptor.disabledUnits || []).flatMap((entry) => entry.units)
+        );
 
       assert.ok(named.length);
       assert.deepEqual(
