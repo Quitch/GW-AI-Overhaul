@@ -408,7 +408,11 @@ describe("recordFor", () => {
   });
 
   it("records each race's co-op cell, coerced, beside the other two", () => {
-    races.register({ id: "bugs" });
+    races.register({
+      id: "bugs",
+      ai: { queller: { serverMods: ["com.example.brain"] } },
+    });
+    races.setActiveServerMods([]);
     const record = brainTable.recordFor(
       {
         legion: { enemy: "Titans", ally: "Titans", coop: "Queller" },
@@ -423,7 +427,8 @@ describe("recordFor", () => {
     assert.deepEqual(record, {
       legion: { enemy: "Titans", ally: "Titans", coop: "Queller" },
       fixture: { enemy: "Titans", ally: "Titans", coop: "Titans" },
-      // No row: the war-wide co-op choice, coerced for the race.
+      // No row: the war-wide co-op choice, coerced for the race, whose
+      // Queller layer's server mod is not active.
       bugs: { enemy: "Titans", ally: "Titans", coop: "Titans" },
     });
   });

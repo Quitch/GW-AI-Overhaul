@@ -4,7 +4,7 @@
 // script, gw_play/gwo_panel.js, keeps the model glue; gwo_panel.test.js runs
 // its loader.
 
-const { describe, it, afterEach } = require("node:test");
+const { describe, it, before, after, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const _ = require("lodash");
 const { MOD_ROOT, loadCouiModule } = require("../scripts/lib/amd-loader.js");
@@ -151,6 +151,13 @@ describe("registeredDeckName", () => {
 });
 
 describe("brainSummaryFor", () => {
+  // Without Queller's server mod, Queller has no Bugs build orders.
+  before(() => races.setActiveServerMods([]));
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
   it("names one brain per side for an MLA war", () => {
     const summary = view.brainSummaryFor({ ai: "Queller", aiAlly: "Titans" });
 
@@ -170,7 +177,6 @@ describe("brainSummaryFor", () => {
     assert.equal(summary("enemy"), "Titans");
   });
 
-  // Queller has no Bugs build orders, so Bugs falls back to Titans.
   it("lists each race's brain when the races differ", () => {
     const summary = view.brainSummaryFor({
       ai: "Queller",

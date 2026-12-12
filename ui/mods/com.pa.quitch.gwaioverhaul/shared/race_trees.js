@@ -64,6 +64,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
       liveExclude: liveExclude,
       modSources: liveRoot ? liveSources : config.sources || [],
       exclude: config.exclude || [],
+      strip: config.strip || [],
       aiConfig: sourceRoot + "ai_config.json",
       mapsDir: sourceRoot + "unit_maps/",
       templatesDir: sourceRoot + "platoon_templates/",
@@ -98,13 +99,19 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     return !matchesAnySource(context.otherSources, filePath);
   };
 
-  // Under a brain that carries the race: the tier minus the MLA side.
+  var matchesAnyFragment = function (fragments, filePath) {
+    return _.some(fragments, function (fragment) {
+      return _.includes(filePath, fragment);
+    });
+  };
+
+  // Under a brain that carries the race: the tier minus the other races'
+  // sides and maps.
   var carriedFile = function (context, filePath) {
     return (
       context.exclude.length > 0 &&
-      !_.some(context.exclude, function (fragment) {
-        return _.includes(filePath, fragment);
-      })
+      !_.startsWith(filePath, context.mapsDir) &&
+      !matchesAnyFragment(context.exclude, filePath)
     );
   };
 
@@ -210,20 +217,25 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     };
   };
 
-  // Whether a file of the race's tree is a stock factory or fabber build list:
-  // kept from the base layer, so the referee strips MLA's orders from it. A
-  // brain that carries the race has none. See races.md, "Race trees".
+  // Whether a file of the race's tree is a factory or fabber build list that
+  // holds MLA's orders, so the referee strips them from it: a stock list kept
+  // from the base layer, or under a brain that carries the race, a file its
+  // `strip` names. See races.md, "Race trees".
   var stockBuildFilter = function (context) {
     var keep = treeFilter(context);
+    var holdsMlaOrders = function (filePath) {
+      return context.ownLayer.sources.length > 0
+        ? !layerClaims(context.ownLayer, filePath)
+        : matchesAnyFragment(context.strip, filePath);
+    };
 
     return function (filePath) {
       return (
-        context.ownLayer.sources.length > 0 &&
         keep(filePath) &&
         _.some(context.buildDirs, function (dir) {
           return _.startsWith(filePath, dir);
         }) &&
-        !layerClaims(context.ownLayer, filePath)
+        holdsMlaOrders(filePath)
       );
     };
   };
