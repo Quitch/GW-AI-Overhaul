@@ -39,6 +39,7 @@
 - TITANS and Penchant AIs, and with Rapid Deployment Commander the AIs that use your tech, no longer count orbital fabbers among the fabbers they need to rush an Orbital Launcher
 - Once a Planetary Annihilation update adds them, MLA Queller and Penchant AIs build Geothermal Plants on energy spots
 - AIs no longer keep their armies at home for the rest of a battle against Exiles when AI Bugfixes and Enhancements is not enabled: the Ambush Turret cannot be built without it
+- Legion Queller AIs no longer also build their air factories by MLA's orders
 
 ## v7.13.0 - 2026-11-29
 

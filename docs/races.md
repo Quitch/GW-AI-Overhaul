@@ -743,11 +743,12 @@ each tree's files, from one read of the race's layers per tree
   stock list does (`race_trees.stockBuildFilter`): an item loses each builder
   the race re-points, and goes when none is left or when its `to_build` is
   re-pointed. Queller's `subpersonalities/` files hold every race's entries
-  side by side, so Bugs and Exiles strip them. An Exiles army builds MLA's
-  orbital fabber and orbital factory, as in a skirmish, so Exiles keeps the
-  `mla/` side and strips it. The MLA items left there are the orbital ones
-  and some whose builders no Exiles unit fills, such as the Commander's.
-  Legion still takes the `subpersonalities/` files whole.
+  side by side, so every carried race strips them. Without the strip, MLA's
+  air factory entries there run for Legion beside Legion's own. An Exiles
+  army builds MLA's orbital fabber and orbital factory, as in a skirmish, so
+  Exiles keeps the `mla/` side and strips it. The MLA items left there are the
+  orbital ones and some whose builders no Exiles unit fills, such as the
+  Commander's.
 
 The referee's "no race build orders" warning fires when the race mod itself
 contributed nothing to the tree (`race_trees.raceLayerFilter`). The base layer is
@@ -1056,7 +1057,7 @@ commanders are Overwatch, Cyclopes, Cataphract, Scion, Core, and Reclaimer
 Under Titans its build orders are the flat `legion_*` files beside the stock
 ones, plus `unit_maps/legion.json`. Under Queller every tier already carries a
 `legion/` side, so the tree is the tier minus the `mla/`, `bugs/`, and
-`exiles/` sides.
+`exiles/` sides, and its `subpersonalities/` files lose MLA's orders.
 Under Penchant GWO ships Penchant AI's copies of `legion_fabber_defense_builds`
 and the four `legion_factory_*_builds`, and its `penchants/legion/` lists, and
 the rest is the mod's own ("Race trees").
