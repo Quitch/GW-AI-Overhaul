@@ -127,6 +127,32 @@ describe("brains", () => {
     assert.equal(races.brainFor("Queller", "bugs"), "Queller");
   });
 
+  it("runs the shipped Bugs and Exiles on Queller only while a zip copy of Queller AI is active", () => {
+    const RELEASE = "com.pa.quitch.qQuellerAI";
+    races.registerShipped();
+
+    for (const race of ["bugs", "exiles"]) {
+      const brainWith = (mods) => {
+        races.setActiveServerMods(mods);
+        return races.brainFor("Queller", race);
+      };
+
+      assert.equal(brainWith([]), "Titans", race);
+      assert.equal(brainWith([{ identifier: RELEASE }]), "Queller", race);
+      assert.equal(
+        brainWith([{ identifier: RELEASE + "-dev" }]),
+        "Queller",
+        race
+      );
+      assert.equal(
+        brainWith([{ identifier: RELEASE, fileSystem: true }]),
+        "Titans",
+        race
+      );
+      assert.equal(races.brainFor("Penchant", race), "Penchant", race);
+    }
+  });
+
   it("falls back to Titans for an unsupported pair", () => {
     assert.equal(races.brainFor("Penchant", "fixture"), "Titans");
     assert.equal(races.brainFor("Penchant", "mla"), "Penchant");

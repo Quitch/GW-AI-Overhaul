@@ -79,28 +79,6 @@ describe("the Exiles descriptor", () => {
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
 
-  it("runs on Queller only while a zip copy of Queller AI is active", () => {
-    const RELEASE = "com.pa.quitch.qQuellerAI";
-    const brainWith = (mods) => {
-      races.setActiveServerMods(mods);
-      return races.brainFor("Queller", "exiles");
-    };
-
-    try {
-      assert.equal(brainWith([]), "Titans");
-      assert.equal(brainWith([{ identifier: RELEASE }]), "Queller");
-      assert.equal(brainWith([{ identifier: RELEASE + "-dev" }]), "Queller");
-      assert.equal(
-        brainWith([{ identifier: RELEASE, fileSystem: true }]),
-        "Titans"
-      );
-      assert.equal(races.brainFor("Penchant", "exiles"), "Penchant");
-    } finally {
-      races.reset();
-      races.registerShipped();
-    }
-  });
-
   it("disables both Ambush Turret units unless a zip copy of AI Bugfixes is active", () => {
     const TURRETS = [
       exiles.units.ambushTurret,

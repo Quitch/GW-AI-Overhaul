@@ -60,28 +60,6 @@ describe("the Bugs descriptor", () => {
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
 
-  it("runs on Queller only while a zip copy of Queller AI is active", () => {
-    const RELEASE = "com.pa.quitch.qQuellerAI";
-    const brainWith = (mods) => {
-      races.setActiveServerMods(mods);
-      return races.brainFor("Queller", "bugs");
-    };
-
-    try {
-      assert.equal(brainWith([]), "Titans");
-      assert.equal(brainWith([{ identifier: RELEASE }]), "Queller");
-      assert.equal(brainWith([{ identifier: RELEASE + "-dev" }]), "Queller");
-      assert.equal(
-        brainWith([{ identifier: RELEASE, fileSystem: true }]),
-        "Titans"
-      );
-      assert.equal(races.brainFor("Penchant", "bugs"), "Penchant");
-    } finally {
-      races.reset();
-      races.registerShipped();
-    }
-  });
-
   it("keys every Bugs spec by a Bugs name and names the units", () => {
     for (const [key, value] of Object.entries(bugs.units)) {
       assert.match(key, /^[a-z][A-Za-z0-9]*$/, key);
