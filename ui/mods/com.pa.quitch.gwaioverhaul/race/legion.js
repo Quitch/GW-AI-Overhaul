@@ -58,10 +58,13 @@ define(function () {
         ],
       },
       // Queller carries Legion beside the other races in every tier; the tree
-      // is the tier minus their sides.
+      // is the tier minus their sides. The subpersonality files hold every
+      // race's entries, so they go through the stock strip: MLA's orders lose
+      // the units Legion re-points, as builders or as targets.
       queller: {
         unitMaps: ["unit_maps/legion.json"],
         exclude: ["/mla/", "/bugs/", "/exiles/"],
+        strip: ["/subpersonalities/"],
       },
       // Penchant AI's copies of the gated legion_* files and its Legion
       // twins; the rest of Legion's AI is the mod's own. See races.md.
