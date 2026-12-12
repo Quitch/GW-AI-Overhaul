@@ -1057,7 +1057,7 @@ commanders are Overwatch, Cyclopes, Cataphract, Scion, Core, and Reclaimer
 Under Titans its build orders are the flat `legion_*` files beside the stock
 ones, plus `unit_maps/legion.json`. Under Queller every tier already carries a
 `legion/` side, so the tree is the tier minus the `mla/`, `bugs/`, and
-`exiles/` sides, and its `subpersonalities/` files lose MLA's orders.
+`exiles/` sides, and its `subpersonalities/` files go through the stock strip.
 Under Penchant GWO ships Penchant AI's copies of `legion_fabber_defense_builds`
 and the four `legion_factory_*_builds`, and its `penchants/legion/` lists, and
 the rest is the mod's own ("Race trees").
