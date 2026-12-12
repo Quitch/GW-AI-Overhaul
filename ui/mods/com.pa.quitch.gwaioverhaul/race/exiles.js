@@ -80,6 +80,19 @@ define(function () {
           { dir: "/pa/ai/platoon_templates/", match: "exiles/" },
         ],
       },
+      // Only Queller's server mod carries Exiles, beside the other races in
+      // every tier. The tree is the tier minus the Legion and Bugs sides. An
+      // Exiles army builds MLA's orbital units, so it keeps the MLA side, and
+      // that side and the subpersonality files lose MLA's other orders.
+      queller: {
+        serverMods: [
+          "com.pa.quitch.qQuellerAI",
+          "com.pa.quitch.qQuellerAI-dev",
+        ],
+        unitMaps: ["unit_maps/exiles.json"],
+        exclude: ["/legion/", "/bugs/"],
+        strip: ["/mla/", "/subpersonalities/"],
+      },
       penchant: {
         unitMaps: ["/pa/ai/unit_maps/exiles.json"],
         sources: [

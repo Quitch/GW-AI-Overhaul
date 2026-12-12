@@ -58,6 +58,18 @@ define(function () {
           { dir: "/pa/ai/platoon_templates/", match: "bugs.json" },
         ],
       },
+      // Only Queller's server mod carries Bugs, beside the other races in
+      // every tier. The tree is the tier minus their sides, and the
+      // subpersonality files, which hold every race's entries, lose MLA's.
+      queller: {
+        serverMods: [
+          "com.pa.quitch.qQuellerAI",
+          "com.pa.quitch.qQuellerAI-dev",
+        ],
+        unitMaps: ["unit_maps/bugs.json"],
+        exclude: ["/mla/", "/legion/", "/exiles/"],
+        strip: ["/subpersonalities/"],
+      },
       penchant: {
         unitMaps: ["/pa/ai/unit_maps/bugs.json"],
         sources: [

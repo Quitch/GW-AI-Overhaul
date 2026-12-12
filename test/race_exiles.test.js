@@ -43,7 +43,7 @@ const TELEPORTER = "/pa/units/land/teleporter/teleporter.json";
 const METAL_EXTRACTOR = "/pa/units/land/metal_extractor/metal_extractor.json";
 
 describe("the Exiles descriptor", () => {
-  it("is registered as shipped, with four commanders and the Titans layout only", () => {
+  it("is registered as shipped, with four commanders and its AI layouts", () => {
     const race = races.byId("exiles");
 
     assert.equal(race.id, "exiles");
@@ -70,9 +70,35 @@ describe("the Exiles descriptor", () => {
     assert.deepEqual(race.stockUnits, [TELEPORTER, METAL_EXTRACTOR]);
     assert.deepEqual(races.stockUnitsFor("exiles"), race.stockUnits);
     assert.equal(race.ai.titans.sources.length, 4);
-    assert.equal(race.ai.queller, undefined);
-    assert.equal(races.brainFor("Queller", "exiles"), "Titans");
+    assert.deepEqual(race.ai.queller, {
+      serverMods: ["com.pa.quitch.qQuellerAI", "com.pa.quitch.qQuellerAI-dev"],
+      unitMaps: ["unit_maps/exiles.json"],
+      exclude: ["/legion/", "/bugs/"],
+      strip: ["/mla/", "/subpersonalities/"],
+    });
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
+  });
+
+  it("runs on Queller only while a zip copy of Queller AI is active", () => {
+    const RELEASE = "com.pa.quitch.qQuellerAI";
+    const brainWith = (mods) => {
+      races.setActiveServerMods(mods);
+      return races.brainFor("Queller", "exiles");
+    };
+
+    try {
+      assert.equal(brainWith([]), "Titans");
+      assert.equal(brainWith([{ identifier: RELEASE }]), "Queller");
+      assert.equal(brainWith([{ identifier: RELEASE + "-dev" }]), "Queller");
+      assert.equal(
+        brainWith([{ identifier: RELEASE, fileSystem: true }]),
+        "Titans"
+      );
+      assert.equal(races.brainFor("Penchant", "exiles"), "Penchant");
+    } finally {
+      races.reset();
+      races.registerShipped();
+    }
   });
 
   it("disables both Ambush Turret units unless a zip copy of AI Bugfixes is active", () => {

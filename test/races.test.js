@@ -88,7 +88,7 @@ describe("detect", () => {
 });
 
 describe("brains", () => {
-  it("supports MLA everywhere, Legion on Queller and Penchant, Bugs and Exiles on Penchant, and every race on Titans", () => {
+  it("supports MLA everywhere, Legion, Bugs and Exiles on Queller and Penchant, and every race on Titans", () => {
     assert.equal(races.supportedBy("Penchant", "mla"), true);
     assert.equal(races.supportedBy("Penchant", "fixture"), false);
     races.register({ id: "legion" });
@@ -97,12 +97,34 @@ describe("brains", () => {
     assert.equal(races.supportedBy("Queller", "legion"), true);
     assert.equal(races.supportedBy("Penchant", "legion"), true);
     assert.equal(races.supportedBy("Penchant", "bugs"), true);
-    assert.equal(races.supportedBy("Queller", "bugs"), false);
+    assert.equal(races.supportedBy("Queller", "bugs"), true);
     assert.equal(races.supportedBy("Penchant", "exiles"), true);
-    assert.equal(races.supportedBy("Queller", "exiles"), false);
+    assert.equal(races.supportedBy("Queller", "exiles"), true);
     assert.equal(races.supportedBy("Queller", "fixture"), false);
     assert.equal(races.supportedBy("Titans", "fixture"), true);
     assert.equal(races.supportedBy("Unknown", "fixture"), false);
+  });
+
+  it("runs a race whose layer names server mods while one is active as a zip, or before the first read", () => {
+    races.register({
+      id: "bugs",
+      ai: { queller: { serverMods: ["com.example.brain"] } },
+    });
+
+    assert.equal(races.supportedBy("Queller", "bugs"), true);
+    races.setActiveServerMods([]);
+    assert.equal(races.supportedBy("Queller", "bugs"), false);
+    assert.equal(races.brainFor("Queller", "bugs"), "Titans");
+    assert.deepEqual(races.brainsFor(["bugs"]), ["Titans", "Penchant"]);
+    assert.equal(races.supportedBy("Penchant", "bugs"), true);
+    assert.equal(races.supportedBy("Queller", "mla"), true);
+    races.setActiveServerMods([
+      { identifier: "com.example.brain", fileSystem: true },
+    ]);
+    assert.equal(races.supportedBy("Queller", "bugs"), false);
+    races.setActiveServerMods([{ identifier: "COM.Example.Brain" }]);
+    assert.equal(races.supportedBy("Queller", "bugs"), true);
+    assert.equal(races.brainFor("Queller", "bugs"), "Queller");
   });
 
   it("falls back to Titans for an unsupported pair", () => {

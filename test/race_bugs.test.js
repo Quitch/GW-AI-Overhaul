@@ -26,7 +26,7 @@ const bugsUnits = Object.keys(fixture.units).filter((unit) =>
 );
 
 describe("the Bugs descriptor", () => {
-  it("is registered as shipped, with one commander and the Titans layout only", () => {
+  it("is registered as shipped, with one commander and its AI layouts", () => {
     const race = races.byId("bugs");
 
     assert.equal(race.id, "bugs");
@@ -51,10 +51,35 @@ describe("the Bugs descriptor", () => {
       ControlModule: "/pa/units/structure/bug_catalyst/bug_catalyst.json",
     });
     assert.equal(race.ai.titans.sources.length, 4);
-    assert.equal(race.ai.queller, undefined);
-    assert.equal(races.supportedBy("Queller", "bugs"), false);
-    assert.equal(races.brainFor("Queller", "bugs"), "Titans");
+    assert.deepEqual(race.ai.queller, {
+      serverMods: ["com.pa.quitch.qQuellerAI", "com.pa.quitch.qQuellerAI-dev"],
+      unitMaps: ["unit_maps/bugs.json"],
+      exclude: ["/mla/", "/legion/", "/exiles/"],
+      strip: ["/subpersonalities/"],
+    });
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
+  });
+
+  it("runs on Queller only while a zip copy of Queller AI is active", () => {
+    const RELEASE = "com.pa.quitch.qQuellerAI";
+    const brainWith = (mods) => {
+      races.setActiveServerMods(mods);
+      return races.brainFor("Queller", "bugs");
+    };
+
+    try {
+      assert.equal(brainWith([]), "Titans");
+      assert.equal(brainWith([{ identifier: RELEASE }]), "Queller");
+      assert.equal(brainWith([{ identifier: RELEASE + "-dev" }]), "Queller");
+      assert.equal(
+        brainWith([{ identifier: RELEASE, fileSystem: true }]),
+        "Titans"
+      );
+      assert.equal(races.brainFor("Penchant", "bugs"), "Penchant");
+    } finally {
+      races.reset();
+      races.registerShipped();
+    }
   });
 
   it("keys every Bugs spec by a Bugs name and names the units", () => {

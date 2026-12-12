@@ -12,11 +12,12 @@ define([
   var TITANS = "Titans";
 
   // Which unit factions each AI brain has build orders for. Titans reads the
-  // race mod's own files; Queller ships Legion beside MLA; Penchant ships
-  // Penchant AI's copies of the race's files and reads the rest from the mod.
+  // race mod's own files; Queller ships Legion beside MLA, and its server mod
+  // Bugs and Exiles too; Penchant ships Penchant AI's copies of the race's
+  // files and reads the rest from the mod.
   var BRAINS = {
     Titans: "*",
-    Queller: [MLA_ID, "legion"],
+    Queller: [MLA_ID, "legion", "bugs", "exiles"],
     Penchant: [MLA_ID, "legion", "bugs", "exiles"],
   };
 
@@ -487,6 +488,16 @@ define([
     return addon ? addon.unitNames[path] : undefined;
   };
 
+  // A race layer that names server mods ships in them alone, so the brain
+  // runs the race while one is active, or before the first read. See
+  // races.md, "Brains".
+  var layerModActive = function (brain, raceId) {
+    var config = byId(raceId).ai[brainKeyOf(brain)];
+    var mods = (config && config.serverMods) || [];
+
+    return !mods.length || !activeMods || _.some(mods, serverModActive);
+  };
+
   var supportedBy = function (brain, raceId) {
     var supported = BRAINS[brain];
 
@@ -495,7 +506,8 @@ define([
     }
 
     return (
-      supported === "*" || _.includes(supported || [], normalizeId(raceId))
+      (supported === "*" || _.includes(supported || [], normalizeId(raceId))) &&
+      layerModActive(brain, raceId)
     );
   };
 
