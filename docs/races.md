@@ -739,13 +739,15 @@ each tree's files, from one read of the race's layers per tree
   as is `neural_networks/`. The army reads the race's map through its merged
   map, and the engine never reads another race's untagged one.
 
-  A file the descriptor's `strip` names stays, but loses MLA's orders the way
-  a stock list does (`race_trees.stockBuildFilter`). Queller's
-  `subpersonalities/` files hold every race's entries side by side, so Bugs
-  and Exiles strip them. An Exiles army builds MLA's orbital fabber and
-  orbital factory, as in a skirmish, so Exiles keeps the `mla/` side and
-  strips it, so the items that run from it are the orbital fabber's and the
-  orbital factory's. Legion still takes the `subpersonalities/` files whole.
+  A file the descriptor's `strip` names stays, but goes through the strip a
+  stock list does (`race_trees.stockBuildFilter`): an item loses each builder
+  the race re-points, and goes when none is left or when its `to_build` is
+  re-pointed. Queller's `subpersonalities/` files hold every race's entries
+  side by side, so Bugs and Exiles strip them. An Exiles army builds MLA's
+  orbital fabber and orbital factory, as in a skirmish, so Exiles keeps the
+  `mla/` side and strips it. The MLA items left there are the orbital ones
+  and some whose builders no Exiles unit fills, such as the Commander's.
+  Legion still takes the `subpersonalities/` files whole.
 
 The referee's "no race build orders" warning fires when the race mod itself
 contributed nothing to the tree (`race_trees.raceLayerFilter`). The base layer is

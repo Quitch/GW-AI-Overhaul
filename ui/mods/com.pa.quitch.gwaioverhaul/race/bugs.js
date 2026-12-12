@@ -59,8 +59,10 @@ define(function () {
         ],
       },
       // Only Queller's server mod carries Bugs, beside the other races in
-      // every tier. The tree is the tier minus their sides, and the
-      // subpersonality files, which hold every race's entries, lose MLA's.
+      // every tier. The tree is the tier minus their sides. The
+      // subpersonality files hold every race's entries, so they go through
+      // the stock strip: MLA's orders lose the units Bugs re-points, as
+      // builders or as targets.
       queller: {
         serverMods: [
           "com.pa.quitch.qQuellerAI",
