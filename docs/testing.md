@@ -231,8 +231,13 @@ requires the sweep into `/pa/ai/player_guardians/` to hold the base files
 and MLA's add-on files, untagged add-on maps included, and no race layer but
 its templates. It then re-runs with every mod mounted to prove that no other
 layer's files but its templates leak into any tree, and that every platoon
-build in each tree finds its template there. It also checks each mounted descriptor's `unitMaps` and `sources`
-against the merge, so a descriptor that has gone stale fails rather than
+build in each tree finds its template there. Those runs also mount AI
+Bugfixes and Enhancements' store zip where it is installed, because a war
+mounts it beside the races while it is active. It ships templates that a race
+mod has not released, such as the Bugs land attack templates that GWO's
+Penchant copy of Bugs' land platoon builds names. Without that zip, the
+`bugs (Penchant)` runs report those templates missing. It also checks each mounted descriptor's `unitMaps` and `sources`
+against a merge of the race and add-on mods alone, so a descriptor that has gone stale fails rather than
 silently claiming nothing. The reverse holds too: every AI file an add-on's
 server mod ships must be claimed by one of its layers, so a layer the mod
 grows upstream (Second Wave's Bugs layer in 0.16.1) fails here instead of

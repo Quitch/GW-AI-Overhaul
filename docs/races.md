@@ -1089,11 +1089,19 @@ green (faction 2).
 Under Titans its build orders are the `bugs/` sub-directories under each
 build directory, plus `unit_maps/bugs.json` and `platoon_templates/bugs.json`.
 Under Penchant GWO ships Penchant AI's copies of the two
-`fabber_builds/bugs/fabber_defense_builds*` and the five
-`factory_builds/bugs/` lists, and its `penchants/bugs/` lists. The rest is the
-mod's own, its copies of `platoon_orbital_builds.json` and
-`platoon_misc_builds.json` included, without Second Wave's Bugs builds ("Race
-trees"). Queller defaults to Titans for it.
+`fabber_builds/bugs/fabber_defense_builds*` lists, the five
+`factory_builds/bugs/` lists, and `platoon_builds/bugs/platoon_land_builds.json`,
+and its `penchants/bugs/` lists. The rest is the mod's own, its copies of
+`platoon_orbital_builds.json` and `platoon_misc_builds.json` included, without
+Second Wave's Bugs builds ("Race trees"). Queller defaults to Titans for it.
+
+The land platoon copy keeps Penchant AI's `PenchantPlatoon` gates, as GWO's
+other Penchant platoon files do, so a Platoon army runs the twins in
+`platoon_builds/penchants/bugs/platoon_land.json` in their place. Its land
+attack builds and those twins name the `Bugs_Land_Attack_*` templates from
+[Bug Faction PR #105](https://github.com/Ferret-Master/Bug-Faction/pull/105),
+which Bug Faction 1.40 does not ship. AI Bugfixes and Enhancements ships them
+in the versions after 3.0.0. Without them, those builds never form a platoon.
 
 Research is data. A research factory (`research_crusher`, typed like the
 factory it stands beside) builds an unlock token (`bug_crusher_unlock`). GW

@@ -19,6 +19,7 @@ const SCRIPT = path.join(__dirname, "..", "scripts", "validate-race-trees.js");
 const RACE_MOD = "com.pa.nik.exiles";
 const BUGS_MOD = "com.pa.ferretmaster.bugs";
 const LEGION_MOD = "com.pa.legion-expansion-server";
+const AI_BUGFIXES_MOD = "com.pa.quitch.AIBugfixEnhancement";
 const PENCHANT_DIR = path.join(__dirname, "..", "pa", "ai_penchant");
 // Legion's `ai.penchant` sources, as race/legion.js declares them.
 const LEGION_PENCHANT_SOURCES = [
@@ -33,6 +34,8 @@ const BUGS_PENCHANT_SOURCES = [
   { dir: "/pa/ai_penchant/factory_builds/", match: "bugs/" },
   { dir: "/pa/ai_penchant/fabber_builds/", match: "penchants/bugs/" },
   { dir: "/pa/ai_penchant/factory_builds/", match: "penchants/bugs/" },
+  { dir: "/pa/ai_penchant/platoon_builds/", match: "bugs/" },
+  { dir: "/pa/ai_penchant/platoon_builds/", match: "penchants/bugs/" },
 ];
 // Exiles' `ai.penchant` sources, as race/exiles.js declares them.
 const EXILES_PENCHANT_SOURCES = [
@@ -61,8 +64,9 @@ function modinfo(priority) {
 
 // Bugs' descriptor needs its unit map, a file under each of its sources, and
 // its own copies of the two vanilla-path platoon files its Penchant layer
-// takes. The map resolves every key GWO's Bugs Penchant files name. A file
-// given as undefined is left out.
+// takes. The map resolves every key GWO's Bugs Penchant files name, and the
+// templates file defines every template they name. A file given as undefined
+// is left out.
 function bugsZip(userData, files) {
   const keys = [...penchantKeys(BUGS_PENCHANT_SOURCES)];
   const platoons = (name) =>
@@ -81,7 +85,7 @@ function bugsZip(userData, files) {
       "pa/ai/platoon_builds/bugs/fixture.json": JSON.stringify({
         build_list: [],
       }),
-      "pa/ai/platoon_templates/bugs.json": templates("BugsFixtureOrbital"),
+      "pa/ai/platoon_templates/bugs.json": bugsTemplates(() => true),
       "pa/ai/platoon_builds/platoon_orbital_builds.json":
         platoons("Bugs' orbital"),
       "pa/ai/platoon_builds/platoon_misc_builds.json":
@@ -107,19 +111,30 @@ function runScript({ media, userData }) {
   });
 }
 
-// Every key GWO's own Penchant files for a race name, for a race map that
-// resolves them all.
-function penchantKeys(sources) {
-  const keys = new Set();
+// The build lists of GWO's own Penchant files for a race, by path.
+function penchantBuilds(sources) {
+  const builds = [];
   for (const file of walkFiles(PENCHANT_DIR, (name) =>
     name.endsWith(".json")
   )) {
     const rel = path.relative(PENCHANT_DIR, file).split(path.sep).join("/");
-    if (!claims(sources, rel)) {
+    if (claims(sources, rel)) {
+      const json = JSON.parse(fs.readFileSync(file, "utf8"));
+      builds.push({ rel, list: json.build_list || [] });
+    }
+  }
+  return builds;
+}
+
+// Every key GWO's own Penchant files for a race name, for a race map that
+// resolves them all. A platoon build names a template, not a unit.
+function penchantKeys(sources) {
+  const keys = new Set();
+  for (const { rel, list } of penchantBuilds(sources)) {
+    if (rel.startsWith("platoon_builds/")) {
       continue;
     }
-    const json = JSON.parse(fs.readFileSync(file, "utf8"));
-    for (const entry of json.build_list || []) {
+    for (const entry of list) {
       (entry.builders || []).forEach((key) => keys.add(key));
       if (entry.to_build !== undefined) {
         keys.add(entry.to_build);
@@ -127,6 +142,18 @@ function penchantKeys(sources) {
     }
   }
   return keys;
+}
+
+// A Bugs templates file: the fixture's orbital template, and each template
+// GWO's Bugs Penchant platoon builds name that `keep` accepts.
+function bugsTemplates(keep) {
+  const names = new Set(["BugsFixtureOrbital"]);
+  for (const { rel, list } of penchantBuilds(BUGS_PENCHANT_SOURCES)) {
+    if (rel.startsWith("platoon_builds/")) {
+      list.forEach((entry) => names.add(entry.to_build));
+    }
+  }
+  return templates(...[...names].filter(keep));
 }
 
 // Legion's descriptor needs its unit map and a file under each titans source.
@@ -339,6 +366,58 @@ describe("validate-race-trees.js with Bugs' Penchant layer", () => {
   const MISC = "pa/ai/platoon_builds/platoon_misc_builds.json";
   const staleLive =
     /^ {2}live file the race's mods do not ship: ai\/platoon_builds\/platoon_misc_builds\.json$/m;
+
+  // Bug Faction 1.40 has none of these; AI Bugfixes ships them.
+  const LAND_ATTACK = /^Bugs_Land_Attack_/;
+  const withoutLandAttack = {
+    "pa/ai/platoon_templates/bugs.json": bugsTemplates(
+      (name) => !LAND_ATTACK.test(name)
+    ),
+  };
+
+  it("fails on a template no mounted mod defines", () => {
+    const fixture = buildFixture(path.join(dir, "missing"));
+    bugsZip(fixture.userData, withoutLandAttack);
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(
+      run.stderr,
+      /^bugs \(Penchant\): platoon templates missing from the tree$/m
+    );
+    assert.match(
+      run.stderr,
+      /^ {2}platoon_builds\/bugs\/platoon_land_builds\.json names Bugs_Land_Attack_Small$/m
+    );
+  });
+
+  // AI Bugfixes' copy of a file the live list names wins the path, as its
+  // copy of Bugs' orbital builds does.
+  it("takes the templates AI Bugfixes ships, and leaves it out of the descriptor check", () => {
+    const fixture = buildFixture(path.join(dir, "ai-bugfixes"));
+    bugsZip(fixture.userData, withoutLandAttack);
+    writeZip(
+      path.join(fixture.userData, "download", AI_BUGFIXES_MOD + ".zip"),
+      {
+        "modinfo.json": modinfo(95),
+        "pa/ai/platoon_templates/bugs.json": bugsTemplates(() => true),
+        [MISC]: JSON.stringify({
+          build_list: [{ name: "Fixed", to_build: "BugsFixtureOrbital" }],
+        }),
+      }
+    );
+    const run = runScript(fixture);
+
+    assert.equal(run.status, 0, run.stderr + run.stdout);
+    assert.match(
+      run.stdout,
+      /^bugs \(Penchant\): all [1-9]\d* platoon builds find their template$/m
+    );
+    assert.match(
+      run.stdout,
+      /^bugs \(Penchant\): descriptor matches the files on disk$/m
+    );
+  });
 
   it("fails when no server mod ships a file the descriptor's live list names", () => {
     const fixture = buildFixture(path.join(dir, "stale"));

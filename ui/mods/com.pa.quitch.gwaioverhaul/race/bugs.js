@@ -96,6 +96,11 @@ define(function () {
             dir: "/pa/ai_penchant/factory_builds/",
             match: "penchants/bugs/",
           },
+          { dir: "/pa/ai_penchant/platoon_builds/", match: "bugs/" },
+          {
+            dir: "/pa/ai_penchant/platoon_builds/",
+            match: "penchants/bugs/",
+          },
         ],
         // Bugs' copies of these vanilla-path files point the orbital and unit
         // cannon platoons at its own templates.
