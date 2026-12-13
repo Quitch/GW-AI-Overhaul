@@ -79,28 +79,32 @@ describe("the Exiles descriptor", () => {
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
 
-  it("disables both Ambush Turret units unless a zip copy of AI Bugfixes is active", () => {
-    const TURRETS = [
+  it("disables both Ambush Turret units and the Strategic Missile Launcher unless a zip copy of AI Bugfixes is active", () => {
+    const DISABLED = [
       exiles.units.ambushTurret,
       exiles.units.ambushTurretDeployed,
+      exiles.units.strategicMissileLauncher,
     ];
+    const exilesPaths = Object.values(exiles.units);
     const RELEASE = "com.pa.quitch.AIBugfixEnhancement";
     const disabledWith = (mods) => {
       races.setActiveServerMods(mods);
-      return Object.keys(races.disabledUnits());
+      return Object.keys(races.disabledUnits()).filter((path) =>
+        exilesPaths.includes(path)
+      );
     };
 
     try {
       assert.deepEqual(
         disabledWith([{ identifier: "com.pa.nik.exiles" }]),
-        TURRETS
+        DISABLED
       );
-      assert.deepEqual(disabledWith([]), TURRETS);
+      assert.deepEqual(disabledWith([]), DISABLED);
       assert.deepEqual(disabledWith([{ identifier: RELEASE }]), []);
       assert.deepEqual(disabledWith([{ identifier: RELEASE + "-dev" }]), []);
       assert.deepEqual(
         disabledWith([{ identifier: RELEASE + "-dev", fileSystem: true }]),
-        TURRETS
+        DISABLED
       );
     } finally {
       races.reset();
@@ -236,7 +240,7 @@ describe("Exiles under capability cells", () => {
 });
 
 // What every player without AI Bugfixes gets. See races.md, "Disabled units".
-describe("Exiles with the Ambush Turret disabled", () => {
+describe("Exiles with the Ambush Turret and the Strategic Missile Launcher disabled", () => {
   before(() => {
     races.setActiveServerMods([]);
     if (exilesUnits.length) {
@@ -276,7 +280,26 @@ describe("Exiles with the Ambush Turret disabled", () => {
     assert.ok(index.race.unitsByCell["Land/Basic/Defense"].length);
   });
 
-  it("is dealt every card it is dealt with the turret (skipped without Exiles in the fixture)", (t) => {
+  it("puts the launcher in no cell, so the Nuclear Missile Launcher stands for nothing (skipped without Exiles in the fixture)", (t) => {
+    if (!exilesUnits.length) {
+      t.skip("fixture harvested without Exiles");
+      return;
+    }
+    const index = races.cellsOf("exiles");
+    const standIns = cells.standInsFor(index.vanilla, index.race);
+
+    assert.equal(
+      index.race.cellOf[exiles.units.strategicMissileLauncher],
+      undefined
+    );
+    assert.deepEqual(standIns(gwoUnit.nukeLauncher), []);
+    assert.equal(
+      cells.cardUsable([gwoUnit.nukeLauncher], index.vanilla, index.race),
+      false
+    );
+  });
+
+  it("is dealt every card it is dealt with the turret and the launcher (skipped without Exiles in the fixture)", (t) => {
     if (!exilesUnits.length) {
       t.skip("fixture harvested without Exiles");
       return;

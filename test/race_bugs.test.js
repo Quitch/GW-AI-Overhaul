@@ -72,6 +72,35 @@ describe("the Bugs descriptor", () => {
     assert.ok(Object.keys(bugs.units).length >= 240);
     assert.equal(bugs.unitNames.crusher, "!LOC:Crusher");
   });
+
+  it("disables the Scourge Toxin Launcher unless a zip copy of AI Bugfixes is active", () => {
+    const DISABLED = [bugs.units.scourgeToxinLauncher];
+    const bugsPaths = Object.values(bugs.units);
+    const RELEASE = "com.pa.quitch.AIBugfixEnhancement";
+    const disabledWith = (mods) => {
+      races.setActiveServerMods(mods);
+      return Object.keys(races.disabledUnits()).filter((path) =>
+        bugsPaths.includes(path)
+      );
+    };
+
+    try {
+      assert.deepEqual(
+        disabledWith([{ identifier: "com.pa.ferretmaster.bugs" }]),
+        DISABLED
+      );
+      assert.deepEqual(disabledWith([]), DISABLED);
+      assert.deepEqual(disabledWith([{ identifier: RELEASE }]), []);
+      assert.deepEqual(disabledWith([{ identifier: RELEASE + "-dev" }]), []);
+      assert.deepEqual(
+        disabledWith([{ identifier: RELEASE + "-dev", fileSystem: true }]),
+        DISABLED
+      );
+    } finally {
+      races.reset();
+      races.registerShipped();
+    }
+  });
 });
 
 describe("Bugs under capability cells", () => {
@@ -155,6 +184,43 @@ describe("Bugs under capability cells", () => {
       t.skip("fixture harvested without Bugs");
       return;
     }
+    assert.deepEqual(unnamedCardUnits("bugs"), []);
+  });
+});
+
+// What every player without AI Bugfixes gets. See races.md, "Disabled units".
+describe("Bugs with the Scourge Toxin Launcher disabled", () => {
+  before(() => {
+    races.setActiveServerMods([]);
+    if (bugsUnits.length) {
+      races.setCells("bugs", fixtureIndex("bugs"));
+    }
+  });
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
+  it("puts the launcher in no cell, so the Nuclear Missile Launcher does not stand for it (skipped without Bugs in the fixture)", (t) => {
+    if (!bugsUnits.length) {
+      t.skip("fixture harvested without Bugs");
+      return;
+    }
+    const index = races.cellsOf("bugs");
+    const standIns = cells.standInsFor(index.vanilla, index.race);
+
+    assert.equal(index.race.cellOf[bugs.units.scourgeToxinLauncher], undefined);
+    assert.ok(
+      !standIns(gwoUnit.nukeLauncher).includes(bugs.units.scourgeToxinLauncher)
+    );
+  });
+
+  it("is dealt every card it is dealt with the launcher (skipped without Bugs in the fixture)", (t) => {
+    if (!bugsUnits.length) {
+      t.skip("fixture harvested without Bugs");
+      return;
+    }
+    assert.deepEqual(withheldCards("bugs"), expectedWithheld([]));
     assert.deepEqual(unnamedCardUnits("bugs"), []);
   });
 });
