@@ -17,6 +17,7 @@ const {
   withheldCards,
   expectedWithheld,
   unnamedCardUnits,
+  disabledUnderAibfStates,
 } = require("../scripts/lib/harvested-race.js");
 const { fixtureIndex } = require("../scripts/lib/addon-fixture.js");
 const fixture = require("./fixtures/unit_types.json");
@@ -85,31 +86,14 @@ describe("the Exiles descriptor", () => {
       exiles.units.ambushTurretDeployed,
       exiles.units.strategicMissileLauncher,
     ];
-    const exilesPaths = Object.values(exiles.units);
-    const RELEASE = "com.pa.quitch.AIBugfixEnhancement";
-    const disabledWith = (mods) => {
-      races.setActiveServerMods(mods);
-      return Object.keys(races.disabledUnits()).filter((path) =>
-        exilesPaths.includes(path)
-      );
-    };
 
-    try {
-      assert.deepEqual(
-        disabledWith([{ identifier: "com.pa.nik.exiles" }]),
-        DISABLED
-      );
-      assert.deepEqual(disabledWith([]), DISABLED);
-      assert.deepEqual(disabledWith([{ identifier: RELEASE }]), []);
-      assert.deepEqual(disabledWith([{ identifier: RELEASE + "-dev" }]), []);
-      assert.deepEqual(
-        disabledWith([{ identifier: RELEASE + "-dev", fileSystem: true }]),
-        DISABLED
-      );
-    } finally {
-      races.reset();
-      races.registerShipped();
-    }
+    assert.deepEqual(disabledUnderAibfStates(exiles, "com.pa.nik.exiles"), {
+      raceModOnly: DISABLED,
+      none: DISABLED,
+      releaseZip: [],
+      devZip: [],
+      devFolder: DISABLED,
+    });
   });
 
   it("keys every Exiles spec by an Exiles name and names the units", () => {

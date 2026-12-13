@@ -17,6 +17,7 @@ const {
   withheldCards,
   expectedWithheld,
   unnamedCardUnits,
+  disabledUnderAibfStates,
 } = require("../scripts/lib/harvested-race.js");
 const { fixtureIndex } = require("../scripts/lib/addon-fixture.js");
 const fixture = require("./fixtures/unit_types.json");
@@ -75,31 +76,17 @@ describe("the Bugs descriptor", () => {
 
   it("disables the Scourge Toxin Launcher unless a zip copy of AI Bugfixes is active", () => {
     const DISABLED = [bugs.units.scourgeToxinLauncher];
-    const bugsPaths = Object.values(bugs.units);
-    const RELEASE = "com.pa.quitch.AIBugfixEnhancement";
-    const disabledWith = (mods) => {
-      races.setActiveServerMods(mods);
-      return Object.keys(races.disabledUnits()).filter((path) =>
-        bugsPaths.includes(path)
-      );
-    };
 
-    try {
-      assert.deepEqual(
-        disabledWith([{ identifier: "com.pa.ferretmaster.bugs" }]),
-        DISABLED
-      );
-      assert.deepEqual(disabledWith([]), DISABLED);
-      assert.deepEqual(disabledWith([{ identifier: RELEASE }]), []);
-      assert.deepEqual(disabledWith([{ identifier: RELEASE + "-dev" }]), []);
-      assert.deepEqual(
-        disabledWith([{ identifier: RELEASE + "-dev", fileSystem: true }]),
-        DISABLED
-      );
-    } finally {
-      races.reset();
-      races.registerShipped();
-    }
+    assert.deepEqual(
+      disabledUnderAibfStates(bugs, "com.pa.ferretmaster.bugs"),
+      {
+        raceModOnly: DISABLED,
+        none: DISABLED,
+        releaseZip: [],
+        devZip: [],
+        devFolder: DISABLED,
+      }
+    );
   });
 });
 
