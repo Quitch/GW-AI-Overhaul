@@ -57,11 +57,11 @@ define(function () {
           { dir: "/pa/ai/platoon_templates/", match: "legion_" },
         ],
       },
-      // Queller carries Legion beside MLA in every tier; the tree is the tier
-      // minus the MLA side.
+      // Queller carries Legion beside the other races in every tier; the tree
+      // is the tier minus their sides.
       queller: {
         unitMaps: ["unit_maps/legion.json"],
-        exclude: ["/mla/", "/unit_maps/mla.json"],
+        exclude: ["/mla/", "/bugs/", "/exiles/"],
       },
       // Penchant AI's copies of the gated legion_* files and its Legion
       // twins; the rest of Legion's AI is the mod's own. See races.md.

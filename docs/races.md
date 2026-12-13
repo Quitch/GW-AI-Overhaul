@@ -45,7 +45,7 @@ A descriptor:
   playerIcon: { fill: "coui://…/icon_player_fill_l.png", outline: "…" },
   ai: {
     titans: { unitMaps: [paths], sources: [{ dir, match }] },
-    queller: { unitMaps: [relative], exclude: [fragments] },
+    queller: { serverMods: [identifiers], unitMaps: [relative], exclude: [fragments], strip: [fragments] },
   },
   units: { shank: "/pa/units/land/l_tank_shank/l_tank_shank.json", … }, // race key -> race path
   unitNames: { shank: "!LOC:Shank", … }, // race key -> display name
@@ -733,10 +733,21 @@ each tree's files, from one read of the race's layers per tree
   race army draws are the ones Penchant AI has build orders for
   ([`galaxy.md`](galaxy.md)).
 
-- **A brain that carries the race** (Queller carries Legion): the tree is the
-  tier minus the descriptor's `exclude` fragments, which are the MLA side,
-  templates aside. The race's own unit maps and `neural_networks/` are dropped
-  too.
+- **A brain that carries the race** (Queller carries every race): the tree is
+  the tier minus the descriptor's `exclude` fragments, which are the other
+  races' sides, templates aside. Every map but the brain's own two is dropped,
+  as is `neural_networks/`. The army reads the race's map through its merged
+  map, and the engine never reads another race's untagged one.
+
+  A file the descriptor's `strip` names stays, but goes through the strip a
+  stock list does (`race_trees.stockBuildFilter`): an item loses each builder
+  the race re-points, and goes when none is left or when its `to_build` is
+  re-pointed. Queller's `subpersonalities/` files hold every race's entries
+  side by side, so Bugs and Exiles strip them. An Exiles army builds MLA's
+  orbital fabber and orbital factory, as in a skirmish, so Exiles keeps the
+  `mla/` side and strips it. The MLA items left there are the orbital ones
+  and some whose builders no Exiles unit fills, such as the Commander's.
+  Legion still takes the `subpersonalities/` files whole.
 
 The referee's "no race build orders" warning fires when the race mod itself
 contributed nothing to the tree (`race_trees.raceLayerFilter`). The base layer is
@@ -778,11 +789,11 @@ mods do, and so do the Guardians' borrowed player mods.
 
 ## Brains
 
-| Brain    | Races                                                                            |
-| -------- | -------------------------------------------------------------------------------- |
-| Titans   | every race, its `/pa/ai/` files layered over the base game's                     |
-| Queller  | MLA and Legion - both ship in every tier, stock copy included                    |
-| Penchant | MLA, Legion, Bugs, and Exiles - each race's AI with Penchant AI's copies over it |
+| Brain    | Races                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------- |
+| Titans   | every race, its `/pa/ai/` files layered over the base game's                                |
+| Queller  | MLA and Legion in every tier, stock copy included; Bugs and Exiles too, from its server mod |
+| Penchant | MLA, Legion, Bugs, and Exiles - each race's AI with Penchant AI's copies over it            |
 
 The player picks the brain **per race and per side** in `gw_start`'s AI modal
 (`ai_picker.js` + `shared/brain_table.js`). The modal has one row per
@@ -816,6 +827,17 @@ brain now also runs that war's Legion armies, which it once left to Titans.
 coercion fires only for a save or hand-edit that bypassed it. It also fires for
 an old save whose war-wide brain never supported a race. There it reproduces
 the pre-table fallback.
+
+A race whose layer for a brain names `serverMods` gets that brain's build
+orders from those mods alone. Queller's Bugs and Exiles sides ship in the
+Queller AI server mod, not in the base game's copy. `supportedBy` counts such
+a race only while one of the mods is active as a zip, read as for "Disabled
+units": the identifier alone, not the version. So the modal offers Queller for
+Bugs and Exiles only then, and a stored Queller row falls back to Titans while
+the mod is off. A copy from before Queller AI v5.28.0 passes the check and has
+no Bugs or Exiles orders. Before the first read the race counts as supported,
+so a stored row stands. A co-op viewer reads its own active server mods for
+its own deals; the battle follows the host's.
 
 Each row leads with the race's icon, the badge its loadout cards carry
 (`model.gwoRaceBadge`; see "Loadout card race icons"). It is decoration beside
@@ -1033,7 +1055,8 @@ commanders are Overwatch, Cyclopes, Cataphract, Scion, Core, and Reclaimer
 
 Under Titans its build orders are the flat `legion_*` files beside the stock
 ones, plus `unit_maps/legion.json`. Under Queller every tier already carries a
-`legion/` side, so the tree is the tier minus `mla/` and `unit_maps/mla.json`.
+`legion/` side, so the tree is the tier minus the `mla/`, `bugs/`, and
+`exiles/` sides.
 Under Penchant GWO ships Penchant AI's copies of `legion_fabber_defense_builds`
 and the four `legion_factory_*_builds`, and its `penchants/legion/` lists, and
 the rest is the mod's own ("Race trees").

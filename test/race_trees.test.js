@@ -91,13 +91,13 @@ describe("treeFilter", () => {
 
   // Templates are kept even under an excluded fragment, as under Titans: a
   // build file the tree keeps can name any layer's.
-  it("under a brain that carries the race keeps everything but the excluded fragments, templates aside, and the race's maps", () => {
+  it("under a brain that carries the race keeps everything but the excluded fragments, templates aside, and the brain's maps alone", () => {
     races.register(
       Object.assign({}, FIXTURE_RACE, {
         ai: {
           queller: {
             unitMaps: ["unit_maps/fixture.json"],
-            exclude: ["/mla/", "/unit_maps/mla.json"],
+            exclude: ["/mla/", "/rival/"],
           },
         },
       })
@@ -122,7 +122,16 @@ describe("treeFilter", () => {
       keep("/pa/ai_queller/q_uber/platoon_templates/mla/orbital.json"),
       true
     );
+    assert.equal(
+      keep("/pa/ai_queller/q_uber/fabber_builds/rival/land.json"),
+      false
+    );
+    assert.equal(
+      keep("/pa/ai_queller/q_uber/fabber_builds/subpersonalities/air.json"),
+      true
+    );
     assert.equal(keep("/pa/ai_queller/q_uber/unit_maps/mla.json"), false);
+    assert.equal(keep("/pa/ai_queller/q_uber/unit_maps/rival.json"), false);
     assert.equal(keep("/pa/ai_queller/q_uber/unit_maps/fixture.json"), false);
   });
 
@@ -337,7 +346,7 @@ describe("stockBuildFilter", () => {
     assert.equal(stock("/pa/ai/ai_config.json"), false);
   });
 
-  it("picks nothing for MLA or under a brain that carries the race", () => {
+  it("picks nothing for MLA, or under a brain that carries the race and names nothing to strip", () => {
     assert.equal(
       stockBuildFilter(
         "mla",
@@ -361,6 +370,36 @@ describe("stockBuildFilter", () => {
       )("/pa/ai_queller/q_uber/fabber_builds/land.json"),
       false
     );
+  });
+
+  it("under a brain that carries the race picks the kept factory and fabber lists its strip names", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        ai: {
+          queller: {
+            unitMaps: ["unit_maps/fixture.json"],
+            exclude: ["/rival/"],
+            strip: ["/mla/", "/subpersonalities/"],
+          },
+        },
+      })
+    );
+    const root = "/pa/ai_queller/q_uber/";
+    const stock = stockBuildFilter("fixture", "Queller", root);
+
+    assert.equal(stock(root + "fabber_builds/mla/economy.json"), true);
+    assert.equal(stock(root + "factory_builds/mla/orbital.json"), true);
+    assert.equal(
+      stock(root + "factory_builds/subpersonalities/orbital.json"),
+      true
+    );
+    assert.equal(stock(root + "fabber_builds/fixture/economy.json"), false);
+    assert.equal(stock(root + "fabber_builds/rival/mla/economy.json"), false);
+    assert.equal(
+      stock(root + "platoon_builds/subpersonalities/platoon_land.json"),
+      false
+    );
+    assert.equal(stock(root + "platoon_templates/mla/orbital.json"), false);
   });
 });
 

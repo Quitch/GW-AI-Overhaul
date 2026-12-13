@@ -26,7 +26,7 @@ const bugsUnits = Object.keys(fixture.units).filter((unit) =>
 );
 
 describe("the Bugs descriptor", () => {
-  it("is registered as shipped, with one commander and the Titans layout only", () => {
+  it("is registered as shipped, with one commander and its AI layouts", () => {
     const race = races.byId("bugs");
 
     assert.equal(race.id, "bugs");
@@ -51,9 +51,12 @@ describe("the Bugs descriptor", () => {
       ControlModule: "/pa/units/structure/bug_catalyst/bug_catalyst.json",
     });
     assert.equal(race.ai.titans.sources.length, 4);
-    assert.equal(race.ai.queller, undefined);
-    assert.equal(races.supportedBy("Queller", "bugs"), false);
-    assert.equal(races.brainFor("Queller", "bugs"), "Titans");
+    assert.deepEqual(race.ai.queller, {
+      serverMods: ["com.pa.quitch.qQuellerAI", "com.pa.quitch.qQuellerAI-dev"],
+      unitMaps: ["unit_maps/bugs.json"],
+      exclude: ["/mla/", "/legion/", "/exiles/"],
+      strip: ["/subpersonalities/"],
+    });
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
 
