@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+It is now recommended that the AI Bugfixes and Enhancements mod be used where you are playing with Bugs or Exiles
+
 ### Added
 
 - The AI settings can give Legion, Bugs, and Exiles the Penchant AI brain, and a war that chose Penchant before brains were set per race uses it for them too
