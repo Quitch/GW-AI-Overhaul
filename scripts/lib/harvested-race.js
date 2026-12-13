@@ -72,7 +72,8 @@ function unnamedCardUnits(raceId) {
 const AIBF = "com.pa.quitch.AIBugfixEnhancement";
 
 // The descriptor's units that races.disabledUnits() lists under each server-mod
-// set an AI Bugfixes gate must tell apart. Restores the shipped races after.
+// set an AI Bugfixes gate must tell apart. It leaves the registry reset to the
+// shipped races, dropping any cells, add-ons, or server mods the caller set.
 function disabledUnderAibfStates(descriptor, raceModId) {
   const paths = Object.values(descriptor.units);
   const disabledWith = (mods) => {
