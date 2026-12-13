@@ -487,8 +487,9 @@ build stands for nothing in any shipped race, so the split adds no dead
 unit-map keys.
 `test/unit_jobs.test.js` checks that for every shipped race and the add-on
 index, and that a card can grant a vanilla unit that stands for each one.
-A disabled unit is the exception: while Exiles' Ambush Turret is disabled,
-the two laser towers stand for nothing ("Disabled units").
+Disabled units are the exception: while Exiles' Ambush Turret is disabled,
+the two laser towers stand for nothing, and while its Strategic Missile
+Launcher is, the Nuclear Missile Launcher does too ("Disabled units").
 
 In the advanced intel cell, the Advanced Radar stands for each race's radars
 and the Radar Jamming Station for its jammers. Legion's Overseer has no job,
@@ -625,7 +626,8 @@ The unit's parts (its tools and ammo) stay in the race's table. No army holds
 them once the unit is gone, so a card mod that names one is skipped with the
 `File not found in mod` warning.
 
-Exiles disables the Ambush Turret this way (see "Exiles").
+Bugs disables the Scourge Toxin Launcher this way (see "Bug Faction"), and
+Exiles the Ambush Turret and the Strategic Missile Launcher (see "Exiles").
 
 A co-op viewer reads its own active server mods, not the host's, for its
 tooltips. The battle follows the host's.
@@ -1105,6 +1107,23 @@ The table keys 252 Bugs specs (`crusher`, `crusherResearch`, `crusherUnlock`,
 (`test/race_bugs.test.js`). See [`race-conventions.md`](race-conventions.md)
 for the checklist a race follows.
 
+The Scourge Toxin Launcher (`bug_nuke`) is a disabled unit (see "Disabled
+units"). Its missile, the Scourge Toxin Impactor, has a direct `damage` of 0.
+An AI counts the missiles it needs as a commander's health divided by that
+damage, so with 0 it waits for ever on a loaded launcher, and the battle
+server stops with it (PA bug 1854). The launcher loads itself, so a build
+priority of 0 on the missile would not stop it. AI Bugfixes and Enhancements
+gives the missile a `damage` of 1 in the versions after 2.14.0, so the
+launcher is enabled while `com.pa.quitch.AIBugfixEnhancement` or its `-dev`
+copy is active as a zip. As with the Ambush Turret ("Exiles"), the check does
+not read the version, and a folder copy does not count. While neither is
+active as a zip, no army builds the launcher, and the Nuclear Missile Launcher
+stands only for the Pariah Control Node. No card is lost. Every `BugNuke`
+build has priority 0, `fabber_builds/penchants/bugs/nuker.json` under
+Penchant included, so a Bugs army drawn with the Nuker flavour has no build of
+its flavour left. If a Bug Faction release gives the missile damage, remove
+the entry.
+
 ## Exiles
 
 The descriptor is `race/exiles.js`. The server mod is `com.pa.nik.exiles`, with
@@ -1145,6 +1164,20 @@ Under Titans those are the three in the mod's
 are the three in GWO's copy of that file and the three in
 `fabber_builds/penchants/exiles/fortress.json`. Nothing tells the player why
 the turret is missing. If an Exiles release fixes the turret, remove the
+entry.
+
+The Strategic Missile Launcher (`missile_facility`) is disabled the same way,
+for the fault described under "Bug Faction": its NI-1 Taser and NI-2
+Chokehold missiles have a direct `damage` of 0, and the mod's own lists build
+the NI-2. AI Bugfixes and Enhancements gives both a `damage` of 1 in the
+versions after 2.14.0. While it is not active as a zip, no army builds the
+launcher, so the NI-3 Scalpel goes with it, and the Nuclear Missile Launcher
+stands for no Exiles unit. No card is lost: the one card that names that
+launcher alone, `gwaio_upgrade_nukes`, is an `_upgrade_` card. Every
+`ExilesNukeSilo` build has priority 0, `fabber_builds/penchants/exiles/nuker.json`
+under Penchant included, so the Nuker flavour has no build left here either.
+The army's map still names the launcher and its three missiles, so the server
+logs an `Error opening struct UnitSpec` line for each of the four. If an Exiles release gives both missiles damage, remove the
 entry.
 
 Under Penchant GWO ships Penchant AI's copies of the five

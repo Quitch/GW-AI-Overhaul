@@ -17,6 +17,7 @@ const {
   withheldCards,
   expectedWithheld,
   unnamedCardUnits,
+  disabledUnderAibfStates,
 } = require("../scripts/lib/harvested-race.js");
 const { fixtureIndex } = require("../scripts/lib/addon-fixture.js");
 const fixture = require("./fixtures/unit_types.json");
@@ -79,33 +80,20 @@ describe("the Exiles descriptor", () => {
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
 
-  it("disables both Ambush Turret units unless a zip copy of AI Bugfixes is active", () => {
-    const TURRETS = [
+  it("disables both Ambush Turret units and the Strategic Missile Launcher unless a zip copy of AI Bugfixes is active", () => {
+    const DISABLED = [
       exiles.units.ambushTurret,
       exiles.units.ambushTurretDeployed,
+      exiles.units.strategicMissileLauncher,
     ];
-    const RELEASE = "com.pa.quitch.AIBugfixEnhancement";
-    const disabledWith = (mods) => {
-      races.setActiveServerMods(mods);
-      return Object.keys(races.disabledUnits());
-    };
 
-    try {
-      assert.deepEqual(
-        disabledWith([{ identifier: "com.pa.nik.exiles" }]),
-        TURRETS
-      );
-      assert.deepEqual(disabledWith([]), TURRETS);
-      assert.deepEqual(disabledWith([{ identifier: RELEASE }]), []);
-      assert.deepEqual(disabledWith([{ identifier: RELEASE + "-dev" }]), []);
-      assert.deepEqual(
-        disabledWith([{ identifier: RELEASE + "-dev", fileSystem: true }]),
-        TURRETS
-      );
-    } finally {
-      races.reset();
-      races.registerShipped();
-    }
+    assert.deepEqual(disabledUnderAibfStates(exiles, "com.pa.nik.exiles"), {
+      raceModOnly: DISABLED,
+      none: DISABLED,
+      releaseZip: [],
+      devZip: [],
+      devFolder: DISABLED,
+    });
   });
 
   it("keys every Exiles spec by an Exiles name and names the units", () => {
@@ -236,7 +224,7 @@ describe("Exiles under capability cells", () => {
 });
 
 // What every player without AI Bugfixes gets. See races.md, "Disabled units".
-describe("Exiles with the Ambush Turret disabled", () => {
+describe("Exiles with the Ambush Turret and the Strategic Missile Launcher disabled", () => {
   before(() => {
     races.setActiveServerMods([]);
     if (exilesUnits.length) {
@@ -276,7 +264,26 @@ describe("Exiles with the Ambush Turret disabled", () => {
     assert.ok(index.race.unitsByCell["Land/Basic/Defense"].length);
   });
 
-  it("is dealt every card it is dealt with the turret (skipped without Exiles in the fixture)", (t) => {
+  it("puts the launcher in no cell, so the Nuclear Missile Launcher stands for nothing (skipped without Exiles in the fixture)", (t) => {
+    if (!exilesUnits.length) {
+      t.skip("fixture harvested without Exiles");
+      return;
+    }
+    const index = races.cellsOf("exiles");
+    const standIns = cells.standInsFor(index.vanilla, index.race);
+
+    assert.equal(
+      index.race.cellOf[exiles.units.strategicMissileLauncher],
+      undefined
+    );
+    assert.deepEqual(standIns(gwoUnit.nukeLauncher), []);
+    assert.equal(
+      cells.cardUsable([gwoUnit.nukeLauncher], index.vanilla, index.race),
+      false
+    );
+  });
+
+  it("is dealt every card it is dealt with the turret and the launcher (skipped without Exiles in the fixture)", (t) => {
     if (!exilesUnits.length) {
       t.skip("fixture harvested without Exiles");
       return;

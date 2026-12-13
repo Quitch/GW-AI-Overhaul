@@ -16,7 +16,8 @@ race needs something new.
    (Exiles' teleporter and basic metal extractor; [`races.md`](races.md),
    "Units a race builds itself"). `disabledUnits` is optional too: units no
    army may build unless a server mod that fixes them is active (Exiles'
-   Ambush Turret; [`races.md`](races.md), "Disabled units").
+   Ambush Turret, and the Bugs and Exiles nuke launchers;
+   [`races.md`](races.md), "Disabled units").
 2. **Unit table.** `units` keys every spec the race ships by a name of the
    race's own (`shank`, `crusher`). It keys parts by owner plus role
    (`shankAmmo`, `crusherWeapon`, `fabBuildArm`), research factories as
