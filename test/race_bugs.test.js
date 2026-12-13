@@ -201,7 +201,7 @@ describe("Bugs with the Scourge Toxin Launcher disabled", () => {
     races.registerShipped();
   });
 
-  it("puts the launcher in no cell, so the Nuclear Missile Launcher does not stand for it (skipped without Bugs in the fixture)", (t) => {
+  it("puts the launcher in no cell, so the Nuclear Missile Launcher stands only for the Pariah Control Node (skipped without Bugs in the fixture)", (t) => {
     if (!bugsUnits.length) {
       t.skip("fixture harvested without Bugs");
       return;
@@ -210,9 +210,9 @@ describe("Bugs with the Scourge Toxin Launcher disabled", () => {
     const standIns = cells.standInsFor(index.vanilla, index.race);
 
     assert.equal(index.race.cellOf[bugs.units.scourgeToxinLauncher], undefined);
-    assert.ok(
-      !standIns(gwoUnit.nukeLauncher).includes(bugs.units.scourgeToxinLauncher)
-    );
+    assert.deepEqual(standIns(gwoUnit.nukeLauncher), [
+      bugs.units.pariahControlNode,
+    ]);
   });
 
   it("is dealt every card it is dealt with the launcher (skipped without Bugs in the fixture)", (t) => {

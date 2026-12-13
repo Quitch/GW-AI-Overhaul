@@ -487,8 +487,9 @@ build stands for nothing in any shipped race, so the split adds no dead
 unit-map keys.
 `test/unit_jobs.test.js` checks that for every shipped race and the add-on
 index, and that a card can grant a vanilla unit that stands for each one.
-A disabled unit is the exception: while Exiles' Ambush Turret is disabled,
-the two laser towers stand for nothing ("Disabled units").
+Disabled units are the exception: while Exiles' Ambush Turret is disabled,
+the two laser towers stand for nothing, and while its Strategic Missile
+Launcher is, the Nuclear Missile Launcher does too ("Disabled units").
 
 In the advanced intel cell, the Advanced Radar stands for each race's radars
 and the Radar Jamming Station for its jammers. Legion's Overseer has no job,
@@ -1119,7 +1120,8 @@ not read the version, and a folder copy does not count. While neither is
 active as a zip, no army builds the launcher, and the Nuclear Missile Launcher
 stands only for the Pariah Control Node. No card is lost. Every `BugNuke`
 build has priority 0, `fabber_builds/penchants/bugs/nuker.json` under
-Penchant included. If a Bug Faction release gives the missile damage, remove
+Penchant included, so a Bugs army drawn with the Nuker flavour has no build of
+its flavour left. If a Bug Faction release gives the missile damage, remove
 the entry.
 
 ## Exiles
@@ -1173,9 +1175,9 @@ launcher, so the NI-3 Scalpel goes with it, and the Nuclear Missile Launcher
 stands for no Exiles unit. No card is lost: the one card that names that
 launcher alone, `gwaio_upgrade_nukes`, is an `_upgrade_` card. Every
 `ExilesNukeSilo` build has priority 0, `fabber_builds/penchants/exiles/nuker.json`
-under Penchant included. The army's map still names the launcher and its
-three missiles, so the server logs an `Error opening struct UnitSpec` line for
-each of the four. If an Exiles release gives both missiles damage, remove the
+under Penchant included, so the Nuker flavour has no build left here either.
+The army's map still names the launcher and its three missiles, so the server
+logs an `Error opening struct UnitSpec` line for each of the four. If an Exiles release gives both missiles damage, remove the
 entry.
 
 Under Penchant GWO ships Penchant AI's copies of the five
