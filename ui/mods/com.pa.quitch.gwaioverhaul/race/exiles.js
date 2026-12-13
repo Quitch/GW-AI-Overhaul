@@ -53,6 +53,14 @@ define(function () {
           "com.pa.quitch.AIBugfixEnhancement-dev",
         ],
       },
+      // An AI that loads a zero-damage missile stops the battle server.
+      {
+        units: ["/pa/units/land/missile_facility/missile_facility.json"],
+        unlessServerMods: [
+          "com.pa.quitch.AIBugfixEnhancement",
+          "com.pa.quitch.AIBugfixEnhancement-dev",
+        ],
+      },
     ],
     commanders: [
       { spec: "/pa/units/commanders/exiles_maxim/exiles_maxim.json" },

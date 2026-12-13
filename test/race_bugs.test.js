@@ -17,6 +17,7 @@ const {
   withheldCards,
   expectedWithheld,
   unnamedCardUnits,
+  disabledUnderAibfStates,
 } = require("../scripts/lib/harvested-race.js");
 const { fixtureIndex } = require("../scripts/lib/addon-fixture.js");
 const fixture = require("./fixtures/unit_types.json");
@@ -71,6 +72,21 @@ describe("the Bugs descriptor", () => {
     }
     assert.ok(Object.keys(bugs.units).length >= 240);
     assert.equal(bugs.unitNames.crusher, "!LOC:Crusher");
+  });
+
+  it("disables the Scourge Toxin Launcher unless a zip copy of AI Bugfixes is active", () => {
+    const DISABLED = [bugs.units.scourgeToxinLauncher];
+
+    assert.deepEqual(
+      disabledUnderAibfStates(bugs, "com.pa.ferretmaster.bugs"),
+      {
+        raceModOnly: DISABLED,
+        none: DISABLED,
+        releaseZip: [],
+        devZip: [],
+        devFolder: DISABLED,
+      }
+    );
   });
 });
 
@@ -155,6 +171,43 @@ describe("Bugs under capability cells", () => {
       t.skip("fixture harvested without Bugs");
       return;
     }
+    assert.deepEqual(unnamedCardUnits("bugs"), []);
+  });
+});
+
+// What every player without AI Bugfixes gets. See races.md, "Disabled units".
+describe("Bugs with the Scourge Toxin Launcher disabled", () => {
+  before(() => {
+    races.setActiveServerMods([]);
+    if (bugsUnits.length) {
+      races.setCells("bugs", fixtureIndex("bugs"));
+    }
+  });
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
+  it("puts the launcher in no cell, so the Nuclear Missile Launcher stands only for the Pariah Control Node (skipped without Bugs in the fixture)", (t) => {
+    if (!bugsUnits.length) {
+      t.skip("fixture harvested without Bugs");
+      return;
+    }
+    const index = races.cellsOf("bugs");
+    const standIns = cells.standInsFor(index.vanilla, index.race);
+
+    assert.equal(index.race.cellOf[bugs.units.scourgeToxinLauncher], undefined);
+    assert.deepEqual(standIns(gwoUnit.nukeLauncher), [
+      bugs.units.pariahControlNode,
+    ]);
+  });
+
+  it("is dealt every card it is dealt with the launcher (skipped without Bugs in the fixture)", (t) => {
+    if (!bugsUnits.length) {
+      t.skip("fixture harvested without Bugs");
+      return;
+    }
+    assert.deepEqual(withheldCards("bugs"), expectedWithheld([]));
     assert.deepEqual(unnamedCardUnits("bugs"), []);
   });
 });

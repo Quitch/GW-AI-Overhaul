@@ -615,7 +615,10 @@ Each file builds its race's cell index from `unit_types.json` with
 `scripts/lib/addon-fixture.js`'s `fixtureIndex`, as `race_cells.js` builds it.
 `withheldCards` and `expectedWithheld` compare the cards the race is not dealt
 with the MLA-only cards plus the race's own list. `unnamedCardUnits` lists each
-tooltip unit that has no name. What each race expects stays in its own file.
+tooltip unit that has no name. `disabledUnderAibfStates` lists the race's
+disabled units under each server-mod set an AI Bugfixes gate tells apart, then
+resets the registry to the shipped races, so call it where no cells or server
+mods are set. What each race expects stays in its own file.
 
 `scripts/lib/fake-lodash-timers.js` captures `_.delay` and `_.debounce`.
 `node:test`'s timer mocks cannot reach them, because lodash 3 binds

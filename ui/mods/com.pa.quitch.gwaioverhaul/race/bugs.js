@@ -37,6 +37,17 @@ define(function () {
       AntiNukeSilo: "/pa/units/structure/bug_anti_nuke/bug_anti_nuke.json",
       ControlModule: "/pa/units/structure/bug_catalyst/bug_catalyst.json",
     },
+    // An AI that loads its zero-damage missile stops the battle server. See
+    // races.md, "Disabled units".
+    disabledUnits: [
+      {
+        units: ["/pa/units/structure/bug_nuke/bug_nuke.json"],
+        unlessServerMods: [
+          "com.pa.quitch.AIBugfixEnhancement",
+          "com.pa.quitch.AIBugfixEnhancement-dev",
+        ],
+      },
+    ],
     commanders: [
       { spec: "/pa/units/commanders/bug_commander/bug_commander.json" },
     ],
