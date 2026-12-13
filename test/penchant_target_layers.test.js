@@ -34,8 +34,8 @@ describe("Penchant land attack target layers", () => {
   const surface = builds.filter(({ build }) => build.to_build !== TITAN);
   const titans = builds.filter(({ build }) => build.to_build === TITAN);
 
-  it("finds 24 Land Raid and Land Attack builds and one Titan build", () => {
-    assert.equal(surface.length, 24);
+  it("finds 33 Land Raid and Land Attack builds and one Titan build", () => {
+    assert.equal(surface.length, 33);
     assert.equal(titans.length, 1);
   });
 

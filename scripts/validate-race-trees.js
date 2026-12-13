@@ -34,6 +34,14 @@ const PENCHANT_ROOT = "/pa/ai_penchant/";
 const PENCHANT_GUARDIANS_ROOT = PENCHANT_ROOT + "player_guardians/";
 // A Penchant race tree reads the brain's files and the race mod's own.
 const PENCHANT_DIRS = ["ai_penchant", "ai"];
+// A war mounts AI Bugfixes beside the races while it is active. It ships
+// templates that a race mod has not released: Bugs' land attack templates,
+// which GWO's Penchant copy of Bugs' land platoon builds names. The
+// descriptor checks leave it out: they test the race and add-on mods' files.
+const AI_BUGFIXES = [
+  "com.pa.quitch.AIBugfixEnhancement",
+  "com.pa.quitch.AIBugfixEnhancement-dev",
+];
 const EMPTY_UNIT_LIST_WARNING =
   /^gwoRaces: no \S+ unit in the unit list read \(0 units\)/;
 
@@ -484,7 +492,12 @@ function warnPriorityTies(roots) {
 
 // The Penchant brain's trees: each race that has a Penchant layer, as its own
 // mod alone and with every mod mounted, and a scoped MLA tree.
-async function checkPenchant(candidates, addonRoots, allServerRoots) {
+async function checkPenchant(
+  candidates,
+  addonRoots,
+  raceRoots,
+  allServerRoots
+) {
   const layers = descriptorLayers("penchant");
   const penchantRaces = candidates.filter((race) => race.ai.penchant);
   const labelOf = (id) => id + " (Penchant)";
@@ -541,6 +554,7 @@ async function checkPenchant(candidates, addonRoots, allServerRoots) {
     ) && ok;
 
   const allMounted = mergeRoots(layeredRoots(allServerRoots), PENCHANT_DIRS);
+  const raceMounted = mergeRoots(layeredRoots(raceRoots), PENCHANT_DIRS);
   await inTurn(penchantRaces, async (race) => {
     const { destRoot, actual } = await raceTree(race, allMounted);
     const label = labelOf(race.id);
@@ -555,8 +569,12 @@ async function checkPenchant(candidates, addonRoots, allServerRoots) {
       ) && ok;
     ok = checkTemplates(label, actual, destRoot) && ok;
     ok =
-      checkDescriptor(label, [race.ai.penchant], allMounted, race.serverMods) &&
-      ok;
+      checkDescriptor(
+        label,
+        [race.ai.penchant],
+        raceMounted,
+        race.serverMods
+      ) && ok;
   });
   const mlaAll = await refereeTree(
     { aiInUse: "Penchant", enemyType: "guardians" },
@@ -627,11 +645,13 @@ async function main() {
       mlaActual
     ) && ok;
 
-  const allServerRoots = candidates
+  const raceRoots = candidates
     .flatMap((race) => modRoots(race.serverMods))
     .concat(addonRoots);
+  const allServerRoots = raceRoots.concat(modRoots(AI_BUGFIXES));
   warnPriorityTies(allServerRoots);
   const allMounted = mergeRoots(layeredRoots(allServerRoots));
+  const raceMounted = mergeRoots(layeredRoots(raceRoots));
   await inTurn(candidates, async (race) => {
     const destRoot = races.aiRoot(race.id, "/pa/ai/");
     const actual = await refereeTree(
@@ -651,14 +671,16 @@ async function main() {
   ok = checkTemplates(MLA, mlaAll, GUARDIANS_ROOT) && ok;
 
   for (const race of candidates) {
-    ok = checkDescriptor(race.id, [race.ai.titans], allMounted) && ok;
+    ok = checkDescriptor(race.id, [race.ai.titans], raceMounted) && ok;
   }
-  ok = (await checkPenchant(candidates, addonRoots, allServerRoots)) && ok;
+  ok =
+    (await checkPenchant(candidates, addonRoots, raceRoots, allServerRoots)) &&
+    ok;
   for (const addon of mountedAddons) {
     const configs = Object.values(addon.layers)
       .map((brains) => brains && brains.titans)
       .filter(Boolean);
-    ok = checkDescriptor(addon.id, configs, allMounted) && ok;
+    ok = checkDescriptor(addon.id, configs, raceMounted) && ok;
     ok =
       checkUnclaimed(
         addon.id,
