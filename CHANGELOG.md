@@ -17,17 +17,16 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 
 ### Changed
 
-- Once a Planetary Annihilation update supports it, Penchant AIs stop sending land raid and land attack platoons after targets on the seabed just because one of their units can hit them
-- Once a Planetary Annihilation update lets Commanders build the Advanced Metal Extractor, Penchant Commanders build one when they need metal and have no advanced fabber on their planet
+- Penchant AIs stop sending land raid and land attack platoons after targets on the seabed just because one of their units can hit them
+- Penchant Commanders build one when they need metal and have no advanced fabber on their planet
 - With Planetary Annihilation's new lobby colours, Sub Commander and enemy army colours stay distinct from the colours of co-op players 7 to 12
 
 ### Bugfix
 
-- When a Planetary Annihilation update makes the Icarus a fighter, tech cards still reach the same Legion, Bugs, Exiles, and add-on air units
 - TITANS AIs attack with Hornets and Wyrms
 - Queller AIs no longer wait for extra metal income before teching up when alone on a planet
 - AIs with Phoenix Upgrade Tech use the Phoenix as a gunship
-- With Single Laser Defense Tower Upgrade Tech, the AIs that use your tech correctly count their defences
+- AIs correctly count defences when using Single Laser Defense Tower Upgrade Tech
 - TITANS and Penchant Sub Commanders keep to their own Unit Cannon limit with Paratrooper Commander, and build Levelers from a Unit Cannon only when they can afford them
 - TITANS and Penchant AIs build anti-nuke missiles beside a full Nuclear Missile Launcher
 - TITANS and Penchant AIs correctly count targets for their artillery
@@ -37,10 +36,9 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - With Nomad Commander, TITANS and Penchant AIs that use your tech send their mobile defences and artillery with their land attacks
 - The Ward shoots down the Bugs nuke and the Exiles missiles
 - TITANS AIs' Helios and Legion's Tyr attack the surface even when the enemy has no orbital units
-- Penchant AIs no longer mistake a Unit Cannon or Hydra research structure for long-range artillery
 - Penchant AIs no longer count a Unit Cannon, Hydra research structure, or Legion Starcannon as artillery when they limit their artillery, tactical missile launchers, and Lilu Nests
 - TITANS and Penchant AIs, and with Rapid Deployment Commander the AIs that use your tech, no longer count orbital fabbers among the fabbers they need to rush an Orbital Launcher
-- Once a Planetary Annihilation update adds them, MLA Queller and Penchant AIs build Geothermal Plants on energy spots
+- MLA Queller and Penchant AIs build Geothermal Plants on energy spots
 - AIs no longer keep their armies at home for the rest of a battle against Exiles when AI Bugfixes and Enhancements is not enabled: the Ambush Turret cannot be built without it
 - Legion Queller AIs no longer also build their air factories by MLA's orders
 - Battles no longer freeze when a Bugs or Exiles AI loads its nuke and AI Bugfixes and Enhancements is not enabled: the Scourge Toxin Launcher and the Strategic Missile Launcher cannot be built without it
