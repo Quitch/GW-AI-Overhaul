@@ -57,6 +57,7 @@ describe("the Legion descriptor", () => {
     });
     assert.ok(race.ai.titans.sources.length >= 4);
     assert.deepEqual(race.ai.queller.exclude, ["/mla/", "/bugs/", "/exiles/"]);
+    assert.deepEqual(race.ai.queller.strip, ["/subpersonalities/"]);
     assert.equal(race.ai.queller.serverMods, undefined);
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
