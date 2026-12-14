@@ -78,7 +78,7 @@ define([
     /cost|cooldown|delay|build_time|_demand|consumption|reload|per_shot/i;
   var STAT_OPS = ["multiply", "add"];
   // gwoCard.navigationScale squares these, so their root is the speed-up.
-  var SQUARED = /^navigation\.(brake|acceleration)$/;
+  var SQUARED = /^navigation\.(brake|acceleration|turn_accel)$/;
   // Paths whose unknown-size mods earn no extra: build lists, which reach
   // sizes, and where a built unit spawns; orders, which an AI never gives;
   // and text and looks.
@@ -263,13 +263,25 @@ define([
     return -Math.min(1, (-mod.value * WEIGHTS.drainSeconds) / health);
   };
 
-  var multiplierOf = function (mod) {
-    return SQUARED.test(mod.path || "") && mod.value > 0
-      ? Math.sqrt(mod.value)
-      : mod.value;
+  // The root only beside a move_speed multiply of that root on the same
+  // file: a card that scales every path by one value keeps that value.
+  var multiplierOf = function (mod, siblings) {
+    if (!SQUARED.test(mod.path || "") || !(mod.value > 0)) {
+      return mod.value;
+    }
+    var root = Math.sqrt(mod.value);
+    var paired = _.some(siblings, function (other) {
+      return (
+        other.op === "multiply" &&
+        other.path === "navigation.move_speed" &&
+        other.file === mod.file &&
+        Math.abs(other.value - root) < 1e-9
+      );
+    });
+    return paired ? root : mod.value;
   };
 
-  var modDirection = function (mod, lookup) {
+  var modDirection = function (mod, lookup, siblings) {
     if (isDrain(mod)) {
       return drainDirection(mod, lookup);
     }
@@ -277,7 +289,7 @@ define([
     var direction = WEIGHTS.otherOp;
 
     if (mod.op === "multiply" && _.isNumber(value)) {
-      direction = multiplierOf(mod) - 1;
+      direction = multiplierOf(mod, siblings) - 1;
     } else if (mod.op === "add" && _.isNumber(value)) {
       direction = WEIGHTS.addStep * sign(value);
     }
@@ -311,14 +323,14 @@ define([
   var meanDirection = function (mods, lookup) {
     return (
       _.sum(mods, function (mod) {
-        return modDirection(mod, lookup);
+        return modDirection(mod, lookup, mods);
       }) / mods.length
     );
   };
 
   var totalDirection = function (mods, lookup) {
     return _.sum(mods, function (mod) {
-      return modDirection(mod, lookup);
+      return modDirection(mod, lookup, mods);
     });
   };
 

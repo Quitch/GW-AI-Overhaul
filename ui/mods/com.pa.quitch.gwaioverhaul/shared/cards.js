@@ -533,15 +533,17 @@ define([
       return _.zipObject(paths, _.times(paths.length, _.constant(value)));
     },
 
-    // Movement `value` times faster, as a props map. Brake and acceleration
-    // take the square, so the distance to stop stays the same; at `value` the
-    // engine warns once it passes 150. See specs.md, "Scaling movement".
+    // Movement `value` times faster, as a props map. The accelerations take
+    // the square, so the distance to stop stays the same; scaled by `value`
+    // it would grow, and the engine warns past 150. See specs.md, "Scaling
+    // movement".
     navigationScale: function (value) {
       return {
         "navigation.move_speed": value,
         "navigation.brake": value * value,
         "navigation.acceleration": value * value,
         "navigation.turn_speed": value,
+        "navigation.turn_accel": value * value,
       };
     },
 

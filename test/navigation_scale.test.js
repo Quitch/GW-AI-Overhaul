@@ -31,7 +31,11 @@ const coopAiCards = loadCouiModule(
 
 const CARD_DIR = path.join(__dirname, "../ui/main/game/galactic_war/cards");
 const SPEED = "navigation.move_speed";
-const SQUARED = ["navigation.brake", "navigation.acceleration"];
+const SQUARED = [
+  "navigation.brake",
+  "navigation.acceleration",
+  "navigation.turn_accel",
+];
 
 // Per file, the product of every multiply on each navigation path.
 function navigationProducts(mods) {
@@ -70,19 +74,20 @@ function assertSquared(mods, label) {
 }
 
 describe("navigationScale", () => {
-  it("scales speed and turning by the value, braking and acceleration by its square", () => {
+  it("scales speed and turning by the value, the accelerations by its square", () => {
     assert.deepEqual(gwoCard.navigationScale(1.5), {
       "navigation.move_speed": 1.5,
       "navigation.brake": 2.25,
       "navigation.acceleration": 2.25,
       "navigation.turn_speed": 1.5,
+      "navigation.turn_accel": 2.25,
     });
   });
 
-  it("emits the navigation paths in the order paths.navigation lists them", () => {
+  it("emits paths.navigation in its order, then turn_accel", () => {
     assert.deepEqual(
       Object.keys(gwoCard.navigationScale(2)),
-      gwoCard.paths.navigation
+      gwoCard.paths.navigation.concat(["navigation.turn_accel"])
     );
   });
 });
@@ -181,25 +186,55 @@ describe("multiply on an instant brake or acceleration", () => {
 });
 
 describe("co-op AI scoring of a movement card", () => {
+  const directions = (mods) =>
+    mods.map((mod) => coopAiCards.modDirection(mod, undefined, mods));
+  const near = (actual, expected) =>
+    actual.forEach((value) => assert.ok(Math.abs(value - expected) < 1e-9));
+
   it("rates each path of navigationScale(k) as a k speed-up", () => {
-    const mods = gwoCard.mods(
-      "unit.json",
-      "multiply",
-      gwoCard.navigationScale(1.5)
+    near(
+      directions(
+        gwoCard.mods("unit.json", "multiply", gwoCard.navigationScale(1.5))
+      ),
+      0.5
     );
-    for (const mod of mods) {
-      assert.equal(coopAiCards.modDirection(mod), 0.5, mod.path);
-    }
   });
 
   it("rates a slowing navigationScale by its speed, not its square", () => {
-    const mods = gwoCard.mods(
-      "unit.json",
-      "multiply",
-      gwoCard.navigationScale(0.75)
+    near(
+      directions(
+        gwoCard.mods("unit.json", "multiply", gwoCard.navigationScale(0.85))
+      ),
+      -0.15
     );
-    for (const mod of mods) {
-      assert.equal(coopAiCards.modDirection(mod), -0.25, mod.path);
-    }
+  });
+
+  it("rates a card that scales every path by one value by that value", () => {
+    near(
+      directions(
+        gwoCard.mods("unit.json", "multiply", gwoCard.paths.navigation, 1.25)
+      ),
+      0.25
+    );
+  });
+
+  it("rates a brake multiply as itself without a matching speed multiply", () => {
+    const brake = {
+      file: "unit.json",
+      path: "navigation.brake",
+      op: "multiply",
+      value: 4,
+    };
+    const otherFile = {
+      file: "other.json",
+      path: "navigation.move_speed",
+      op: "multiply",
+      value: 2,
+    };
+    assert.equal(coopAiCards.modDirection(brake), 2);
+    assert.equal(
+      coopAiCards.modDirection(brake, undefined, [brake, otherFile]),
+      2
+    );
   });
 });

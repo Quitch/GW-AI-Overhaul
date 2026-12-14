@@ -214,9 +214,15 @@ WARN nav spec[/pa/units/air/bomber/bomber.json.player] moveSpeed[...] vs brake[.
 
 Cards stack by multiplying, so the warning follows a few speed cards on an air
 or orbital unit. `navigationScale(k)` gives `move_speed` and `turn_speed` `k`,
-which keeps the turning circle, and `brake` and `acceleration` `k²`. Stacked,
-`k₁²·k₂²` is `(k₁k₂)²`, so the distances hold whatever cards a unit has. The
-unit stops and starts in `1/k` of the time instead.
+which keeps the turning circle, and `brake`, `acceleration` and `turn_accel`
+`k²`. `multiply` skips a path a unit lacks, so only the ships, titans and other
+units that set `turn_accel` get it. Stacked, `k₁²·k₂²` is `(k₁k₂)²`, so the
+distances hold whatever cards a unit has. The unit stops and starts in `1/k` of
+the time instead.
+
+The co-op AI's card scorer reads a squared multiply by its root, but only beside
+a `move_speed` multiply of that root on the same file. A card that scales every
+path by one value is read at that value.
 
 `multiply` leaves a `navigation.brake` or `navigation.acceleration` of 0 or less
 alone. A `brake` of `-1` stops a unit on the next sim tick (commanders and

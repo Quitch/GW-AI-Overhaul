@@ -14,7 +14,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - AI mods that `replace` a condition's field reach it when its value is `false`, `0`, or an empty string, and AI mods that `append` or `prepend` reach it when it is `0` or an empty string
 - AI mods that `append` or `prepend` do nothing without a value or with a number that is not finite; otherwise they extend a list with the value, a string only with a string, and a number only with a finite number, and leave any other field as it is
 - AI mods can `widen` a unit type in the unit type expressions of every build condition and placement rule, so they also count the units of a second type
-- Cards can make units faster or slower with `gwoCard.navigationScale`, which changes braking and acceleration by the square of the speed change so units keep their handling
+- Cards can make units faster or slower with `gwoCard.navigationScale`, which changes braking, acceleration, and turning acceleration by the square of the speed change so units keep their handling
 - Card mods that `multiply` a unit's braking or acceleration leave it unchanged when it is 0 or less
 
 ### Changed
