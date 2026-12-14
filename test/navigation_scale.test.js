@@ -1,0 +1,205 @@
+"use strict";
+
+// Movement scaled by k keeps its handling only if brake and acceleration take
+// k squared: the engine warns once move_speed^2 / (2 * brake) passes 150. See
+// specs.md, "Scaling movement".
+
+const fs = require("node:fs");
+const path = require("node:path");
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const { loadCouiModule } = require("../scripts/lib/amd-loader.js");
+const { loadAllCards } = require("../scripts/lib/card-probe.js");
+const {
+  createCapturingInventory,
+  recordInto,
+} = require("../scripts/lib/capturing-inventory.js");
+
+const cards = loadAllCards().byFile;
+const gwoCard = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js"
+);
+const aiTech = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/ai_tech.js"
+);
+const specs = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/specs.js"
+);
+const coopAiCards = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/coop_ai_cards.js"
+);
+
+const CARD_DIR = path.join(__dirname, "../ui/main/game/galactic_war/cards");
+const SPEED = "navigation.move_speed";
+const SQUARED = ["navigation.brake", "navigation.acceleration"];
+
+// Per file, the product of every multiply on each navigation path.
+function navigationProducts(mods) {
+  const byFile = new Map();
+  for (const mod of mods) {
+    if (mod.op !== "multiply" || !String(mod.path).startsWith("navigation.")) {
+      continue;
+    }
+    const paths = byFile.get(mod.file) || {};
+    paths[mod.path] = (paths[mod.path] || 1) * mod.value;
+    byFile.set(mod.file, paths);
+  }
+  return byFile;
+}
+
+function assertSquared(mods, label) {
+  let checked = 0;
+  for (const [file, paths] of navigationProducts(mods)) {
+    if (!(SPEED in paths)) {
+      continue;
+    }
+    const speed = paths[SPEED];
+    assert.ok(
+      Math.abs(paths["navigation.turn_speed"] - speed) < 1e-9,
+      label + " " + file + " turn_speed"
+    );
+    for (const path of SQUARED) {
+      assert.ok(
+        Math.abs(paths[path] - speed * speed) < 1e-9,
+        label + " " + file + " " + path
+      );
+    }
+    checked += 1;
+  }
+  return checked;
+}
+
+describe("navigationScale", () => {
+  it("scales speed and turning by the value, braking and acceleration by its square", () => {
+    assert.deepEqual(gwoCard.navigationScale(1.5), {
+      "navigation.move_speed": 1.5,
+      "navigation.brake": 2.25,
+      "navigation.acceleration": 2.25,
+      "navigation.turn_speed": 1.5,
+    });
+  });
+
+  it("emits the navigation paths in the order paths.navigation lists them", () => {
+    assert.deepEqual(
+      Object.keys(gwoCard.navigationScale(2)),
+      gwoCard.paths.navigation
+    );
+  });
+});
+
+describe("cards that speed units up", () => {
+  const scalers = [...cards].filter(([file]) =>
+    fs
+      .readFileSync(path.join(CARD_DIR, file), "utf8")
+      .includes("navigationScale")
+  );
+
+  it("are found", () => {
+    assert.ok(scalers.length >= 20, String(scalers.length));
+  });
+
+  it("square brake and acceleration on every unit whose speed they scale", () => {
+    for (const [file, card] of scalers) {
+      const mods = [];
+      // A loadout applies its mods only as the inventory's first card, on the
+      // first buff of an applyCards pass.
+      card.buff(
+        createCapturingInventory({
+          answers: {
+            lookupCard: () => 0,
+            getTag: (context, name, fallback) => fallback,
+          },
+          capture: { addMods: recordInto(mods) },
+        })
+      );
+      assert.ok(assertSquared(mods, file) > 0, file);
+    }
+  });
+});
+
+describe("AI speed tech", () => {
+  it("squares brake and acceleration on every unit whose speed it scales", () => {
+    let checked = 0;
+    aiTech.factionTechs.forEach((faction, i) => {
+      faction.forEach((mods, slot) => {
+        checked += assertSquared(mods || [], "faction " + i + " tech " + slot);
+      });
+    });
+    assert.ok(checked > 0);
+  });
+});
+
+describe("multiply on an instant brake or acceleration", () => {
+  const scaled = (navigation, path, value) => {
+    const data = { "unit.json": { navigation } };
+    specs.mod(data, [{ file: "unit.json", path, op: "multiply", value }], "");
+    return data["unit.json"].navigation;
+  };
+
+  it("leaves a brake of -1 alone", () => {
+    assert.equal(scaled({ brake: -1 }, "navigation.brake", 4).brake, -1);
+  });
+
+  it("leaves an acceleration of 0 or less alone", () => {
+    assert.equal(
+      scaled({ acceleration: 0 }, "navigation.acceleration", 4).acceleration,
+      0
+    );
+    assert.equal(
+      scaled({ acceleration: -1 }, "navigation.acceleration", 4).acceleration,
+      -1
+    );
+  });
+
+  it("still scales a positive brake", () => {
+    assert.equal(scaled({ brake: 20 }, "navigation.brake", 4).brake, 80);
+  });
+
+  it("still scales a negative value on any other navigation path", () => {
+    assert.equal(
+      scaled({ hover_time: -1 }, "navigation.hover_time", 2).hover_time,
+      -2
+    );
+  });
+
+  it("still lets another op write over an instant brake", () => {
+    const data = { "unit.json": { navigation: { brake: -1 } } };
+    specs.mod(
+      data,
+      [
+        {
+          file: "unit.json",
+          path: "navigation.brake",
+          op: "replace",
+          value: 50,
+        },
+      ],
+      ""
+    );
+    assert.equal(data["unit.json"].navigation.brake, 50);
+  });
+});
+
+describe("co-op AI scoring of a movement card", () => {
+  it("rates each path of navigationScale(k) as a k speed-up", () => {
+    const mods = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.navigationScale(1.5)
+    );
+    for (const mod of mods) {
+      assert.equal(coopAiCards.modDirection(mod), 0.5, mod.path);
+    }
+  });
+
+  it("rates a slowing navigationScale by its speed, not its square", () => {
+    const mods = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.navigationScale(0.75)
+    );
+    for (const mod of mods) {
+      assert.equal(coopAiCards.modDirection(mod), -0.25, mod.path);
+    }
+  });
+});

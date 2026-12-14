@@ -77,6 +77,8 @@ define([
   var INVERTED =
     /cost|cooldown|delay|build_time|_demand|consumption|reload|per_shot/i;
   var STAT_OPS = ["multiply", "add"];
+  // gwoCard.navigationScale squares these, so their root is the speed-up.
+  var SQUARED = /^navigation\.(brake|acceleration)$/;
   // Paths whose unknown-size mods earn no extra: build lists, which reach
   // sizes, and where a built unit spawns; orders, which an AI never gives;
   // and text and looks.
@@ -261,6 +263,12 @@ define([
     return -Math.min(1, (-mod.value * WEIGHTS.drainSeconds) / health);
   };
 
+  var multiplierOf = function (mod) {
+    return SQUARED.test(mod.path || "") && mod.value > 0
+      ? Math.sqrt(mod.value)
+      : mod.value;
+  };
+
   var modDirection = function (mod, lookup) {
     if (isDrain(mod)) {
       return drainDirection(mod, lookup);
@@ -269,7 +277,7 @@ define([
     var direction = WEIGHTS.otherOp;
 
     if (mod.op === "multiply" && _.isNumber(value)) {
-      direction = value - 1;
+      direction = multiplierOf(mod) - 1;
     } else if (mod.op === "add" && _.isNumber(value)) {
       direction = WEIGHTS.addStep * sign(value);
     }

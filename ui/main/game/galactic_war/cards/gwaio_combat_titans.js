@@ -27,8 +27,7 @@ define([
             gwoCard.flatMapMods(
               gwoGroup.titansMobile,
               "multiply",
-              gwoCard.paths.navigation,
-              1.2
+              gwoCard.navigationScale(1.2)
             ),
             gwoCard.flatMapMods(
               gwoGroup.titansAmmo,

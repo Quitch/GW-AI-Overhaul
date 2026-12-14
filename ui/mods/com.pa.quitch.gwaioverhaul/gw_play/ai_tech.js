@@ -16,6 +16,14 @@ define([
     );
   };
 
+  var speedUp = function (units, multiplier) {
+    return _.flatten(
+      _.map(gwoCard.navigationScale(multiplier), function (value, path) {
+        return multiply(units, value, path);
+      })
+    );
+  };
+
   var legonisTech = [];
   var foundationTech = [];
   var synchronousTech = [];
@@ -35,8 +43,6 @@ define([
     inventory.commanderUnits, // Revenants
     inventory.clusterCommanderUnits,
   ];
-  var speedPaths = gwoCard.paths.navigation;
-
   var setupAITech0FabricationTech = function () {
     var factionUnits = [
       inventory.legonisUnits,
@@ -104,15 +110,13 @@ define([
       inventory.clusterUnitsMobile,
     ];
     _.forEach(factionUnits, function (units, i) {
-      factionTechs[i][3] = multiply(units, 1.5, speedPaths);
+      factionTechs[i][3] = speedUp(units, 1.5);
     });
     _.forEach(factionCommanders, function (commanders, i) {
-      factionTechs[i][3] = factionTechs[i][3].concat(
-        multiply(commanders, 2, speedPaths)
-      );
+      factionTechs[i][3] = factionTechs[i][3].concat(speedUp(commanders, 2));
     });
     foundationTech[3] = foundationTech[3].concat(
-      multiply(inventory.foundationUnitsMobileAir, 1.25, speedPaths)
+      speedUp(inventory.foundationUnitsMobileAir, 1.25)
     );
   };
 
@@ -142,15 +146,13 @@ define([
       inventory.clusterUnitsMobile,
     ];
     _.forEach(factionUnits, function (units, i) {
-      factionTechs[i][6] = multiply(units, 1.5, speedPaths);
+      factionTechs[i][6] = speedUp(units, 1.5);
     });
     _.forEach(factionCommanders, function (commanders, i) {
-      factionTechs[i][6] = factionTechs[i][6].concat(
-        multiply(commanders, 3, speedPaths)
-      );
+      factionTechs[i][6] = factionTechs[i][6].concat(speedUp(commanders, 3));
     });
     foundationTech[6] = foundationTech[6].concat(
-      multiply(inventory.foundationUnitsMobileAir, 1.25, speedPaths)
+      speedUp(inventory.foundationUnitsMobileAir, 1.25)
     );
     _.forEach(factionTechs, function (faction) {
       faction[BUFF.combat] = faction[BUFF.combat].concat(

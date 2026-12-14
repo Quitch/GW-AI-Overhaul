@@ -307,6 +307,22 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
         },
       };
 
+      // A brake of -1 stops a unit at once. Scaling a value that is not
+      // positive cannot make it faster, so it is left. See specs.md, "Scaling
+      // movement".
+      var instantPaths = {
+        "navigation.brake": true,
+        "navigation.acceleration": true,
+      };
+      var keepsInstant = function (mod, attribute) {
+        return (
+          mod.op === "multiply" &&
+          instantPaths[mod.path] === true &&
+          _.isNumber(attribute) &&
+          attribute <= 0
+        );
+      };
+
       // clone writes to `specs`. Every other op only returns a value, so a
       // pathless mod for it is a no-op. See specs.md.
       var opsWithoutPath = {
@@ -519,7 +535,9 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           var leaf = cookStep(path[0], mod.op);
           // A card's descriptor is shared by every spec set built from the
           // inventory, so no op may store its value. See specs.md.
-          spec[leaf] = ops[mod.op](spec[leaf], _.cloneDeep(mod.value));
+          if (!keepsInstant(mod, spec[leaf])) {
+            spec[leaf] = ops[mod.op](spec[leaf], _.cloneDeep(mod.value));
+          }
         } else if (opsWithoutPath[mod.op]) {
           ops[mod.op](spec, mod.value);
         } else {

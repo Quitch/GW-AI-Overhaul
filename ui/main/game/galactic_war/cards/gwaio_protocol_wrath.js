@@ -34,8 +34,7 @@ define([
       var speedMods = gwoCard.flatMapMods(
         gwoGroup.combatMobile,
         "multiply",
-        gwoCard.paths.navigation,
-        percentageIncrease
+        gwoCard.navigationScale(percentageIncrease)
       );
       var rangeMods = gwoCard.flatMapMods(
         gwoGroup.combatMobileWeapons,
