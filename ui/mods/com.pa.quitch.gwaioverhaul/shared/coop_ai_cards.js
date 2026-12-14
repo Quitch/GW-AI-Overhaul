@@ -265,16 +265,40 @@ define([
 
   var isSquared = function (mod) {
     return (
-      mod.op === "multiply" && SQUARED.test(mod.path || "") && mod.value > 0
+      mod.op === "multiply" &&
+      SQUARED.test(mod.path || "") &&
+      _.isNumber(mod.value) &&
+      mod.value > 0
+    );
+  };
+
+  var multipliesBy = function (mods, file, path, value) {
+    return _.some(mods, function (mod) {
+      return (
+        mod.op === "multiply" &&
+        mod.file === file &&
+        mod.path === path &&
+        _.isNumber(mod.value) &&
+        Math.abs(mod.value - value) < 1e-9
+      );
+    });
+  };
+
+  // What paths.navigation with one value leaves on a file.
+  var scalesAlike = function (mods, mod) {
+    return (
+      mod.path !== "navigation.turn_accel" &&
+      multipliesBy(mods, mod.file, "navigation.brake", mod.value) &&
+      multipliesBy(mods, mod.file, "navigation.acceleration", mod.value)
     );
   };
 
   // Which of `mods` read by their root. Each move_speed multiply on a file
   // stands for one card, so it pairs with one squared multiply per path:
-  // first a brake or acceleration of its own value (paths.navigation scales
-  // those alike, never turn_accel), then one of its square
-  // (navigationScale). Values alone cannot tell every mix apart: where one
-  // card's speed-up is another's square, a pair can be misread.
+  // first a brake or acceleration of its own value where the file holds
+  // both, as paths.navigation with one value leaves them, then one of its
+  // square (navigationScale). Values alone cannot tell every mix apart:
+  // where one card's speed-up is another's square, a pair can be misread.
   var rootedIn = function (mods) {
     var speeds = {};
     _.forEach(mods, function (mod) {
@@ -307,11 +331,7 @@ define([
     };
     var squared = _.map(mods, isSquared);
     var linear = _.map(mods, function (mod, i) {
-      return (
-        squared[i] &&
-        mod.path !== "navigation.turn_accel" &&
-        claim(mod, mod.value)
-      );
+      return squared[i] && scalesAlike(mods, mod) && claim(mod, mod.value);
     });
     return _.map(mods, function (mod, i) {
       return squared[i] && !linear[i] && claim(mod, Math.sqrt(mod.value));

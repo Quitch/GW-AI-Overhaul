@@ -253,6 +253,40 @@ describe("co-op AI scoring of a movement card", () => {
     );
   });
 
+  it("keeps a navigationScale card's speed from a lone brake of that value", () => {
+    const own = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.navigationScale(1.5)
+    );
+    const brake = {
+      file: "unit.json",
+      path: "navigation.brake",
+      op: "multiply",
+      value: 1.5,
+    };
+    assert.deepEqual(
+      coopAiCards.modDirections(own.concat([brake])),
+      [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    );
+  });
+
+  it("does not pair a mod whose value is not a number", () => {
+    const own = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.navigationScale(1.5)
+    );
+    const text = {
+      file: "unit.json",
+      path: "navigation.acceleration",
+      op: "multiply",
+      value: "1.5",
+    };
+    const scores = coopAiCards.modDirections(own.concat([text]));
+    near(scores.slice(0, 5), 0.5);
+  });
+
   it("gives a list the same sum in any order", () => {
     const own = gwoCard.mods(
       "unit.json",
