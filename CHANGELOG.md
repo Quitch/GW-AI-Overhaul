@@ -44,7 +44,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - AIs no longer keep their armies at home for the rest of a battle against Exiles when AI Bugfixes and Enhancements is not enabled: the Ambush Turret cannot be built without it
 - Legion Queller AIs no longer also build their air factories by MLA's orders
 - Battles no longer freeze when a Bugs or Exiles AI loads its nuke and AI Bugfixes and Enhancements is not enabled: the Scourge Toxin Launcher and the Strategic Missile Launcher cannot be built without it
-- Tech and AI tech that make units faster raise their braking and acceleration enough to keep their handling, so faster air and orbital units no longer cause braking distance warnings in the server log
+- Tech and AI tech that make units faster raise their braking, acceleration, and turning acceleration enough to keep their handling, so faster air and orbital units no longer cause braking distance warnings in the server log
 
 ## v7.13.0 - 2026-11-29
 
