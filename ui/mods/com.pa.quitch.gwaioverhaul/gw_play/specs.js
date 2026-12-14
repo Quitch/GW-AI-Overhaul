@@ -322,6 +322,12 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           attribute <= 0
         );
       };
+      var applyOp = function (mod, attribute) {
+        if (keepsInstant(mod, attribute)) {
+          return attribute;
+        }
+        return ops[mod.op](attribute, _.cloneDeep(mod.value));
+      };
 
       // clone writes to `specs`. Every other op only returns a value, so a
       // pathless mod for it is a no-op. See specs.md.
@@ -535,9 +541,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           var leaf = cookStep(path[0], mod.op);
           // A card's descriptor is shared by every spec set built from the
           // inventory, so no op may store its value. See specs.md.
-          if (!keepsInstant(mod, spec[leaf])) {
-            spec[leaf] = ops[mod.op](spec[leaf], _.cloneDeep(mod.value));
-          }
+          spec[leaf] = applyOp(mod, spec[leaf]);
         } else if (opsWithoutPath[mod.op]) {
           ops[mod.op](spec, mod.value);
         } else {
