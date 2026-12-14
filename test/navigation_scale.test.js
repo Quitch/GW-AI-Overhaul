@@ -186,8 +186,7 @@ describe("multiply on an instant brake or acceleration", () => {
 });
 
 describe("co-op AI scoring of a movement card", () => {
-  const directions = (mods) =>
-    mods.map((mod) => coopAiCards.modDirection(mod, undefined, mods));
+  const directions = (mods) => coopAiCards.modDirections(mods);
   const near = (actual, expected) =>
     actual.forEach((value) => assert.ok(Math.abs(value - expected) < 1e-9));
 
@@ -232,9 +231,25 @@ describe("co-op AI scoring of a movement card", () => {
       value: 2,
     };
     assert.equal(coopAiCards.modDirection(brake), 2);
-    assert.equal(
-      coopAiCards.modDirection(brake, undefined, [brake, otherFile]),
-      2
+    assert.deepEqual(coopAiCards.modDirections([brake, otherFile]), [2, 1]);
+  });
+
+  it("pairs each speed multiply with one squared multiply per path", () => {
+    const own = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.navigationScale(1.5)
+    );
+    const flat = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.paths.navigation,
+      2.25
+    );
+    const held = own.concat(flat);
+    assert.deepEqual(
+      coopAiCards.modDirections(held),
+      [0.5, 0.5, 0.5, 0.5, 0.5, 1.25, 1.25, 1.25, 1.25]
     );
   });
 });

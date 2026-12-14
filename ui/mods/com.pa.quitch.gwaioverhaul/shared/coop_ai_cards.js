@@ -263,25 +263,47 @@ define([
     return -Math.min(1, (-mod.value * WEIGHTS.drainSeconds) / health);
   };
 
-  // The root only beside a move_speed multiply of that root on the same
-  // file: a card that scales every path by one value keeps that value.
-  var multiplierOf = function (mod, siblings) {
-    if (!SQUARED.test(mod.path || "") || !(mod.value > 0)) {
-      return mod.value;
-    }
-    var root = Math.sqrt(mod.value);
-    var paired = _.some(siblings, function (other) {
-      return (
-        other.op === "multiply" &&
-        other.path === "navigation.move_speed" &&
-        other.file === mod.file &&
-        Math.abs(other.value - root) < 1e-9
-      );
-    });
-    return paired ? root : mod.value;
+  var isSquared = function (mod) {
+    return (
+      mod.op === "multiply" && SQUARED.test(mod.path || "") && mod.value > 0
+    );
   };
 
-  var modDirection = function (mod, lookup, siblings) {
+  // Which of `mods` read by their root: each move_speed multiply on a file
+  // pairs with one squared multiply of its square per path, so a card that
+  // scales every path by one value keeps that value, even beside one that
+  // pairs.
+  var rootedIn = function (mods) {
+    var speeds = {};
+    _.forEach(mods, function (mod) {
+      if (
+        mod.op === "multiply" &&
+        mod.path === "navigation.move_speed" &&
+        _.isNumber(mod.value)
+      ) {
+        speeds[mod.file] = (speeds[mod.file] || []).concat([mod.value]);
+      }
+    });
+    var taken = {};
+    return _.map(mods, function (mod) {
+      if (!isSquared(mod)) {
+        return false;
+      }
+      var root = Math.sqrt(mod.value);
+      var key = mod.file + "|" + mod.path;
+      taken[key] = taken[key] || {};
+      var match = _.findIndex(speeds[mod.file] || [], function (speed, i) {
+        return !taken[key][i] && Math.abs(speed - root) < 1e-9;
+      });
+      if (match === -1) {
+        return false;
+      }
+      taken[key][match] = true;
+      return true;
+    });
+  };
+
+  var modDirection = function (mod, lookup, rooted) {
     if (isDrain(mod)) {
       return drainDirection(mod, lookup);
     }
@@ -289,7 +311,7 @@ define([
     var direction = WEIGHTS.otherOp;
 
     if (mod.op === "multiply" && _.isNumber(value)) {
-      direction = multiplierOf(mod, siblings) - 1;
+      direction = (rooted ? Math.sqrt(value) : value) - 1;
     } else if (mod.op === "add" && _.isNumber(value)) {
       direction = WEIGHTS.addStep * sign(value);
     }
@@ -320,18 +342,19 @@ define([
     return best;
   };
 
+  var modDirections = function (mods, lookup) {
+    var rooted = rootedIn(mods);
+    return _.map(mods, function (mod, i) {
+      return modDirection(mod, lookup, rooted[i]);
+    });
+  };
+
   var meanDirection = function (mods, lookup) {
-    return (
-      _.sum(mods, function (mod) {
-        return modDirection(mod, lookup, mods);
-      }) / mods.length
-    );
+    return _.sum(modDirections(mods, lookup)) / mods.length;
   };
 
   var totalDirection = function (mods, lookup) {
-    return _.sum(mods, function (mod) {
-      return modDirection(mod, lookup, mods);
-    });
+    return _.sum(modDirections(mods, lookup));
   };
 
   // A file's drains are scored as one, apart from its other mods, so a buff
@@ -949,6 +972,7 @@ define([
     unitWorth: unitWorth,
     setValue: setValue,
     modDirection: modDirection,
+    modDirections: modDirections,
     focusDomain: focusDomain,
     teamDomains: teamDomains,
     scoreCard: scoreCard,
