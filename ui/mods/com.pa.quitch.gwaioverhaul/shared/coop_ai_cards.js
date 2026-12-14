@@ -269,10 +269,12 @@ define([
     );
   };
 
-  // Which of `mods` read by their root: each move_speed multiply on a file
-  // pairs with one squared multiply of its square per path, so a card that
-  // scales every path by one value keeps that value, even beside one that
-  // pairs.
+  // Which of `mods` read by their root. Each move_speed multiply on a file
+  // stands for one card, so it pairs with one squared multiply per path:
+  // first a brake or acceleration of its own value (paths.navigation scales
+  // those alike, never turn_accel), then one of its square
+  // (navigationScale). Values alone cannot tell every mix apart: where one
+  // card's speed-up is another's square, a pair can be misread.
   var rootedIn = function (mods) {
     var speeds = {};
     _.forEach(mods, function (mod) {
@@ -281,25 +283,38 @@ define([
         mod.path === "navigation.move_speed" &&
         _.isNumber(mod.value)
       ) {
-        speeds[mod.file] = (speeds[mod.file] || []).concat([mod.value]);
+        if (!_.has(speeds, mod.file)) {
+          speeds[mod.file] = [];
+        }
+        speeds[mod.file].push(mod.value);
       }
     });
     var taken = {};
-    return _.map(mods, function (mod) {
-      if (!isSquared(mod)) {
-        return false;
-      }
-      var root = Math.sqrt(mod.value);
+    var claim = function (mod, wanted) {
       var key = mod.file + "|" + mod.path;
-      taken[key] = taken[key] || {};
-      var match = _.findIndex(speeds[mod.file] || [], function (speed, i) {
-        return !taken[key][i] && Math.abs(speed - root) < 1e-9;
+      if (!_.has(taken, key)) {
+        taken[key] = {};
+      }
+      var pool = _.has(speeds, mod.file) ? speeds[mod.file] : [];
+      var match = _.findIndex(pool, function (speed, i) {
+        return !taken[key][i] && Math.abs(speed - wanted) < 1e-9;
       });
       if (match === -1) {
         return false;
       }
       taken[key][match] = true;
       return true;
+    };
+    var squared = _.map(mods, isSquared);
+    var linear = _.map(mods, function (mod, i) {
+      return (
+        squared[i] &&
+        mod.path !== "navigation.turn_accel" &&
+        claim(mod, mod.value)
+      );
+    });
+    return _.map(mods, function (mod, i) {
+      return squared[i] && !linear[i] && claim(mod, Math.sqrt(mod.value));
     });
   };
 
@@ -311,7 +326,7 @@ define([
     var direction = WEIGHTS.otherOp;
 
     if (mod.op === "multiply" && _.isNumber(value)) {
-      direction = (rooted ? Math.sqrt(value) : value) - 1;
+      direction = (rooted && isSquared(mod) ? Math.sqrt(value) : value) - 1;
     } else if (mod.op === "add" && _.isNumber(value)) {
       direction = WEIGHTS.addStep * sign(value);
     }

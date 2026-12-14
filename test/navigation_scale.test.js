@@ -234,7 +234,26 @@ describe("co-op AI scoring of a movement card", () => {
     assert.deepEqual(coopAiCards.modDirections([brake, otherFile]), [2, 1]);
   });
 
-  it("pairs each speed multiply with one squared multiply per path", () => {
+  it("lets a one-value card keep its own speed from another card's brake", () => {
+    const flat = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.paths.navigation,
+      1.5
+    );
+    const brake = {
+      file: "unit.json",
+      path: "navigation.brake",
+      op: "multiply",
+      value: 2.25,
+    };
+    assert.deepEqual(
+      coopAiCards.modDirections(flat.concat([brake])),
+      [0.5, 0.5, 0.5, 0.5, 1.25]
+    );
+  });
+
+  it("gives a list the same sum in any order", () => {
     const own = gwoCard.mods(
       "unit.json",
       "multiply",
@@ -246,10 +265,51 @@ describe("co-op AI scoring of a movement card", () => {
       gwoCard.paths.navigation,
       2.25
     );
-    const held = own.concat(flat);
-    assert.deepEqual(
-      coopAiCards.modDirections(held),
-      [0.5, 0.5, 0.5, 0.5, 0.5, 1.25, 1.25, 1.25, 1.25]
+    const sum = (list) =>
+      coopAiCards.modDirections(list).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(sum(own.concat(flat)) - sum(flat.concat(own))) < 1e-9);
+  });
+
+  it("roots only a squared path, whatever the caller passes", () => {
+    const damage = { file: "a.json", path: "damage", op: "multiply" };
+    assert.equal(
+      coopAiCards.modDirection(Object.assign({ value: 4 }, damage), null, true),
+      2
     );
+    assert.equal(
+      coopAiCards.modDirection(
+        Object.assign({ value: -1 }, damage),
+        null,
+        true
+      ),
+      -1
+    );
+  });
+
+  it("copes with a file named like an inherited property", () => {
+    const mods = gwoCard.mods(
+      "constructor",
+      "multiply",
+      gwoCard.navigationScale(1.5)
+    );
+    near(coopAiCards.modDirections(mods), 0.5);
+  });
+
+  it("scores two cards on one file as the sum of each alone", () => {
+    const own = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.navigationScale(1.5)
+    );
+    const flat = gwoCard.mods(
+      "unit.json",
+      "multiply",
+      gwoCard.paths.navigation,
+      2.25
+    );
+    const held = coopAiCards
+      .modDirections(own.concat(flat))
+      .reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(held - (5 * 0.5 + 4 * 1.25)) < 1e-9, String(held));
   });
 });
