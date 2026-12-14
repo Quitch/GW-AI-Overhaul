@@ -273,7 +273,7 @@ define([
   };
 
   var multipliesBy = function (mods, file, path, value) {
-    return _.some(mods, function (mod) {
+    return _.filter(mods, function (mod) {
       return (
         mod.op === "multiply" &&
         mod.file === file &&
@@ -281,15 +281,26 @@ define([
         _.isNumber(mod.value) &&
         Math.abs(mod.value - value) < 1e-9
       );
-    });
+    }).length;
   };
 
-  // What paths.navigation with one value leaves on a file.
-  var scalesAlike = function (mods, mod) {
+  // How many move_speed multiplies of `mod`'s value paths.navigation with
+  // one value left on its file: those that no navigationScale set, marked by
+  // its turn_accel, accounts for, while a brake and an acceleration of that
+  // value are there too.
+  var alikeSpeeds = function (mods, mod) {
+    var file = mod.file;
+    var value = mod.value;
+    if (
+      mod.path === "navigation.turn_accel" ||
+      !multipliesBy(mods, file, "navigation.brake", value) ||
+      !multipliesBy(mods, file, "navigation.acceleration", value)
+    ) {
+      return 0;
+    }
     return (
-      mod.path !== "navigation.turn_accel" &&
-      multipliesBy(mods, mod.file, "navigation.brake", mod.value) &&
-      multipliesBy(mods, mod.file, "navigation.acceleration", mod.value)
+      multipliesBy(mods, file, "navigation.move_speed", value) -
+      multipliesBy(mods, file, "navigation.turn_accel", value * value)
     );
   };
 
@@ -330,8 +341,18 @@ define([
       return true;
     };
     var squared = _.map(mods, isSquared);
+    var alikeTaken = {};
     var linear = _.map(mods, function (mod, i) {
-      return squared[i] && scalesAlike(mods, mod) && claim(mod, mod.value);
+      if (!squared[i]) {
+        return false;
+      }
+      var key = mod.file + "|" + mod.path + "|" + mod.value;
+      var used = _.has(alikeTaken, key) ? alikeTaken[key] : 0;
+      if (used >= alikeSpeeds(mods, mod) || !claim(mod, mod.value)) {
+        return false;
+      }
+      alikeTaken[key] = used + 1;
+      return true;
     });
     return _.map(mods, function (mod, i) {
       return squared[i] && !linear[i] && claim(mod, Math.sqrt(mod.value));
