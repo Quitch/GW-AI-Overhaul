@@ -266,6 +266,7 @@ const CARD_HELPERS = [
   "missingUnit",
   "mods",
   "navalWeight",
+  "navigationScale",
   "eachPath",
   "observerPath",
   "observerPaths",

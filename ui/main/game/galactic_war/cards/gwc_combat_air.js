@@ -29,7 +29,7 @@ define([
           .flatMapMods(
             gwoGroup.airMobile,
             "multiply",
-            _.assign(gwoCard.eachPath(gwoCard.paths.navigation, 1.25), {
+            _.assign(gwoCard.navigationScale(1.25), {
               max_health: 1.5,
             })
           )

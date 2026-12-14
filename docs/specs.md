@@ -34,7 +34,9 @@ Where every path takes the **same** value, pass the paths as a list and give the
 value last. This avoids repeating the value per key. The attribute sets that cards
 scale together are published as `gwoCard.paths`: `navigation` (the four movement
 stats), `damage` (`damage` and `splash_damage`) and `energyWeapon` (the ammo
-triple). The example is therefore also:
+triple). To make units faster or slower, use `navigationScale(value)` and not
+`paths.navigation` ([Scaling movement](#scaling-movement)). The example is
+therefore also:
 
 ```js
 gwoCard.flatMapMods(gwoGroup.botsAmmo, "multiply", gwoCard.paths.damage, 1.25);
@@ -42,14 +44,27 @@ gwoCard.flatMapMods(gwoGroup.botsAmmo, "multiply", gwoCard.paths.damage, 1.25);
 
 To scale one of those sets **and** something else in the same pass, build the map
 with `eachPath(paths, value)` and merge the rest into it. Two concatenated
-`flatMapMods` calls would emit every unit's navigation entries before any unit's
-health. This form keeps each unit's entries together:
+`flatMapMods` calls would emit every unit's damage entries before any unit's
+splash radius. This form keeps each unit's entries together:
+
+```js
+gwoCard.flatMapMods(
+  gwoGroup.botsAmmo,
+  "multiply",
+  _.assign(gwoCard.eachPath(gwoCard.paths.damage, 1.25), {
+    splash_radius: 1.25,
+  })
+);
+```
+
+`navigationScale(value)` already returns a props map, so it merges the same
+way:
 
 ```js
 gwoCard.flatMapMods(
   gwoGroup.botsMobile,
   "multiply",
-  _.assign(gwoCard.eachPath(gwoCard.paths.navigation, 1.5), { max_health: 1.5 })
+  _.assign(gwoCard.navigationScale(1.5), { max_health: 1.5 })
 );
 ```
 
@@ -184,6 +199,36 @@ Augmentation Commander's Uber Cannon cut, and the AI's Ammunition Tech
 `test/lob_upgrade_ammo_cost.test.js` fails a shipped card that cuts those
 paths without the flag.
 
+### Scaling movement
+
+A unit made `k` times faster keeps its handling only if `brake` and
+`acceleration` grow by `k²`. Its distance to stop is
+`move_speed² / (2 × brake)`, and to reach full speed it is the same with
+`acceleration`. Scale all four stats by `k`, as `paths.navigation` with one
+value does, and both distances grow `k` times. The server then warns once the
+braking distance passes 150, the radius of a small moon:
+
+```text
+WARN nav spec[/pa/units/air/bomber/bomber.json.player] moveSpeed[...] vs brake[...] results in a VERY LARGE distanceToStartBraking[...]!!!
+```
+
+Cards stack by multiplying, so the warning follows a few speed cards on an air
+or orbital unit. `navigationScale(k)` gives `move_speed` and `turn_speed` `k`,
+which keeps the turning circle, and `brake`, `acceleration`, and `turn_accel`
+`k²`. `multiply` skips a path a unit lacks, so only the ships, titans, and other
+units that set `turn_accel` get it. Stacked, `k₁²·k₂²` is `(k₁k₂)²`, so the
+distances hold whatever cards a unit has. The unit stops and starts in `1/k` of
+the time instead.
+
+The co-op AI's card scorer reads a squared multiply by its root, but only beside
+a `move_speed` multiply of that root on the same file. A card that scales every
+path by one value is read at that value.
+
+`multiply` leaves a `navigation.brake` or `navigation.acceleration` of 0 or less
+alone. A `brake` of `-1` stops a unit on the next sim tick (commanders and
+bots), and a multiple of it cannot stop it sooner. Every other path, and every
+other op, is unaffected.
+
 ### Creating an attribute that doesn't exist
 
 No op ever learns whether the attribute was there. The path walker creates the leaf
@@ -205,8 +250,8 @@ the missing target, as at a missing leaf, so `tag` and `clone` warn and `multipl
 stays silent. A `clone` of a missing target creates no copy, so a later mod that
 names the copy is dropped with `"Warning: File not found in mod"`. A radar
 card's `observerPaths(5, "radius")` therefore scales the observer items a unit has
-and adds none. A `multiply` of `gwoCard.paths.navigation` gives a structure no
-`navigation` at all.
+and adds none. A `multiply` of `gwoCard.navigationScale(1.5)` gives a structure
+no `navigation` at all.
 
 | Op                        | Attribute missing                             | Attribute present, holding `null` |
 | ------------------------- | --------------------------------------------- | --------------------------------- |

@@ -23,7 +23,7 @@ define([
           .mods(
             gwoUnit.commander,
             "multiply",
-            _.assign(gwoCard.eachPath(gwoCard.paths.navigation, 3), {
+            _.assign(gwoCard.navigationScale(3), {
               max_health: 2,
             })
           )

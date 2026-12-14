@@ -17,7 +17,7 @@ define([
           .flatMapMods(
             gwoGroup.mobile,
             "multiply",
-            _.assign(gwoCard.eachPath(gwoCard.paths.navigation, 2), {
+            _.assign(gwoCard.navigationScale(2), {
               build_metal_cost: 0.7,
             })
           )

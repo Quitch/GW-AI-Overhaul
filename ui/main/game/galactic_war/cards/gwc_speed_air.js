@@ -24,8 +24,7 @@ define([
         gwoCard.flatMapMods(
           gwoGroup.airMobile,
           "multiply",
-          gwoCard.paths.navigation,
-          1.25
+          gwoCard.navigationScale(1.25)
         )
       );
     },

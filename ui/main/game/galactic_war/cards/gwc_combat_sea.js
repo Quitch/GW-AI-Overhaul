@@ -32,7 +32,7 @@ define([
           .flatMapMods(
             gwoGroup.navalMobile,
             "multiply",
-            _.assign(gwoCard.eachPath(gwoCard.paths.navigation, 1.5), {
+            _.assign(gwoCard.navigationScale(1.5), {
               max_health: 1.5,
             })
           )
