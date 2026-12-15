@@ -127,6 +127,23 @@ define([
       : jobs;
   };
 
+  var GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
+
+  // PA 124751's Geothermal Plant makes metal and energy, and is an energy
+  // structure: while its types give both, its cell reads the energy alone.
+  // Its tags keep both for the build rule. See races.md, "Capability cells".
+  var cellTypes = function (path, types) {
+    if (
+      path !== GEOTHERMAL ||
+      !_.includes(_.map(types, bare), "EnergyProduction")
+    ) {
+      return types;
+    }
+    return _.reject(types, function (type) {
+      return bare(type) === "MetalProduction";
+    });
+  };
+
   var firstMatch = function (table, has, fallback) {
     var found = _.find(table, function (row) {
       return _.some(row[1], has);
@@ -354,7 +371,7 @@ define([
       if (!isExclusive && !member(types, path)) {
         return;
       }
-      var classified = classify(types);
+      var classified = classify(cellTypes(path, types));
       var cell = classified.key;
       index.cellOf[path] = cell;
       index.jobsOf[path] = keptJobs(path, classified.jobs);

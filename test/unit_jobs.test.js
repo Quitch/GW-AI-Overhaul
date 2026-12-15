@@ -364,6 +364,40 @@ describe("jobs over the harvested fixture", () => {
     }
   });
 
+  it("points the Geothermal Plant's key at a race's energy plant, and leaves the Jig with the extractors", (t) => {
+    const geothermal = "/pa/units/land/geothermal/geothermal.json";
+    const expected = {
+      legion: "l_energy_plant",
+      bugs: "bug_basic_energy",
+      exiles: "pylon_overcharged",
+    };
+    const map = { unit_map: { GeothermalPlant: { spec_id: geothermal } } };
+
+    assert.equal(VANILLA.cellOf[geothermal], "Land/Basic/Energy");
+    assert.equal(VANILLA.cellOf[gwoUnit.jig], "Orbital/Basic/Metal");
+    for (const { id, index } of INDEXES) {
+      if (id === "mla") {
+        continue;
+      }
+      if (!index.race.units.length) {
+        t.diagnostic("fixture harvested without " + id);
+        continue;
+      }
+      const translated = cells.unitMapFallback(
+        map,
+        [],
+        index.vanilla,
+        index.race,
+        races.addonUnitPaths()
+      );
+      assert.equal(
+        short(translated.unit_map.GeothermalPlant.spec_id),
+        expected[id],
+        id
+      );
+    }
+  });
+
   it("points Bugs' jammer key at a Bugs radar, though no jammer card reaches them", (t) => {
     const { index } = INDEXES.find(({ id }) => id === "bugs");
     if (!index.race.units.length) {

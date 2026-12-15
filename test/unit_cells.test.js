@@ -358,6 +358,35 @@ describe("buildIndex", () => {
     );
   });
 
+  it("puts the Geothermal Plant with the energy plants while it makes energy, and keeps its tags", () => {
+    const GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
+    const OTHER = "/pa/units/land/v_both/v_both.json";
+    const STOCK =
+      "Custom58 Structure Basic EnergyProduction MetalProduction CmdBuild FabBuild Economy FabOrbBuild";
+    const indexAs = (path, types) =>
+      cells.buildIndex(
+        [path],
+        { [path]: { unit_types: T(types) } },
+        cells.vanillaMember
+      );
+    const cellAs = (path, types) => indexAs(path, types).cellOf[path];
+
+    assert.equal(cellAs(GEOTHERMAL, STOCK), "Land/Basic/Energy");
+    assert.ok(
+      indexAs(GEOTHERMAL, STOCK).tagsOf[GEOTHERMAL].includes("MetalProduction")
+    );
+    assert.equal(cellAs(OTHER, STOCK), "Land/Basic/Metal");
+    assert.equal(
+      cellAs(GEOTHERMAL, "Custom58 Structure Basic MetalProduction Economy"),
+      "Land/Basic/Metal"
+    );
+    assert.equal(
+      cellAs(GEOTHERMAL, STOCK + " Advanced"),
+      "Land/Advanced/Energy"
+    );
+    assert.equal(cellAs(GEOTHERMAL, STOCK + " Defense"), "Land/Basic/Defense");
+  });
+
   it("tells vanilla from a race by faction bit", () => {
     assert.equal(cells.vanillaMember(T("Bot Custom58")), true);
     assert.equal(cells.vanillaMember(T("Bot")), true);
