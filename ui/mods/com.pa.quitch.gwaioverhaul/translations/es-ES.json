@@ -848,6 +848,12 @@
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "La galaxia es demasiado pequeña para que cada facción enemiga tenga un sistema de origen. Elige una galaxia más grande o activa «Escala de facciones» para que las galaxias más pequeñas tengan menos facciones."
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "El anfitrión no puede utilizar la raza que has elegido. Elige otra raza."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "El anfitrión no ha podido preparar este armamento. Elige otro armamento o vuelve a intentarlo."
+  },
   "The host does not have this mod.": {
     "message": "El anfitrión no tiene esta modificación."
   },

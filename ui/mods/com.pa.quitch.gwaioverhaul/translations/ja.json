@@ -809,6 +809,12 @@
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "銀河が小さすぎて、すべての敵ファクションに本拠星系を割り当てられない。より大きな銀河を選ぶか、「ファクション スケーリング」を有効にして、小さな銀河のファクション数を減らそう。"
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "ホストは選択した種族を使用できない。別の種族を選ぼう。"
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "ホストはこの装備を準備できなかった。別の装備を選ぶか、もう一度試そう。"
+  },
   "The host does not have this mod.": {
     "message": "ホストはこのMODを導入していない。"
   },
