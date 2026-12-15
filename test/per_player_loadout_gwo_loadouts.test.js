@@ -1,8 +1,9 @@
 "use strict";
 
 // gw_coop_per_player_loadout/gwo_loadouts.js, run as the scene runs it: which
-// race the viewer's loadouts lock for, which the host cannot apply, and when
-// Join opens. See races.md, and coop.md, "Loadouts the host can apply".
+// race the viewer's loadouts lock for, which the host cannot apply, when Join
+// opens, and what Join sends and shows. See races.md, and coop.md, "Loadouts
+// the host can apply" and "Loadouts built on the host".
 
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
@@ -27,6 +28,9 @@ registerModuleStub("shared/gw_common", {
 const hostWar = requireShippedModule(
   MOD_ROOT + "/gw_coop_per_player_loadout/host_war.js"
 );
+const coopLoadoutError = loadCouiModule(
+  MOD_ROOT + "/shared/coop_loadout_error.js"
+);
 
 const stubs = createGlobalStubs();
 
@@ -47,13 +51,20 @@ const MOD_INDEX = 2;
 let scene;
 
 // Runs the scene script with the war and the banks held, so a test settles
-// each when it chooses.
-function runScene() {
+// each when it chooses. Before PA 124753, `viewerBuilds`, stock's scene has a
+// builder of its own. The server answers each message with `replies`, in turn,
+// or success.
+function runScene(options) {
+  const opts = options || {};
   const markup = [];
-  // The scene's one DOM call is the append of the reason line to the card.
+  const sent = [];
+  const replies = [];
+  // The scene's DOM calls: the reason line appended to the card, and the
+  // refusal line put before the commit buttons.
   const $ = Object.assign(
     (selector) => ({
       append: (html) => markup.push(["append", selector, html]),
+      before: (html) => markup.push(["before", selector, html]),
     }),
     createFakeJQuery({ sync: true })
   );
@@ -66,7 +77,16 @@ function runScene() {
     startCards: makeObservableArray([]),
     activeStartCardIndex: makeObservable(0),
     gwoViewerRace: makeObservable("mla"),
+    sendMessage: (type, payload, callback) => {
+      sent.push({ type, payload });
+      if (callback) {
+        callback.apply(null, replies.shift() || [true]);
+      }
+    },
   };
+  if (opts.viewerBuilds) {
+    model.buildStartingInventory = () => "stock build";
+  }
   model.activeStartCard = Object.assign(
     () => model.startCards()[model.activeStartCardIndex()],
     { peek: () => model.startCards()[model.activeStartCardIndex()] }
@@ -108,12 +128,13 @@ function runScene() {
         selectableIndex: (cards, activeId, cardId, isLocked) =>
           cards.findIndex((each) => !isLocked(each)),
       },
-      { build: (params) => $.Deferred().resolve(params).promise() }
+      { build: (params) => $.Deferred().resolve(params).promise() },
+      coopLoadoutError
     )
   );
 
   runSceneScript(MOD_ROOT + "/gw_coop_per_player_loadout/gwo_loadouts.js");
-  return { model, war, banks, built, errors, markup };
+  return { model, war, banks, built, errors, markup, sent, replies };
 }
 
 function selectParatrooper() {
@@ -251,7 +272,7 @@ describe("loadouts the host cannot apply", () => {
   });
 
   it("carry the reason line, added to the card before the bindings", () => {
-    assert.deepEqual(scene.markup, [
+    assert.deepEqual(scene.markup.slice(0, 2), [
       [
         "append",
         "#start-cards .card",
@@ -364,5 +385,86 @@ describe("shared/loadouts.js in the co-op scene", () => {
       loadouts.startCards().filter((each) => each.gwoHostLocked),
       []
     );
+  });
+});
+
+describe("Join's request", () => {
+  const LOADOUT = {
+    commander: "/viewer.json",
+    loadout_card_id: "gwc_start_air",
+  };
+  const submit = (callback) =>
+    scene.model.sendMessage("set_player_loadout", LOADOUT, callback);
+
+  it("comes after the race the viewer picked, so the host can stamp it", () => {
+    scene.model.gwoViewerRace("legion");
+    submit();
+
+    assert.deepEqual(
+      scene.sent.map((each) => each.type),
+      ["gw_campaign_viewer_operator", "set_player_loadout"]
+    );
+    assert.equal(scene.sent[0].payload.type, "gwo_loadout_race");
+    assert.deepEqual(scene.sent[0].payload.payload, { race: "legion" });
+    assert.equal(typeof scene.sent[0].payload.timestamp, "number");
+    assert.deepEqual(scene.sent[1].payload, LOADOUT);
+  });
+
+  it("goes alone before PA 124753, when the scene builds the inventory", () => {
+    scene = runScene({ viewerBuilds: true });
+    submit();
+
+    assert.deepEqual(
+      scene.sent.map((each) => each.type),
+      ["set_player_loadout"]
+    );
+  });
+
+  it("leaves every other message as it is", () => {
+    const callback = () => {};
+    scene.model.sendMessage("leave_gw_campaign", {}, callback);
+
+    assert.deepEqual(scene.sent, [{ type: "leave_gw_campaign", payload: {} }]);
+  });
+
+  it("shows why the host refused it, and hands stock the reply", () => {
+    const replies = [];
+    scene.replies.push([
+      false,
+      "The host could not build loadout gwc_start_air: GWO race not offered: bugs",
+    ]);
+
+    submit((success, response) => replies.push([success, response]));
+
+    assert.equal(
+      scene.model.gwoLoadoutError(),
+      coopLoadoutError.message("GWO race not offered: bugs")
+    );
+    assert.deepEqual(replies, [
+      [
+        false,
+        "The host could not build loadout gwc_start_air: GWO race not offered: bugs",
+      ],
+    ]);
+  });
+
+  it("shows the general refusal for any other failure, and clears it on the next Join", () => {
+    scene.replies.push([false, "Host is not connected"]);
+    submit();
+    assert.equal(
+      scene.model.gwoLoadoutError(),
+      coopLoadoutError.message("Host is not connected")
+    );
+
+    submit();
+    assert.equal(scene.model.gwoLoadoutError(), "");
+  });
+
+  it("puts the refusal line before the commit buttons, before the bindings", () => {
+    assert.deepEqual(scene.markup[2], [
+      "before",
+      ".div_commit_cont",
+      "html of " + MOD_ROOT + "/gw_coop_per_player_loadout/loadout_error.html",
+    ]);
   });
 });

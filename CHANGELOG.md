@@ -45,6 +45,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - Legion Queller AIs no longer also build their air factories by MLA's orders
 - Battles no longer freeze when a Bugs or Exiles AI loads its nuke and AI Bugfixes and Enhancements is not enabled: the Scourge Toxin Launcher and the Strategic Missile Launcher cannot be built without it
 - Tech and AI tech that make units faster raise their braking, acceleration, and turning acceleration enough to keep their handling, so faster air and orbital units no longer cause braking distance warnings in the server log
+- With Planetary Annihilation 124753, co-op players picking their own loadout can pick GWO's loadouts, start with the war's faction and their own race, and are told why a loadout is refused
 
 ## v7.13.0 - 2026-11-29
 

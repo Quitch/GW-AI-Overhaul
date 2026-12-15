@@ -3703,6 +3703,14 @@
     "message": "The goal of the Legionis Machina is simple--conquest. Invictus is the designated ruler of the galaxy, and any commanders disobeying this directive are faulty.",
     "description": "Lore text: one of several faction description passages shown at random as the system description in the star detail card on the galaxy map when a system held by that faction is selected. Full paragraph; keep the tone. Legonis Machina faction; Legionis Machina and Invictus are proper names. The double hyphen is a dash. (gw_faction_0.js)"
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "The host cannot field the race you picked. Choose another race.",
+    "description": "loc-call in ui/mods/com.pa.quitch.gwaioverhaul/shared/coop_loadout_error.js. Shown: several Galactic War screens. Source: `return loc( \"!LOC:The host cannot field the race you picked. Choose another race.\" );`. Text shown as-is where the snippet places it. Keep any trailing colon, and match the casing of the stock label it sits beside."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "The host could not set up this loadout. Choose another loadout, or try again.",
+    "description": "loc-call in ui/mods/com.pa.quitch.gwaioverhaul/shared/coop_loadout_error.js. Shown: several Galactic War screens. Source: `return loc( \"!LOC:The host could not set up this loadout. Choose another loadout, or try again.\" );`. Text shown as-is where the snippet places it. Keep any trailing colon, and match the casing of the stock label it sits beside."
+  },
   "The host does not have this mod.": {
     "message": "The host does not have this mod.",
     "description": "Shown under a greyed-out loadout card on the co-op loadout screen, where a joining player picks a starting loadout. The loadout comes from a card mod this player has installed but the host has not, so it cannot be picked; \"this mod\" is that card mod. Full sentence. (host_lock_reason.html)"

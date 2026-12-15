@@ -78,6 +78,11 @@ which logs and leaves stock's function in place. In a shadow, the same throw
 stops stock `gw_play.js`'s own `requireGW` callback, which has no errback, and
 the scene never runs its mods.
 
+`gw_play/coop_loadout_install.js` replaces `model.answerCoopPlayerLoadoutRequest`
+and `model.buildCoopPlayerStartingInventory` the same way, and falls back to
+stock's answer when its module does not load ([`coop.md`](coop.md), "Loadouts
+built on the host").
+
 This only works for functions that the base file actually assigns onto
 `self`/`model` or a prototype. A function kept as a private closure variable with
 no such assignment is unreachable this way. The need to reach such a function is a

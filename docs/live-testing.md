@@ -250,9 +250,11 @@ ko.observable().extend({ session: "displayName" })("viewer");
 
 The identity lasts for the process. Going back through `start` clears
 `displayName`. A viewer sees the loadout scene once per identity, so use a new
-id to test that scene again. `model.buildStartingInventory(id, commander,
-galaxy, star)` builds a loadout without submitting it, which tests many ids in
-one visit.
+id to test that scene again. Before PA 124753,
+`model.buildStartingInventory(id, commander, galaxy, star)` builds a loadout
+without submitting it, which tests many ids in one visit. From 124753 the host's
+`model.buildCoopPlayerStartingInventory(id, commander, galaxy, star, race)` does
+the same.
 
 Only the host can change the war. `model.cheats.jump` is not sent to viewers,
 and a viewer's copy of the war is then out of step. A viewer answers a loadout
