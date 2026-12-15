@@ -27,6 +27,49 @@
     );
     locTree($("#start-cards .card .gwo-loadout-host-locked"));
 
+    // Before ko.applyBindings too. Why a loadout was refused: stock only logs
+    // it. See coop.md, "Loadouts built on the host".
+    model.gwoLoadoutError = ko.observable("");
+    $(".div_commit_cont").before(
+      loadHtml(
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_coop_per_player_loadout/loadout_error.html"
+      )
+    );
+
+    // From PA 124753 the scene has no builder of its own: the host builds the
+    // inventory, and needs the race picked here.
+    var hostBuilds = !_.isFunction(model.buildStartingInventory);
+    var loadoutError;
+    var stockSendMessage = model.sendMessage;
+    model.sendMessage = function (messageType, payload, callback) {
+      if (messageType !== "set_player_loadout") {
+        return stockSendMessage.apply(this, arguments);
+      }
+
+      model.gwoLoadoutError("");
+      // Sent first: the host reads the race in the order the two arrive.
+      if (hostBuilds) {
+        stockSendMessage.call(this, "gw_campaign_viewer_operator", {
+          type: "gwo_loadout_race",
+          payload: { race: model.gwoViewerRace() },
+          timestamp: _.now(),
+        });
+      }
+      return stockSendMessage.call(
+        this,
+        messageType,
+        payload,
+        function (success, response) {
+          if (!success && loadoutError) {
+            model.gwoLoadoutError(loadoutError.message(response));
+          }
+          if (_.isFunction(callback)) {
+            callback(success, response);
+          }
+        }
+      );
+    };
+
     var cardId = function (card) {
       return card && card.id ? card.id() : undefined;
     };
@@ -40,6 +83,7 @@
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_coop_per_player_loadout/host_war.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/loadout_selection.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/starting_inventory.js",
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/coop_loadout_error.js",
       ],
       function (
         loadouts,
@@ -48,8 +92,10 @@
         gwoLoadoutBanks,
         hostWar,
         loadoutSelection,
-        startingInventory
+        startingInventory,
+        coopLoadoutError
       ) {
+        loadoutError = coopLoadoutError;
         var banksResolved = false;
         var war;
 
@@ -114,6 +160,8 @@
           loadoutIds
         );
 
+        // Stock calls this before PA 124753 only. From then the host builds
+        // the inventory, in gw_play/coop_loadout_request.js.
         model.buildStartingInventory = function (
           loadoutCardId,
           commander,

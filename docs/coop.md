@@ -24,8 +24,9 @@ their own cards, and their own subcommanders. That changes several assumptions:
   half of `getOrderedSubcommanders` is therefore gated on per-player tech.
 - A second referee runs. See below.
 
-The race is read per inventory, never from the host's. The loadout scene stamps
-a race onto the viewer's starting inventory. The per-player referee expands each
+The race is read per inventory, never from the host's. A race is stamped onto
+the viewer's starting inventory: by the loadout scene before PA 124753, and by
+the host from then on ("Loadouts built on the host"). The per-player referee expands each
 viewer's units and mods onto that race's files by capability cell and job. It
 retags their commander (and its Sub Commanders') the way the Guardians' Unicorn
 is retagged. It routes their subcommanders to that race's tree. **Separate races**
@@ -622,7 +623,7 @@ race may not field and those an AI cannot use. An AI cannot use Warp
 Commander, whose mass teleport is an order, and an AI gives none; a mod adds
 its own to `model.gwoLoadoutsAiCannotUse` ([`tech-cards.md`](tech-cards.md),
 "Third-party card mods"). These are left out before any is built. A loadout
-that another mod registers in `gw_play` counts too. Each candidate is built as the per-player loadout scene builds a viewer's
+that another mod registers in `gw_play` counts too. Each candidate is built as a viewer's loadout is
 (`shared/starting_inventory.js`), with the General Commander's Sub Commanders
 drawn as a viewer's are (`cards_start_subcdr.js`'s `appendRecordMinions`), and
 applied. Then:
@@ -1538,8 +1539,9 @@ locally and submits `-1`.
 ## The per-player loadout scene
 
 `gw_coop_per_player_loadout` is its own scene. It is where a viewer picks their
-war loadout and, under Separate races, their race. It has to build that
-loadout's starting inventory itself rather than inherit the host's. GWO loads
+war loadout and, under Separate races, their race. Before PA 124753 it has to
+build that loadout's starting inventory itself rather than inherit the host's.
+From 124753 the host builds it ("Loadouts built on the host"). GWO loads
 five scripts in it: `shared/loadout_race_badges.js`,
 `shared/race_picker_view.js`,
 `gw_coop_per_player_loadout/race_picker.js`,
@@ -1623,6 +1625,56 @@ the war that carries no list offers GWO's own alone. The tag is written again
 on every host load, so it follows the host's mods. A loadout that a mod
 registers only in `gw_start` is not on the list, so viewers see it locked even
 when the host has the mod.
+
+### Loadouts built on the host
+
+From PA 124753 the host builds a viewer's starting inventory, and the loadout
+scene sends only the pick. The viewer's `set_player_loadout` reaches the host as
+`gw_campaign_player_loadout_requested`, and stock's
+`model.answerCoopPlayerLoadoutRequest` answers it with
+`model.buildCoopPlayerStartingInventory`. That build deals with stock's dealer
+and tags only the commander. A loadout only GWO's deck holds could not be dealt,
+and the viewer got no faction and no race (#861).
+
+`gw_play/coop_loadout_install.js` replaces both on the host. The build,
+`gw_play/coop_loadout_request.js`, is the one the loadout scene uses before
+124753 (`shared/starting_inventory.js`), with GWO's dealer, the host's
+`playerFaction`, and a race. Its deck is `shared/host_loadouts.js`'s
+candidates, loaded at the first request, so a loadout that a mod registers in
+`gw_play` after GWO's scripts run is in it. A call with stock's four arguments
+stamps the host's race.
+
+The race comes from the viewer. Just before `set_player_loadout`,
+`gwo_loadouts.js` sends the viewer operator `gwo_loadout_race` with the race
+picked. The two take different routes on the host. The operator goes through the
+campaign state queue (`enqueueGwCampaignStateApply`), and stock answers the
+request the moment it arrives. GWO's answer therefore queues a step of its own,
+which reads the report after the operator has stored it. The step does not hold
+the queue while the inventory builds. The replacement and the operator's handler
+are installed at scene-script time, before any message can arrive.
+
+The race is chosen as an AI player's is. In a Cluster war or without Separate
+races it is the host's. Otherwise it is the viewer's report, which must be a
+race the war offers: a recorded race whose server mod the host has active. A
+report off that offer, or no report, is refused. The host answers with
+`{ error }`, and the viewer can pick again.
+
+The server holds a viewer's next request until the host answers, and has no
+timeout of its own. So every request is answered: one that fails, or that has
+no answer 30 seconds after GWO's answer takes it up, is answered with an error.
+The answer takes a request up when it arrives, or when the module loads if the
+request came first. The 30 seconds cover the wait in the queue, the race check,
+and the build.
+
+The viewer receives a refusal as the failure of `set_player_loadout`, wrapped in
+a sentence of the server's. Stock only logs it, so Join appeared to do nothing.
+`gwo_loadouts.js` shows it above Join instead (`loadout_error.html`), as
+`gw_start` shows a war-generation error. `shared/coop_loadout_error.js` tells a
+race refusal from any other by the text the host put in it.
+
+Before PA 124753 the host has no `answerCoopPlayerLoadoutRequest`, so the
+install does nothing. The loadout scene has `model.buildStartingInventory`, so
+it sends no race either, and the viewer builds as before.
 
 ## Whose unlocks are whose
 
