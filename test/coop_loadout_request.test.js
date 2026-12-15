@@ -350,7 +350,7 @@ describe("answer", () => {
     );
   });
 
-  // Counted from the request: the report, the race check, and the build all
+  // Counted from the answer: the report, the race check, and the build all
   // fall inside it.
   const refusesAfter30Seconds = async (reported) => {
     mock.timers.enable({ apis: ["setTimeout"] });

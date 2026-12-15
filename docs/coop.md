@@ -1661,8 +1661,10 @@ report off that offer, or no report, is refused. The host answers with
 
 The server holds a viewer's next request until the host answers, and has no
 timeout of its own. So every request is answered: one that fails, or that has
-no answer 30 seconds after it arrived, is answered with an error. The 30 seconds
-cover the wait in the queue, the race check, and the build.
+no answer 30 seconds after GWO's answer takes it up, is answered with an error.
+The answer takes a request up when it arrives, or when the module loads if the
+request came first. The 30 seconds cover the wait in the queue, the race check,
+and the build.
 
 The viewer receives a refusal as the failure of `set_player_loadout`, wrapped in
 a sentence of the server's. Stock only logs it, so Join appeared to do nothing.
