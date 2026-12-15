@@ -117,36 +117,31 @@ define([
         send({ error: text });
       };
 
-      var decided = Promise.resolve(reported).then(function (race) {
-        var game = model.game();
-        return raceFor(game, race).then(function (decision) {
-          if (decision.error) {
-            return decision;
-          }
+      var game;
+      var readRace = function (race) {
+        game = model.game();
+        return raceFor(game, race);
+      };
+      var buildFor = function (decision) {
+        if (decision.error) {
+          throw new Error(decision.error);
+        }
 
-          var galaxy = game.galaxy();
-          return Promise.resolve(
-            build(
-              request.loadout_card_id,
-              request.commander,
-              galaxy,
-              galaxy.stars()[galaxy.origin()],
-              decision.race
-            )
-          ).then(function (inventory) {
-            return { inventory: inventory };
-          });
-        });
-      });
+        var galaxy = game.galaxy();
+        return build(
+          request.loadout_card_id,
+          request.commander,
+          galaxy,
+          galaxy.stars()[galaxy.origin()],
+          decision.race
+        );
+      };
 
+      var built = Promise.resolve(reported).then(readRace).then(buildFor);
       return gwoPromise
-        .within(decided, ANSWER_TIMEOUT_MS, "Co-op loadout answer")
-        .then(function (result) {
-          if (result.error) {
-            fail(result.error);
-            return;
-          }
-          send(result);
+        .within(built, ANSWER_TIMEOUT_MS, "Co-op loadout answer")
+        .then(function (inventory) {
+          send({ inventory: inventory });
         })
         .then(null, fail);
     };
