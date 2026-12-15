@@ -818,6 +818,12 @@
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "La galassia è troppo piccola perché ogni fazione nemica abbia un sistema d'origine. Scegli una galassia più grande o attiva \"Scala fazione\" così che le galassie più piccole abbiano meno fazioni."
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "L'host non può schierare la razza che hai scelto. Scegli un'altra razza."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "L'host non è riuscito a preparare questo equipaggiamento. Scegli un altro equipaggiamento o riprova."
+  },
   "The host does not have this mod.": {
     "message": "L'host non ha questa mod."
   },

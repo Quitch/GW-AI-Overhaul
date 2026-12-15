@@ -809,6 +809,12 @@
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "은하가 너무 작아 모든 적 진영이 본거지 행성계를 가질 수 없습니다. 더 큰 은하를 선택하거나 \"진영 스케일링\"을 켜서 작은 은하의 진영 수를 줄이십시오."
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "선택한 종족을 호스트가 사용할 수 없습니다. 다른 종족을 선택하십시오."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "호스트가 이 로드아웃을 준비하지 못했습니다. 다른 로드아웃을 선택하거나 다시 시도하십시오."
+  },
   "The host does not have this mod.": {
     "message": "호스트에게 이 모드가 없습니다."
   },

@@ -809,6 +809,12 @@
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "Het sterrenstelsel is te klein om elke vijandige factie een thuisstelsel te geven. Kies een groter sterrenstelsel of schakel \"Factie-opschaling\" in, zodat kleinere sterrenstelsels minder facties hebben."
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "De host kan het gekozen ras niet inzetten. Kies een ander ras."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "De host kon deze uitrusting niet klaarzetten. Kies een andere uitrusting of probeer het opnieuw."
+  },
   "The host does not have this mod.": {
     "message": "De host heeft deze mod niet."
   },

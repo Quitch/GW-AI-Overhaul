@@ -839,6 +839,12 @@
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "銀河太小，無法讓每個敵方派系都擁有母星系。請選擇更大的銀河，或啟用「派系成長」，讓較小的銀河擁有較少的派系。"
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "主機無法使用你選擇的種族。請選擇其他種族。"
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "主機無法設定此配備。請選擇其他配備，或再試一次。"
+  },
   "The host does not have this mod.": {
     "message": "主機沒有此模組。"
   },

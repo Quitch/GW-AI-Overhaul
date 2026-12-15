@@ -809,6 +809,12 @@
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "Галактика слишком мала, чтобы у каждой вражеской фракции была родная система. Выберите галактику побольше или включите параметр «Корректировка фракций», чтобы в небольших галактиках было меньше фракций."
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "Хост не может использовать выбранную вами расу. Выберите другую расу."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "Хосту не удалось подготовить это снаряжение. Выберите другое снаряжение или повторите попытку."
+  },
   "The host does not have this mod.": {
     "message": "У хоста нет этого мода."
   },
