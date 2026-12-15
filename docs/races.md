@@ -145,8 +145,9 @@ reach power plants.
 typed both, and most of what it makes is energy. While its types give
 `EnergyProduction`, `buildIndex` reads its cell without `MetalProduction`, so
 it sits in `Land/Basic/Energy`, and its `GeothermalPlant` unit-map key falls
-back to a race's basic energy plant. Its tags keep both bits for the build
-rule. The Jigs, also typed both, stay in `Orbital/Basic/Metal` (#842).
+back to a race's basic energy plant. A unit whose `base_spec` chain reaches it
+is read the same way. Its tags keep both bits for the build rule. The Jigs,
+also typed both, stay in `Orbital/Basic/Metal` (#842).
 
 `test/unit_groups_cells.test.js` checks the classifier against every
 domain/tier/class-named group in `shared/unit_groups.js`. It runs over the

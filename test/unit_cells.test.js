@@ -387,6 +387,43 @@ describe("buildIndex", () => {
     assert.equal(cellAs(GEOTHERMAL, STOCK + " Defense"), "Land/Basic/Defense");
   });
 
+  it("puts a unit that inherits the Geothermal Plant with it", () => {
+    const GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
+    const CHILD = "/pa/units/land/v_geo/v_geo.json";
+    const GRANDCHILD = "/pa/units/land/v_geo2/v_geo2.json";
+    const RACE = "/pa/units/land/r_geo/r_geo.json";
+    const LOOP_A = "/pa/units/land/v_loop_a/v_loop_a.json";
+    const LOOP_B = "/pa/units/land/v_loop_b/v_loop_b.json";
+    const BOTH = "Structure Basic EnergyProduction MetalProduction Economy";
+    const specsWith = (raceTypes) => ({
+      [GEOTHERMAL]: { unit_types: T("Custom58 " + BOTH) },
+      [CHILD]: { base_spec: GEOTHERMAL },
+      [GRANDCHILD]: { base_spec: CHILD },
+      [RACE]: { base_spec: GEOTHERMAL, unit_types: T("Custom1 " + raceTypes) },
+      [LOOP_A]: { base_spec: LOOP_B, unit_types: T("Custom58 " + BOTH) },
+      [LOOP_B]: { base_spec: LOOP_A },
+    });
+    const units = [GEOTHERMAL, CHILD, GRANDCHILD, RACE, LOOP_A, LOOP_B];
+    const vanillaCells = cells.buildIndex(
+      units,
+      specsWith(BOTH),
+      cells.vanillaMember
+    ).cellOf;
+    const raceCell = (types) =>
+      cells.buildIndex(units, specsWith(types), cells.raceMember("Custom1"))
+        .cellOf[RACE];
+
+    assert.equal(vanillaCells[CHILD], "Land/Basic/Energy");
+    assert.equal(vanillaCells[GRANDCHILD], "Land/Basic/Energy");
+    assert.equal(vanillaCells[LOOP_A], "Land/Basic/Metal");
+    assert.equal(vanillaCells[LOOP_B], "Land/Basic/Metal");
+    assert.equal(raceCell(BOTH), "Land/Basic/Energy");
+    assert.equal(
+      raceCell("Structure Basic MetalProduction Economy"),
+      "Land/Basic/Metal"
+    );
+  });
+
   it("tells vanilla from a race by faction bit", () => {
     assert.equal(cells.vanillaMember(T("Bot Custom58")), true);
     assert.equal(cells.vanillaMember(T("Bot")), true);
