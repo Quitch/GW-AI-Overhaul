@@ -23,7 +23,7 @@ define([
   gwoPromise,
   loadoutError
 ) {
-  var BUILD_TIMEOUT_MS = 30000;
+  var ANSWER_TIMEOUT_MS = 30000;
 
   var raceFor = function (game, reported) {
     var inventory = game.inventory();
@@ -88,8 +88,8 @@ define([
     };
 
     // Always replies: the server refuses the viewer's next request until then.
+    // reported is the race, or a promise of it.
     var answer = function (request, reported) {
-      var game = model.game();
       var send = function (result) {
         model.send_message(
           "set_player_loadout_record",
@@ -117,32 +117,36 @@ define([
         send({ error: text });
       };
 
-      return Promise.resolve()
-        .then(function () {
-          return raceFor(game, reported);
-        })
-        .then(function (decided) {
-          if (decided.error) {
-            fail(decided.error);
-            return;
+      var decided = Promise.resolve(reported).then(function (race) {
+        var game = model.game();
+        return raceFor(game, race).then(function (decision) {
+          if (decision.error) {
+            return decision;
           }
 
           var galaxy = game.galaxy();
-          return gwoPromise
-            .within(
-              build(
-                request.loadout_card_id,
-                request.commander,
-                galaxy,
-                galaxy.stars()[galaxy.origin()],
-                decided.race
-              ),
-              BUILD_TIMEOUT_MS,
-              "Co-op loadout build"
+          return Promise.resolve(
+            build(
+              request.loadout_card_id,
+              request.commander,
+              galaxy,
+              galaxy.stars()[galaxy.origin()],
+              decision.race
             )
-            .then(function (inventory) {
-              send({ inventory: inventory });
-            });
+          ).then(function (inventory) {
+            return { inventory: inventory };
+          });
+        });
+      });
+
+      return gwoPromise
+        .within(decided, ANSWER_TIMEOUT_MS, "Co-op loadout answer")
+        .then(function (result) {
+          if (result.error) {
+            fail(result.error);
+            return;
+          }
+          send(result);
         })
         .then(null, fail);
     };

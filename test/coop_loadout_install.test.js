@@ -76,7 +76,8 @@ function runScene(options) {
       onLoad({
         create: () => ({
           build: "gwo build",
-          answer: (request, race) => scene.answers.push({ request, race }),
+          answer: (request, reported) =>
+            scene.answers.push({ request, reported }),
         }),
       });
     scene.fail = () =>
@@ -103,25 +104,30 @@ describe("the co-op loadout install", () => {
     assert.equal(scene.model.answerCoopPlayerLoadoutRequest, undefined);
   });
 
-  it("answers with GWO's build and the race the viewer reported before its request", () => {
+  it("answers at once with GWO's build, and the race the viewer reported before its request", async () => {
     const scene = runScene();
     scene.load();
     const request = { client_id: 7, loadout_card_id: "gwc_start_air" };
 
     // A queued apply runs first, as a busy queue would: the report lands
-    // behind it, and the request behind the report.
+    // behind it, and the request's read behind the report.
     scene.queue.push({ label: "snapshot", apply: () => {} });
     scene.report(7, "legion");
     scene.model.answerCoopPlayerLoadoutRequest(request);
-    assert.deepEqual(scene.answers, []);
+    assert.equal(scene.answers.length, 1);
+    assert.equal(scene.answers[0].request, request);
+    assert.deepEqual(
+      scene.queue.map((each) => each.label),
+      ["snapshot", "viewer_operator:gwo_loadout_race", "gwo_player_loadout"]
+    );
 
     scene.drain();
-    assert.deepEqual(scene.answers, [{ request, race: "legion" }]);
+    assert.equal(await scene.answers[0].reported, "legion");
     assert.deepEqual(scene.stockAnswers, []);
     assert.equal(scene.model.buildCoopPlayerStartingInventory, "gwo build");
   });
 
-  it("reads each report once, and only the viewer's own", () => {
+  it("reads each report once, and only the viewer's own", async () => {
     const scene = runScene();
     scene.load();
 
@@ -132,12 +138,12 @@ describe("the co-op loadout install", () => {
     scene.drain();
 
     assert.deepEqual(
-      scene.answers.map((each) => each.race),
+      await Promise.all(scene.answers.map((each) => each.reported)),
       ["legion", undefined]
     );
   });
 
-  it("waits for its module to answer a request made before it loads", () => {
+  it("waits for its module to answer a request made before it loads", async () => {
     const scene = runScene();
 
     scene.report(7, "legion");
@@ -146,15 +152,14 @@ describe("the co-op loadout install", () => {
     assert.deepEqual(scene.answers, []);
 
     scene.load();
-    assert.deepEqual(scene.answers, [
-      { request: { client_id: 7 }, race: "legion" },
-    ]);
+    assert.equal(scene.answers.length, 1);
+    assert.deepEqual(scene.answers[0].request, { client_id: 7 });
+    assert.equal(await scene.answers[0].reported, "legion");
   });
 
   it("leaves stock's answer and build in place when its module fails to load", () => {
     const scene = runScene();
     scene.model.answerCoopPlayerLoadoutRequest({ client_id: 7 });
-    scene.drain();
 
     scene.fail();
 

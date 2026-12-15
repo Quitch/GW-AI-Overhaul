@@ -36,21 +36,24 @@
       }
     );
 
-    // The race report goes through the campaign queue, so the answer does
-    // too. See coop.md, "Loadouts built on the host".
+    // The race report goes through the campaign queue, so it is read there.
+    // See coop.md, "Loadouts built on the host".
     model.answerCoopPlayerLoadoutRequest = function (request) {
-      model.enqueueGwCampaignStateApply("gwo_player_loadout", function () {
-        var reported = reports[request.client_id];
-        delete reports[request.client_id];
-        builder.then(
-          function (created) {
-            created.answer(request, reported);
-          },
-          function () {
-            stockAnswer(request);
-          }
-        );
+      var reported = new Promise(function (resolve) {
+        model.enqueueGwCampaignStateApply("gwo_player_loadout", function () {
+          var race = reports[request.client_id];
+          delete reports[request.client_id];
+          resolve(race);
+        });
       });
+      builder.then(
+        function (created) {
+          created.answer(request, reported);
+        },
+        function () {
+          stockAnswer(request);
+        }
+      );
     };
   } catch (e) {
     console.error(

@@ -1660,8 +1660,9 @@ report off that offer, or no report, is refused. The host answers with
 `{ error }`, and the viewer can pick again.
 
 The server holds a viewer's next request until the host answers, and has no
-timeout of its own. So every request is answered: a build that throws, or that
-has not settled after 30 seconds, is answered with an error.
+timeout of its own. So every request is answered: one that fails, or that has
+no answer 30 seconds after it arrived, is answered with an error. The 30 seconds
+cover the wait in the queue, the race check, and the build.
 
 The viewer receives a refusal as the failure of `set_player_loadout`, wrapped in
 a sentence of the server's. Stock only logs it, so Join appeared to do nothing.

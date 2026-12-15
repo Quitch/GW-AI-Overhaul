@@ -15,6 +15,7 @@ const { createGlobalStubs } = require("../scripts/lib/global-stubs.js");
 const {
   installFakeJQuery,
   resolved,
+  makeDeferred,
 } = require("../scripts/lib/fake-jquery.js");
 
 const LEGION_MOD = "com.pa.legion-expansion-server";
@@ -75,10 +76,11 @@ registerModuleStub(MOD_ROOT + "/shared/ai.js", {
 
 let installed;
 let installedAsked = 0;
+let installedHangs = false;
 registerModuleStub(MOD_ROOT + "/shared/race_mods.js", {
   installedRaces: () => {
     installedAsked += 1;
-    return resolved(installed);
+    return installedHangs ? makeDeferred().promise() : resolved(installed);
   },
 });
 
@@ -153,6 +155,7 @@ beforeEach(() => {
   // Legion's server mod is running; Bugs' is not.
   installed = { known: true, races: [{ id: "legion" }] };
   installedAsked = 0;
+  installedHangs = false;
   missing = [];
   hanging = [];
   deckSetups.length = 0;
@@ -327,13 +330,32 @@ describe("answer", () => {
     });
   });
 
-  it("refuses a build that does not settle in 30 seconds", async () => {
+  it("waits for the race report before reading the war", async () => {
+    scene = install(makeGame({ settings: SEPARATE }));
+    let report;
+    const reported = new Promise((resolve) => {
+      report = resolve;
+    });
+
+    const answered = coopLoadoutRequest.create().answer(request, reported);
+    await flush();
+    assert.deepEqual(scene.sent, []);
+    assert.equal(installedAsked, 0);
+
+    report("legion");
+    await answered;
+    assert.equal(
+      scene.sent[0].payload.inventory.tags.global.playerRace,
+      "legion"
+    );
+  });
+
+  // Counted from the request: the report, the race check, and the build all
+  // fall inside it.
+  const refusesAfter30Seconds = async (reported) => {
     mock.timers.enable({ apis: ["setTimeout"] });
     try {
-      hanging = ["nem_start_nuke"];
-      scene = install(makeGame());
-
-      const answered = coopLoadoutRequest.create().answer(request);
+      const answered = coopLoadoutRequest.create().answer(request, reported);
       await flush();
       mock.timers.tick(29999);
       await flush();
@@ -341,13 +363,38 @@ describe("answer", () => {
 
       mock.timers.tick(1);
       await answered;
-      assert.deepEqual(scene.sent[0].payload, {
-        client_id: 7,
-        error: "Co-op loadout build timed out after 30000ms",
-      });
+      assert.deepEqual(scene.sent, [
+        {
+          type: "set_player_loadout_record",
+          payload: {
+            client_id: 7,
+            error: "Co-op loadout answer timed out after 30000ms",
+          },
+        },
+      ]);
     } finally {
       mock.timers.reset();
     }
+  };
+
+  it("refuses a build that does not settle in 30 seconds", async () => {
+    hanging = ["nem_start_nuke"];
+    scene = install(makeGame());
+
+    await refusesAfter30Seconds();
+  });
+
+  it("refuses when the race report has not come in 30 seconds", async () => {
+    scene = install(makeGame({ settings: SEPARATE }));
+
+    await refusesAfter30Seconds(new Promise(() => {}));
+  });
+
+  it("refuses when the race check has not settled in 30 seconds", async () => {
+    installedHangs = true;
+    scene = install(makeGame({ settings: SEPARATE }));
+
+    await refusesAfter30Seconds("legion");
   });
 
   it("replies with an error when reading the war throws", async () => {
