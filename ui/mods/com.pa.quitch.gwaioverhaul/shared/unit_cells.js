@@ -127,6 +127,8 @@ define([
       : jobs;
   };
 
+  var GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
+
   var firstMatch = function (table, has, fallback) {
     var found = _.find(table, function (row) {
       return _.some(row[1], has);
@@ -209,6 +211,42 @@ define([
   var effectiveTypes = function (path, specs) {
     var types = chainValue(path, specs, "unit_types");
     return _.isArray(types) ? types : [];
+  };
+
+  // Whether `base` is `path` or a spec up its base_spec chain.
+  var inheritsFrom = function (path, specs, base) {
+    var seen = {};
+    var current = path;
+
+    for (var depth = 0; depth < MAX_CHAIN && _.isString(current); depth++) {
+      if (current === base) {
+        return true;
+      }
+      if (seen[current]) {
+        break;
+      }
+      seen[current] = true;
+      var spec = specOf(specs, current);
+      current = spec && spec.base_spec;
+    }
+
+    return false;
+  };
+
+  // PA 124751's Geothermal Plant makes metal and energy, and is an energy
+  // structure: while the types of a unit that is or inherits it give both,
+  // its cell reads the energy alone. Its tags keep both for the build rule.
+  // See races.md, "Capability cells".
+  var cellTypes = function (path, specs, types) {
+    if (
+      !inheritsFrom(path, specs, GEOTHERMAL) ||
+      !_.includes(_.map(types, bare), "EnergyProduction")
+    ) {
+      return types;
+    }
+    return _.reject(types, function (type) {
+      return bare(type) === "MetalProduction";
+    });
   };
 
   var ammoIds = function (ammoId) {
@@ -354,7 +392,7 @@ define([
       if (!isExclusive && !member(types, path)) {
         return;
       }
-      var classified = classify(types);
+      var classified = classify(cellTypes(path, specs, types));
       var cell = classified.key;
       index.cellOf[path] = cell;
       index.jobsOf[path] = keptJobs(path, classified.jobs);
