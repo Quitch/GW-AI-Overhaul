@@ -119,8 +119,16 @@
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/race_cells.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_check.js",
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
       ],
-      function (raceMods, gwoAI, gwoRaces, raceCells, raceCheck) {
+      function (
+        raceMods,
+        gwoAI,
+        gwoRaces,
+        raceCells,
+        raceCheck,
+        replicateStars
+      ) {
         raceMods.registerAll();
 
         var settings = gwoAI.originSettings(model.game());
@@ -206,7 +214,11 @@
         // Under Separate races a viewer's race lives only on its co-op
         // record - recorded.player and byFaction never see it. See coop.md.
         var records = model.game().coopPlayerInventoryData();
-        var warRaceIds = raceCheck.warRaces(recorded, ais, records);
+        var warRaceIds = _.uniq(
+          raceCheck
+            .warRaces(recorded, ais, records)
+            .concat(replicateStars.warRaces(settings))
+        );
 
         var describe = function (entry) {
           if (entry.reason === "descriptor") {

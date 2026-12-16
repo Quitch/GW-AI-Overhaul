@@ -123,7 +123,9 @@ Every card, `gw_play/ai_tech.js`, `shared/ai_inventory.js` and
 `gw_play/card_units.js` name vanilla units. None of them changes. A race
 player's inventory holds vanilla paths, and whatever race or add-on paths a
 third-party card adds. The referee converts the vanilla ones once, at battle
-launch, by a rule rather than a table.
+launch, by a rule rather than a table. The one exception is Replicate's own AI
+tech, which names Replicate's units and the stock tools they carry, and is
+never converted (see [`galaxy.md`](galaxy.md), "Replicate stars").
 
 `shared/unit_cells.js` (pure, measured) derives a unit's **cell** from its
 effective `unit_types`. The effective `unit_types` is the resolved `base_spec`
@@ -1090,8 +1092,10 @@ from a list.
   race, an AI player's race (`coop_ai.js`), and the cells `gw_play/races.js`
   primes for a viewer never see it.
 
-A war is therefore unchanged by an AI-only race whose mod is active, but for
-that mod's line in `gwaio.races.mods`. Replicate is the only one GWO ships.
+No offer site therefore changes because an AI-only race's mod is active. The
+war gains that mod's line in `gwaio.races.mods`, and a race only reaches a war
+through a feature written for it. Replicate is the only one GWO ships, and its
+feature is the Replicate stars: see [`galaxy.md`](galaxy.md), "Replicate stars".
 
 ## Legion Expansion
 
@@ -1274,7 +1278,7 @@ and two AI-only units: the AI's factory (`factory_1_ai`, a copy of
 (`r_grug_combat`, a Grug without `Fabber` or `Construction`). Replicate ships
 every other unit. The unit-type bit is `Custom5`. There is one commander,
 `replicate_commander_1`, which builds `Custom5 - Bot - NoBuild`, as the Grug
-does.
+does. GWO's AI fields it only on Replicate stars.
 
 Replicate AI's `unit_list.json` lists only the stock units and its two own.
 Community Mods and GW Server Mods merge the server mods' lists, so the game

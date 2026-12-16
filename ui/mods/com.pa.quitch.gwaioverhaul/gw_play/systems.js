@@ -473,6 +473,48 @@
         });
       });
     });
+
+    requireGW(
+      ["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js"],
+      function (replicateStars) {
+        // Stock draws an AI's icon only for a boss. This one sits where a
+        // boss's would, shown once the star is in reach and gone with its AI.
+        // See galaxy.md, "Replicate stars".
+        _.forEach(model.galaxy.systems(), function (system, starIndex) {
+          if (!replicateStars.isReplicateStar(gwoSettings, starIndex)) {
+            return;
+          }
+
+          var offset = new createjs.Container();
+          offset.x = 12;
+          offset.y = -19;
+          offset.addChild(
+            createBitmap({
+              url: "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/img/replicate.png",
+              size: [128, 128],
+              scale: 0.5,
+            })
+          );
+          var marker = new createjs.Container();
+          marker.z = Infinity;
+          marker.scaleX = 2;
+          marker.scaleY = 2;
+          marker.addChild(offset);
+
+          ko.computed(function () {
+            var shown =
+              !!system.star.ai() &&
+              (system.connected() || model.cheats.noFog());
+            if (shown && !marker.parent) {
+              system.systemDisplay.addChild(marker);
+              sortContainer(system.systemDisplay);
+            } else if (!shown && marker.parent) {
+              marker.parent.removeChild(marker);
+            }
+          });
+        });
+      }
+    );
   } catch (e) {
     console.error(
       "Galactic War Overhaul (GWO): " + (e.stack || e.message || e)

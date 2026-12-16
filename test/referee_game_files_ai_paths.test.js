@@ -70,6 +70,21 @@ describe("armyInventory", () => {
     );
   });
 
+  it("passes the army's race through, for a race with tech of its own", () => {
+    const raced = (faction, buffs, isCluster, race) => [race];
+
+    assert.deepEqual(
+      refereeGameFiles.armyInventory(
+        { faction: 0, typeOfBuffs: [2] },
+        raced,
+        factionIndex,
+        isClusterFalse,
+        "replicate"
+      ),
+      ["replicate"]
+    );
+  });
+
   it("uses the baked inventory of a war saved without typeOfBuffs", () => {
     assert.deepEqual(
       refereeGameFiles.armyInventory(

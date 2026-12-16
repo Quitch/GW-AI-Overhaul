@@ -4,7 +4,8 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai_personality.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/brain_table.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
-], function (gwoAI, gwoPersonality, gwoBrainTable, gwoRaces) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (gwoAI, gwoPersonality, gwoBrainTable, gwoRaces, replicateStars) {
   var FOUNDATION_FACTION = 1;
 
   // The brain an AI of this race runs on that side: the per-race table with
@@ -532,6 +533,86 @@ define([
       "!LOC:This is a treasure planet, hiding a loadout you have yet to unlock. But beware the guardians! Armed with whatever technology bonuses you bring with you to this planet; they will stop at nothing to defend its secrets.";
   };
 
+  var REPLICATE_DROPS = [
+    "minions",
+    "foes",
+    "ally",
+    "team",
+    "penchantName",
+    "landAnywhere",
+    "suddenDeath",
+    "bountyMode",
+    "eradicationMode",
+  ];
+
+  // Boss strength in one army, and no team, so it outlives its faction.
+  var makeReplicate = function (context, rng, ai) {
+    _.forEach(REPLICATE_DROPS, function (key) {
+      delete ai[key];
+    });
+    _.forEach(gwoAI.ERADICATION_MODES, function (mode) {
+      delete ai["eradicationMode" + mode];
+    });
+    ai.name = "Replicate";
+    ai.color = [
+      [255, 255, 255],
+      [255, 192, 203],
+    ];
+    giveRace(rng, ai, replicateStars.RACE, false);
+    personalise(context, rng, ai, ai.faction);
+    ai.econ_rate = aiEconRate(rng, context.settings, context.maxDist);
+    ai.typeOfBuffs = setupAIBuffs(
+      rng,
+      context.maxDist,
+      context.factionTechHandicap
+    );
+    ai.commanderCount = context.bossCommanders;
+  };
+
+  // Faction workers only, and only where every boss and the Guardians stay
+  // reachable with every Replicate star removed. See galaxy.md, "Replicate
+  // stars".
+  var placeReplicateStars = function (context) {
+    var war = context.war;
+    var count = war.replicateActive
+      ? replicateStars.countFor(war.sizeIndex)
+      : 0;
+    if (!count) {
+      return;
+    }
+    var stars = war.galaxy.stars();
+    var candidates = [];
+    var required = [];
+    _.forEach(stars, function (star, starIndex) {
+      var ai = star.ai();
+      if (!ai) {
+        return;
+      }
+      if (ai.boss || starIndex === context.outcome.treasureStar) {
+        required.push(starIndex);
+      } else {
+        candidates.push(starIndex);
+      }
+    });
+    var rng = war.rng.stream("replicate");
+    var picked = replicateStars.pickStars({
+      neighbors: war.galaxy.neighborsMap(),
+      origin: war.galaxy.origin(),
+      candidates: candidates,
+      required: required,
+      count: count,
+      rng: rng.stream("pick"),
+    });
+    _.forEach(picked, function (starIndex) {
+      makeReplicate(
+        context,
+        rng.stream("star", starIndex),
+        stars[starIndex].ai()
+      );
+    });
+    context.outcome.replicateStars = picked;
+  };
+
   var setupStars = function (context) {
     var war = context.war;
     var outcome = context.outcome;
@@ -592,6 +673,7 @@ define([
         failed: false,
         spawnShortage: false,
         treasureStar: undefined,
+        replicateStars: [],
       },
     };
   };
@@ -606,6 +688,7 @@ define([
     });
 
     setupStars(context);
+    placeReplicateStars(context);
 
     return context.outcome;
   };

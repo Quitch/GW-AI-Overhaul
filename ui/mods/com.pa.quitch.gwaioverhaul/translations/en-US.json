@@ -3,6 +3,10 @@
     "message": "3 - FASTER RAMP UP",
     "description": "Choice in the \"REINFORCEMENT SYSTEM:\" drop-down on the AI Settings panel of the war setup screen (gw_start), which appears when the Custom difficulty is chosen. The drop-down sets how many systems the player must go through before each faction's systems gain extra armies (Commanders); its choices are NEVER, numbers from 8 down to 2, and IMMEDIATELY. This choice sits between 3 and 2: the first extra army comes after three systems, as with 3, and later ones come sooner than with 3. Keep the \"3 - \" exactly and translate \"FASTER RAMP UP\" (a faster increase). Upper case, like the other choices in the list. (ai_settings.html)"
   },
+  "A Replicate swarm holds this moon. It answers to no faction, and fights on after its neighbours fall. The moon holds no water, so naval factories cannot be built here. Defeat it to claim its technology.": {
+    "message": "A Replicate swarm holds this moon. It answers to no faction, and fights on after its neighbours fall. The moon holds no water, so naval factories cannot be built here. Defeat it to claim its technology.",
+    "description": "System description shown in the star detail card on the galaxy map (gw_play) for a Replicate star: a one-moon system held by the Replicate, a swarm of self-copying robots that belongs to none of the war's factions. \"Replicate\" is the name of a unit faction (a mod): keep it untranslated in Latin, Cyrillic and Chinese locales, and transliterate it in Japanese and Korean. \"Its neighbours\" are the factions on the nearby stars, and \"fall\" means are defeated. The fourth sentence warns players who start with only naval factories (shipyards) that they cannot build one on this moon. \"Its technology\" is the tech cards the player wins there. Four sentences; keep the full stops. (replicate_stars.js)"
+  },
   "A Servant can be Desynchronized when cut off from The Synchronous' massive distributed network architecture. Some that are describe the experience of being Synchronized as one where purpose and directive are always clearly defined--something often comforting to commanders in this dark age, but antithetical to others that seek to be something greater than themselves.": {
     "message": "A Servant can be Desynchronized when cut off from The Synchronous' massive distributed network architecture. Some that are describe the experience of being Synchronized as one where purpose and directive are always clearly defined--something often comforting to commanders in this dark age, but antithetical to others that seek to be something greater than themselves.",
     "description": "Lore paragraph for the Synchronous faction, one of five shown at random as the description of a Synchronous-held system in the Planetary Intelligence panel on the galaxy map. Stock Planetary Annihilation flavour text: The Synchronous, Servant, Synchronized/Desynchronized are faction terms; keep \"--\" as a dash. Full paragraph, keep the final full stop. (gw_faction_2.js)"
@@ -542,6 +546,10 @@
   "Applied to AI commanders and units preferred by the faction.": {
     "message": "Applied to AI commanders and units preferred by the faction.",
     "description": "Tooltip on the \"AI Tech\" heading in the Planetary Intelligence panel on the galaxy map (gw_play); the heading lists the buffs (Costs decreased, Damage increased...) the enemy AI in that system enjoys. Explains what those buffs apply to. Full sentence; keep the full stop. (section_of_foreign_intelligence.js)"
+  },
+  "Applies tech to all its units.": {
+    "message": "Applies tech to all its units.",
+    "description": "Tooltip on the \"?\" beside the Replicate heading in the Planetary Intelligence panel on the galaxy map (gw_play); says that the Replicate AI's tech bonuses go to every unit it fields, where each faction's go only to the unit types it favours. \"Its\" is the Replicate. Full sentence; keep the full stop. (section_of_foreign_intelligence.js)"
   },
   "Apply Settings": {
     "message": "Apply Settings",

@@ -425,12 +425,19 @@ define([
 
   // The spec mods an army carries into the battle: derived from the buffs the
   // war recorded, or the descriptors a war saved before that baked in.
-  var armyInventory = function (army, loadoutFor, factionIndexFn, isClusterFn) {
+  var armyInventory = function (
+    army,
+    loadoutFor,
+    factionIndexFn,
+    isClusterFn,
+    race
+  ) {
     if (_.isArray(army.typeOfBuffs)) {
       return loadoutFor(
         factionIndexFn(army),
         army.typeOfBuffs,
-        isClusterFn(army)
+        isClusterFn(army),
+        race
       );
     }
     return army.inventory || [];
