@@ -28,7 +28,6 @@ define([
         gwoGroup.structuresIntelBasic,
         gwoGroup.navalBasic,
         gwoGroup.orbitalBasic,
-        gwoUnit.geothermalPlant,
         gwoUnit.teleporter,
         commander
       );

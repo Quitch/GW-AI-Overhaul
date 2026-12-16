@@ -1687,6 +1687,10 @@
     "message": "General Commander",
     "description": "Name of a starting loadout card, shown on the loadout picker when a Galactic War is started, as the locked-loadout tooltip while it is still locked, and afterwards as the first card in the Data Bank list on the galaxy map. This loadout gives only the basic vehicle factory, the Ant tank, the Skitter scout and a vehicle fabricator, plus two Sub Commanders (AI allies) who fight alongside the player. Noun phrase, a title: 'General' is the military rank (a commander who leads sub-commanders), not the adjective 'ordinary'. Follow the pattern of the other '<X> Commander' loadout names. (gwc_start_subcdr.js)"
   },
+  "Geothermal Plant": {
+    "message": "Geothermal Plant",
+    "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. This is a stock Planetary Annihilation unit (an economy structure built on energy spots); use the game's existing translation of that unit's display name so the tooltip matches the in-game build bar. Noun, singular, title case. (unit_names.js)"
+  },
   "Gigantic": {
     "message": "Gigantic",
     "description": "Galaxy size name, one of nine (Small, Medium, Large, Epic, Uber, Vast, Gigantic, Ridiculous, Marathon; the last four come from the Bigger Galactic War mod). Shown in the \"Size:\" row of the war-info panel on the galaxy map and as the third part of the auto-generated war name (\"<Difficulty> - <N> Players - <Size> - <start card>\"). Adjective used as a label, no punctuation; keep in step with the stock game's translation of the same size word where one exists. (galaxy_sizes.js)"

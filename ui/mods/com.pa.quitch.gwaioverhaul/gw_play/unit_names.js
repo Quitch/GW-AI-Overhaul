@@ -44,6 +44,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
       { name: "!LOC:Advanced Energy Plant", path: gwoUnit.energyPlantAdvanced },
       { name: "!LOC:Energy Plant", path: gwoUnit.energyPlant },
       { name: "!LOC:Energy Storage", path: gwoUnit.energyStorage },
+      { name: "!LOC:Geothermal Plant", path: gwoUnit.geothermalPlant },
       {
         name: "!LOC:Advanced Fabrication Bot",
         path: gwoUnit.botFabberAdvanced,
