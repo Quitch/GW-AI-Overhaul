@@ -427,6 +427,10 @@ define([
         id: "gwaio_upgrade_advancedenergyplant",
         units: [gwoUnit.energyPlantAdvanced],
       },
+      {
+        id: "gwaio_upgrade_geothermalplant",
+        units: [gwoUnit.geothermalPlant],
+      },
       // The factory loses health, but the units it builds get cheaper, so they
       // are affected as well.
       {

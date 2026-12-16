@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "Технология модернизации \"Барракуды\" увеличивает скорострельность подводной лодки на 200%."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Базовая экономика – Производит энергию и металл. Значительно эффективнее обычных электростанций. Может размещаться только на залежах металла."
+  },
   "Beginner": {
     "message": "Новичок"
   },
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-НАЧАЛЬНЫЙ"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Технология модернизации Geothermal Plant"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Технология модернизации Geothermal Plant позволяет строить это базовое экономическое сооружение на залежах металла, а не на источниках энергии."
   },
   "HEALTHY": {
     "message": "Здоровый"

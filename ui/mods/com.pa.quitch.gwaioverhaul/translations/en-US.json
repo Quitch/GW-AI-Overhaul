@@ -735,6 +735,10 @@
     "message": "Basic Bot tech enables building of basic Bots and basic Bot Factories. Basic Bot factories are built via your commander or any basic fabricator.",
     "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Effect: adds the basic Bot Factory and every basic bot to the player's build list. 'Basic Bot tech' refers to the card name 'Basic Bot Tech'; the source's capitalisation is inconsistent, so keep the same words as the card name. 'Bot', 'Commander' and 'fabricator' are the game's own terms. (gwc_enable_bots_t1.js)"
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.",
+    "description": "In-game unit description that replaces the stock Geothermal Plant description in the build bar tooltip when the 'Geothermal Plant Upgrade Tech' card is held. The stock text is the same except that it ends 'Can only be placed on energy spots.'; the stock game translates it in no locale. 'Basic Economy - ' is a heading prefix; keep the hyphen separator as in stock unit descriptions. 'Metal deposits' is the stock term from the Metal Extractor's description. (gwaio_upgrade_geothermalplant.js)"
+  },
   "Basic Manufacturing - This modified version of the Metal Extractor can be placed anywhere, but costs more and produces at a decreased rate. Cannot stack with the Advanced Metal Extractor. Produces metal.": {
     "message": "Basic Manufacturing - This modified version of the Metal Extractor can be placed anywhere, but costs more and produces at a decreased rate. Cannot stack with the Advanced Metal Extractor. Produces metal.",
     "description": "In-game unit description that replaces the stock Metal Extractor description in the build bar tooltip when the 'Planetary Excavation Commander' loadout is in use. With that loadout the extractor no longer needs a metal spot, costs 150% and produces 50%; it cannot be built on top of an Advanced Metal Extractor. 'Basic Manufacturing - ' is a heading prefix; keep the hyphen separator and the final short sentence 'Produces metal.' as in stock unit descriptions. Keep 'Metal Extractor' and 'Advanced Metal Extractor' as the stock unit names; this text pairs with the sibling 'Advanced Manufacturing - ...' string. (nem_start_planetary.js)"
@@ -1690,6 +1694,14 @@
   "Geothermal Plant": {
     "message": "Geothermal Plant",
     "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. This is a stock Planetary Annihilation unit (an economy structure built on energy spots). The stock game has no translation of its name in any locale, so the in-game build bar shows it in English; a translation here makes the tooltip differ from the build bar. Noun, singular, title case. (unit_names.js)"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Geothermal Plant Upgrade Tech",
+    "description": "Name of the tech card gwaio_upgrade_geothermalplant, shown in the Data Bank card list, its tooltip and the tech deal on the galaxy map. \"Upgrade Tech\" is the shared suffix of every unit upgrade card; render it the same way across all of them and reuse the game's own word for Tech (a tech card). \"Geothermal Plant\" is a stock unit name the game does not translate in any locale, so keep it as GWO's own \"Geothermal Plant\" entry renders it. The card's text, which repeats the name as its subject, reads \"Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.\"; keep the two consistent. (gwaio_upgrade_geothermalplant.js)"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.",
+    "description": "Body text of the upgrade tech card 'Geothermal Plant Upgrade Tech', shown in the Data Bank card list, the card tooltip and the tech deal; the game appends a separate sentence about a new card slot after it. 'This basic economy structure' is the Geothermal Plant. The card replaces its feature_requirements, so it can be built only on metal deposits (the spots Metal Extractors use) and no longer on energy spots; its output and cost are unchanged. 'Metal deposits' and 'energy spots' are the game's own terms. The opening words must match the translated card name 'Geothermal Plant Upgrade Tech'. (gwaio_upgrade_geothermalplant.js)"
   },
   "Gigantic": {
     "message": "Gigantic",

@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "梭鱼升级科技可使这种潜艇的射速提高200%。"
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "初级经济 - 可生产能源和金属。比普通能源厂效率高得多。只能放置在金属矿床上。"
+  },
   "Beginner": {
     "message": "新手"
   },
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-新手"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Geothermal Plant 升级科技"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Geothermal Plant 升级科技可使这种初级经济建筑物建造在金属矿床上，而不是能源点上。"
   },
   "HEALTHY": {
     "message": "健康"

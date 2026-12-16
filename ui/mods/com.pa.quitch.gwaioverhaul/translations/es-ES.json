@@ -161,6 +161,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "La mejora tecnológica de Barracuda aumenta un 200% el índice de disparos del submarino."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Economía básica: Genera energía y metal. Mucho más eficiente que las plantas energéticas normales. Solo se puede colocar en zonas metalúrgicas."
+  },
   "Beginner": {
     "message": "Principiante"
   },
@@ -379,6 +382,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-PRINCIPIANTE"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Mejora tecnológica de Geothermal Plant"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "La mejora tecnológica de Geothermal Plant permite construir esta estructura de economía básica en zonas metalúrgicas en lugar de en zonas energéticas."
   },
   "HEALTHY": {
     "message": "SALUDABLE"
