@@ -190,6 +190,7 @@ define([
     galata: "/pa/units/land/air_defense/air_defense.json",
     galataAmmo: "/pa/units/land/air_defense/air_defense_ammo.json",
     galataWeapon: "/pa/units/land/air_defense/air_defense_tool_weapon.json",
+    geothermalPlant: "/pa/units/land/geothermal/geothermal.json",
     gilE: "/pa/units/land/bot_sniper/bot_sniper.json",
     gilEAmmo: "/pa/units/land/bot_sniper/bot_sniper_ammo.json",
     gilEBeam: "/pa/units/land/bot_sniper/bot_sniper_beam_tool_weapon.json",

@@ -92,6 +92,7 @@ define([
     dulls: [
       gwoUnit.energyPlantAdvanced,
       gwoUnit.energyPlant,
+      gwoUnit.geothermalPlant,
       gwoUnit.metalExtractorAdvanced,
       gwoUnit.metalExtractor,
       gwoUnit.omega,
