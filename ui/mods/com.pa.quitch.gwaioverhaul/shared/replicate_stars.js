@@ -23,7 +23,7 @@ define(function () {
   };
 
   var DESCRIPTION =
-    "!LOC:A Replicate swarm holds this moon. It answers to no faction, and fights on after its neighbours fall. Defeat it to claim its technology.";
+    "!LOC:A Replicate swarm holds this moon. It answers to no faction, and fights on after its neighbours fall. The moon holds no water, so naval factories cannot be built here. Defeat it to claim its technology.";
 
   var countFor = function (sizeIndex) {
     var count = counts[sizeIndex];

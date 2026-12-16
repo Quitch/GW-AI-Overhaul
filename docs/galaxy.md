@@ -799,7 +799,11 @@ made before it was recorded.
 
 At a Replicate star, `gw_play/referee_config.js` fights the moon as generated:
 Orbital Bombardment does not glass it, and Tsunami and naval starts do not flood
-it.
+it. A moon holds no water in any case: the stock system editor gives a biome
+without a `water` block, such as `moon`, no water height. So a player whose only
+factories are naval, as with the Naval Commander loadout, cannot build a factory
+there. The star's description says so. Replicate stars never block a route, so
+such a player can leave them until they win another factory.
 
 ## Difficulty
 
