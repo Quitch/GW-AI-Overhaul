@@ -339,6 +339,7 @@ describe("coop_ai_effects", () => {
     assert.deepEqual(
       tourist.strippedUnits.slice().sort(),
       [
+        gwoUnit.geothermalPlant,
         gwoUnit.metalExtractor,
         gwoUnit.metalExtractorAdvanced,
         gwoUnit.jig,
