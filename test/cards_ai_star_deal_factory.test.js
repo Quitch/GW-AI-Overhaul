@@ -286,6 +286,20 @@ describe("the AI stars' deal", () => {
     assert.deepEqual(run.systems[1].star.cardList(), [{ id: "kept" }]);
   });
 
+  it("deals no card to a Replicate star, which offers its pool", async () => {
+    const run = build({
+      gwoSettings: { treasureStar: 3, replicateStars: [4] },
+    });
+
+    await run.handle.dealCardToSelectableAI(false);
+
+    assert.deepEqual(
+      run.calls.deals.map((request) => request.star.index),
+      [1]
+    );
+    assert.deepEqual(run.systems[4].star.cardList(), []);
+  });
+
   it("deals with no war settings", async () => {
     const run = build({ gwoSettings: undefined, selectable: [1] });
 

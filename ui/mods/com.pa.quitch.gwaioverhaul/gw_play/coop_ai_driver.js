@@ -507,9 +507,11 @@ define([
         var decide = function (scored, held) {
           return coopAiCards.decide({
             scored: scored,
-            rerollsLeft: params.rerollsRemain(rerollsUsed, hand.cardsOffered)
-              ? 1
-              : 0,
+            rerollsLeft:
+              params.rerollsOffered(entry.star) &&
+              params.rerollsRemain(rerollsUsed, hand.cardsOffered)
+                ? 1
+                : 0,
             rerollsUsed: rerollsUsed,
             fullness: fullnessOf(applied),
             roomFor: roomFor,

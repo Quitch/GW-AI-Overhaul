@@ -805,6 +805,12 @@ factories are naval, as with the Naval Commander loadout, cannot build a factory
 there. The star's description says so. Replicate stars never block a route, so
 such a player can leave them until they win another factory.
 
+### Reward
+
+Exploring a won Replicate star deals an offer from the Replicate pool, never
+from the war's deck, and the offer cannot be rerolled. See
+[`tech-cards.md`](tech-cards.md), "The Replicate pool".
+
 ## Difficulty
 
 `shared/difficulty_levels.js` is a `difficulties` array of tiers (Beginner,

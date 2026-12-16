@@ -51,6 +51,8 @@ function setup(overrides = {}) {
     {
       cards: [card("a", 1), card("b", 3)],
       deck: ["a", "b"],
+      poolCards: [card("p", 1), card("q", 1), card("r", 1)],
+      poolDeck: ["p", "q", "r"],
       notDealt: [],
       raceBlocked: [],
       cardsToUnits: [{ id: "a", units: ["unit_a"] }],
@@ -79,11 +81,21 @@ function setup(overrides = {}) {
   const chooseCards = makeDealer({
     cards: options.cards,
     deck: options.deck,
+    pool: { cards: options.poolCards, deck: options.poolDeck },
     loaded,
     galaxy,
     inventory: hostInventory,
     helpers: {
       doNotDealCard: (inventory, dealt, list, addSlot, systemCards) => {
+        if (options.realDoNotDeal) {
+          return realHelpers.doNotDealCard(
+            inventory,
+            dealt,
+            list,
+            addSlot,
+            systemCards
+          );
+        }
         calls.notDealt.push({
           inventory,
           id: dealt.id,
@@ -341,5 +353,37 @@ describe("the dealer", () => {
     assert.deepEqual(ids(hand), ["a", "b"]);
     assert.equal(run.calls.seedrandom, 1);
     assert.equal(run.options.cards[0].calls[0].rng, undefined);
+  });
+
+  it("deals a Replicate star's hand from the pool, and any other from the deck", async () => {
+    const run = build();
+
+    const poolHand = await run.chooseCards({
+      count: 2,
+      pool: true,
+      rng: dealStream([0.1, 0.5]),
+    });
+    const deckHand = await run.chooseCards({
+      count: 2,
+      rng: dealStream([0.1, 0.9]),
+    });
+
+    assert.deepEqual(ids(poolHand), ["p", "q"]);
+    assert.deepEqual(ids(deckHand), ["a", "b"]);
+    assert.equal(run.options.cards[0].calls.length, 2);
+    assert.equal(run.options.poolCards[0].calls.length, 2);
+  });
+
+  it("deals a short hand when the pool holds fewer cards than the offer", async () => {
+    const run = build({ realDoNotDeal: true });
+
+    const hand = await run.chooseCards({
+      count: 5,
+      pool: true,
+      inventory: { hasCard: () => false },
+      rng: dealStream([0, 0, 0, 0, 0]),
+    });
+
+    assert.deepEqual(ids(hand), ["p", "q", "r"]);
   });
 });

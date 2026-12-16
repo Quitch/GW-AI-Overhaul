@@ -46,15 +46,15 @@ const loadoutIds = loadCouiModule(
 // make a run pass - the same rule cards-contract.js's MIN_CHECKED carries, for the
 // same reason. A card that quietly stopped being probed is the failure this exists
 // to catch.
-const MIN_PROBED = 190;
+const MIN_PROBED = 191;
 // The sweeps below read two things per card, the units it gates on and the
 // chances it reaches, and these two floors keep each from emptying unseen. A
 // grantedUnits that over-reported would leave no card a unit to gate on, and
 // each sweep would skip every card.
-const MIN_GATED = 177;
+const MIN_GATED = 178;
 // A gw_common stub that made every deal() return 0 fails this. It fails the
 // converse sweep too, but that sweep reads only cards with a unit to gate on.
-const MIN_DEALABLE = 169;
+const MIN_DEALABLE = 170;
 
 // Cards with no card_units.js entry that are neither a loadout nor listed in
 // gwoCardsWithoutTooltip: an id and the reason it is out of scope, so the

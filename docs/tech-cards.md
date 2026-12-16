@@ -409,6 +409,51 @@ switch in `shared/cards.js`, and `gw_war_over/stats.js`. `stats.js` reads tiers 
 the difficulty data rather than restating them. A renamed or inserted tier therefore
 cannot silently shift everyone's badge history.
 
+## The Replicate pool
+
+A Replicate star ([`galaxy.md`](galaxy.md), "Replicate stars") pays out from a
+pool of its own. `shared/replicate_pool.js` lists the pool's cards. No deck
+holds them: they are not in `deck_ids.js`, `decks.js` or `deck_mods.js`, so the
+war's deck never deals them and the TECHS picker never lists them.
+`gw_play/cards.js` loads them with `setupGwoDeck`, as it loads the deck, into a
+deck of their own, and hands both to `cards_dealer.js`. `chooseCards` deals from
+the pool when its request carries `pool: true`, and from the deck otherwise. Two
+callers set it, each for a star in `gwaio.replicateStars`: `model.explore`
+(`cards_explore.js`), for the host's own offer, and `pendingHandFor`
+(`cards_coop_deal.js`), for each co-op viewer's and co-op AI player's.
+
+A Replicate star carries no pre-dealt card, as the treasure planet carries
+none. The AI stars' deal (`cards_ai_star_deal.js`) and the viewers' star cards
+(`cards_coop_star_cards.js`, `starNeedsViewerCard`) skip it, so the whole offer
+comes from the pool.
+
+The offer has the size it has at any star, from `cardsOfferedCount`: 3, plus one
+each for a full hand, the Lucky Commander, and the pool's Replicated Offers card.
+Replicated Offers adds its card at every star, not only at Replicate stars. Every
+pool card deals at the one weight, `replicatePool.CHANCE`. The dealer never
+offers one card twice in a hand, so a pool with fewer dealable cards than the
+offer deals a short hand. Empty Slots carries `unique`, as Additional Data Bank
+does, so it is dealt again at the next Replicate star. Each other pool card is
+dealt only while it is not held.
+
+A Replicate star's offer is never rerolled. `cards_deal_helpers.rerollsOffered`
+is false there, and every reroll reads it:
+
+- `model.explore` closes the rerolls as the deal starts.
+- In `cards.js`, `model.rerollTech` refuses, `restoreExploreSaveRerolls` keeps
+  the rerolls closed after a reload, and a viewer's offer opens no reroll.
+- `rerolledHandFor` (`cards_coop_reroll.js`) refuses. It deals both a viewer's
+  reroll and a co-op AI player's.
+- The co-op AI driver's `rerollsOffered(starIndex)` gives the AI no reroll to
+  decide on ([`coop.md`](coop.md), "AI players' tech").
+
+The pool cards reach races as any card does. Protocol: Replication's
+`card_units.js` entry is `gwoGroup.mobile`, which holds no commander, and the
+card mods the same group. Replicated Offers and Empty Slots change no unit, so
+they are in `gwoCardsWithoutTooltip`. A co-op AI player judges a pool card
+through `cards_coop_ai_tech.js`, which looks a card up in the deck and then in
+the pool.
+
 ## Third-party card mods
 
 Part of this mod is a public API. The sibling

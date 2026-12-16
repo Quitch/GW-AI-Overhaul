@@ -111,6 +111,10 @@
     "message": "Adds a new slot for another technology.",
     "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Used twice: as the whole description of the 'Additional Data Bank' card, and as a standard closing paragraph that the shared helper appends (after '<br> <br>') to the description of every Upgrade Tech card that also grants a slot. 'Slot' means a Data Bank card slot in the player's hand. Keep it a short, complete sentence that reads well on its own. (gwc_add_card_slot.js, shared/cards.js)"
   },
+  "Adds three new slots for other technology.": {
+    "message": "Adds three new slots for other technology.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Empty Slots' card: the hand gains three more Data Bank slots, beyond the one the card itself takes. Word it as the stock 'Adds a new slot for another technology.' is translated, with 'three' and the plural. Keep the number. (gwaio_replicate_slots.js)"
+  },
   "Advanced Air Factory": {
     "message": "Advanced Air Factory",
     "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. This is a stock Planetary Annihilation unit; use the game's existing translation of that unit's display name so the tooltip matches the in-game build bar. Noun, singular, title case. (unit_names.js)"
@@ -406,6 +410,10 @@
   "All commanders were originally designed to be autonomous, but The Synchronous see this state as inefficient, instead opting for a distributed neural network. To battle against one Servant is to battle against both an individual and the Whole of the The Synchronous itself.": {
     "message": "All commanders were originally designed to be autonomous, but The Synchronous see this state as inefficient, instead opting for a distributed neural network. To battle against one Servant is to battle against both an individual and the Whole of the The Synchronous itself.",
     "description": "Lore paragraph for the Synchronous faction, one of five shown at random as the description of a Synchronous-held system in the Planetary Intelligence panel on the galaxy map. Stock flavour text; keep the faction terms The Synchronous, Servant and \"the Whole\" consistent with the other Synchronous paragraphs. Note the original's doubled \"the The\" is a typo; translate as a single article. Keep the final full stop. (gw_faction_2.js)"
+  },
+  "All mobile units except commanders cost 30% less but have 50% less health.": {
+    "message": "All mobile units except commanders cost 30% less but have 50% less health.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Protocol: Replication' card, dealt only at a Replicate star. Effect: the metal cost of every mobile unit is x0.7 and its health x0.5; structures and commanders are unchanged. Keep '30%' and '50%'. (gwaio_replicate_protocol.js)"
   },
   "All structures cost 30% less but have 50% less health and leave no wreckage.": {
     "message": "All structures cost 30% less but have 50% less health and leave no wreckage.",
@@ -1402,6 +1410,10 @@
   "Empty Data Bank": {
     "message": "Empty Data Bank",
     "description": "Title of an empty Data Bank slot in the tech-card inventory on the galaxy map (gw_play), shown where a card name would be; its description is \"Data Bank holds one Tech. Explore systems to find new Tech.\" \"Data Bank\" is the game's word for an inventory slot; use the base game's translation. Noun phrase, no punctuation. (gw_play/cards.js)"
+  },
+  "Empty Slots": {
+    "message": "Empty Slots",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. 'Slot' means a Data Bank card slot in the player's hand, as in 'Adds a new slot for another technology.'; the card adds three of them, empty. Noun phrase, plural, used as a title. Must agree with the description 'Adds three new slots for other technology.'. (gwaio_replicate_slots.js)"
   },
   "Enable the missing mods and restart Planetary Annihilation to continue this war.": {
     "message": "Enable the missing mods and restart Planetary Annihilation to continue this war.",
@@ -2941,31 +2953,35 @@
   },
   "Protocol: Agility": {
     "message": "Protocol: Agility",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all combat units +20% movement speed and -20% health. Must agree with the card body 'All combat units gain +20% movement speed and -20% health.'. (gwaio_protocol_agility.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all combat units +20% movement speed and -20% health. Must agree with the card body 'All combat units gain +20% movement speed and -20% health.'. (gwaio_protocol_agility.js)"
   },
   "Protocol: Blindness": {
     "message": "Protocol: Blindness",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all units +50% weapon range and +30% health but removes the vision of everything except scouts and commanders. Must agree with the card body 'Units gain +50% weapon range and +30% health, but only scouts and commanders can see.'. (gwaio_protocol_blindness.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all units +50% weapon range and +30% health but removes the vision of everything except scouts and commanders. Must agree with the card body 'Units gain +50% weapon range and +30% health, but only scouts and commanders can see.'. (gwaio_protocol_blindness.js)"
   },
   "Protocol: Disposability": {
     "message": "Protocol: Disposability",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one makes all structures cost 30% less but have 50% less health and leave no wreckage; 'Disposability' means being cheap and throwaway. Must agree with the card body 'All structures cost 30% less but have 50% less health and leave no wreckage.'. (gwaio_protocol_disposability.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one makes all structures cost 30% less but have 50% less health and leave no wreckage; 'Disposability' means being cheap and throwaway. Must agree with the card body 'All structures cost 30% less but have 50% less health and leave no wreckage.'. (gwaio_protocol_disposability.js)"
   },
   "Protocol: Fortitude": {
     "message": "Protocol: Fortitude",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all combat units +30% health and -15% movement speed; 'Fortitude' means toughness/endurance. Must agree with the card body 'All combat units gain +30% health and -15% movement speed.'. (gwaio_protocol_fortitude.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all combat units +30% health and -15% movement speed; 'Fortitude' means toughness/endurance. Must agree with the card body 'All combat units gain +30% health and -15% movement speed.'. (gwaio_protocol_fortitude.js)"
   },
   "Protocol: Kill-switch": {
     "message": "Protocol: Kill-switch",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one makes every unit explode when it dies, damaging friend and foe alike; 'Kill-switch' is a hyphenated noun (a self-destruct trigger). Must agree with the card body 'All units explode on death.'. (gwaio_protocol_killswitch.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one makes every unit explode when it dies, damaging friend and foe alike; 'Kill-switch' is a hyphenated noun (a self-destruct trigger). Must agree with the card body 'All units explode on death.'. (gwaio_protocol_killswitch.js)"
   },
   "Protocol: Precision": {
     "message": "Protocol: Precision",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all combat units +15% sight and weapon range and -15% movement speed. Must agree with the card body 'All combat units gain +15% sight and weapon range and -15% movement speed.'. (gwaio_protocol_precision.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all combat units +15% sight and weapon range and -15% movement speed. Must agree with the card body 'All combat units gain +15% sight and weapon range and -15% movement speed.'. (gwaio_protocol_precision.js)"
+  },
+  "Protocol: Replication": {
+    "message": "Protocol: Replication",
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one is dealt only at a Replicate star, as part of its reward, and makes every mobile unit except commanders cost 30% less but have 50% less health; 'Replication' means copying, as the Replicate faction mass-produces cheap copies of itself. Must agree with the card body 'All mobile units except commanders cost 30% less but have 50% less health.'. (gwaio_replicate_protocol.js)"
   },
   "Protocol: Wrath": {
     "message": "Protocol: Wrath",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all combat units +20% movement speed and -10% sight and weapon range; 'Wrath' means rage/fury (charging in blindly). Must agree with the card body 'All combat units gain +20% movement speed and -10% sight and weapon range.'. (gwaio_protocol_wrath.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all combat units +20% movement speed and -10% sight and weapon range; 'Wrath' means rage/fury (charging in blindly). Must agree with the card body 'All combat units gain +20% movement speed and -10% sight and weapon range.'. (gwaio_protocol_wrath.js)"
   },
   "QUELLER: greater challenge at the cost of performance": {
     "message": "QUELLER: greater challenge at the cost of performance",
@@ -3074,6 +3090,10 @@
   "Replicate": {
     "message": "Replicate",
     "description": "race-name in ui/mods/com.pa.quitch.gwaioverhaul/race/replicate.js. An AI-only race: no picker offers it. Shown where a war names the races it fields, such as the missing-mod message on the galaxy map. Source: `name: \"!LOC:Replicate\",`. Race replicate. Race name; a proper noun. Keep untranslated in Latin, Cyrillic and Chinese locales; transliterate in ja/ko as PA's legion.json does."
+  },
+  "Replicated Offers": {
+    "message": "Replicated Offers",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. 'Offers' are the cards the player is offered to choose from after exploring a system; 'Replicated' means copied. Noun phrase used as a title, title case. Must agree with the description 'You are offered one more card at every planet.'. (gwaio_replicate_offers.js)"
   },
   "Report a Galactic War Bug": {
     "message": "Report a Galactic War Bug",
@@ -4222,6 +4242,10 @@
   "Wyrm Upgrade Tech replaces the siege bomber's bombs with drones.": {
     "message": "Wyrm Upgrade Tech replaces the siege bomber's bombs with drones.",
     "description": "Description of the upgrade tech card 'Wyrm Upgrade Tech', shown in the Data Bank card list, the card tooltip on the galaxy map and the tech deal after a battle. The card upgrades the Wyrm siege bomber: its bomb weapon is swapped for the Typhoon's drone launcher and the Squall drone blueprint is added, so it fights by releasing drones. The leading card name must match the translation of the card name 'Wyrm Upgrade Tech' exactly. Rendered as body text under the card name; the game appends a second paragraph about a new technology slot, so end the sentence with the same punctuation as the source. 'siege bomber' is a plain description of the Wyrm, not a unit name; 'drones' are the Squall units. (gwaio_upgrade_wyrm.js)"
+  },
+  "You are offered one more card at every planet.": {
+    "message": "You are offered one more card at every planet.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Replicated Offers' card: while it is held, every system the player explores offers one more tech card to choose from. Keep it as close as the language allows to the Lucky Commander's 'offered four cards instead of three at every planet.'. 'card' means a tech card. Complete sentence with a full stop. (gwaio_replicate_offers.js)"
   },
   "You turned up with a fat wallet, but little else. Huge amounts of storage, but no Metal Extractors, no Mining Platforms, and no basic land or air factories.": {
     "message": "You turned up with a fat wallet, but little else. Huge amounts of storage, but no Metal Extractors, no Mining Platforms, and no basic land or air factories.",

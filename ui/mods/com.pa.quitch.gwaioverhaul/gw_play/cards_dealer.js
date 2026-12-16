@@ -2,8 +2,6 @@
 // gw_dealer. See shadowing.md, "Function hijacking".
 define(function () {
   return function (setup) {
-    var cards = setup.cards;
-    var deck = setup.deck;
     var loaded = setup.loaded;
     var galaxy = setup.galaxy;
     var inventory = setup.inventory;
@@ -23,6 +21,10 @@ define(function () {
       var systemCards = params.systemCards;
       var dealInventory = params.inventory || inventory;
       var cardContexts = {};
+      // A Replicate star's reward comes from its own pool, never the deck.
+      var source = params.pool ? setup.pool : setup;
+      var cards = source.cards;
+      var deck = source.deck;
 
       // One iteration of the deal loop below. `list` accumulates in the
       // loaded.then closure; `iteration` keys this card's stream.

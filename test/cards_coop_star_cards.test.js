@@ -237,6 +237,7 @@ describe("starNeedsViewerCard", () => {
     canSelect: true,
     ai: {},
     treasurePlanet: false,
+    replicateStar: false,
     staticTech: false,
     existingCard: undefined,
     redeal: false,
@@ -256,6 +257,12 @@ describe("starNeedsViewerCard", () => {
   // The treasure planet's offer is a loadout derived at exploration.
   it("skips a treasure planet", () => {
     assert.equal(needs({ treasurePlanet: true }), false);
+  });
+
+  // A Replicate star's offer comes from its pool at exploration.
+  it("skips a Replicate star", () => {
+    assert.equal(needs({ replicateStar: true }), false);
+    assert.equal(needs({ replicateStar: true, redeal: true }), false);
   });
 
   it("fills a gap whatever prompted the refresh", () => {

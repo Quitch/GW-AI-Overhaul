@@ -3,7 +3,8 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/star_paths.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/coop_publish.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/save_debt.js",
-], function (starPaths, coopPublish, saveDebt) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (starPaths, coopPublish, saveDebt, replicateStars) {
   return function (params) {
     var game = params.game;
     var chooseCards = params.chooseCards;
@@ -71,17 +72,16 @@ define([
         var canSelect = starPaths.selectable(model);
         _.forEach(model.galaxy.systems(), function (system, starIndex) {
           var ai = system.star.ai();
-          // A treasure planet offers a loadout derived at exploration, so it
-          // never carries a pre-dealt card.
-          var treasurePlanet = gwoTreasure.isTreasureStar(
-            gwoSettings,
-            starIndex
-          );
+          // A treasure planet offers a loadout derived at exploration, and a
+          // Replicate star its pool, so neither carries a pre-dealt card.
+          var ownOffer =
+            gwoTreasure.isTreasureStar(gwoSettings, starIndex) ||
+            replicateStars.isReplicateStar(gwoSettings, starIndex);
           var validForDeal =
             gwoSettings && gwoSettings.staticTech
               ? _.isEmpty(system.star.cardList())
               : true;
-          if (canSelect(starIndex) && ai && !treasurePlanet && validForDeal) {
+          if (canSelect(starIndex) && ai && !ownOffer && validForDeal) {
             targets.push({ starIndex: starIndex, system: system });
           }
         });
