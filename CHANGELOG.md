@@ -9,6 +9,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - The AI settings can give Legion, Bugs, and Exiles the Penchant AI brain, and a war that chose Penchant before brains were set per race uses it for them too
 - With the Queller AI mod 5.28.0 or later enabled, the AI settings can give Bugs and Exiles the Queller AI brain
 - Every war starts with the Geothermal Plant, except with Space Excavation Commander and Tourist Commander
+- Geothermal Plant Upgrade Tech lets the Geothermal Plant be built on metal deposits instead of energy spots
 
 ### API
 
