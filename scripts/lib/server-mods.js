@@ -7,9 +7,11 @@
 const { MOD_ROOT, loadCouiModule } = require("./amd-loader.js");
 
 // Mods a descriptor's own mod needs but does not list.
-// commander-merge supplies the Bugs commander's base spec (race/bugs.js).
+// commander-merge supplies the Bugs commander's base spec (race/bugs.js), and
+// Replicate every unit but Replicate AI's two (race/replicate.js).
 const COMPANIONS = {
   "com.pa.ferretmaster.bugs": ["com.pa.ferretmaster.commander-merge"],
+  "com.pa.quitch.replicate-ai": ["pa.mla.unit.replicate"],
 };
 
 function shippedServerMods() {

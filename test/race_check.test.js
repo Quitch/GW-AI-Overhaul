@@ -358,6 +358,27 @@ describe("activeRaces", () => {
     assert.deepEqual(ids(kept), ["mla"]);
   });
 
+  it("never keeps an AI-only race, whether or not the mod list can be read", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        id: "machines",
+        aiOnly: true,
+        serverMods: ["com.example.machines-ai"],
+      })
+    );
+
+    for (const info of [
+      installed({ races: races.all() }),
+      installed({ known: false, races: [], mods: [] }),
+      undefined,
+    ]) {
+      assert.deepEqual(ids(raceCheck.activeRaces(races.all(), info)), [
+        "mla",
+        "fixture",
+      ]);
+    }
+  });
+
   it("tolerates a malformed active list", () => {
     const kept = raceCheck.activeRaces(
       races.all(),

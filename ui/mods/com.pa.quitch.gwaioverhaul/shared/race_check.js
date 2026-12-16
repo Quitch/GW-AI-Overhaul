@@ -155,13 +155,15 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
   // picker and the host's cell priming both route through here, so the two
   // sides cannot disagree. See races.md.
   var activeRaces = function (detected, info) {
+    var offered = races.offerable(detected);
+
     if (!info || !info.known) {
-      return detected || [];
+      return offered;
     }
 
     var active = _.pluck(info.races || [], "id");
 
-    return _.filter(detected || [], function (race) {
+    return _.filter(offered, function (race) {
       return race.id === races.MLA_ID || _.includes(active, race.id);
     });
   };

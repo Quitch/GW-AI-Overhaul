@@ -150,6 +150,32 @@ describe("offeredRaces", () => {
     );
   });
 
+  it("never offers an AI-only race the war recorded", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        id: "machines",
+        aiOnly: true,
+        serverMods: ["com.example.machines-ai"],
+      })
+    );
+    const recorded = {
+      mods: [
+        { identifier: "com.example.fixture-server" },
+        { identifier: "com.example.machines-ai" },
+      ],
+    };
+
+    for (const info of [
+      installed({ races: races.all() }),
+      installed({ known: false, races: [] }),
+    ]) {
+      assert.deepEqual(
+        hostWar.offeredRaces(recorded, info).map((race) => race.id),
+        ["mla", "fixture"]
+      );
+    }
+  });
+
   it("offers MLA alone without GW Server Mods, whatever the war recorded", () => {
     const recorded = { mods: [{ identifier: "com.example.fixture-server" }] };
 

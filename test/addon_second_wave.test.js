@@ -71,11 +71,13 @@ describe("the Second Wave descriptor", () => {
       return;
     }
     const listed = new Set(Object.values(secondWave.units));
-    // Exiles ships five units under /pa/units/addon/ too, by its own bit.
+    // Exiles and Replicate ship units under /pa/units/addon/ too, each by
+    // its own bit.
     const harvestedUnits = Object.keys(fixture).filter(
       (unit) =>
         /^\/pa\/units\/(addon|l_addon|b_addon)\//.test(unit) &&
-        !fixture[unit].includes("UNITTYPE_Custom6")
+        !fixture[unit].includes("UNITTYPE_Custom6") &&
+        !fixture[unit].includes("UNITTYPE_Custom5")
     );
     assert.equal(harvestedUnits.length, 44);
     for (const unit of harvestedUnits) {
