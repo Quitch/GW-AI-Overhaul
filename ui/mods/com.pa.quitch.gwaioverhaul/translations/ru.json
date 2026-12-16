@@ -221,7 +221,7 @@
   "Co-op": {
     "message": "Кооператив"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "Расы ИИ кооператива:"
   },
   "Co-op host setup": {
@@ -311,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "Встречайте большие планеты и системы гораздо раньше."
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "Расы врага:"
   },
   "Eradicate": {

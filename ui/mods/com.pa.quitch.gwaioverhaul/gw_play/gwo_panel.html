@@ -33,6 +33,16 @@
           <div class="td"><loc>Opponent</loc> <loc>AI:</loc></div>
           <div class="data" data-bind="text: $root.gwoAI"></div>
         </div>
+        <div
+          class="tr"
+          data-bind="visible: $root.gwoRacesAvailable() && $root.gwoRaceRestrictions.enemy"
+        >
+          <div class="td"><loc>Enemy Races:</loc></div>
+          <div
+            class="data"
+            data-bind="text: $root.gwoRaceRestrictions.enemy"
+          ></div>
+        </div>
         <div class="tr">
           <div class="td">
             <span class="gwo-sentence-case"><loc>ALLY</loc></span>
@@ -44,15 +54,11 @@
           <div class="td"><loc>Co-op</loc> <loc>AI:</loc></div>
           <div class="data" data-bind="text: $root.gwoAICoop"></div>
         </div>
-        <div class="tr" data-bind="visible: $root.gwoRaceRestrictions.enemy">
-          <div class="td"><loc>Enemy races:</loc></div>
-          <div
-            class="data"
-            data-bind="text: $root.gwoRaceRestrictions.enemy"
-          ></div>
-        </div>
-        <div class="tr" data-bind="visible: $root.gwoRaceRestrictions.coopAi">
-          <div class="td"><loc>Co-op AI races:</loc></div>
+        <div
+          class="tr"
+          data-bind="visible: $root.gwoRacesAvailable() && $root.gwCampaignEnabled() && $root.gwoRaceRestrictions.coopAi"
+        >
+          <div class="td"><loc>Co-op AI Races:</loc></div>
           <div
             class="data"
             data-bind="text: $root.gwoRaceRestrictions.coopAi"
