@@ -329,7 +329,11 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   var structuresDefences = structuresDefencesBasic.concat(
     structuresDefencesAdvanced
   );
-  var structuresEcoBasic = [gwoUnit.energyPlant, gwoUnit.metalExtractor];
+  var structuresEcoBasic = [
+    gwoUnit.energyPlant,
+    gwoUnit.geothermalPlant,
+    gwoUnit.metalExtractor,
+  ];
   var structuresEcoAdvanced = [
     gwoUnit.energyPlantAdvanced,
     gwoUnit.jig,
