@@ -147,7 +147,11 @@ typed both, and most of what it makes is energy. While its types give
 it sits in `Land/Basic/Energy`, and its `GeothermalPlant` unit-map key falls
 back to a race's basic energy plant. A unit whose `base_spec` chain reaches it
 is read the same way. Its tags keep both bits for the build rule. The Jigs,
-also typed both, stay in `Orbital/Basic/Metal` (#842).
+also typed both, stay in `Orbital/Basic/Metal` (#842). A race or add-on land
+unit typed both that does not inherit the Geothermal Plant, and is not an
+exclusive unit ("Add-ons"), still sits with the extractors, where a loadout or
+card that changes extractors reaches it. A land cell for units typed both, with
+a fallback to `Energy` for a race that has none, would fix that.
 
 `test/unit_groups_cells.test.js` checks the classifier against every
 domain/tier/class-named group in `shared/unit_groups.js`. It runs over the
