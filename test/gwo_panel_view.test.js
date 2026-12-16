@@ -214,11 +214,16 @@ describe("brainSummaryFor", () => {
 
 describe("raceRestrictions", () => {
   const UNRESTRICTED = { enemy: undefined, coopAi: undefined };
+  // The race mods installed when the war was made: Bugs and Legion.
+  const MODS = [
+    { identifier: "com.pa.ferretmaster.bugs", version: "1.0" },
+    { identifier: "com.pa.legion-expansion-server", version: "1.0" },
+  ];
 
   it("restricts neither side for a war without a restriction", () => {
     assert.deepEqual(view.raceRestrictions({}, "None"), UNRESTRICTED);
     assert.deepEqual(
-      view.raceRestrictions({ races: { unique: true } }, "None"),
+      view.raceRestrictions({ races: { unique: true, mods: MODS } }, "None"),
       UNRESTRICTED
     );
   });
@@ -226,7 +231,13 @@ describe("raceRestrictions", () => {
   it("names the races each restricted side may field", () => {
     assert.deepEqual(
       view.raceRestrictions(
-        { races: { enemyAllowed: ["mla", "bugs"], coopAiAllowed: ["legion"] } },
+        {
+          races: {
+            mods: MODS,
+            enemyAllowed: ["mla", "bugs"],
+            coopAiAllowed: ["legion"],
+          },
+        },
         "None"
       ),
       { enemy: "!LOC:MLA, !LOC:Bugs", coopAi: "!LOC:Legion" }
@@ -235,7 +246,10 @@ describe("raceRestrictions", () => {
 
   it("names a race nothing registered by its id, and only the restricted side", () => {
     assert.deepEqual(
-      view.raceRestrictions({ races: { enemyAllowed: ["zeta"] } }, "None"),
+      view.raceRestrictions(
+        { races: { mods: MODS, enemyAllowed: ["zeta"] } },
+        "None"
+      ),
       { enemy: "zeta", coopAi: undefined }
     );
   });
@@ -243,9 +257,59 @@ describe("raceRestrictions", () => {
   // The allowed races' mods were all disabled before the war was made.
   it("says so when a side is left no race", () => {
     assert.deepEqual(
-      view.raceRestrictions({ races: { coopAiAllowed: [] } }, "None"),
+      view.raceRestrictions(
+        { races: { mods: MODS, coopAiAllowed: [] } },
+        "None"
+      ),
       { enemy: undefined, coopAi: "None" }
     );
+  });
+
+  // Settings carried over from an earlier war can record a restriction on a
+  // war made with MLA alone.
+  it("restricts neither side for a war made with no race beside MLA", () => {
+    assert.deepEqual(
+      view.raceRestrictions({ races: { coopAiAllowed: [] } }, "None"),
+      UNRESTRICTED
+    );
+    assert.deepEqual(
+      view.raceRestrictions(
+        { races: { mods: [], enemyAllowed: ["mla"], coopAiAllowed: [] } },
+        "None"
+      ),
+      UNRESTRICTED
+    );
+  });
+
+  it("does not count an AI-only race the war was made with", () => {
+    assert.deepEqual(
+      view.raceRestrictions(
+        {
+          races: {
+            mods: [{ identifier: "com.pa.quitch.replicate-ai" }],
+            coopAiAllowed: [],
+          },
+        },
+        "None"
+      ),
+      UNRESTRICTED
+    );
+  });
+
+  it("reads the races the war was made with, not those installed now", () => {
+    races.setActiveServerMods([]);
+    try {
+      assert.deepEqual(
+        view.raceRestrictions(
+          { races: { mods: MODS, enemyAllowed: ["mla", "bugs"] } },
+          "None"
+        ),
+        { enemy: "!LOC:MLA, !LOC:Bugs", coopAi: undefined }
+      );
+    } finally {
+      races.reset();
+      races.registerShipped();
+    }
   });
 });
 

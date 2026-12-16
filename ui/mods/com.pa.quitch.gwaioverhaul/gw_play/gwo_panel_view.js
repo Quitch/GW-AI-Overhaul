@@ -94,12 +94,21 @@ define([
     };
   };
 
-  // The races each side may field, undefined where the war restricts none.
-  // none is the localised text for a side left no race.
+  // gw_start's race picker rule, read from the race mods the war recorded
+  // when it was made.
+  var racesOfferedAtCreation = function (recorded) {
+    var identifiers = _.pluck(recorded.mods || [], "identifier");
+    return gwoRaces.offerable(gwoRaces.detect(identifiers)).length > 1;
+  };
+
+  // The races each side may field, undefined where the war restricts none or
+  // was made with no race beside MLA on offer. none is the localised text for
+  // a side left no race.
   var raceRestrictions = function (gwoSettings, none) {
     var recorded = gwoSettings.races || {};
+    var offered = racesOfferedAtCreation(recorded);
     var names = function (allowed) {
-      if (!_.isArray(allowed)) {
+      if (!offered || !_.isArray(allowed)) {
         return undefined;
       }
       if (!allowed.length) {
