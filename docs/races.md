@@ -996,6 +996,13 @@ enemy fields; `enemyAllowed` is there for the war panel and the bug report.
 `coopAiAllowed` is read when an AI player picks its race
 ([`coop.md`](coop.md), "AI players' tech").
 
+The war panel names a restricted side's races only for a war made with a race
+beside MLA on offer, as the race picker shows only then. It reads that from
+`gwaio.aiByRace`, not from `mods`: `brain_table.recordFor` writes a row for
+each race the picker offered beside MLA and none for an AI-only race, while a
+recorded mod that no loaded race claims cannot say whether its race was
+AI-only.
+
 On resume `gw_play/races.js` asks `race_check.warRaces` what the war actually
 fields. That is `player`, the values of `byFaction`, every star's `ai().race`
 and, under Separate races, the race stamped on each co-op player's record. It
