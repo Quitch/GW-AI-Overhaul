@@ -167,13 +167,11 @@
               function (key) {
                 return loc(key);
               }
-            ).concat(
-              gwoPanelView.raceRestrictionOptions(model.gwoSettings, {
-                enemy: loc("!LOC:Enemy races:"),
-                coopAi: loc("!LOC:Co-op AI races:"),
-                none: loc("!LOC:None"),
-              })
             )
+          );
+          model.gwoRaceRestrictions = gwoPanelView.raceRestrictions(
+            model.gwoSettings,
+            loc("!LOC:None")
           );
 
           // A third-party deck's display name; the provisional deckName()

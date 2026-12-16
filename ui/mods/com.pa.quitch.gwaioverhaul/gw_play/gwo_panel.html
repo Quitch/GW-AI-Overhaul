@@ -44,6 +44,20 @@
           <div class="td"><loc>Co-op</loc> <loc>AI:</loc></div>
           <div class="data" data-bind="text: $root.gwoAICoop"></div>
         </div>
+        <div class="tr" data-bind="visible: $root.gwoRaceRestrictions.enemy">
+          <div class="td"><loc>Enemy races:</loc></div>
+          <div
+            class="data"
+            data-bind="text: $root.gwoRaceRestrictions.enemy"
+          ></div>
+        </div>
+        <div class="tr" data-bind="visible: $root.gwoRaceRestrictions.coopAi">
+          <div class="td"><loc>Co-op AI races:</loc></div>
+          <div
+            class="data"
+            data-bind="text: $root.gwoRaceRestrictions.coopAi"
+          ></div>
+        </div>
         <div class="tr">
           <div class="td"><loc>Deck:</loc></div>
           <div class="data" data-bind="text: $root.gwoDeck"></div>

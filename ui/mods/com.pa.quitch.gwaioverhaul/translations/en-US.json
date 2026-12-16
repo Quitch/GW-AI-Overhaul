@@ -1021,7 +1021,7 @@
   },
   "Co-op AI races:": {
     "message": "Co-op AI races:",
-    "description": "Label of a row in the Options list of the war information panel on the galaxy map (gw_play/gwo_panel.js). A comma-separated list of race names follows it on the same line: the races the AI players a host adds to a co-op session may field in this war. Keep the trailing colon."
+    "description": "Label of a row in the war information panel on the galaxy map (gw_play), shown only when the war restricts the co-op AI players' races. The row's value is a comma-separated list of race names: the races the AI players a host adds to a co-op session may field in this war. Keep the trailing colon. (gwo_panel.html)"
   },
   "Co-op host setup": {
     "message": "Co-op host setup",
@@ -1413,7 +1413,7 @@
   },
   "Enemy races:": {
     "message": "Enemy races:",
-    "description": "Label of a row in the Options list of the war information panel on the galaxy map (gw_play/gwo_panel.js). A comma-separated list of race names follows it on the same line: the races the enemy factions may field in this war. Keep the trailing colon."
+    "description": "Label of a row in the war information panel on the galaxy map (gw_play), shown only when the war restricts the enemy's races. The row's value is a comma-separated list of race names: the races the enemy factions may field in this war. Keep the trailing colon. (gwo_panel.html)"
   },
   "Energy Plant": {
     "message": "Energy Plant",
