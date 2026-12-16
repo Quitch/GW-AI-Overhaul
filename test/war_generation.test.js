@@ -20,6 +20,7 @@ const warGeneration = loadCouiModule(MOD_ROOT + "/gw_start/war_generation.js");
 const gwoRng = loadCouiModule(MOD_ROOT + "/shared/gwo_rng.js");
 const gwoPromise = loadCouiModule(MOD_ROOT + "/shared/gwo_promise.js");
 const realRaces = loadCouiModule(MOD_ROOT + "/shared/races.js");
+const replicateStars = loadCouiModule(MOD_ROOT + "/shared/replicate_stars.js");
 const generationFailure = loadCouiModule(
   MOD_ROOT + "/gw_start/war_generation_failure.js"
 );
@@ -226,6 +227,7 @@ function makeModules(war) {
     gwoRaces: {
       MLA_ID: "mla",
       allowedRaces: realRaces.allowedRaces,
+      detect: (identifiers) => war.detect(identifiers),
       restrictionRecord: realRaces.restrictionRecord,
       assign: (rng, factions, pool, options) => {
         war.assigned.push({ factions: factions.slice(), pool, options });
@@ -241,6 +243,18 @@ function makeModules(war) {
     },
     generationFailure: generationFailure,
     gwoFlatPlanets: { enabled: () => war.flatMaps() },
+    gwoReplicateStars: replicateStars,
+    gwoReplicateSystems: {
+      makeAll: (stars, starIndexes, rng, content) => {
+        war.moons.push({
+          stars,
+          starIndexes,
+          draw: rng.int(0, 1000000),
+          content,
+        });
+        return war.moonResult();
+      },
+    },
   };
 }
 
@@ -341,6 +355,7 @@ function makeWar() {
     reseeds: [],
     assigned: [],
     dealt: [],
+    moons: [],
     logged: [],
     errors: [],
     pickedTags: [],
@@ -366,6 +381,8 @@ function makeWar() {
   war.cards = { [START_CARD]: { id: START_CARD, ...dealingCard(war) } };
   war.loadOptions = () => war.$.Deferred().resolve(war.options).promise();
   war.flatMaps = () => war.$.Deferred().resolve(false).promise();
+  war.detect = () => [{ id: "mla" }];
+  war.moonResult = () => war.$.Deferred().resolve().promise();
   war.options = [
     { name: "Uber", load: () => war.$.Deferred().resolve([usable]).promise() },
   ];
@@ -2225,6 +2242,91 @@ describe("the --flat-maps flag", () => {
     assert.equal(war.generatingWar(), false);
     assert.ok(
       war.errors.includes("Failed to generate valid war: Error: no flag")
+    );
+  });
+});
+
+describe("Replicate stars", () => {
+  const withReplicateAi = (war) => {
+    war.model.gwoRaceInfo({
+      races: [{ id: "mla" }],
+      mods: [{ identifier: "com.pa.quitch.replicate-ai" }],
+      addonMods: [],
+    });
+    war.detected = [];
+    war.detect = (identifiers) => {
+      war.detected.push(identifiers);
+      return identifiers.includes("com.pa.quitch.replicate-ai")
+        ? [{ id: "mla" }, { id: "replicate" }]
+        : [{ id: "mla" }];
+    };
+    return war;
+  };
+
+  it("are placed only while Replicate AI is active, on the war's size", () => {
+    const war = withReplicateAi(makeWar());
+
+    war.start();
+
+    assert.deepEqual(war.detected, [["com.pa.quitch.replicate-ai"]]);
+    assert.equal(war.populated[0].war.replicateActive, true);
+    assert.equal(war.populated[0].war.sizeIndex, 1);
+  });
+
+  it("are not placed without Replicate AI", () => {
+    const war = makeWar();
+
+    war.start();
+
+    assert.equal(war.populated[0].war.replicateActive, false);
+  });
+
+  it("get their moons before the war is recorded, which records them", () => {
+    const war = withReplicateAi(makeWar());
+    war.outcome = Object.assign({}, war.outcome, { replicateStars: [2, 4] });
+    war.onRecord = () => {
+      assert.equal(war.moons.length, 1);
+    };
+
+    war.start();
+
+    const moons = war.moons[0];
+    assert.deepEqual(moons.starIndexes, [2, 4]);
+    assert.equal(moons.stars, war.game().galaxy().stars());
+    assert.equal(
+      moons.draw,
+      gwoRng.create("base-seed").stream("replicate").int(0, 1000000)
+    );
+    assert.equal(moons.content, "PAExpansion1");
+    assert.deepEqual(war.records[0].replicateStars, [2, 4]);
+    assert.equal(war.records[0].sharedSystems, false);
+    assert.equal(war.saved.length, 1);
+  });
+
+  it("make no moon for a war without them", () => {
+    const war = makeWar();
+    war.sharedSystems = true;
+
+    war.start();
+
+    assert.deepEqual(war.moons, []);
+    assert.equal(war.records[0].replicateStars, undefined);
+    assert.equal(war.records[0].sharedSystems, true);
+  });
+
+  it("fail the war as a bug when a moon cannot be made", () => {
+    const war = withReplicateAi(makeWar());
+    war.outcome = Object.assign({}, war.outcome, { replicateStars: [2] });
+    war.moonResult = () =>
+      war.$.Deferred().reject(new Error("no moon")).promise();
+
+    war.start();
+
+    assert.deepEqual(war.records, []);
+    assert.deepEqual(war.saved, []);
+    assert.match(war.model.gwoWarGenerationError(), /because of a bug/);
+    assert.ok(
+      war.errors.includes("Failed to generate valid war: Error: no moon")
     );
   });
 });

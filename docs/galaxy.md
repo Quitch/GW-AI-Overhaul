@@ -29,9 +29,11 @@ Roughly, the order is:
 3. Place the boss system, then non-boss AI systems, FFA foes, allied commanders.
 4. Build each AI's personality from its template's id and the war's tier, draw
    its buffs, and add its minions.
-5. Stamp war settings onto `originSystem.gwaio` for the `gw_play` scene to read.
+5. Hand some worker stars to Replicate, and generate their moons. See
+   "Replicate stars".
+6. Stamp war settings onto `originSystem.gwaio` for the `gw_play` scene to read.
 
-Step 5 is a piggy-back channel rather than a real API. The origin system is simply
+Step 6 is a piggy-back channel rather than a real API. The origin system is simply
 the one object guaranteed to survive into the play scene.
 
 ### Saving the new war
@@ -181,6 +183,9 @@ the same either way.
 | `workers`                                                             | `makeWorker`'s picks: ordered, see below                                                          |
 | `ai.<team>` → `boss` / `worker.<n>` → `minion.<n>`, `foe.<n>`, `ally` | that AI's buffs, econ, game modes, minions, foes, ally, penchant                                  |
 | `treasure`                                                            | the treasure planet's econ rate                                                                   |
+| `replicate` → `pick`                                                  | which worker stars become Replicate stars                                                         |
+| ↳ `star.<i>`                                                          | that Replicate star's commander, econ, and buffs                                                  |
+| ↳ `system.<i>`                                                        | the seed handed to `generate()` for that star's moon                                              |
 
 The `factions` stream is the odd one out, because faction data is loaded, not
 generated. Each `gw_faction_*.js` declares its random choices as a
@@ -713,6 +718,67 @@ Cluster draws a race like any other faction, and takes a Unique Races slot. Unde
 Unique Races the first pass through the pool is seeded with the player's race
 removed. The player's race is `global:playerRace` on the inventory, and the whole
 choice is recorded as `originSystem.gwaio.races`. See [`races.md`](races.md).
+
+## Replicate stars
+
+A Replicate star is a faction worker star that a Replicate swarm holds in its
+place. It has no team, so it fights on when its faction's boss falls. A war gets
+Replicate stars only while Replicate AI is active. Replicate is an AI-only race
+(see [`races.md`](races.md), "AI-only races"), so it is never in
+`raceInfo.races`: `war_generation.js` finds it in `raceInfo.mods` instead.
+
+`shared/replicate_stars.js` holds the count for each galaxy size, in `counts`,
+by size index. The shipped table is all zero.
+
+### Placement
+
+`placeReplicateStars` in `gw_start/ai_population.js` runs after `setupStars`, so
+the Guardians' star is known. The candidates are the AI stars that are neither a
+boss nor the Guardians'. `pickStars` takes them in a shuffled order, and keeps
+one only if every boss star and the Guardians' star stay reachable from the
+player's start with all the kept stars removed. A Replicate star therefore never
+blocks the only route to a goal, and a galaxy with too few safe candidates gets
+fewer stars than its count.
+
+`makeReplicate` converts each pick. It removes the minions, foes, ally, team,
+penchant, and game modes (Land Anywhere, Sudden Death, Bounty, Eradication). It
+names the star's AI Replicate, and gives it a Replicate commander. It draws its
+econ and buffs as the boss does, at the galaxy's greatest distance, and fields
+`bossCommanders` commanders, all in one army. It has no `boss` flag, so
+`shared/ai.js` `commanderCount` reads `ai.commanderCount`.
+
+The AI takes the Guardian white, so `commander_colour.pickFrom` gives it white
+and silver in battle, as it gives the Guardians. On the galaxy map,
+`gw_play/systems.js` tells the two apart. It draws `gw_play/img/replicate.png`
+where stock draws a boss's icon, while the star has an AI and is in reach.
+
+### The moon
+
+`makeReplicateSystems` runs between `populateAis` and `recordWar`, and calls
+`gw_start/replicate_systems.js`. It replaces each Replicate star's system with
+one planet from `replicateStars.MOON`: a moon biome with a radius of 500 to 800.
+The star keeps its system name, and takes the Replicate description. The moon
+shuffles its landing zones, as `setupPlanetForAI` makes every AI star's planet
+do. The old system goes, and with it the flood that `setupPlanetForAI` gives a
+Foundation star without Shared Systems.
+
+The moon always comes from GWO's own seeded generator
+(`gwoSystemTemplates.chooseFor(undefined, content)`), also under Shared Systems
+for Galactic War, whose loader picks its own systems. A moon that fails to
+generate fails the war.
+
+### Record and battle
+
+The war records the stars as `gwaio.replicateStars`, by star index, as it
+records `treasureStar`: a won star's `ai()` is cleared. An absent list means
+none. `gw_play/races.js` counts Replicate as a war race while the list is not
+empty, so a war whose Replicate stars are all won still needs Replicate AI to
+load. The war also records `gwaio.sharedSystems`. An absent value means a war
+made before it was recorded.
+
+At a Replicate star, `gw_play/referee_config.js` fights the moon as generated:
+Orbital Bombardment does not glass it, and Tsunami and naval starts do not flood
+it.
 
 ## Difficulty
 

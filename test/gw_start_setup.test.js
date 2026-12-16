@@ -30,6 +30,9 @@ const realModules = {
   "/gw_start/war_generation.js": loadCouiModule(
     MOD_ROOT + "/gw_start/war_generation.js"
   ),
+  "/shared/replicate_stars.js": loadCouiModule(
+    MOD_ROOT + "/shared/replicate_stars.js"
+  ),
 };
 
 const loadoutModules = {
@@ -194,12 +197,16 @@ function makeModules(scene) {
       "/gw_start/galaxy_build.js": { install: () => {} },
       "/shared/races.js": {
         MLA_ID: "mla",
+        detect: () => [],
         assign: () => ({}),
         allowedRaces: (pool) => pool,
         restrictionRecord: () => ({}),
       },
       "/shared/war_store.js": {
         committed: () => $.Deferred().resolve().promise(),
+      },
+      "/gw_start/replicate_systems.js": {
+        makeAll: () => $.Deferred().resolve().promise(),
       },
     },
     realModules
