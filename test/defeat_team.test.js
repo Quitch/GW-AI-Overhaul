@@ -243,6 +243,26 @@ describe("defeat_team - the defeated team's stars", () => {
     assert.deepEqual(stars[2].cardList(), [{ id: "gwc_unexplored" }]);
     assert.equal(game.gameState(), "active");
   });
+
+  it("keeps a team-less star that is not the Guardians' for any team", () => {
+    const replicate = { faction: 1, race: "replicate" };
+    const stars = [
+      makeStar({ mirrorMode: true, boss: true }),
+      makeStar(replicate, [{ id: "gwc_replicate" }]),
+      makeStar({ faction: 1, team: 0, boss: true }),
+      makeStar({ faction: 2, team: 1, boss: true }),
+    ];
+    const { game } = setup(stars);
+
+    game.defeatTeam(undefined);
+    game.defeatTeam(0);
+
+    assert.equal(stars[0].ai(), undefined);
+    assert.deepEqual(stars[1].ai(), replicate);
+    assert.deepEqual(stars[1].cardList(), [{ id: "gwc_replicate" }]);
+    assert.equal(stars[2].ai(), undefined);
+    assert.equal(game.gameState(), "active");
+  });
 });
 
 describe("defeat_team - where it installs", () => {
