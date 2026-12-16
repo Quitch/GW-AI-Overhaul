@@ -6,13 +6,10 @@
     model.gwoRaces = _.isArray(model.gwoRaces) ? model.gwoRaces : [];
     model.gwoAddons = _.isArray(model.gwoAddons) ? model.gwoAddons : [];
 
-    // All six are made here, before any asynchronous work. This scene script
+    // All five are made here, before any asynchronous work. This scene script
     // is first in modinfo's gw_play list, so the war panel, the fight gate,
     // biomes.js and card_tooltips.js always find them, however early the
     // manifest read finishes.
-    // gw_start's rule for showing its race picker: a race beside MLA is on
-    // offer.
-    model.gwoRacesAvailable = ko.observable(false);
     model.gwoRaceWarning = ko.observable("");
     model.gwoRaceBlock = ko.observableArray([]);
     model.gwoBiomeWarning = ko.observable("");
@@ -234,8 +231,6 @@
         };
 
         raceMods.installedRaces().then(function (info) {
-          model.gwoRacesAvailable(gwoRaces.offerable(info.races).length > 1);
-
           // Priming is not behind the warRaceIds gate: an all-MLA war under
           // Separate races still primes the offer for a viewer joining later.
           // A priming throw must not skip the race check below.

@@ -94,12 +94,26 @@ define([
     };
   };
 
-  // The races each side may field, undefined where the war restricts none.
-  // none is the localised text for a side left no race.
+  // gw_start's race picker rule when the war was made: the war recorded a brain
+  // row for each race it offered beside MLA, and for no AI-only race.
+  var racesOfferedAtCreation = function (aiByRace) {
+    return (
+      _.isPlainObject(aiByRace) &&
+      _.some(_.keys(aiByRace), function (id) {
+        var raceId = gwoRaces.normalizeId(id);
+        return raceId.length > 0 && raceId !== gwoRaces.MLA_ID;
+      })
+    );
+  };
+
+  // The races each side may field, undefined where the war restricts none or
+  // was made with no race beside MLA on offer. none is the localised text for
+  // a side left no race.
   var raceRestrictions = function (gwoSettings, none) {
     var recorded = gwoSettings.races || {};
+    var offered = racesOfferedAtCreation(gwoSettings.aiByRace);
     var names = function (allowed) {
-      if (!_.isArray(allowed)) {
+      if (!offered || !_.isArray(allowed)) {
         return undefined;
       }
       if (!allowed.length) {

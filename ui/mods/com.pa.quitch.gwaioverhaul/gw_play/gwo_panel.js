@@ -142,6 +142,7 @@
         [
           "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/gwo_panel_view.js",
           "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
+          "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_mods.js",
           "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/version.js",
           "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/decks.js",
           "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/deck_mods.js",
@@ -151,6 +152,7 @@
         function (
           gwoPanelView,
           gwoRaces,
+          gwoRaceMods,
           gwoVersion,
           gwoDecks,
           gwoDeckMods,
@@ -169,6 +171,9 @@
               }
             )
           );
+          // A third-party race is named through the registry, which
+          // gw_play/races.js may not have filled yet.
+          gwoRaceMods.registerAll();
           model.gwoRaceRestrictions = gwoPanelView.raceRestrictions(
             model.gwoSettings,
             loc("!LOC:None")
