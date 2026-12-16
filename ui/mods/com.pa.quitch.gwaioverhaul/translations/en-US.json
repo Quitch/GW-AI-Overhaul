@@ -1689,7 +1689,7 @@
   },
   "Geothermal Plant": {
     "message": "Geothermal Plant",
-    "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. This is a stock Planetary Annihilation unit (an economy structure built on energy spots); use the game's existing translation of that unit's display name so the tooltip matches the in-game build bar. Noun, singular, title case. (unit_names.js)"
+    "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. This is a stock Planetary Annihilation unit (an economy structure built on energy spots). The stock game has no translation of its name in any locale, so the in-game build bar shows it in English; a translation here makes the tooltip differ from the build bar. Noun, singular, title case. (unit_names.js)"
   },
   "Gigantic": {
     "message": "Gigantic",
