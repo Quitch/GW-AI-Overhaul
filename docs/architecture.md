@@ -255,6 +255,9 @@ GWO's rule differs from stock's in three ways:
   `team`, because a foe carries a `faction` but no `team`. A star with no such
   foe is cleared. A star also matches when it has a `team` and the defeated
   boss's `faction`, which heals a save whose promoted owners kept a dead team.
+  An undefined team is the Guardians' (`gw_start/ai_population.js` deletes
+  it), so it matches only the star in `mirrorMode`. Any other star without a
+  `team` survives it.
 - Stock leaves pre-dealt cards on the stars it clears. GWO empties their
   `cardList`, except the Guardians'.
 
