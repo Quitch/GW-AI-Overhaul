@@ -2,7 +2,8 @@
 // exactly 3 cards; this honours the bonus-card rules and per-player loadouts.
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/referee_coop.js",
-], function (refereeCoop) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (refereeCoop, replicateStars) {
   // What one player is dealt at a star: the treasure planet's loadout alone,
   // else their own hand with their pre-dealt card.
   var targetFor = function (params) {
@@ -171,6 +172,7 @@ define([
             count: dealCountForHand(cardsOffered, preDealt.length),
             star: star,
             systemCards: preDealt,
+            pool: replicateStars.isReplicateStar(gwoSettings, starIndex),
             rng: pendingTechDealRng(gwoStreams, warRng, target),
           }).then(function (cards) {
             result.resolve({

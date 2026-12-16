@@ -212,6 +212,13 @@ define([
       return coopAiCards.teamDomains(roster.teammates(others), current);
     };
 
+    // The war's deck, then the Replicate pool: a Replicate star deals from it.
+    var cardModule = function (cardId) {
+      return _.find(params.cards.concat(params.poolCards), function (card) {
+        return !!card && card.id === cardId;
+      });
+    };
+
     var namesUnits = function (cardId) {
       var entry = _.find(model.gwoCardsToUnits || [], { id: cardId });
       return !!(entry && !_.isEmpty(entry.units));
@@ -220,9 +227,7 @@ define([
     // A card's own deal weight for this inventory, for a card whose
     // effect shows only in battle. Third-party code, so guarded.
     var chanceOf = function (card, applied, star) {
-      var module = _.find(params.cards, function (candidate) {
-        return !!candidate && candidate.id === card.id;
-      });
+      var module = cardModule(card.id);
       if (!module || !_.isFunction(module.deal)) {
         return 0;
       }
@@ -363,9 +368,7 @@ define([
     // A card the inventory shows, which is a card a player can delete, as
     // cards.js's CardViewModel decides it. Third-party code, so guarded.
     var canDelete = function (card) {
-      var module = _.find(params.cards, function (candidate) {
-        return !!candidate && candidate.id === card.id;
-      });
+      var module = cardModule(card.id);
       if (!module) {
         return false;
       }
@@ -415,6 +418,9 @@ define([
       chanceOf: chanceOf,
       isLoadout: helpers.isStartLoadoutCardId,
       rerollsRemain: helpers.rerollsRemain,
+      rerollsOffered: function (starIndex) {
+        return helpers.rerollsOffered(params.gwoSettings, starIndex);
+      },
       armyGap: params.gwoAI.armyGap,
       armyGapClosable: params.gwoAI.armyGapClosable,
       factoryCards: factoryCards,

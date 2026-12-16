@@ -217,6 +217,7 @@ function setup(overrides = {}) {
     warRng: { seed: "war" },
     gwoBank: fakeBank(calls),
     stockBank: {},
+    gwoSettings: { replicateStars: options.replicateStars },
   });
 
   return {
@@ -291,6 +292,20 @@ describe("rerollHandForRecord", () => {
       }),
       /no pending tech rerolls remain/
     );
+  });
+
+  it("refuses at a Replicate star, and deals nothing", async () => {
+    const run = build({ replicateStars: [2] });
+    await assert.rejects(
+      run.handle.rerollHandForRecord({
+        record: aiRecord(),
+        client: AI,
+        pendingTechCards: pendingTechCards(),
+        star: { id: 2 },
+      }),
+      /pending tech at this star cannot be rerolled/
+    );
+    assert.deepEqual(run.calls.deals, []);
   });
 });
 
@@ -408,6 +423,20 @@ describe("host reroll handler - refusals", () => {
     await captureErrors(() => rejection(handlers[REQUEST](operator())));
 
     assert.deepEqual(errorsSentBack(calls), ["no pending tech rerolls remain"]);
+    assert.deepEqual(calls.deals, []);
+  });
+
+  it("refuses an offer at a Replicate star", async () => {
+    const { handlers, calls } = build({
+      replicateStars: [2],
+      records: { alice: record({ pendingTechCards: pendingTechCards() }) },
+    });
+
+    await captureErrors(() => rejection(handlers[REQUEST](operator())));
+
+    assert.deepEqual(errorsSentBack(calls), [
+      "pending tech at this star cannot be rerolled",
+    ]);
     assert.deepEqual(calls.deals, []);
   });
 

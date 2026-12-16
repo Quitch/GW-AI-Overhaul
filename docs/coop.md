@@ -769,7 +769,9 @@ it:
 - What judges a card: `effects` (a `coop_ai_effects.js` instance), `lookup()`,
   the optional `fielded(saved, lookup)`, `teamDomains(playerId, lookup)`,
   `namesUnits(cardId)`, `chanceOf(card, applied, star)`, `isLoadout(cardId)`,
-  and `rerollsRemain(rerollsUsed, cardsOffered)`.
+  `rerollsRemain(rerollsUsed, cardsOffered)`, and `rerollsOffered(starIndex)`,
+  false at a star whose offer is never rerolled, a Replicate star's
+  ([`tech-cards.md`](tech-cards.md), "The Replicate pool").
 - `shared/ai.js`'s army rule, `armyGap` and `armyGapClosable`, and the factory
   card's `factoryCards(record, applied)` and `dealCard(cardId, applied, star)`.
 - The streams, `decisionRng(record, dealIndex, rerollsUsed)` and
@@ -1011,7 +1013,8 @@ The star-card refresh deals each AI its own card on every selectable AI star,
 as it does each viewer, and the driver puts that card last in the AI's hand at
 that star ("Per-player pre-dealt cards"). At the treasure planet an AI is dealt
 an ordinary hand rather than a loadout, because it counts as owning every
-loadout ("Treasure loadouts").
+loadout ("Treasure loadouts"). A Replicate star has no star card, and an AI's
+hand there comes from the Replicate pool, as every player's does.
 
 ### The inventory view
 

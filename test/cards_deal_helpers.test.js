@@ -41,7 +41,9 @@ describe("cardsOfferedCount", () => {
   function inventory(opts) {
     return {
       handIsFull: () => !!opts.full,
-      hasCard: (id) => id === "gwaio_start_lucky" && !!opts.lucky,
+      hasCard: (id) =>
+        (id === "gwaio_start_lucky" && !!opts.lucky) ||
+        (id === "gwaio_replicate_offers" && !!opts.offers),
     };
   }
 
@@ -64,8 +66,36 @@ describe("cardsOfferedCount", () => {
     );
   });
 
+  it("adds one when Replicated Offers is held", () => {
+    assert.equal(helpers.cardsOfferedCount(3, inventory({ offers: true })), 4);
+  });
+
+  it("adds one for each of a full hand, Lucky and Replicated Offers", () => {
+    assert.equal(
+      helpers.cardsOfferedCount(
+        3,
+        inventory({ full: true, lucky: true, offers: true })
+      ),
+      6
+    );
+  });
+
   it("returns the base count when given no inventory", () => {
     assert.equal(helpers.cardsOfferedCount(3, undefined), 3);
+  });
+});
+
+describe("rerollsOffered", () => {
+  const gwaio = { replicateStars: [2, 7] };
+
+  it("offers no reroll at a Replicate star", () => {
+    assert.equal(helpers.rerollsOffered(gwaio, 7), false);
+  });
+
+  it("offers rerolls at any other star, and in a war without Replicate stars", () => {
+    assert.equal(helpers.rerollsOffered(gwaio, 3), true);
+    assert.equal(helpers.rerollsOffered({}, 7), true);
+    assert.equal(helpers.rerollsOffered(undefined, 7), true);
   });
 });
 

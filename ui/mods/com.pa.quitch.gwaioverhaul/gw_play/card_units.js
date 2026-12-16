@@ -531,6 +531,7 @@ define([
         id: "gwaio_protocol_blindness",
         units: gwoGroup.units,
       },
+      { id: "gwaio_replicate_protocol", units: gwoGroup.mobile },
     ],
   };
 

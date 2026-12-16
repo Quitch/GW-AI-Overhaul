@@ -6,7 +6,8 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/referee_coop.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/gwo_promise.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/star_paths.js",
-], function (coopHost, refereeCoop, gwoPromise, starPaths) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (coopHost, refereeCoop, gwoPromise, starPaths, replicateStars) {
   // Star indices are String()d throughout: they are object keys, and survive the
   // save's JSON round trip only as strings.
   var starCardForRecord = function (record, starIndex) {
@@ -44,7 +45,12 @@ define([
   };
 
   var starNeedsViewerCard = function (params) {
-    if (!params.canSelect || !params.ai || params.treasurePlanet) {
+    if (
+      !params.canSelect ||
+      !params.ai ||
+      params.treasurePlanet ||
+      params.replicateStar
+    ) {
       return false;
     }
 
@@ -158,6 +164,10 @@ define([
             canSelect: canSelect(starIndex),
             ai: ai,
             treasurePlanet: isTreasureStar(starIndex),
+            replicateStar: replicateStars.isReplicateStar(
+              gwoSettings,
+              starIndex
+            ),
             staticTech: gwoSettings && gwoSettings.staticTech,
             existingCard: starCardForRecord(record, starIndex),
             redeal: redeal,

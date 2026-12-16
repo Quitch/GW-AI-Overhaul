@@ -56,10 +56,14 @@
     );
 
     var numCardsToOffer = 3;
-    // cards_deal_helpers.js and the co-op reroll, assigned by the main
-    // requireGW below. Only read from bodies that run after that load resolves.
+    // cards_deal_helpers.js, the co-op reroll and the war's settings,
+    // assigned by the main requireGW below. Only read from bodies that run
+    // after that load resolves; helpersLoaded re-runs a computed that ran
+    // before it.
     var helpers;
     var coopReroll;
+    var gwoSettings;
+    var helpersLoaded = ko.observable(false);
 
     var currentCoopPendingTechCards = function () {
       return model.canChooseCoopTechCards()
@@ -78,6 +82,7 @@
       if (pendingTechCards) {
         if (
           helpers.pendingCardsContainLoadout(pendingTechCards) ||
+          !helpers.rerollsOffered(gwoSettings, pendingTechCards.star) ||
           !model.gwCampaignConnected() ||
           model.gwoRerollPending()
         ) {
@@ -85,6 +90,10 @@
         }
 
         coopReroll.requestReroll(pendingTechCards);
+        return;
+      }
+
+      if (!helpers.rerollsOffered(gwoSettings, game.currentStar())) {
         return;
       }
 
@@ -154,9 +163,8 @@
           return;
         }
 
-        // Defensive: this computed evaluates eagerly on creation. The read
-        // above has already established the observable subscriptions.
-        if (!helpers) {
+        // This computed evaluates eagerly on creation, before helpers loads.
+        if (!helpersLoaded()) {
           return;
         }
 
@@ -182,6 +190,7 @@
         model.gwoRerollsUsed(rerollsUsed);
         model.gwoOfferRerolls(
           !helpers.pendingCardsContainLoadout(pendingTechCards) &&
+            helpers.rerollsOffered(gwoSettings, pendingTechCards.star) &&
             helpers.rerollsRemain(rerollsUsed, cardsOffered)
         );
         model.gwoRerollPending(false);
@@ -222,7 +231,10 @@
       var cardsOffered = restored.cardsOffered;
       saveExploreOffer(cardsOffered);
       model.gwoRerollsUsed(restored.rerollsUsed);
-      if (!helpers.rerollsRemain(model.gwoRerollsUsed(), cardsOffered)) {
+      if (
+        !helpers.rerollsRemain(model.gwoRerollsUsed(), cardsOffered) ||
+        !helpers.rerollsOffered(gwoSettings, game.currentStar())
+      ) {
         model.gwoOfferRerolls(false);
       }
       // The held offer's view models were built by stock before the
@@ -393,6 +405,7 @@
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/coop_publish.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/save_debt.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/host_loadouts.js",
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_pool.js",
       ],
       function (
         GW,
@@ -420,9 +433,12 @@
         cardsStartSubcdr,
         coopPublish,
         saveDebt,
-        hostLoadouts
+        hostLoadouts,
+        replicatePool
       ) {
         helpers = cardsDealHelpers;
+        gwoSettings = gwoAI.originSettings(game);
+        helpersLoaded(true);
         globals.CardViewModel = gwoCardViewModel;
         // Nothing reads the banks until the player explores, so resolving them
         // alongside setup is early enough and keeps this callback synchronous.
@@ -431,7 +447,6 @@
         var inventory = game.inventory();
         var playerFaction = inventory.getTag("global", "playerFaction");
         var galaxy = game.galaxy();
-        var gwoSettings = gwoAI.originSettings(game);
         var warRng = gwoStreams.warRng(gwoSettings);
 
         // Also registers the gwo_sync_star_card_name host handler.
@@ -448,6 +463,17 @@
         var cardUnitsLoaded = $.Deferred();
 
         gwoDeal.setupGwoDeck(cards, deck, numberOfCards, deckLoaded);
+
+        var poolCards = [];
+        var poolDeck = [];
+        var poolLoaded = $.Deferred();
+        gwoDeal.setupGwoDeck(
+          poolCards,
+          poolDeck,
+          replicatePool.cards.length,
+          poolLoaded,
+          replicatePool.cards
+        );
 
         // The race gates read model.gwoCardsToUnits, which card_tooltips.js
         // also fills in a load of its own. The deal waits for this one, so no
@@ -467,11 +493,12 @@
           }
         );
 
-        var loaded = $.when(deckLoaded, cardUnitsLoaded);
+        var loaded = $.when(deckLoaded, poolLoaded, cardUnitsLoaded);
 
         var chooseCards = cardsDealer({
           cards: cards,
           deck: deck,
+          pool: { cards: poolCards, deck: poolDeck },
           loaded: loaded,
           galaxy: galaxy,
           inventory: inventory,
@@ -554,6 +581,7 @@
           warRng: warRng,
           gwoBank: gwoBank,
           stockBank: GW.bank,
+          gwoSettings: gwoSettings,
         });
 
         var aiStarDeal = cardsAiStarDeal({
@@ -657,6 +685,8 @@
           galaxy: galaxy,
           inventory: inventory,
           cards: cards,
+          poolCards: poolCards,
+          gwoSettings: gwoSettings,
           loaded: loaded,
           races: gwoRaces,
           helpers: helpers,

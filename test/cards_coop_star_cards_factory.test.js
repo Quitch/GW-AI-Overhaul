@@ -188,6 +188,7 @@ function setup(overrides = {}) {
     stockBank: {},
     gwoSettings: {
       treasureStar: options.treasureStar,
+      replicateStars: options.replicateStars,
       staticTech: options.staticTech,
     },
     oweSave: (savedGame, flag) => {
@@ -462,6 +463,17 @@ describe("coop star cards refresh - which stars get a card", () => {
     await coopStarCards.refresh();
 
     assert.deepEqual(starsDealt(calls), [0]);
+  });
+
+  it("skips a Replicate star, whose offer comes from its pool", async () => {
+    const { coopStarCards, calls } = build({
+      stars: [{}, {}],
+      replicateStars: [0],
+    });
+
+    await coopStarCards.refresh();
+
+    assert.deepEqual(starsDealt(calls), [1]);
   });
 
   it("fills only the gaps on a second refresh", async () => {

@@ -83,6 +83,7 @@ define([
     var warRng = params.warRng;
     var gwoBank = params.gwoBank;
     var stockBank = params.stockBank;
+    var gwoSettings = params.gwoSettings;
 
     var rerollPendingTechRequest = "gwo_reroll_pending_tech";
     var rerollPendingTechResult = "gwo_reroll_pending_tech_result";
@@ -137,6 +138,11 @@ define([
 
       if (rerollState.exhausted) {
         result.reject("no pending tech rerolls remain");
+        return result.promise();
+      }
+
+      if (!dealHelpers.rerollsOffered(gwoSettings, pendingTechCards.star)) {
+        result.reject("pending tech at this star cannot be rerolled");
         return result.promise();
       }
 

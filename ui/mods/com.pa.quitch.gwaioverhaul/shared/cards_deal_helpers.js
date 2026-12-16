@@ -4,7 +4,8 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/brain_table.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ids.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/loadout_ids.js",
-], function (brainTable, ids, gwoLoadoutIds) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (brainTable, ids, gwoLoadoutIds, replicateStars) {
   // Cards a race player is not offered unless their entry names race units:
   // unit upgrades are tuned to the MLA unit they name (the commander's
   // excepted - every race has one). A race gets its own. See races.md.
@@ -99,8 +100,8 @@ define([
   };
 
   var helpers = {
-    // The base count, plus one for a full hand and one for the Lucky start card.
-    // A falsy inventory yields the base count.
+    // The base count, plus one each for a full hand, the Lucky start card and
+    // Replicated Offers. A falsy inventory yields the base count.
     cardsOfferedCount: function (offer, inventory) {
       var cardsToOffer = offer;
 
@@ -112,12 +113,15 @@ define([
         cardsToOffer++;
       }
 
-      if (
-        inventory &&
-        _.isFunction(inventory.hasCard) &&
-        inventory.hasCard("gwaio_start_lucky")
-      ) {
-        cardsToOffer++;
+      if (inventory && _.isFunction(inventory.hasCard)) {
+        _.forEach(
+          ["gwaio_start_lucky", "gwaio_replicate_offers"],
+          function (id) {
+            if (inventory.hasCard(id)) {
+              cardsToOffer++;
+            }
+          }
+        );
       }
 
       return cardsToOffer;
@@ -246,6 +250,12 @@ define([
     // A reroll spends one offered card, and the last card is never rerolled.
     rerollsRemain: function (rerollsUsed, cardsOffered) {
       return rerollsUsed < cardsOffered - 1;
+    },
+
+    // A Replicate star's offer is never rerolled. See tech-cards.md, "The
+    // Replicate pool".
+    rerollsOffered: function (gwaio, starIndex) {
+      return !replicateStars.isReplicateStar(gwaio, starIndex);
     },
 
     isStartLoadoutCardId: isStartLoadoutCardId,
