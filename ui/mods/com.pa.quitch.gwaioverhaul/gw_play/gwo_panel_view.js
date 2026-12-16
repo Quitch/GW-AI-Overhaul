@@ -94,11 +94,20 @@ define([
     };
   };
 
-  // gw_start's race picker rule, read from the race mods the war recorded
-  // when it was made.
+  // gw_start's race picker rule, read from the race server mods the war
+  // recorded when it was made. A mod no registered race claims belongs to a
+  // race whose client mod is not loaded now, so it counts as on offer.
   var racesOfferedAtCreation = function (recorded) {
-    var identifiers = _.pluck(recorded.mods || [], "identifier");
-    return gwoRaces.offerable(gwoRaces.detect(identifiers)).length > 1;
+    return _.some(recorded.mods, function (mod) {
+      var identifier = gwoRaces.normalizeId(mod && mod.identifier);
+      if (!identifier) {
+        return false;
+      }
+      var claimed = _.reject(gwoRaces.detect([identifier]), {
+        id: gwoRaces.MLA_ID,
+      });
+      return !claimed.length || gwoRaces.offerable(claimed).length > 0;
+    });
   };
 
   // The races each side may field, undefined where the war restricts none or

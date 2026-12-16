@@ -296,6 +296,32 @@ describe("raceRestrictions", () => {
     );
   });
 
+  // Its client mod, which registers it, is not loaded now.
+  it("counts a race mod no registered race claims", () => {
+    assert.deepEqual(
+      view.raceRestrictions(
+        {
+          races: {
+            mods: [{ identifier: "com.example.zeta-server" }],
+            enemyAllowed: ["mla"],
+          },
+        },
+        "None"
+      ),
+      { enemy: "!LOC:MLA", coopAi: undefined }
+    );
+  });
+
+  it("does not count a recorded mod without an identifier", () => {
+    assert.deepEqual(
+      view.raceRestrictions(
+        { races: { mods: [null, {}, { identifier: " " }], coopAiAllowed: [] } },
+        "None"
+      ),
+      UNRESTRICTED
+    );
+  });
+
   it("reads the races the war was made with, not those installed now", () => {
     races.setActiveServerMods([]);
     try {
