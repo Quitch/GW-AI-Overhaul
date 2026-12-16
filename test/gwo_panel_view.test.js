@@ -214,16 +214,17 @@ describe("brainSummaryFor", () => {
 
 describe("raceRestrictions", () => {
   const UNRESTRICTED = { enemy: undefined, coopAi: undefined };
-  // The race mods installed when the war was made: Bugs and Legion.
-  const MODS = [
-    { identifier: "com.pa.ferretmaster.bugs", version: "1.0" },
-    { identifier: "com.pa.legion-expansion-server", version: "1.0" },
-  ];
+  const ROW = { enemy: "Titans", ally: "Titans", coop: "Titans" };
+  // The brain rows of a war made with Bugs and Legion on offer.
+  const AI_BY_RACE = { bugs: ROW, legion: ROW };
 
   it("restricts neither side for a war without a restriction", () => {
     assert.deepEqual(view.raceRestrictions({}, "None"), UNRESTRICTED);
     assert.deepEqual(
-      view.raceRestrictions({ races: { unique: true, mods: MODS } }, "None"),
+      view.raceRestrictions(
+        { aiByRace: AI_BY_RACE, races: { unique: true } },
+        "None"
+      ),
       UNRESTRICTED
     );
   });
@@ -232,11 +233,8 @@ describe("raceRestrictions", () => {
     assert.deepEqual(
       view.raceRestrictions(
         {
-          races: {
-            mods: MODS,
-            enemyAllowed: ["mla", "bugs"],
-            coopAiAllowed: ["legion"],
-          },
+          aiByRace: AI_BY_RACE,
+          races: { enemyAllowed: ["mla", "bugs"], coopAiAllowed: ["legion"] },
         },
         "None"
       ),
@@ -247,7 +245,7 @@ describe("raceRestrictions", () => {
   it("names a race nothing registered by its id, and only the restricted side", () => {
     assert.deepEqual(
       view.raceRestrictions(
-        { races: { mods: MODS, enemyAllowed: ["zeta"] } },
+        { aiByRace: AI_BY_RACE, races: { enemyAllowed: ["zeta"] } },
         "None"
       ),
       { enemy: "zeta", coopAi: undefined }
@@ -258,7 +256,7 @@ describe("raceRestrictions", () => {
   it("says so when a side is left no race", () => {
     assert.deepEqual(
       view.raceRestrictions(
-        { races: { mods: MODS, coopAiAllowed: [] } },
+        { aiByRace: AI_BY_RACE, races: { coopAiAllowed: [] } },
         "None"
       ),
       { enemy: undefined, coopAi: "None" }
@@ -274,19 +272,23 @@ describe("raceRestrictions", () => {
     );
     assert.deepEqual(
       view.raceRestrictions(
-        { races: { mods: [], enemyAllowed: ["mla"], coopAiAllowed: [] } },
+        { aiByRace: {}, races: { enemyAllowed: ["mla"], coopAiAllowed: [] } },
         "None"
       ),
       UNRESTRICTED
     );
   });
 
+  // An AI-only race whose client mod is not loaded now: its server mod is
+  // recorded, but it has no brain row.
   it("does not count an AI-only race the war was made with", () => {
     assert.deepEqual(
       view.raceRestrictions(
         {
+          aiByRace: {},
           races: {
-            mods: [{ identifier: "com.pa.quitch.replicate-ai" }],
+            mods: [{ identifier: "com.example.zeta-server" }],
+            perPlayerRace: true,
             coopAiAllowed: [],
           },
         },
@@ -297,28 +299,27 @@ describe("raceRestrictions", () => {
   });
 
   // Its client mod, which registers it, is not loaded now.
-  it("counts a race mod no registered race claims", () => {
+  it("counts a race nothing registered", () => {
     assert.deepEqual(
       view.raceRestrictions(
-        {
-          races: {
-            mods: [{ identifier: "com.example.zeta-server" }],
-            enemyAllowed: ["mla"],
-          },
-        },
+        { aiByRace: { zeta: ROW }, races: { enemyAllowed: ["mla"] } },
         "None"
       ),
       { enemy: "!LOC:MLA", coopAi: undefined }
     );
   });
 
-  it("does not count a recorded mod without an identifier", () => {
-    assert.deepEqual(
-      view.raceRestrictions(
-        { races: { mods: [null, {}, { identifier: " " }], coopAiAllowed: [] } },
-        "None"
-      ),
-      UNRESTRICTED
+  it("does not count a brain table without a race beside MLA", () => {
+    [{ mla: ROW }, { "": ROW, " ": ROW }, ["bugs"], "bugs", null].forEach(
+      (aiByRace) => {
+        assert.deepEqual(
+          view.raceRestrictions(
+            { aiByRace: aiByRace, races: { coopAiAllowed: [] } },
+            "None"
+          ),
+          UNRESTRICTED
+        );
+      }
     );
   });
 
@@ -327,7 +328,7 @@ describe("raceRestrictions", () => {
     try {
       assert.deepEqual(
         view.raceRestrictions(
-          { races: { mods: MODS, enemyAllowed: ["mla", "bugs"] } },
+          { aiByRace: AI_BY_RACE, races: { enemyAllowed: ["mla", "bugs"] } },
           "None"
         ),
         { enemy: "!LOC:MLA, !LOC:Bugs", coopAi: undefined }

@@ -94,20 +94,16 @@ define([
     };
   };
 
-  // gw_start's race picker rule, read from the race server mods the war
-  // recorded when it was made. A mod no registered race claims belongs to a
-  // race whose client mod is not loaded now, so it counts as on offer.
-  var racesOfferedAtCreation = function (recorded) {
-    return _.some(recorded.mods, function (mod) {
-      var identifier = gwoRaces.normalizeId(mod && mod.identifier);
-      if (!identifier) {
-        return false;
-      }
-      var claimed = _.reject(gwoRaces.detect([identifier]), {
-        id: gwoRaces.MLA_ID,
-      });
-      return !claimed.length || gwoRaces.offerable(claimed).length > 0;
-    });
+  // gw_start's race picker rule when the war was made: the war recorded a brain
+  // row for each race it offered beside MLA, and for no AI-only race.
+  var racesOfferedAtCreation = function (aiByRace) {
+    return (
+      _.isPlainObject(aiByRace) &&
+      _.some(_.keys(aiByRace), function (id) {
+        var raceId = gwoRaces.normalizeId(id);
+        return raceId.length > 0 && raceId !== gwoRaces.MLA_ID;
+      })
+    );
   };
 
   // The races each side may field, undefined where the war restricts none or
@@ -115,7 +111,7 @@ define([
   // a side left no race.
   var raceRestrictions = function (gwoSettings, none) {
     var recorded = gwoSettings.races || {};
-    var offered = racesOfferedAtCreation(recorded);
+    var offered = racesOfferedAtCreation(gwoSettings.aiByRace);
     var names = function (allowed) {
       if (!offered || !_.isArray(allowed)) {
         return undefined;

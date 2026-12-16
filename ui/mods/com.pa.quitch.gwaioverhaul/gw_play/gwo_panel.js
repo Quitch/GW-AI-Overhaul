@@ -171,8 +171,8 @@
               }
             )
           );
-          // A third-party race the war recorded is read through the registry,
-          // which gw_play/races.js may not have filled yet.
+          // A third-party race is named through the registry, which
+          // gw_play/races.js may not have filled yet.
           gwoRaceMods.registerAll();
           model.gwoRaceRestrictions = gwoPanelView.raceRestrictions(
             model.gwoSettings,
