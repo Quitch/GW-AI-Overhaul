@@ -124,6 +124,7 @@ define([
 
     return _.assign({}, descriptor, {
       id: normalizeId(descriptor.id),
+      aiOnly: descriptor.aiOnly === true,
       serverMods: _.map(descriptor.serverMods || [], normalizeId),
       commanders: descriptor.commanders || [],
       ai: descriptor.ai || {},
@@ -205,6 +206,19 @@ define([
     var wanted = normalizeId(id);
 
     return !wanted || wanted === MLA_ID || !registry[wanted];
+  };
+
+  // A race only GWO's own AI armies field: never offered to a player, an
+  // enemy faction, or a brain table row. Takes a descriptor or an id. See
+  // races.md, "AI-only races".
+  var isAiOnly = function (race) {
+    var descriptor = _.isString(race) ? byId(race) : race;
+
+    return !!(descriptor && descriptor.aiOnly);
+  };
+
+  var offerable = function (list) {
+    return _.reject(list || [], isAiOnly);
   };
 
   var hasServerMod = function (active, descriptor) {
@@ -960,6 +974,8 @@ define([
     byId: byId,
     all: all,
     isMla: isMla,
+    isAiOnly: isAiOnly,
+    offerable: offerable,
     detect: detect,
     registerAddon: registerAddon,
     addonById: addonById,

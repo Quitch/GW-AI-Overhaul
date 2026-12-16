@@ -348,6 +348,7 @@ describe("jobs over the harvested fixture", () => {
       legion: [["l_radar_adv", "system_radar"], ["l_jammer_station"]],
       bugs: [["bug_radar_advanced", "system_radar"], []],
       exiles: [["seizmic"], ["seizmic"]],
+      replicate: [[], []],
     };
     for (const { id, index } of INDEXES) {
       if (!index.race.units.length) {
@@ -370,6 +371,7 @@ describe("jobs over the harvested fixture", () => {
       legion: "l_energy_plant",
       bugs: "bug_basic_energy",
       exiles: "pylon_overcharged",
+      replicate: "geothermal",
     };
     const map = { unit_map: { GeothermalPlant: { spec_id: geothermal } } };
 
@@ -515,6 +517,7 @@ const SELF_STANDING = {
     "/pa/units/orbital/solar_array/solar_array.json",
     "/pa/units/orbital/titan_orbital/titan_orbital.json",
   ],
+  replicate: [],
 };
 
 // The stock units each race fields beside the race units they stand for,
@@ -527,6 +530,7 @@ const STOCK_BUILT = {
     "/pa/units/land/metal_extractor/metal_extractor.json",
     "/pa/units/land/teleporter/teleporter.json",
   ],
+  replicate: [],
 };
 
 describe("units a race builds itself, over the harvested fixture", () => {

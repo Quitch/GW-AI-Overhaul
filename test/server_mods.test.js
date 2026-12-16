@@ -41,6 +41,12 @@ describe("shippedServerMods", () => {
     }
   });
 
+  it("reads Replicate just before Replicate AI, which ships only its two units", () => {
+    const at = mods.indexOf("com.pa.quitch.replicate-ai");
+
+    assert.equal(mods[at - 1], "pa.mla.unit.replicate");
+  });
+
   it("names no mod twice", () => {
     assert.equal(new Set(mods).size, mods.length);
   });

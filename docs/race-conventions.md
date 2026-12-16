@@ -17,7 +17,9 @@ race needs something new.
    "Units a race builds itself"). `disabledUnits` is optional too: units no
    army may build unless a server mod that fixes them is active (Exiles'
    Ambush Turret, and the Bugs and Exiles nuke launchers;
-   [`races.md`](races.md), "Disabled units").
+   [`races.md`](races.md), "Disabled units"). So is `aiOnly: true`, for a
+   race that only GWO's own AI armies field: no picker, enemy pool, or brain
+   table row offers it ([`races.md`](races.md), "AI-only races").
 2. **Unit table.** `units` keys every spec the race ships by a name of the
    race's own (`shank`, `crusher`). It keys parts by owner plus role
    (`shankAmmo`, `crusherWeapon`, `fabBuildArm`), research factories as
@@ -215,7 +217,8 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
   Exiles while its server mod is active. Penchant runs MLA, Legion, Bugs, and
   Exiles. A brain that does not know a race in play is not offered, and
   `races.brainFor` uses Titans instead.
-- **The enemy pool is every installed race plus MLA.** To keep a race out of a
+- **The enemy pool is every installed race that is not AI-only, plus MLA.**
+  Every offer site filters through `races.isAiOnly`. To keep a race out of a
   war, disable its mod. Cluster is drawn for like any faction. `gwoAI.isCluster`
   gates its MLA-only mechanics.
 - **GW Server Mods** is the only source of which server mods are active, and

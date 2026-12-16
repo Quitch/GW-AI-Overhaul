@@ -1,9 +1,10 @@
 # Races
 
 A **race** is a unit faction. It is MLA, or a faction that a server mod adds:
-Legion, Bugs or Exiles. A race is orthogonal to the Galactic War **faction**
-(Legonis Machina, Foundation, …). Any faction can field any race, and so can
-the player.
+Legion, Bugs, Exiles or Replicate. A race is orthogonal to the Galactic War
+**faction** (Legonis Machina, Foundation, …). Any faction can field any race,
+and so can the player, except an AI-only race such as Replicate (see "AI-only
+races").
 
 Races exist only when [GW Server Mods](https://github.com/Quitch/GW-Server-Mods)
 is active alongside a race's server mod. Without both, nothing here injects any
@@ -28,6 +29,7 @@ A descriptor:
 {
   id: "legion",
   name: "!LOC:Legion",
+  aiOnly: false, // optional: true for a race only GWO's own AI armies field; see "AI-only races"
   serverMods: ["com.pa.legion-expansion-server"], // any one active
   unitTypeBit: "Custom1",
   commanderTypes: {
@@ -912,8 +914,9 @@ does not know reads as MLA. So a Cluster record of a race whose mod is gone defa
 
 ## Assignment and persistence
 
-`gw_start/race_picker.js` offers the races GW Server Mods lists as active. The
-player picks one. The enemy pool is MLA plus every installed race, less the
+`gw_start/race_picker.js` offers the races GW Server Mods lists as active,
+less any AI-only race. The player picks one. The enemy pool is MLA plus every
+installed race that is not AI-only, less the
 races the AI modal's Opponent switches leave off.
 
 The switches store what they exclude, not what they allow:
@@ -1057,6 +1060,31 @@ nobody fields. Either way the referee reads the race from each inventory
 (`races.raceOf` understands the live `getTag` and the serialised `tags` shape).
 So nothing downstream has to know which mode it is in. See
 [`coop.md`](coop.md).
+
+## AI-only races
+
+A descriptor with `aiOnly: true` is a race that only GWO's own AI armies
+field. It is registered and detected like any race, so `race_mods.installedRaces`
+lists it, the war records its server mod in `gwaio.races.mods`, and the
+resume check can block a war that fields it. Nothing offers it:
+`races.isAiOnly` is the one predicate, and `races.offerable` drops such races
+from a list.
+
+- `gw_start/race_picker.js` filters `installedRaces` once, before the list
+  fans out. So the player's picker, the loadout race badges, the brain table's
+  rows (`ai_picker.js` reads `gwoRaceOptions`), and `gwoRaceInfo.races` all
+  lack it. `war_generation.js` reads `gwoRaceInfo.races`, so the enemy pool,
+  `restrictionRecord`, the player's race and `gwaio.aiByRace` lack it too, as
+  does the bug report's copy of those settings. `gwoRaceInfo.mods` keeps every
+  installed race's mod.
+- `race_check.activeRaces` drops it before anything else, whether or not the
+  installed list can be read. So the co-op viewer's picker
+  (`host_war.offeredRaces`), `coop_loadout_request`'s check of a viewer's
+  race, an AI player's race (`coop_ai.js`), and the cells `gw_play/races.js`
+  primes for a viewer never see it.
+
+A war is therefore unchanged by an AI-only race whose mod is active, but for
+that mod's line in `gwaio.races.mods`. Replicate is the only one GWO ships.
 
 ## Legion Expansion
 
@@ -1228,6 +1256,37 @@ has that row without `Mobile`
 while Exiles is active the MLA Titans AI's land attack templates still match
 the immobile anti-nuke launchers. This is accepted for this pass, because
 Exiles' change is a tightening, not a break. See [`race-conventions.md`](race-conventions.md).
+
+## Replicate
+
+The descriptor is `race/replicate.js`, and it is AI-only. Its server mod is
+Replicate AI (`com.pa.quitch.replicate-ai`), which depends on Replicate
+(`pa.mla.unit.replicate`). Replicate AI ships the build orders, the unit map,
+and two AI-only units: the AI's factory (`factory_1_ai`, a copy of
+`factory_1` without its repeating Grug order) and the Combat Grug
+(`r_grug_combat`, a Grug without `Fabber` or `Construction`). Replicate ships
+every other unit. The unit-type bit is `Custom5`. There is one commander,
+`replicate_commander_1`, which builds `Custom5 - Bot - NoBuild`, as the Grug
+does.
+
+Replicate AI's `unit_list.json` lists only the stock units and its two own.
+Community Mods and GW Server Mods merge the server mods' lists, so the game
+sees both. The table's input therefore names Replicate first, for its list,
+and keys the two AI units itself (`factoryAi`, `combatGrug`), since each shares
+a display name with the unit it copies. `COMPANIONS` pairs Replicate with
+Replicate AI for the unit-type harvest.
+
+Under Titans its build orders are the `replicate/` sub-directories of
+`fabber_builds/` and `factory_builds/`, plus `unit_maps/replicate.json`.
+Queller and Penchant ship nothing for it, so `brainFor` gives it Titans. Every
+engine key keeps the stock unit (`engineKeys` all `null`), as in a skirmish
+against Replicate AI.
+
+Exiles 0.8.5.4 ships its own units at three of Replicate's paths
+(`r_radar`, `r_teleporter`, `r_umbrella`) and mounts first, so with both mods
+active those three are Exiles units
+([Exiles-Faction#51](https://github.com/NikolaMX/Exiles-Faction/issues/51)).
+`test/fixtures/unit_types.json` holds the Exiles copies for that reason.
 
 ## Add-ons
 

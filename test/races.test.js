@@ -87,6 +87,59 @@ describe("detect", () => {
   });
 });
 
+describe("AI-only races", () => {
+  it("takes aiOnly from the descriptor only when it is true", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, { id: "machines", aiOnly: true })
+    );
+    races.register(
+      Object.assign({}, FIXTURE_RACE, { id: "almost", aiOnly: "true" })
+    );
+
+    assert.equal(races.byId("machines").aiOnly, true);
+    assert.equal(races.byId("almost").aiOnly, false);
+    assert.equal(races.byId("fixture").aiOnly, false);
+    assert.equal(races.isAiOnly("MACHINES"), true);
+    assert.equal(races.isAiOnly(races.byId("machines")), true);
+    assert.equal(races.isAiOnly({ id: "raw", aiOnly: true }), true);
+    for (const race of ["almost", "fixture", "mla", "nope", undefined, null]) {
+      assert.equal(races.isAiOnly(race), false, String(race));
+    }
+  });
+
+  it("leaves AI-only races out of an offer of descriptors or ids, in order", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, { id: "machines", aiOnly: true })
+    );
+    races.register(Object.assign({}, FIXTURE_RACE, { id: "second" }));
+
+    assert.deepEqual(
+      races.offerable(races.all()).map((race) => race.id),
+      ["mla", "fixture", "second"]
+    );
+    assert.deepEqual(races.offerable(["second", "machines", "mla"]), [
+      "second",
+      "mla",
+    ]);
+    assert.deepEqual(races.offerable(undefined), []);
+  });
+
+  it("still detects an AI-only race whose server mod is active", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        id: "machines",
+        aiOnly: true,
+        serverMods: ["com.example.machines-ai"],
+      })
+    );
+
+    assert.deepEqual(
+      races.detect(["com.example.machines-ai"]).map((race) => race.id),
+      ["mla", "machines"]
+    );
+  });
+});
+
 describe("brains", () => {
   it("supports MLA everywhere, Legion, Bugs and Exiles on Queller and Penchant, and every race on Titans", () => {
     assert.equal(races.supportedBy("Penchant", "mla"), true);
@@ -638,17 +691,18 @@ describe("raceBadge", () => {
     );
   });
 
-  it("reads each shipped race's player icon and faction colour", () => {
+  it("reads each shipped player race's player icon and faction colour", () => {
     const colours = {
       legion: "rgb(236,34,35)",
       bugs: "rgb(126,226,101)",
       exiles: "rgb(145,87,199)",
     };
+    const playerRaces = races.offerable(shipped);
     assert.deepEqual(
-      shipped.map((descriptor) => descriptor.id).sort(),
+      playerRaces.map((descriptor) => descriptor.id).sort(),
       Object.keys(colours).sort()
     );
-    for (const descriptor of shipped) {
+    for (const descriptor of playerRaces) {
       const badge = races.raceBadge(descriptor, factions);
       assert.equal(badge.colour, colours[descriptor.id], descriptor.id);
       assert.equal(badge.fill, descriptor.playerIcon.fill, descriptor.id);
@@ -925,6 +979,16 @@ describe("disabled units", () => {
 });
 
 describe("every unit a shipped descriptor's engineKeys, stockUnits and disabledUnits name", () => {
+  const ENGINE_KEYS = [
+    "AntiNukeSilo",
+    "BasicAirFactory",
+    "BasicBotFactory",
+    "BasicNavalFactory",
+    "BasicVehicleFactory",
+    "ControlModule",
+    "OrbitalLauncher",
+  ];
+
   for (const descriptor of shipped) {
     it(descriptor.id + ": is in the harvested unit list", () => {
       const named = Object.values(descriptor.engineKeys)
@@ -934,7 +998,7 @@ describe("every unit a shipped descriptor's engineKeys, stockUnits and disabledU
           (descriptor.disabledUnits || []).flatMap((entry) => entry.units)
         );
 
-      assert.ok(named.length);
+      assert.deepEqual(Object.keys(descriptor.engineKeys).sort(), ENGINE_KEYS);
       assert.deepEqual(
         named.filter((unit) => !Object.hasOwn(harvested, unit)),
         []

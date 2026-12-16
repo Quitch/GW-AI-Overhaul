@@ -7,10 +7,11 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/race/legion.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/race/bugs.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/race/exiles.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/race/replicate.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/addon/second_wave.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/addon/section17.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/addon/osmech.js",
-], function (legion, bugs, exiles, secondWave, section17, osmech) {
+], function (legion, bugs, exiles, replicate, secondWave, section17, osmech) {
   var units = {
     airFabber: "/pa/units/air/fabrication_aircraft/fabrication_aircraft.json",
     airFabberAdvanced:
@@ -498,6 +499,7 @@ define([
     legion: raceTable(legion.units),
     bugs: raceTable(bugs.units),
     exiles: raceTable(exiles.units),
+    replicate: raceTable(replicate.units),
     secondWave: raceTable(secondWave.units),
     section17: raceTable(section17.units),
     osmech: raceTable(osmech.units),

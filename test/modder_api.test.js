@@ -319,6 +319,7 @@ const TABLE_IDS = {
   legion: "race/legion.js",
   bugs: "race/bugs.js",
   exiles: "race/exiles.js",
+  replicate: "race/replicate.js",
   secondWave: "addon/second_wave.js",
   section17: "addon/section17.js",
   osmech: "addon/osmech.js",
