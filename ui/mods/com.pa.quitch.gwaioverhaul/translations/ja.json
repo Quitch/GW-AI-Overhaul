@@ -221,7 +221,7 @@
   "Co-op": {
     "message": "協力プレイ"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "協力プレイAIの種族:"
   },
   "Co-op host setup": {
@@ -311,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "大型の惑星や星系にずっと早く遭遇する。"
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "敵の種族:"
   },
   "Eradicate": {

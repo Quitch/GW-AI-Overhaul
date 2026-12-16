@@ -1019,9 +1019,9 @@
     "message": "Co-op",
     "description": "Heading of the second AI column in the AI picker dialog on the war setup screen (gw_start), between \"Opponent\" and \"ALLY\": the brain of the AI players a co-op host adds to the session. Also the first word of the \"Co-op AI:\" row in the war-info panel on the galaxy map (gw_play), where \"AI:\" is a separate string that follows it. Short adjective used as a label (co-operative play), no punctuation; the dialog shows it upper-case through CSS. (ai_modal.html, gwo_panel.html)"
   },
-  "Co-op AI races:": {
-    "message": "Co-op AI races:",
-    "description": "Label of a row in the Options list of the war information panel on the galaxy map (gw_play/gwo_panel.js). A comma-separated list of race names follows it on the same line: the races the AI players a host adds to a co-op session may field in this war. Keep the trailing colon."
+  "Co-op AI Races:": {
+    "message": "Co-op AI Races:",
+    "description": "Label of a row in the war information panel on the galaxy map (gw_play), shown only in a co-op session, and only when the war restricts the co-op AI players' races. The row's value is a comma-separated list of race names: the races the AI players a host adds to a co-op session may field in this war. Keep the trailing colon. (gwo_panel.html)"
   },
   "Co-op host setup": {
     "message": "Co-op host setup",
@@ -1411,9 +1411,9 @@
     "message": "Encounter large planets and systems much sooner.",
     "description": "Tooltip shown when hovering the \"?\" next to the \"Large Planets\" switch in the Game Options modal on the war setup screen (gw_start). Full sentence; keep the full stop. (difficulty_options.html)"
   },
-  "Enemy races:": {
-    "message": "Enemy races:",
-    "description": "Label of a row in the Options list of the war information panel on the galaxy map (gw_play/gwo_panel.js). A comma-separated list of race names follows it on the same line: the races the enemy factions may field in this war. Keep the trailing colon."
+  "Enemy Races:": {
+    "message": "Enemy Races:",
+    "description": "Label of a row in the war information panel on the galaxy map (gw_play), shown only when the war restricts the enemy's races. The row's value is a comma-separated list of race names: the races the enemy factions may field in this war. Keep the trailing colon. (gwo_panel.html)"
   },
   "Energy Plant": {
     "message": "Energy Plant",

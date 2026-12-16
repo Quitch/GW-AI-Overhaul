@@ -212,49 +212,39 @@ describe("brainSummaryFor", () => {
   });
 });
 
-describe("raceRestrictionOptions", () => {
-  const RACE_LABELS = {
-    enemy: "Enemy races:",
-    coopAi: "Co-op AI races:",
-    none: "None",
-  };
+describe("raceRestrictions", () => {
+  const UNRESTRICTED = { enemy: undefined, coopAi: undefined };
 
-  it("adds nothing for a war without a restriction", () => {
-    assert.deepEqual(view.raceRestrictionOptions({}, RACE_LABELS), []);
+  it("restricts neither side for a war without a restriction", () => {
+    assert.deepEqual(view.raceRestrictions({}, "None"), UNRESTRICTED);
     assert.deepEqual(
-      view.raceRestrictionOptions({ races: { unique: true } }, RACE_LABELS),
-      []
+      view.raceRestrictions({ races: { unique: true } }, "None"),
+      UNRESTRICTED
     );
   });
 
   it("names the races each restricted side may field", () => {
     assert.deepEqual(
-      view.raceRestrictionOptions(
+      view.raceRestrictions(
         { races: { enemyAllowed: ["mla", "bugs"], coopAiAllowed: ["legion"] } },
-        RACE_LABELS
+        "None"
       ),
-      ["Enemy races: !LOC:MLA, !LOC:Bugs", "Co-op AI races: !LOC:Legion"]
+      { enemy: "!LOC:MLA, !LOC:Bugs", coopAi: "!LOC:Legion" }
     );
   });
 
   it("names a race nothing registered by its id, and only the restricted side", () => {
     assert.deepEqual(
-      view.raceRestrictionOptions(
-        { races: { enemyAllowed: ["zeta"] } },
-        RACE_LABELS
-      ),
-      ["Enemy races: zeta"]
+      view.raceRestrictions({ races: { enemyAllowed: ["zeta"] } }, "None"),
+      { enemy: "zeta", coopAi: undefined }
     );
   });
 
   // The allowed races' mods were all disabled before the war was made.
   it("says so when a side is left no race", () => {
     assert.deepEqual(
-      view.raceRestrictionOptions(
-        { races: { coopAiAllowed: [] } },
-        RACE_LABELS
-      ),
-      ["Co-op AI races: None"]
+      view.raceRestrictions({ races: { coopAiAllowed: [] } }, "None"),
+      { enemy: undefined, coopAi: "None" }
     );
   });
 });
