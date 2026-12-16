@@ -106,7 +106,8 @@ define([
           currentCount === 0 ? ai : ai.foes[currentCount - 1],
           gwoTech.loadoutFor,
           gwoAI.factionIndex,
-          gwoAI.isCluster
+          gwoAI.isCluster,
+          race
         );
         var guardians = ai.mirrorMode;
         if (guardians) {

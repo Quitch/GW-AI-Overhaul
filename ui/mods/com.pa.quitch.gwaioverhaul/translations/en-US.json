@@ -547,6 +547,10 @@
     "message": "Applied to AI commanders and units preferred by the faction.",
     "description": "Tooltip on the \"AI Tech\" heading in the Planetary Intelligence panel on the galaxy map (gw_play); the heading lists the buffs (Costs decreased, Damage increased...) the enemy AI in that system enjoys. Explains what those buffs apply to. Full sentence; keep the full stop. (section_of_foreign_intelligence.js)"
   },
+  "Applies tech to all its units.": {
+    "message": "Applies tech to all its units.",
+    "description": "Tooltip on the \"?\" beside the Replicate heading in the Planetary Intelligence panel on the galaxy map (gw_play); says that the Replicate AI's tech bonuses go to every unit it fields, where each faction's go only to the unit types it favours. \"Its\" is the Replicate. Full sentence; keep the full stop. (section_of_foreign_intelligence.js)"
+  },
   "Apply Settings": {
     "message": "Apply Settings",
     "description": "Confirm button at the bottom of three modal dialogs on the war setup screen (gw_start): the AI modal, the Commander modal and the Game Options modal. Imperative verb + plural noun, title case, no punctuation. Uses the base game's existing \"Apply Settings\" entry (co-op settings modal), so match that translation. (ai_modal.html, commander_modal.html, difficulty_options.html)"

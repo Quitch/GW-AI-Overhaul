@@ -752,6 +752,27 @@ and silver in battle, as it gives the Guardians. On the galaxy map,
 `gw_play/systems.js` tells the two apart. It draws `gw_play/img/replicate.png`
 where stock draws a boss's icon, while the star has an AI and is in reach.
 
+### Tech
+
+The AI keeps its worker's faction, which colours the star on the galaxy map, but
+not that faction's tech. `gw_play/ai_tech.js` builds Replicate a table of its
+own, `raceTechs.replicate`, through the same loops and at the same values as the
+five faction tables (see "AI tech"). Each tech applies to every unit Replicate
+fields. `shared/ai_inventory.js`'s Replicate groups list its 13 units, and each
+weapon, ammo and build arm they carry, stock ones included: the land mine,
+Holkins, Umbrella, Galata Turret, Single Laser Defense Tower and commander fire
+stock weapons. `test/replicate_tech.test.js` checks the groups against
+Replicate's specs in `test/fixtures/race_specs.json`.
+
+`referee_game_files.js` passes each army's race to `armyInventory`, and
+`loadoutFor` gives a Replicate army the Replicate table in place of its
+faction's, whatever the faction, and with no Cluster commander mods. Every mod
+in the table is `stockOnly`, so `races.modsFor` keeps each on the file it names
+and re-aims none by cell.
+
+The intelligence panel heads the AI "Replicate", with the tooltip "Applies tech
+to all its units.", where another AI shows its faction.
+
 ### The moon
 
 `makeReplicateSystems` runs between `populateAis` and `recordWar`, and calls
@@ -938,9 +959,12 @@ Two modules are involved:
 
 - `gw_play/ai_tech.js` returns `factionTechs[faction][tech]`: arrays of
   `addMods`-shaped descriptors, the same shape [`specs.md`](specs.md) documents.
+  It also returns `raceTechs[race][tech]`, for the one race whose army takes a
+  table of its own in place of its faction's: Replicate (see "Replicate
+  stars").
 - `shared/ai_inventory.js` holds the per-faction unit, ammo and weapon groupings
   those descriptors multiply over, so each faction's tech hits only what that
-  faction fields.
+  faction fields. It holds Replicate's groups too.
 
 `shared/ai.js`'s `BUFF_TYPES` names the tech indices, for war generation, AI tech,
 and the intelligence panel alike: cost 0, damage 1, health 2, speed 3, build 4,

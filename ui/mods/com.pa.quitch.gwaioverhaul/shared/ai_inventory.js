@@ -149,6 +149,50 @@ define([
     gwoUnit.vehicleFactoryBuildArm,
   ];
 
+  var replicate = gwoUnit.replicate;
+  var replicateCommanderUnits = [replicate.commander];
+  var replicateUnitsMobile = [replicate.combatGrug, replicate.grug];
+  var replicateUnitsFactories = [replicate.factory, replicate.factoryAi];
+  var replicateUnits = replicateUnitsFactories.concat(replicateUnitsMobile, [
+    replicate.galataTurret,
+    replicate.holkins,
+    replicate.landMine,
+    replicate.radar,
+    replicate.singleLaserDefenseTower,
+    replicate.teleporter,
+    replicate.umbrella,
+    replicate.wall,
+  ]);
+  var replicateWeapons = [
+    replicate.commanderWeapon,
+    replicate.grugAaWeapon,
+    replicate.grugWeapon,
+    gwoUnit.commanderSecondary,
+    gwoUnit.galataWeapon,
+    gwoUnit.holkinsWeapon,
+    gwoUnit.landMineWeapon,
+    gwoUnit.singleLaserDefenseTowerWeapon,
+    gwoUnit.umbrellaBeam,
+    gwoUnit.umbrellaWeapon,
+  ];
+  var replicateAmmo = [
+    replicate.commanderAmmo,
+    replicate.grugAaAmmo,
+    replicate.grugAmmo,
+    gwoUnit.commanderSecondaryAmmo,
+    gwoUnit.galataAmmo,
+    gwoUnit.holkinsAmmo,
+    gwoUnit.landMineAmmo,
+    gwoUnit.singleLaserDefenseTowerAmmo,
+    gwoUnit.umbrellaAmmo,
+    gwoUnit.umbrellaBeamAmmo,
+  ];
+  var replicateBuildArms = [
+    replicate.commanderBuildArm,
+    replicate.factoryBuildArm,
+    replicate.grugToolBuildArm,
+  ];
+
   return {
     commanderUnits: commanderUnits,
 
@@ -196,5 +240,13 @@ define([
     clusterWeapons: clusterWeapons.concat(commanderWeapons),
     clusterAmmo: clusterAmmo.concat(commanderAmmo, clusterCommanderAmmo),
     clusterBuildArms: clusterBuildArms.concat(commanderBuildArms),
+
+    replicateCommanderUnits: replicateCommanderUnits,
+    replicateUnitsMobile: replicateUnitsMobile,
+    replicateUnitsFactories: replicateUnitsFactories,
+    replicateUnits: replicateUnits,
+    replicateWeapons: replicateWeapons,
+    replicateAmmo: replicateAmmo,
+    replicateBuildArms: replicateBuildArms,
   };
 });
