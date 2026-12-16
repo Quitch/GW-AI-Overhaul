@@ -24,6 +24,7 @@ define([
       ]);
     },
     dulls: [
+      gwoUnit.geothermalPlant,
       gwoUnit.metalExtractorAdvanced,
       gwoUnit.metalExtractor,
       gwoUnit.jig,
