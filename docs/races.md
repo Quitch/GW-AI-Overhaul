@@ -246,9 +246,9 @@ the Maul, or Second Wave's Lynx. What no job can carry is a hand-picked list.
 A card built on one names MLA alone, `races: ["mla"]`, with a comment that says
 why: a tech card on its `gw_play/card_units.js` entry, and a loadout on its
 entry in `shared/loadout_ids.js` ("Which races a loadout reaches" below).
-Self-Replicating Fabricators is the one card that carries a hand-picked list for
-each shipped race instead ([`tech-cards.md`](tech-cards.md), "The Replicate
-pool").
+Self-Replicating Fabricators and Replicate Technology carry a hand-picked list
+for each shipped race instead ([`tech-cards.md`](tech-cards.md), "The
+Replicate pool").
 `cards_deal_helpers.mlaOnlyCard` also withholds every `_upgrade_` card but the
 commander's (`ubercannon`, `subcommander`), since those are tuned to the MLA
 unit they name. A race gets its own. For the same reason, an MLA player's
@@ -370,8 +370,8 @@ it. So do the unit lists a card hands `inventory.addUnits`,
 
 One boundary serves the referees, the tooltips, and the deal.
 `races.ownedPaths` keeps the held paths a player owns: every stock path, a
-race or add-on path its race fields, and for MLA the two units Replicate
-Technology lends (see "Replicate"). `races.fieldedFor` applies the cell rule
+race or add-on path its race fields, and the two units Replicate Technology
+lends (see "Replicate"). `races.fieldedFor` applies the cell rule
 above to those, with the war's `model.gwoSpecs` and the ally commander added
 unfiltered. `races.modsFor` drops a spec mod on a race or add-on path the
 player neither owns nor holds a spec for, so a Bugs unit a mixed card adds
@@ -1325,11 +1325,12 @@ active those three are Exiles units
 ([Exiles-Faction#51](https://github.com/NikolaMX/Exiles-Faction/issues/51)).
 `test/fixtures/unit_types.json` holds the Exiles copies for that reason.
 
-Replicate Technology, a card from the Replicate pool, lends an MLA player
+Replicate Technology, a card from the Replicate pool, lends its player
 Replicate's factory (`factory_1`) and Grug (`r_grug`)
 ([`tech-cards.md`](tech-cards.md), "The Replicate pool"). They are foreign
-units that MLA does not field by cell, so `races.js` keeps them for an MLA army
-in a list of its own (`lentToMla`), for `ownedPaths` and `cardUnitsFor`. No
+units that no army fields by cell, so `races.js` keeps them in a list of its
+own (`lent`), for `ownedPaths` and `cardUnitsFor`, for an army of MLA or of a
+race the card has a list for: Legion, Bugs, and Exiles (`borrowsReplicate`). No
 other race fields them. `gw_play/races.js` calls `races.lendReplicate` with
 whether the war has a Replicate star, so a card's tooltip names the two units
 only in a war that can deal the card. The Grug is in `gwoGroup.fabbers`,

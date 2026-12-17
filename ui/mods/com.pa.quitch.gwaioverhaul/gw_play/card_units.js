@@ -543,10 +543,11 @@ define([
         races: replicateBuilds.FABBER_RACES,
       },
       {
-        // Its Grug builds MLA's own structures, marked by a spare unit type.
+        // Its Grug builds the player's own structures, marked by a spare unit
+        // type: MLA's, or a hand-picked list for each race listed.
         id: "gwaio_replicate_tech",
         units: replicateBuilds.UNITS.concat(replicateBuilds.STRUCTURES),
-        races: ["mla"],
+        races: replicateBuilds.TECH_RACES,
       },
     ],
   };

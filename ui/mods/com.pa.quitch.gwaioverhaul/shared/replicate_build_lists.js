@@ -114,7 +114,11 @@ define([
   // A spare unit-type bit: nothing else carries it. The player's own versions
   // of the eight structures Replicate's Grug builds.
   var MARKER = "UNITTYPE_Custom48";
-  var GRUG_BUILDS = "Custom48 & Custom58";
+  var MLA_BIT = "Custom58";
+  var grugBuilds = function (bit) {
+    return "Custom48 & " + bit;
+  };
+  var GRUG_BUILDS = grugBuilds(MLA_BIT);
   var STRUCTURES = [
     gwoUnit.galata,
     gwoUnit.holkins,
@@ -125,15 +129,59 @@ define([
     gwoUnit.umbrella,
     gwoUnit.wall,
   ];
+  // Each race's version of each of the eight, in that order. The cells give
+  // several for some, and for Exiles' long artillery the wrong one. Exiles
+  // have none for the Land Mine: the Hail lays theirs, and no build bar has
+  // a place for it.
+  var RACE_STRUCTURES = {
+    legion: [
+      legion.shredder,
+      legion.gustav,
+      legion.spoiler,
+      legion.radar,
+      legion.jackal,
+      legion.skyBridge,
+      legion.tola,
+      legion.clot,
+    ],
+    bugs: [
+      bugs.lightAATurret,
+      bugs.holkins,
+      bugs.boomerEgg,
+      bugs.radar,
+      bugs.needleTurret,
+      bugs.teleporter,
+      bugs.umbrella,
+      bugs.urchin,
+    ],
+    exiles: [
+      exiles.harperTurret,
+      exiles.lamya,
+      exiles.radar,
+      exiles.ambushTurret,
+      exiles.teleporter,
+      exiles.umbrella,
+      exiles.wall,
+    ],
+  };
   var UNITS = [replicate.factory, replicate.grug];
 
   // The build types the basic factories carry, less Basic, so whatever builds
   // a basic factory builds Replicate's.
-  var FACTORY_BUILT_BY = [
-    "UNITTYPE_Custom58",
-    "UNITTYPE_CmdBuild",
-    "UNITTYPE_FabAdvBuild",
-  ];
+  var factoryBuiltBy = function (bit) {
+    return ["UNITTYPE_" + bit, "UNITTYPE_CmdBuild", "UNITTYPE_FabAdvBuild"];
+  };
+  var FACTORY_BUILT_BY = factoryBuiltBy(MLA_BIT);
+
+  // The unit-type bit and the eight that the lists name for a player of `race`.
+  var techOf = function (race) {
+    return gwoRaces.isMla(race)
+      ? { bit: MLA_BIT, structures: STRUCTURES }
+      : {
+          bit: gwoRaces.byId(race).unitTypeBit,
+          structures: RACE_STRUCTURES[race] || [],
+        };
+  };
 
   // Kept on the file each names, so the unit's other mods still reach the
   // add-on units that stand for it. See races.md, "Capability cells". A
@@ -163,20 +211,21 @@ define([
 
   // A replace runs before every add, so Self-Replicating Fabricators' Grug
   // survives this list in either hand order. See specs.md, "The op ordering".
-  var techMods = function () {
+  var techMods = function (inventory) {
+    var tech = techOf(gwoRaces.raceOf(inventory));
     return gwoCard.stockOnly(
       gwoCard
         .mods(replicate.factory, "push", {
-          unit_types: FACTORY_BUILT_BY,
+          unit_types: factoryBuiltBy(tech.bit),
         })
         .concat(
           gwoCard.mods(replicate.factory, "replace", {
             buildable_types: GRUG_KIND,
           }),
           gwoCard.mods(replicate.grug, "replace", {
-            buildable_types: GRUG_BUILDS,
+            buildable_types: grugBuilds(tech.bit),
           }),
-          gwoCard.flatMapMods(STRUCTURES, "push", { unit_types: MARKER })
+          gwoCard.flatMapMods(tech.structures, "push", { unit_types: MARKER })
         )
     );
   };
@@ -191,6 +240,8 @@ define([
     GRUG_BUILDS: GRUG_BUILDS,
     MARKER: MARKER,
     STRUCTURES: STRUCTURES,
+    RACE_STRUCTURES: RACE_STRUCTURES,
+    TECH_RACES: ["mla"].concat(_.keys(RACE_STRUCTURES)),
     UNITS: UNITS,
     fabbers: _.map(OWN_KIND, _.first),
     fabbersDealable: function (inventory) {
@@ -200,7 +251,7 @@ define([
     techMods: techMods,
     applyTech: function (inventory) {
       inventory.addUnits(UNITS);
-      inventory.addMods(techMods());
+      inventory.addMods(techMods(inventory));
     },
   };
 });

@@ -524,12 +524,12 @@ so the view loads no other card to show it.
 Self-Replicating Fabricators and Replicate Technology write build lists, which
 `shared/replicate_build_lists.js` holds. A list names units by their unit types,
 so each list serves one race, and each card names the races it has a list for
-(`races` on its `card_units.js` entry). Replicate Technology has MLA's list
-alone. Self-Replicating Fabricators has MLA's list, and one each for Legion,
-Bugs, and Exiles (`RACE_OWN_KIND`, `FABBER_RACES`). A player of any other race
-is dealt neither card. Self-Replicating Fabricators' `buff` reads the race from
-the inventory (`races.raceOf`). Every change they make is `stockOnly`, and a
-`stockOnly` change is kept only where the army holds the file.
+(`races` on its `card_units.js` entry). Each card has MLA's list, and one each
+for Legion, Bugs, and Exiles (`RACE_OWN_KIND` and `FABBER_RACES`,
+`RACE_STRUCTURES` and `TECH_RACES`). A player of any other race is dealt
+neither card. Each card's `buff` reads the race from the inventory
+(`races.raceOf`). Every change they make is `stockOnly`, and a `stockOnly`
+change is kept only where the army holds the file.
 
 - Self-Replicating Fabricators adds to each fabricator's `buildable_types` an
   expression that matches that unit and no unit of a race or add-on. It covers
@@ -576,6 +576,32 @@ the inventory (`races.raceOf`). Every change they make is `stockOnly`, and a
   units: the Unit Cannon, Second Wave's Pounder, and Section 17's Energy Coil.
   The Grug builds only the structures the player holds, because the battle's
   unit list holds only those.
+- For a race player the factory gains the race's unit-type bit in place of
+  `Custom58`, and the Grug builds `Custom48` and that bit. The race's basic
+  factories carry the same three types, so the rule for who builds the factory
+  holds: the race's Commander and fabricators do, and its combat fabricators and
+  the Colonel, whose build list still names `Custom58`, do not. The marker goes
+  onto one unit of the race for each of the eight that the race has one for
+  (`RACE_STRUCTURES`), picked by hand. The cells cannot pick them: several race
+  units stand for the Single Laser Defense Tower, among them forms that nothing
+  builds and add-on units, and Exiles' long artillery, the Lamya, is typed
+  `Factory`, so the Holkins stands for the Anti-Ballistics instead. Legion:
+  Shredder, Gustav, Spoiler, Radar, Jackal, Sky Bridge, Tola, Clot. Bugs: Light
+  AA Turret, Holkins, Boomer Egg, Radar, Needle Turret, Teleporter, Umbrella,
+  Urchin. Exiles: Harper Turret, Lamya, Radar, Ambush Turret, Teleporter,
+  Umbrella, Wall. Exiles have none for the Land Mine: the Hail lays theirs, and
+  the build bar has no place for it, so a player could not order one. A race
+  player fields each when they hold the MLA structure it stands for, except the
+  Lamya, which the Unit Cannon stands for. While the Ambush Turret is disabled
+  ([`races.md`](races.md), "Exiles"), the player has no file for it, and the
+  Grug builds one fewer. The tooltip lists the factory, the Grug, and the units
+  the card marks, because every change is `stockOnly`.
+- `races.js` lends the factory and the Grug to the same races
+  (`borrowsReplicate`; [`races.md`](races.md), "Replicate").
+  `test/replicate_build_lists.test.js` checks that the two lists of races
+  agree. Exiles ships its own radar, teleporter, and Umbrella at Replicate's
+  paths, so an Exiles player's marker also lands on those three specs of a
+  Replicate Sub Commander. Nothing in that army builds `Custom48`.
 - Replicate Technology replaces the two build lists, and Self-Replicating
   Fabricators adds to them. `specs.mod` runs every `replace` before every `add`
   ([`specs.md`](specs.md), "The op ordering"), so a player who holds both cards
