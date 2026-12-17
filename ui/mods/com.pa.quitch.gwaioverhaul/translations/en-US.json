@@ -111,6 +111,10 @@
     "message": "Adds a new slot for another technology.",
     "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Used twice: as the whole description of the 'Additional Data Bank' card, and as a standard closing paragraph that the shared helper appends (after '<br> <br>') to the description of every Upgrade Tech card that also grants a slot. 'Slot' means a Data Bank card slot in the player's hand. Keep it a short, complete sentence that reads well on its own. (gwc_add_card_slot.js, shared/cards.js)"
   },
+  "Adds an extra Commander to every Sub Commander's army. Stacks with Sub Commander Duplication Tech.": {
+    "message": "Adds an extra Commander to every Sub Commander's army. Stacks with Sub Commander Duplication Tech.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Replicated Sub Commanders' card, dealt only at a Replicate star: every Sub Commander (allied AI commander) gets one more Commander unit in its army, applied when a battle is set up. With the 'Sub Commander Duplication Tech' card as well, each Sub Commander's army has three Commanders. Second sentence: 'Sub Commander Duplication Tech' is that card's name and must match its translation. 'Sub Commander' must use the same translation as the 'Sub Commander' card. (gwaio_replicate_subcommanders.js)"
+  },
   "Adds three new slots for other technology.": {
     "message": "Adds three new slots for other technology.",
     "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Empty Slots' card: the hand gains three more Data Bank slots, beyond the one the card itself takes. Word it as the stock 'Adds a new slot for another technology.' is translated, with 'three' and the plural. Keep the number. (gwaio_replicate_slots.js)"
@@ -3094,6 +3098,10 @@
   "Replicated Offers": {
     "message": "Replicated Offers",
     "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. 'Offers' are the cards the player is offered to choose from after exploring a system; 'Replicated' means copied. Noun phrase used as a title, title case. Must agree with the description 'You are offered one more card at every planet.'. (gwaio_replicate_offers.js)"
+  },
+  "Replicated Sub Commanders": {
+    "message": "Replicated Sub Commanders",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. The card gives every Sub Commander (allied AI commander) one more Commander unit in its army. 'Replicated' means copied. 'Sub Commanders' must use the same translation as the 'Sub Commander' card, in the plural. Noun phrase used as a title, title case. (gwaio_replicate_subcommanders.js)"
   },
   "Report a Galactic War Bug": {
     "message": "Report a Galactic War Bug",

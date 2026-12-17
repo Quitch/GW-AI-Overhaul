@@ -43,6 +43,7 @@ const resolvePersonality = (minion) =>
 const TACTICS_CARD = { id: "gwaio_upgrade_subcommander_tactics" };
 const FABBER_CARD = { id: "gwaio_upgrade_subcommander_fabber" };
 const DUPLICATION_CARD = { id: "gwaio_upgrade_subcommander_duplication" };
+const REPLICATED_CARD = { id: "gwaio_replicate_subcommanders" };
 
 const PLAYER_COLOR = [
   [255, 0, 0],
@@ -191,6 +192,22 @@ describe("buildViewerSubcommanderArmies", () => {
     assert.deepEqual(result.armies[0].color, result.armies[1].color);
     assert.equal(result.armies[0].personality, result.armies[1].personality);
     // One minion consumes one colour slot however many duplicates it fields.
+    assert.equal(result.colourPosition, 1);
+  });
+
+  it("Replicated Sub Commanders adds a third army with duplication", () => {
+    const result = build({
+      playerInventory: makeInventory({
+        minionsList: [makeMinion()],
+        cardsList: [DUPLICATION_CARD, REPLICATED_CARD],
+      }),
+    });
+
+    assert.equal(result.armies.length, 3);
+    assert.equal(
+      new Set(result.armies.map((army) => JSON.stringify(army.color))).size,
+      1
+    );
     assert.equal(result.colourPosition, 1);
   });
 

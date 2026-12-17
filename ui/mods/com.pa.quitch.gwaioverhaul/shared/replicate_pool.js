@@ -2,12 +2,18 @@
 // neither the war's deck nor the TECHS picker holds them. Array order feeds the
 // seeded deal, as in deck_ids.js. See tech-cards.md, "The Replicate pool".
 define(function () {
+  var CHANCE = 100;
+
   return {
     cards: [
       "gwaio_replicate_protocol",
       "gwaio_replicate_offers",
       "gwaio_replicate_slots",
+      "gwaio_replicate_subcommanders",
     ],
-    CHANCE: 100,
+    CHANCE: CHANCE,
+    chanceIf: function (available) {
+      return available ? CHANCE : 0;
+    },
   };
 });

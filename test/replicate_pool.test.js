@@ -32,17 +32,19 @@ const inventory = (opts = {}) =>
       handIsFull: () => !!opts.full,
       cards: () => [],
       units: () => [],
+      minions: () => opts.minions || [],
       maxCards: opts.maxCards,
     },
     capture: opts.capture,
   });
 
 describe("the Replicate pool", () => {
-  it("names three distinct cards, each a shipped card", () => {
+  it("names its distinct cards, each a shipped card", () => {
     assert.deepEqual(pool.cards, [
       "gwaio_replicate_protocol",
       "gwaio_replicate_offers",
       "gwaio_replicate_slots",
+      "gwaio_replicate_subcommanders",
     ]);
     for (const id of pool.cards) {
       assert.ok(poolCard(id), id);
@@ -67,10 +69,37 @@ describe("the Replicate pool", () => {
   it("deals every card at one equal weight, a full hand or not", () => {
     for (const id of pool.cards) {
       for (const full of [false, true]) {
-        const dealt = poolCard(id).deal({}, {}, inventory({ full }));
+        const dealt = poolCard(id).deal(
+          {},
+          {},
+          inventory({ full, minions: [{ name: "Sub" }] })
+        );
         assert.equal(dealt.chance, pool.CHANCE, id);
       }
     }
+  });
+
+  it("gives a weight only to a card that would act", () => {
+    assert.equal(pool.chanceIf(true), pool.CHANCE);
+    assert.equal(pool.chanceIf(false), 0);
+  });
+});
+
+describe("Replicated Sub Commanders", () => {
+  const card = poolCard("gwaio_replicate_subcommanders");
+
+  it("is dealt only to a player with a Sub Commander", () => {
+    assert.equal(card.deal({}, {}, inventory()).chance, 0);
+    assert.equal(
+      card.deal({}, {}, inventory({ minions: [{ name: "Sub" }] })).chance,
+      pool.CHANCE
+    );
+  });
+
+  it("changes nothing when taken: the battle's set-up reads it", () => {
+    const mods = [];
+    card.buff(inventory({ capture: { addMods: recordInto(mods) } }));
+    assert.deepEqual(mods, []);
   });
 });
 
