@@ -106,7 +106,9 @@ define([
   // The Colonel's stock build list. A race army may hold no Custom58 unit, and
   // the engine gives a unit no build list at all when its expression starts
   // with a clause that ends on a type no unit carries. So a race's own-kind
-  // clause goes before this list. See tech-cards.md, "The Replicate pool".
+  // clause goes before this list, in a replace for that race's armies alone:
+  // The Guardians take every player's mods, and every race's Colonel is this
+  // one file. See tech-cards.md, "The Replicate pool".
   var COLONEL_BUILDS =
     "(Land & Structure & Advanced - Factory| Factory & Advanced & Bot & Land" +
     " | FabAdvBuild | FabBuild | Titan & Bot) & Custom58";
@@ -197,9 +199,14 @@ define([
             return [];
           }
           if (leads && entry[0] === gwoUnit.colonel) {
-            return gwoCard.mods(entry[0], "replace", {
-              buildable_types: entry[1] + " | " + COLONEL_BUILDS,
-            });
+            return _.map(
+              gwoCard.mods(entry[0], "replace", {
+                buildable_types: entry[1] + " | " + COLONEL_BUILDS,
+              }),
+              function (mod) {
+                return _.assign({}, mod, { raceOnly: race });
+              }
+            );
           }
           return gwoCard.mods(entry[0], "add", {
             buildable_types: " | " + entry[1],
