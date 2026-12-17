@@ -232,8 +232,10 @@ define([
         return 0;
       }
       try {
-        var dealInventory = new params.GWInventory();
-        dealInventory.load(coopAiEffects.plain(applied));
+        var dealInventory = coopAiEffects.dealInventory(
+          params.GWInventory,
+          applied
+        );
         var context =
           module.getContext && module.getContext(galaxy, dealInventory);
         var dealt = module.deal(star, context, dealInventory);
@@ -282,13 +284,11 @@ define([
 
     // A card as the dealer deals it to the AI, its params included.
     var dealCard = function (cardId, applied, star) {
-      var dealInventory = new params.GWInventory();
-      dealInventory.load(coopAiEffects.plain(applied));
       return params.gwoDeal.dealCard(
         {
           id: cardId,
           galaxy: galaxy,
-          inventory: dealInventory,
+          inventory: coopAiEffects.dealInventory(params.GWInventory, applied),
           star: star,
         },
         params.loaded,

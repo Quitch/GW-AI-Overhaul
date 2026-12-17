@@ -154,6 +154,17 @@ const FIXTURE_CARDS = {
       params.buffs = (params.buffs || 0) + 1;
     }
   ),
+  // A multiplier with an unlock beside it, as Replicated Card copies one.
+  fixture_coopai_multiply: fixtureCard(
+    "Fixture Multiplier Tech",
+    20,
+    (inventory) => {
+      inventory.addMods([
+        { file: gwoUnit.dox, path: "max_health", op: "multiply", value: 2 },
+      ]);
+      inventory.addUnits([gwoUnit.slammer]);
+    }
+  ),
   fixture_coopai_strips: fixtureCard(
     "Fixture Stripping Tech",
     30,
@@ -688,6 +699,48 @@ describe("coop_ai_effects copies", () => {
 
   // gw_play/cards_coop_ai_tech.js's chanceOf and dealCard load a JSON copy of
   // an applied inventory.
+  it("carries what each card added to an inventory loaded for a deal", async () => {
+    const multiplier = { id: "fixture_coopai_multiply" };
+    const applied = await effects().apply({
+      cards: [{ id: "gwc_start_bot" }, multiplier],
+      tags: BOT_AI.tags,
+    });
+    const copyCard = loadCouiModule("cards/gwaio_replicate_copy");
+
+    const dealInventory = makeEffects.dealInventory(GWInventory, applied);
+
+    assert.ok(!JSON.stringify(applied).includes("cardEffects"));
+    assert.equal(_.cloneDeep(applied).cardEffects, undefined);
+    assert.deepEqual(copyCard.getContext({}, dealInventory).candidates, [
+      multiplier,
+    ]);
+    assert.equal(
+      copyCard.getContext({}, makeEffects.dealInventory(GWInventory, {}))
+        .candidates.length,
+      0
+    );
+  });
+
+  it("applies a held copy with only the parts that stack", async () => {
+    const applied = await effects().apply({
+      cards: [
+        { id: "gwc_start_bot" },
+        {
+          id: "gwaio_replicate_copy",
+          copy: { id: "fixture_coopai_multiply" },
+          unique: 1.5,
+        },
+      ],
+      tags: BOT_AI.tags,
+    });
+
+    assert.deepEqual(
+      applied.mods.filter((mod) => mod.op === "multiply" && mod.value === 2),
+      [{ file: gwoUnit.dox, path: "max_health", op: "multiply", value: 2 }]
+    );
+    assert.ok(!applied.units.includes(gwoUnit.slammer));
+  });
+
   it("deals from a JSON copy of an applied inventory as from a deep copy", async () => {
     const applied = await effects().apply(stored);
     const copies = [makeEffects.plain(applied), _.cloneDeep(applied)];

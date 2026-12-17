@@ -4,9 +4,10 @@
 // every host apply of a co-op record is. Applies run one at a time, each
 // against a timeout, and are cached by what they apply. See tech-cards.md,
 // "How AI players judge a card".
-define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/bank.js"], function (
-  gwoBank
-) {
+define([
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/bank.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_copy.js",
+], function (gwoBank, replicateCopy) {
   // An apply depends on the cards and their tags alone: applyCards rebuilds
   // everything else from them.
   var digestOf = function (saved) {
@@ -56,12 +57,21 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/bank.js"], function (
     });
   };
 
-  // Non-enumerable, so no copy or save of the result carries it.
-  var withStripped = function (applied) {
+  // Non-enumerable, so no copy or save of the result carries them.
+  var withStripped = function (applied, inventory) {
     Object.defineProperty(applied, "strippedUnits", {
       value: _.difference(applied.removedUnits || [], applied.units || []),
     });
+    Object.defineProperty(applied, "cardEffects", {
+      value: replicateCopy.partsOf(inventory),
+    });
     return applied;
+  };
+
+  var dealInventory = function (GWInventory, applied) {
+    var inventory = new GWInventory();
+    inventory.load(plain(applied));
+    return replicateCopy.attach(inventory, applied.cardEffects);
   };
 
   // Applies kept for reuse. Enough for a deal's or a ping window's; older ones
@@ -92,7 +102,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/bank.js"], function (
             params.stockBank,
             function (inventory) {
               clearTimeout(timer);
-              resolve(withStripped(plainSave(inventory)));
+              resolve(withStripped(plainSave(inventory), inventory));
             }
           );
         } catch (error) {
@@ -141,6 +151,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/bank.js"], function (
   factory.MAX_CACHED = MAX_CACHED;
   factory.digestOf = digestOf;
   factory.plain = plain;
+  factory.dealInventory = dealInventory;
   factory.plainSave = plainSave;
   factory.addCard = addCard;
   factory.removeCard = removeCard;
