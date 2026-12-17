@@ -53,6 +53,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - With Planetary Annihilation 124753, co-op players picking their own loadout can pick GWO's loadouts, start with the war's faction and their own race, and are told why a loadout is refused
 - The war information panel shows the races a war allows on their own rows, correctly capitalised
 - Legion and Bugs commanders, and some Legion and Exiles units, no longer take a tech's change more than once, for players and AIs alike: Commander Armor Tech gave Legion commanders eight times their health, not twice
+- Ammo tech and the Terminal, Swarm, and Buff Commander loadouts change the explosion of a commander that dies in the air once, not twice
 
 ## v7.13.0 - 2026-11-29
 
