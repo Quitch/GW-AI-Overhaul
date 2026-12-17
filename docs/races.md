@@ -246,6 +246,9 @@ the Maul, or Second Wave's Lynx. What no job can carry is a hand-picked list.
 A card built on one names MLA alone, `races: ["mla"]`, with a comment that says
 why: a tech card on its `gw_play/card_units.js` entry, and a loadout on its
 entry in `shared/loadout_ids.js` ("Which races a loadout reaches" below).
+Self-Replicating Fabricators is the one card that carries a hand-picked list for
+each shipped race instead ([`tech-cards.md`](tech-cards.md), "The Replicate
+pool").
 `cards_deal_helpers.mlaOnlyCard` also withholds every `_upgrade_` card but the
 commander's (`ubercannon`, `subcommander`), since those are tuned to the MLA
 unit they name. A race gets its own. For the same reason, an MLA player's

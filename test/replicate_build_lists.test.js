@@ -36,14 +36,20 @@ const replicate = gwoUnit.replicate;
 const ALL = Object.keys(fixture.units);
 const CLUSTER = 4;
 
+// `race` and `tags` are answered, so races.raceOf reads the tag as it does on
+// a live inventory.
+const GLOBAL_TAGS = { playerFaction: "faction", playerRace: "race" };
+
 const inventory = (opts = {}) =>
   createCapturingInventory({
     answers: {
+      race: undefined,
+      tags: undefined,
       lookupCard: () => 0,
       hasCard: (id) => (opts.held || []).includes(id),
       getTag: (context, name, fallback) =>
-        context === "global" && name === "playerFaction"
-          ? opts.faction
+        context === "global" && GLOBAL_TAGS[name]
+          ? opts[GLOBAL_TAGS[name]]
           : fallback,
     },
     capture: opts.capture,
@@ -85,6 +91,35 @@ const builds = (specs, builder) =>
 const name = (path) => path.split("/").pop();
 
 const BEFORE = specsAfter([]);
+
+const RACES = Object.keys(tech.RACE_OWN_KIND);
+
+// Every fixture unit as a battle gives it to a `race` player who holds every
+// stock unit, and Replicate Technology's two: `mods` as the referee fits
+// them to the race, then the Colonel's retag. `fielded` is what the player
+// has a spec for.
+const raceBattle = (race, mods) => {
+  const cells = fixtureIndex(race);
+  const held = cells.vanilla.units.concat(tech.UNITS);
+  const fielded = races.fieldedFor(
+    race,
+    races.ownedPaths(race, held, cells),
+    cells,
+    []
+  );
+  const specs = specsAfter(
+    races.modsFor(race, mods, cells, (file) => fielded.includes(file))
+  );
+  gwoSpecs.mod(specs, races.unitRetagMods(race, gwoUnit.colonel), ".player");
+  return { specs, fielded };
+};
+
+// A NoBuild unit is in no build bar, so a player has none.
+const isBuilder = (unit) =>
+  fixture.buildable[unit] !== undefined &&
+  fixture.units[unit].includes("UNITTYPE_Mobile") &&
+  !fixture.units[unit].includes("UNITTYPE_Commander") &&
+  !fixture.units[unit].includes("UNITTYPE_NoBuild");
 
 // Who builds the factory when no loadout or card has changed a build list: the
 // Commander, the Colonel, and every fabricator but the combat and orbital ones.
@@ -174,6 +209,125 @@ describe("Self-Replicating Fabricators", () => {
       0
     );
   });
+});
+
+describe("Self-Replicating Fabricators for a race", () => {
+  before(() => races.registerShipped());
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
+  // A form of the orbital fabricator, which no factory builds.
+  const SKIPPED = {
+    bugs: [gwoUnit.bugs.landedBugOrbitalFabricator],
+  };
+
+  it("has a list for each race the card names, and for no other", () => {
+    assert.deepEqual(tech.FABBER_RACES, ["mla", ...RACES]);
+    assert.deepEqual(RACES, ["legion", "bugs", "exiles"]);
+    for (const race of RACES) {
+      assert.ok(!races.isMla(race), race);
+    }
+  });
+
+  for (const race of RACES) {
+    const table = tech.RACE_OWN_KIND[race];
+    const units = table.map(([unit]) => unit);
+    const mods = () => buffed(fabbersCard, { race }).mods;
+
+    it(race + ": names every builder the race fields, and the Grug", () => {
+      const { fielded } = raceBattle(race, []);
+      const builders = fielded.filter(isBuilder);
+      assert.deepEqual(
+        [...units].sort(),
+        builders
+          .filter((unit) => !(SKIPPED[race] || []).includes(unit))
+          .concat(replicate.grug)
+          .sort()
+      );
+      for (const skipped of SKIPPED[race] || []) {
+        assert.ok(builders.includes(skipped), name(skipped));
+      }
+    });
+
+    it(
+      race +
+        ": gives each an expression that matches it and no other unit of any race or add-on",
+      () => {
+        const { specs } = raceBattle(race, []);
+        for (const [unit, expression] of table) {
+          const matched = ALL.filter((candidate) =>
+            buildTypes.matches(expression, tagsOf(specs[candidate]))
+          );
+          assert.deepEqual(matched.map(name), [name(unit)], expression);
+        }
+      }
+    );
+
+    it(
+      race +
+        ": adds each unit's own kind to what it built before, and nothing else",
+      () => {
+        const before = raceBattle(race, []).specs;
+        const after = raceBattle(race, mods()).specs;
+        for (const unit of units) {
+          const built = builds(before, unit);
+          const now = builds(after, unit);
+          // The Grug's spec is the player's only with Replicate Technology.
+          const lands = unit !== replicate.grug;
+          assert.deepEqual(
+            now.filter((candidate) => !built.includes(candidate)),
+            lands ? [unit] : [],
+            name(unit)
+          );
+          assert.deepEqual(
+            built.filter((candidate) => !now.includes(candidate)),
+            [],
+            name(unit)
+          );
+        }
+        for (const unit of ALL.filter(
+          (candidate) => !units.includes(candidate)
+        )) {
+          assert.equal(
+            after[unit].buildable_types,
+            before[unit].buildable_types,
+            name(unit)
+          );
+        }
+      }
+    );
+
+    // The engine gives a unit no build list when its expression starts with
+    // a clause that ends on a type no unit of the army carries, and a race
+    // army may hold no Custom58 unit. See tech-cards.md.
+    it(
+      race + ": puts the Colonel's own kind before its stock build list",
+      () => {
+        const own = table.find(([unit]) => unit === gwoUnit.colonel)[1];
+        const stock = fixture.buildable[gwoUnit.colonel];
+        assert.equal(tech.COLONEL_BUILDS, stock);
+        assert.equal(
+          raceBattle(race, mods()).specs[gwoUnit.colonel].buildable_types,
+          own + " | " + stock
+        );
+      }
+    );
+
+    it(race + ": keeps each change on the file it names", () => {
+      const applied = mods();
+      assert.ok(applied.every((mod) => mod.stockOnly === true));
+      assert.deepEqual(
+        applied.map((mod) => [mod.file, mod.path, mod.op]),
+        units.map((unit) => [
+          unit,
+          "buildable_types",
+          unit === gwoUnit.colonel ? "replace" : "add",
+        ])
+      );
+    });
+  }
 });
 
 describe("Replicate Technology", () => {
@@ -328,18 +482,21 @@ describe("Who the two cards are dealt to", () => {
       context === "global" && key === "playerRace" ? race : undefined,
   });
 
-  for (const id of ["gwaio_replicate_fabbers", "gwaio_replicate_tech"]) {
-    it(id + " goes to MLA alone", () => {
-      assert.equal(
-        helpers.raceCanDeal(races, inventoryOf("mla"), id, cardUnits.cards),
-        true
-      );
-      assert.equal(
-        helpers.raceCanDeal(races, inventoryOf("legion"), id, cardUnits.cards),
-        false
-      );
-    });
-  }
+  const dealtTo = (race, id) =>
+    helpers.raceCanDeal(races, inventoryOf(race), id, cardUnits.cards);
+
+  it("gwaio_replicate_fabbers goes to MLA and each race with a list", () => {
+    for (const race of tech.FABBER_RACES) {
+      assert.equal(dealtTo(race, "gwaio_replicate_fabbers"), true, race);
+    }
+    assert.ok(!races.isMla("replicate"));
+    assert.equal(dealtTo("replicate", "gwaio_replicate_fabbers"), false);
+  });
+
+  it("gwaio_replicate_tech goes to MLA alone", () => {
+    assert.equal(dealtTo("mla", "gwaio_replicate_tech"), true);
+    assert.equal(dealtTo("legion", "gwaio_replicate_tech"), false);
+  });
 });
 
 describe("An MLA army that holds Replicate's factory and Grug", () => {
