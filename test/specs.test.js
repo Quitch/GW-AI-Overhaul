@@ -538,6 +538,29 @@ describe("specs.mod - base_spec inheritance", () => {
     }
   });
 
+  it("lists the commander's air death blast before the base it inherits from", () => {
+    const gwoUnit = loadCouiModule(
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"
+    );
+    const gwoGroup = loadCouiModule(
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_groups.js"
+    );
+    const holding = Object.keys(gwoGroup).filter(
+      (group) =>
+        Array.isArray(gwoGroup[group]) &&
+        gwoGroup[group].includes(gwoUnit.commanderDeathAir)
+    );
+    assert.ok(holding.includes("ammo"));
+    for (const group of holding) {
+      const list = gwoGroup[group];
+      const base = list.indexOf(gwoUnit.commanderDeath);
+      assert.ok(
+        base === -1 || list.indexOf(gwoUnit.commanderDeathAir) < base,
+        group + " lists commanderDeathAir first"
+      );
+    }
+  });
+
   it("prefers the spec-tagged base variant when one exists", () => {
     const data = {
       "base.json.mytag": { hp: 200 },
