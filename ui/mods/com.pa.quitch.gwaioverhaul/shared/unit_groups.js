@@ -594,7 +594,9 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     navalAmmo,
     orbitalAmmo,
     titansAmmo,
-    vehiclesAmmo
+    vehiclesAmmo,
+    replicate.grugAmmo,
+    replicate.grugAaAmmo
   );
 
   // The main gun's ammo comes before the base it inherits from. See specs.md,
@@ -688,7 +690,9 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     navalWeapons,
     orbitalWeapons,
     titansWeapons,
-    vehiclesWeapons
+    vehiclesWeapons,
+    replicate.grugWeapon,
+    replicate.grugAaWeapon
   );
   var weapons = _.uniq(
     weaponsMobile.concat(

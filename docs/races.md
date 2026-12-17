@@ -1305,8 +1305,11 @@ Replicate's factory (`factory_1`) and Grug (`r_grug`)
 ([`tech-cards.md`](tech-cards.md), "The Replicate pool"). They are foreign
 units that MLA does not field by cell, so `races.js` keeps them for an MLA army
 in a list of its own (`lentToMla`), for `ownedPaths` and `cardUnitsFor`. No
-other race fields them. The Grug is in `gwoGroup.fabbers`, `mobile`, and
-`combat`, and its build arm is in `fabberBuildArms`. The factory is in
+other race fields them. `gw_play/races.js` calls `races.lendReplicate` with
+whether the war has a Replicate star, so a card's tooltip names the two units
+only in a war that can deal the card. The Grug is in `gwoGroup.fabbers`,
+`mobile`, and `combat`, its build arm is in `fabberBuildArms`, its weapons are
+in `weaponsMobile`, and its ammo is in `ammoMobile`. The factory is in
 `factories`, and its build arm is in `factoryBuildArms`. Neither is in a domain,
 tier, or class group, so a card that unlocks such a group never grants them,
 and a card that changes every structure does not reach the factory.

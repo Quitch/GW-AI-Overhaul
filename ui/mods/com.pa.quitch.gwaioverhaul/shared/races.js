@@ -454,14 +454,19 @@ define([
   };
 
   // Replicate Technology's units, which an MLA army fields once it holds
-  // them. See races.md, "Replicate".
+  // them, in a war with Replicate stars. See races.md, "Replicate".
   var lentToMla = {};
   lentToMla[gwoUnit.replicate.factory] = true;
   lentToMla[gwoUnit.replicate.grug] = true;
+  var lending = true;
+
+  var lendReplicate = function (on) {
+    lending = !!on;
+  };
 
   var fieldsForeign = function (raceId, path, cells) {
     return (
-      (hasOwn(lentToMla, path) && isMla(raceId)) ||
+      (lending && hasOwn(lentToMla, path) && isMla(raceId)) ||
       fieldsUnit(raceId, path, cells)
     );
   };
@@ -1004,6 +1009,7 @@ define([
     foreignUnitPaths: foreignUnitPaths,
     namesForeignUnit: namesForeignUnit,
     fieldsUnit: fieldsUnit,
+    lendReplicate: lendReplicate,
     ownedPaths: ownedPaths,
     fieldedFor: fieldedFor,
     modsFor: modsFor,
@@ -1048,6 +1054,7 @@ define([
       activeMods = undefined;
       disabledCache = undefined;
       reachable = {};
+      lending = true;
     },
     registerShipped: registerShipped,
   };

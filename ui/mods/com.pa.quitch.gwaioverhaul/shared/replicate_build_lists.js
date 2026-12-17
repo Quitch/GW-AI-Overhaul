@@ -48,6 +48,14 @@ define([
   ];
   var UNITS = [replicate.factory, replicate.grug];
 
+  // The build types the basic factories carry, less Basic, so whatever builds
+  // a basic factory builds Replicate's.
+  var FACTORY_BUILT_BY = [
+    "UNITTYPE_Custom58",
+    "UNITTYPE_CmdBuild",
+    "UNITTYPE_FabAdvBuild",
+  ];
+
   // Kept on the file each names, so the unit's other mods still reach the
   // add-on units that stand for it. See races.md, "Capability cells". A
   // Cluster player's Colonel is a Sub Commander, which nothing may build.
@@ -73,7 +81,7 @@ define([
     return gwoCard.stockOnly(
       gwoCard
         .mods(replicate.factory, "push", {
-          unit_types: ["UNITTYPE_Custom58", "UNITTYPE_CmdBuild"],
+          unit_types: FACTORY_BUILT_BY,
         })
         .concat(
           gwoCard.mods(replicate.factory, "replace", {
@@ -90,6 +98,7 @@ define([
   return {
     OWN_KIND: OWN_KIND,
     GRUG_KIND: GRUG_KIND,
+    FACTORY_BUILT_BY: FACTORY_BUILT_BY,
     GRUG_BUILDS: GRUG_BUILDS,
     MARKER: MARKER,
     STRUCTURES: STRUCTURES,

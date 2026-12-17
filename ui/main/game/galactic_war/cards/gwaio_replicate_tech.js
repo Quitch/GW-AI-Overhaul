@@ -6,7 +6,7 @@ define([
   return {
     visible: _.constant(true),
     describe: _.constant(
-      "!LOC:Your Commander and your fabricators, except combat and orbital fabricators, can build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your Galata Turrets, Holkins, Land Mines, Radars, Single Laser Defense Towers, Teleporters, Umbrellas, and Walls, once you have the technology for them."
+      "!LOC:Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your Galata Turrets, Holkins, Land Mines, Radars, Single Laser Defense Towers, Teleporters, Umbrellas, and Walls, once you have the technology for them."
     ),
     summarize: _.constant("!LOC:Replicate Technology"),
     icon: _.constant(

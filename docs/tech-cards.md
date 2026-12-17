@@ -499,16 +499,21 @@ entries). Every change they make is `stockOnly`.
   Deployment's fabricators already build fabricators, so the card is not dealt
   to a player who holds that loadout (`gwaio_start_rapid`).
 - Replicate Technology unlocks Replicate's factory (`factory_1`) and Grug
-  (`r_grug`). The factory gains `Custom58` and `CmdBuild`, so the Commander,
-  the Colonel, and each fabricator that builds `FabBuild` can build it, on a
-  metal spot (Replicate's `feature_requirements`). It builds Grugs alone.
-  Rapid Deployment's fabricators and Colonel build no factory, so for that
-  player only the Commander builds it. The card pushes
-  `Custom48`, a unit-type bit that no other unit carries, onto MLA's versions
-  of Replicate's eight structures, and the Grug builds `Custom48 & Custom58`.
-  An expression without the marker also matches other units: the Unit Cannon,
-  Second Wave's Pounder, and Section 17's Energy Coil. The Grug builds only the
-  structures the player holds, because the battle's unit list holds only those.
+  (`r_grug`). The factory gains the unit types that the basic factories carry,
+  except `Basic`: `Custom58`, `CmdBuild`, and `FabAdvBuild`. A unit that can
+  build a basic factory can therefore build this one too, on a metal spot
+  (Replicate's `feature_requirements`), and a loadout or card that changes who
+  builds the basic factories changes who builds this one. Rapid Deployment's
+  advanced fabricators build it and its basic ones do not, and the orbital
+  fabricator builds it with the Orbital Fabrication Bot upgrade or Deep Space
+  Commander. `test/replicate_build_lists.test.js` checks the rule for those
+  three, for Cluster, and with no loadout. The factory builds Grugs alone. The
+  card pushes `Custom48`, a unit-type bit that no other unit carries, onto MLA's
+  versions of Replicate's eight structures, and the Grug builds
+  `Custom48 & Custom58`. An expression without the marker also matches other
+  units: the Unit Cannon, Second Wave's Pounder, and Section 17's Energy Coil.
+  The Grug builds only the structures the player holds, because the battle's
+  unit list holds only those.
 - Replicate Technology replaces the two build lists, and Self-Replicating
   Fabricators adds to them. `specs.mod` runs every `replace` before every `add`
   ([`specs.md`](specs.md), "The op ordering"), so a player who holds both cards
