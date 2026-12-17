@@ -432,6 +432,12 @@ buckets ([the op table](#the-op-table)), and each bucket keeps the list's
 order, so the rule holds for every op. `test/specs.test.js` pins both the
 doubling and this order.
 
+`unitCells.expandMods` applies the same rule when it lands one change on
+several files: it lands the change on a spec before any of its bases
+([`races.md`](races.md), "Capability cells"). Legion's commanders inherit
+`l_base.json` and `base_commander.json`, and its Minion inherits the Purger, so
+each takes the change once.
+
 The buckets cut across that rule: a child flattened in an earlier bucket does
 not get a later bucket's mods on the keys it inherits. A `replace` on a child and a
 `multiply` on its base in one call leave the child with the base's old value.

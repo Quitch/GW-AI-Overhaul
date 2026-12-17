@@ -233,6 +233,26 @@ define([
     return false;
   };
 
+  // The number of base_spec links above `path`.
+  var chainDepth = function (path, specs) {
+    var seen = {};
+    var current = path;
+    var depth = 0;
+
+    while (depth < MAX_CHAIN) {
+      seen[current] = true;
+      var spec = specOf(specs, current);
+      var base = spec && spec.base_spec;
+      if (!_.isString(base) || seen[base]) {
+        break;
+      }
+      current = base;
+      depth++;
+    }
+
+    return depth;
+  };
+
   // PA 124751's Geothermal Plant makes metal and energy, and is an energy
   // structure: while the types of a unit that is or inherits it give both,
   // its cell reads the energy alone. Its tags keep both for the build rule.
@@ -381,6 +401,8 @@ define([
       // What a commander can build: only these define jobs. See races.md,
       // "Jobs".
       fieldable: {},
+      // base_spec links above each unit and part, for expandMods.
+      depthOf: {},
     };
 
     _.forEach(_.uniq(unitPaths || []), function (path) {
@@ -395,6 +417,7 @@ define([
       var classified = classify(cellTypes(path, specs, types));
       var cell = classified.key;
       index.cellOf[path] = cell;
+      index.depthOf[path] = chainDepth(path, specs);
       index.jobsOf[path] = keptJobs(path, classified.jobs);
       index.tagsOf[path] = _.map(types, bare);
       var buildable = chainValue(path, specs, "buildable_types");
@@ -412,6 +435,7 @@ define([
       var dir = path.slice(0, path.lastIndexOf("/") + 1);
       index.partsByUnit[path] = parts;
       _.forEach(parts, function (part) {
+        index.depthOf[part.path] = chainDepth(part.path, specs);
         index.partIndex[part.path] = index.partIndex[part.path] || {
           role: part.role,
           units: [],
@@ -806,6 +830,15 @@ define([
     return files;
   };
 
+  // specs.mod flattens a spec at its first mod from its bases as they stand
+  // then, so one change lands on a spec before any of its bases. See
+  // specs.md, "A modded spec is flattened".
+  var childFirst = function (landings, vanilla, race) {
+    return _.sortBy(landings, function (landed) {
+      return -(race.depthOf[landed.file] || vanilla.depthOf[landed.file] || 0);
+    });
+  };
+
   // `passThrough` ({ path: true }) names files changed as named, never
   // re-aimed: a race's own files, some of which carry no faction bit.
   var expandMods = function (mods, vanilla, race, has, passThrough) {
@@ -840,6 +873,7 @@ define([
       }
 
       var change = [mod.path, mod.op, JSON.stringify(mod.value)].join("|");
+      var landings = [];
       // A kept original joins the passes too: a race can mount the vanilla
       // file itself (Legion's commanders fire the stock AA ammo), and that
       // file must take the change once, not once as itself and again as a
@@ -849,7 +883,7 @@ define([
         var pass = passes[key];
         if (!pass || pass[mod.file]) {
           pass = passes[key] = {};
-          out.push(landed);
+          landings.push(landed);
         }
         pass[mod.file] = true;
       };
@@ -863,6 +897,9 @@ define([
         if (target !== mod.file) {
           land(target, _.assign({}, mod, { file: target }));
         }
+      });
+      _.forEach(childFirst(landings, vanilla, race), function (landed) {
+        out.push(landed);
       });
     });
 
