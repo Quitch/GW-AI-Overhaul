@@ -7186,7 +7186,8 @@
               "UNITTYPE_Land",
               "UNITTYPE_Defense",
               "UNITTYPE_FabAdvBuild",
-              "UNITTYPE_CombatFabAdvBuild"
+              "UNITTYPE_CombatFabAdvBuild",
+              "UNITTYPE_Shield"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_structure.json",
             "tools": [
@@ -7398,6 +7399,7 @@
               "UNITTYPE_Mobile",
               "UNITTYPE_Land",
               "UNITTYPE_Basic",
+              "UNITTYPE_Artillery",
               "UNITTYPE_FactoryBuild"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_vehicle.json",
@@ -7669,6 +7671,7 @@
               "UNITTYPE_Offense",
               "UNITTYPE_Land",
               "UNITTYPE_Advanced",
+              "UNITTYPE_OrbitalDefense",
               "UNITTYPE_FactoryBuild"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_vehicle.json",
@@ -7848,6 +7851,7 @@
               "UNITTYPE_Land",
               "UNITTYPE_Advanced",
               "UNITTYPE_FactoryBuild",
+              "UNITTYPE_AirDefense",
               "UNITTYPE_CannonBuildable"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_bot.json",
@@ -8343,6 +8347,7 @@
               "UNITTYPE_FactoryBuild",
               "UNITTYPE_CannonBuildable",
               "UNITTYPE_Offense",
+              "UNITTYPE_Artillery",
               "UNITTYPE_Custom6"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_vehicle.json",
@@ -8367,6 +8372,7 @@
               "UNITTYPE_Land",
               "UNITTYPE_Important",
               "UNITTYPE_Advanced",
+              "UNITTYPE_Artillery",
               "UNITTYPE_Amphibious"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_bot.json",
@@ -8427,6 +8433,7 @@
               "UNITTYPE_Mobile",
               "UNITTYPE_Offense",
               "UNITTYPE_Basic",
+              "UNITTYPE_Artillery",
               "UNITTYPE_FactoryBuild"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_ship.json",

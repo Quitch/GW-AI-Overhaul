@@ -2285,7 +2285,8 @@
       "UNITTYPE_Land",
       "UNITTYPE_Defense",
       "UNITTYPE_FabAdvBuild",
-      "UNITTYPE_CombatFabAdvBuild"
+      "UNITTYPE_CombatFabAdvBuild",
+      "UNITTYPE_Shield"
     ],
     "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher.json": [
       "UNITTYPE_Land",
@@ -2961,6 +2962,7 @@
       "UNITTYPE_Mobile",
       "UNITTYPE_Land",
       "UNITTYPE_Basic",
+      "UNITTYPE_Artillery",
       "UNITTYPE_FactoryBuild"
     ],
     "/pa/units/land/hyena/hyena.json": [
@@ -3855,6 +3857,7 @@
       "UNITTYPE_Offense",
       "UNITTYPE_Land",
       "UNITTYPE_Advanced",
+      "UNITTYPE_OrbitalDefense",
       "UNITTYPE_FactoryBuild"
     ],
     "/pa/units/land/stalker/stalker.json": [
@@ -3938,6 +3941,7 @@
       "UNITTYPE_Land",
       "UNITTYPE_Advanced",
       "UNITTYPE_FactoryBuild",
+      "UNITTYPE_AirDefense",
       "UNITTYPE_CannonBuildable"
     ],
     "/pa/units/land/t_bot_fab/t_bot_fab.json": [
@@ -4335,6 +4339,7 @@
       "UNITTYPE_FactoryBuild",
       "UNITTYPE_CannonBuildable",
       "UNITTYPE_Offense",
+      "UNITTYPE_Artillery",
       "UNITTYPE_Custom6"
     ],
     "/pa/units/land/tripod/tripod.json": [
@@ -4347,6 +4352,7 @@
       "UNITTYPE_Land",
       "UNITTYPE_Important",
       "UNITTYPE_Advanced",
+      "UNITTYPE_Artillery",
       "UNITTYPE_Amphibious"
     ],
     "/pa/units/land/unit_cannon/unit_cannon.json": [
@@ -5371,6 +5377,7 @@
       "UNITTYPE_Mobile",
       "UNITTYPE_Offense",
       "UNITTYPE_Basic",
+      "UNITTYPE_Artillery",
       "UNITTYPE_FactoryBuild"
     ],
     "/pa/units/sea/attack_sub/attack_sub.json": [
