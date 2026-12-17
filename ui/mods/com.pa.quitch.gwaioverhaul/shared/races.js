@@ -609,19 +609,43 @@ define([
     return !index || unitCells.cardUsable(split[1], index.vanilla, index.race);
   };
 
-  // The units a card's entry reaches for a player of this race, for the
-  // tooltips. See races.md, "Capability cells".
-  var cardUnitsFor = function (raceId, cardUnits, cells) {
+  // The units a card reaches for a player of this race, for the tooltips.
+  // `mods` are what the card adds; when each is stockOnly, the units they
+  // name join the entry's, and no stand-in is listed. See races.md,
+  // "Capability cells".
+  var cardUnitsFor = function (raceId, cardUnits, cells, mods) {
     var foreign = foreignUnitPaths();
-    var split = _.partition(unitCells.unitList(cardUnits), function (path) {
+    var isForeign = function (path) {
       return !!foreign[path];
-    });
-    var fielded = _.filter(split[0], function (path) {
-      return fieldsForeign(raceId, path, cells);
-    });
-    var stock = split[1];
+    };
+    // A race's table names its weapons and ammo too.
+    var isForeignUnit = function (path) {
+      return hasOwn(cells.race.cellOf, path) || hasOwn(lentToMla, path);
+    };
+    var stockOnly = !!cells && unitCells.allStockOnly(mods);
+    var named = _.partition(unitCells.unitList(cardUnits), isForeign);
+    var changed = _.partition(
+      stockOnly
+        ? unitCells.unitList(_.filter(_.pluck(mods, "file"), _.isString))
+        : [],
+      isForeign
+    );
+    var fielded = _.filter(
+      named[0].concat(_.filter(changed[0], isForeignUnit)),
+      function (path) {
+        return fieldsForeign(raceId, path, cells);
+      }
+    );
+    var stock = named[1];
 
-    if (cells) {
+    if (stockOnly) {
+      stock = unitCells.stockOnlyCardUnitsFor(
+        stock,
+        changed[1],
+        cells.vanilla,
+        isMla(raceId)
+      );
+    } else if (cells) {
       stock = (
         isMla(raceId) ? unitCells.addonCardUnitsFor : unitCells.cardUnitsFor
       )(stock, cells.vanilla, cells.race);
