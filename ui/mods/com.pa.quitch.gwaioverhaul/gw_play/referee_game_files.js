@@ -274,7 +274,7 @@ define([
   };
 
   // A holder's Replicate allies' files, on their own tag. See tech-cards.md.
-  var replicateAllyFiles = function (battle, holder) {
+  var replicateAllyFiles = function (battle, holder, index) {
     var race = replicateAlly.RACE;
     var tag = replicateAlly.tagFor(holder.tag);
 
@@ -283,28 +283,30 @@ define([
 
       return Promise.resolve(maps).then(function (unitMaps) {
         return genUnitSpecs(battle.aiSpecs, tag).then(function (specFiles) {
-          return gameFilePaths.buildCoopAiFiles({
-            tag: tag,
-            specFiles: specFiles,
-            subcommanderPath: gwoAI.getSubcommanderPathForViewer(
-              holder.inventory,
-              tag,
-              race
-            ),
-            maps: unitMaps,
-            genAIUnitMap: GW.specs.genAIUnitMap,
-            mods: replicateAlly.childFirst(
-              gwoRaces.modsFor(
-                race,
-                replicateAlly.modsOf(holder.inventory),
-                cells,
-                _.partial(hasTaggedSpec, specFiles, tag)
+          battle.allyFileGens[index].resolve(
+            gameFilePaths.buildCoopAiFiles({
+              tag: tag,
+              specFiles: specFiles,
+              subcommanderPath: gwoAI.getSubcommanderPathForViewer(
+                holder.inventory,
+                tag,
+                race
               ),
-              specFiles,
-              tag
-            ),
-            gwoSpecs: gwoSpecs,
-          });
+              maps: unitMaps,
+              genAIUnitMap: GW.specs.genAIUnitMap,
+              mods: replicateAlly.childFirst(
+                gwoRaces.modsFor(
+                  race,
+                  replicateAlly.modsOf(holder.inventory),
+                  cells,
+                  _.partial(hasTaggedSpec, specFiles, tag)
+                ),
+                specFiles,
+                tag
+              ),
+              gwoSpecs: gwoSpecs,
+            })
+          );
         });
       });
     });
@@ -469,6 +471,7 @@ define([
             playerRace: playerRace,
             playerFileGen: playerFileGen,
             ownFileGens: ownFileGens,
+            allyFileGens: allyFileGens,
             armyOf: armyOf,
             raceOfArmy: raceOfArmy,
             armyMaps: armyMaps,
@@ -517,11 +520,7 @@ define([
           });
 
           _.forEach(allyHolders, function (holder, index) {
-            replicateAllyFiles(battle, holder)
-              .then(function (files) {
-                allyFileGens[index].resolve(files);
-              })
-              .then(null, fail);
+            replicateAllyFiles(battle, holder, index).then(null, fail);
           });
 
           playerFiles(battle).then(null, fail);
