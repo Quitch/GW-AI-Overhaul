@@ -154,6 +154,48 @@ describe("replicate_copy - what can be copied", () => {
     assert.equal(replicateCopy.stacks(undefined), false);
   });
 
+  it("does not copy a hidden card that adds slots beyond its own", () => {
+    const stacking = [mod("multiply", 2)];
+    assert.equal(
+      replicateCopy.stacks(parts({ hidden: true, slots: 2, mods: stacking })),
+      false
+    );
+    assert.equal(
+      replicateCopy.stacks(parts({ hidden: true, slots: 1, mods: stacking })),
+      true
+    );
+    assert.equal(
+      replicateCopy.stacks(parts({ hidden: true, minions: [{}] })),
+      true
+    );
+  });
+
+  it("reads a card as hidden from its visible, as the card view does", () => {
+    const params = { id: "gwc_x", shown: false };
+    assert.equal(
+      replicateCopy.hiddenCard({ visible: (p) => p.shown }, params),
+      true
+    );
+    assert.equal(
+      replicateCopy.hiddenCard({ visible: () => true }, params),
+      false
+    );
+    assert.equal(replicateCopy.hiddenCard({ visible: false }, params), true);
+    assert.equal(replicateCopy.hiddenCard({ visible: true }, params), false);
+    assert.equal(replicateCopy.hiddenCard({}, params), false);
+    assert.equal(
+      replicateCopy.hiddenCard(
+        {
+          visible: () => {
+            throw new Error("no params");
+          },
+        },
+        undefined
+      ),
+      false
+    );
+  });
+
   it("reads the copied card from a Replicated Card record alone", () => {
     const copy = { id: "gwc_x", bonus: 1 };
 

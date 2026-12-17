@@ -226,6 +226,9 @@ define([
               ? replicateCopy.keepStacking(self, before)
               : replicateCopy.stackingParts(self, before);
             if (op === "buff" && !threw) {
+              if (replicateCopy.hiddenCard(card, cardParams)) {
+                parts.hidden = true;
+              }
               cardEffects[index] = { record: record, parts: parts };
             }
           });

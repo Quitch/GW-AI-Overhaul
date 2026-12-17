@@ -469,9 +469,11 @@ so the view loads no other card to show it.
   `gwoCardEffects`. It is not enumerable, so no save or copy carries it. A card
   whose `buff` throws records nothing. `getContext` offers each held card that
   added a stacking part, never the hand's first card, the loadout. It never
-  offers Add Card Slot or Empty Slots. Both are hidden so that they cannot be
-  discarded, and a copy can be discarded, which would leave the hand over its
-  slots. A copy of a copy copies the original, and each distinct card is
+  offers Add Card Slot or Empty Slots, or any other hidden card that adds more
+  than its own slot. Those cards are hidden so that they cannot be discarded,
+  and a copy can be discarded, which would leave the hand over its slots. A
+  card is hidden when its `visible` returns false for its params, as the card
+  view reads it. A copy of a copy copies the original, and each distinct card is
   offered once, however many copies of it are held.
 - `gw_inventory.js` applies a copy as the card it names, with that card's params
   and tag context, in `buff` and in `dull`. It then takes back all but the

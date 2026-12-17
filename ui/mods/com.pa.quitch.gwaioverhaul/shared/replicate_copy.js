@@ -49,12 +49,24 @@ define(function () {
     return parts;
   };
 
-  // A card that raises maxCards by one only makes room for itself.
+  // A card that raises maxCards by one only makes room for itself. A copy can
+  // be discarded, so a hidden card that adds more slots than that is not
+  // copied: discarding the copy would leave the hand over its slots.
   var stacks = function (parts) {
-    return (
-      !!parts &&
-      (parts.mods.length > 0 || parts.slots > 1 || parts.minions.length > 0)
-    );
+    if (!parts || (parts.hidden && parts.slots > 1)) {
+      return false;
+    }
+    return parts.mods.length > 0 || parts.slots > 1 || parts.minions.length > 0;
+  };
+
+  var hiddenCard = function (card, params) {
+    try {
+      return _.isFunction(card.visible)
+        ? !card.visible(params)
+        : card.visible === false;
+    } catch (e) {
+      return false;
+    }
   };
 
   var cardId = function (record) {
@@ -110,6 +122,7 @@ define(function () {
     stackingParts: stackingParts,
     keepStacking: keepStacking,
     stacks: stacks,
+    hiddenCard: hiddenCard,
     copied: copied,
     setTable: setTable,
     candidates: candidates,

@@ -25,6 +25,7 @@ const {
 const assert = require("node:assert/strict");
 
 const {
+  MOD_ROOT,
   loadCouiModule,
   installGlobals,
   registerModuleStub,
@@ -39,6 +40,8 @@ const {
 } = require("../scripts/lib/fake-knockout.js");
 
 installGlobals();
+
+const replicateCopy = loadCouiModule(MOD_ROOT + "/shared/replicate_copy.js");
 
 // Opaque to this file: suspendUnlocks only hands it to the real bank, which
 // bank.test.js already covers. Asserted by identity, so it must be the object
@@ -1174,6 +1177,27 @@ describe("gw_inventory - Replicated Card", () => {
       slots: 1,
       minions: [],
     });
+  });
+
+  it("marks a hidden card, which is not copied for its slots", () => {
+    cardModules.gwc_hidden_slots = {
+      visible: () => false,
+      buff: (inventory) => inventory.maxCards(inventory.maxCards() + 3),
+      dull: () => {},
+    };
+    const slots = { id: "gwc_slots" };
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: "gwc_hidden_slots" },
+      slots,
+    ]);
+
+    inventory.applyCards();
+
+    const effects = effectsOf(inventory);
+    assert.equal(effects[1].parts.hidden, true);
+    assert.equal(effects[2].parts.hidden, undefined);
+    assert.deepEqual(replicateCopy.candidates(inventory), [slots]);
   });
 
   it("takes back the tags a copy writes", () => {
