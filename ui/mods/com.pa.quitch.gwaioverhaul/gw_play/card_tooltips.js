@@ -47,8 +47,18 @@
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/unit_names.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/card_units.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/card_mods.js",
+        "shared/gw_inventory",
+        "shared/gw_bank",
       ],
-      function (gwoUnitToNames, gwoCardsToUnits, gwoRaces) {
+      function (
+        gwoUnitToNames,
+        gwoCardsToUnits,
+        gwoRaces,
+        gwoCardMods,
+        GWInventory,
+        stockBank
+      ) {
         // Build once per tooltip, not once per unit in it - a card covering
         // most of the unit list would otherwise rescan the inventory on every
         // hover. A race player owns what the referee would field for the
@@ -179,8 +189,28 @@
           });
         };
 
+        // What the card adds, or undefined until its module has loaded.
+        var addedMods = function (card, cardId, inventory, offered) {
+          var path = "cards/" + cardId;
+          if (!requireGW.defined(path)) {
+            return undefined;
+          }
+          return gwoCardMods.modsOf(
+            {
+              GWInventory: GWInventory,
+              stockBank: stockBank,
+              cardsToUnits: model.gwoCardsToUnits,
+            },
+            requireGW(path),
+            card.params(),
+            inventory,
+            offered
+          );
+        };
+
         // The card's "Which Units?" list, or undefined when it has none.
-        var unitsTooltip = function (card) {
+        // `offered`: a star's card, not yet in the hand.
+        var unitsTooltip = function (card, offered) {
           if (card.isLoadout()) {
             return undefined;
           }
@@ -214,8 +244,9 @@
           var inventory = ownInventory();
           var race = gwoRaces.raceOf(inventory);
           var cells = gwoRaces.cellsOf(race);
+          var mods = cells && addedMods(card, cardId, inventory, offered);
           var affectedUnits = sortUnitNames(
-            gwoRaces.cardUnitsFor(race, units, cells),
+            gwoRaces.cardUnitsFor(race, units, cells, mods),
             race,
             playerUnitLookup(inventory, race, cells)
           );
@@ -239,7 +270,7 @@
         // none must clear the list of the card before it.
         var makeCardTooltip = function (card, hoverIndex) {
           var slot = _.isUndefined(hoverIndex) ? 0 : hoverIndex + 1;
-          var tooltip = unitsTooltip(card);
+          var tooltip = unitsTooltip(card, slot > 0);
 
           // Write through the observableArray. Assigning into the array it returns
           // skips valueHasMutated, so nothing is notified.

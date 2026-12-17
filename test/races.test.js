@@ -531,6 +531,79 @@ describe("what a race player fields, and the mods that reach it", () => {
       gwoUnit.ant,
     ]);
   });
+
+  describe("a card whose every mod is stockOnly", () => {
+    const kept = (file) => Object.assign({ stockOnly: true }, mod(file));
+
+    it("lists a race player the units its entry and its mods name, with no stand-ins", () => {
+      const index = fixtureIndex();
+      races.setCells("fixture", index);
+
+      assert.deepEqual(
+        races.cardUnitsFor("fixture", [gwoUnit.ant, gwoUnit.commander], index, [
+          kept(FX_TANK),
+          kept(FIXTURE_RACE.units.fxTankAmmo),
+          kept(gwoUnit.ant),
+          kept(gwoUnit.antAmmo),
+          kept(OTHER_TANK),
+        ]),
+        [gwoUnit.commander, FX_TANK]
+      );
+    });
+
+    it("lists a race player the Colonel its mod names, as it lists the commander", () => {
+      const index = fixtureIndex();
+      races.setCells("fixture", index);
+      const of = (entry) =>
+        races.cardUnitsFor("fixture", entry, index, [
+          kept(gwoUnit.colonel),
+          kept(FX_TANK),
+        ]);
+
+      assert.deepEqual(of([gwoUnit.colonel, gwoUnit.ant]), [
+        gwoUnit.colonel,
+        FX_TANK,
+      ]);
+      index.vanilla.cellOf[gwoUnit.colonel] = "Bot/Advanced/Commander";
+      assert.deepEqual(of([gwoUnit.colonel, gwoUnit.ant]), [
+        gwoUnit.colonel,
+        FX_TANK,
+      ]);
+      assert.deepEqual(of([gwoUnit.ant]), [gwoUnit.colonel, FX_TANK]);
+    });
+
+    it("lists an MLA player with an add-on no stand-in, unless a mod travels", () => {
+      const {
+        FIXTURE_ADDON,
+        fixtureAddonIndex,
+      } = require("../scripts/lib/race-fixture.js");
+      races.registerAddon(FIXTURE_ADDON);
+      const index = fixtureAddonIndex();
+      const addonTank = FIXTURE_ADDON.units.fxAddonTank;
+      const of = (mods) =>
+        races.cardUnitsFor("mla", [gwoUnit.ant], index, mods);
+
+      assert.deepEqual(of(undefined), [gwoUnit.ant, addonTank]);
+      assert.deepEqual(of([]), [gwoUnit.ant, addonTank]);
+      assert.deepEqual(of([kept(gwoUnit.ant), mod(gwoUnit.antAmmo)]), [
+        gwoUnit.ant,
+        addonTank,
+      ]);
+      assert.deepEqual(of([kept(gwoUnit.ant), kept(gwoUnit.antWeapon)]), [
+        gwoUnit.ant,
+      ]);
+      assert.deepEqual(of([kept(gwoUnit.antAmmo)]), [gwoUnit.ant]);
+    });
+
+    it("lists the entry alone before the cells are built", () => {
+      assert.deepEqual(
+        races.cardUnitsFor("mla", [gwoUnit.ant], undefined, [
+          kept(gwoUnit.dox),
+        ]),
+        [gwoUnit.ant]
+      );
+    });
+  });
 });
 
 describe("raceOf", () => {

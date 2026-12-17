@@ -962,6 +962,36 @@ define([
     );
   };
 
+  var allStockOnly = function (mods) {
+    return (
+      !_.isEmpty(mods) &&
+      _.every(mods, function (mod) {
+        return !!mod && mod.stockOnly === true;
+      })
+    );
+  };
+
+  // The units a card whose every mod is stockOnly reaches: its own units and
+  // the units its mods name, with no stand-ins. A race keeps a vanilla unit
+  // only where cardUnitsFor keeps it as itself. `files` are the mods' files,
+  // whose weapons and ammo name no unit and are left out.
+  var stockOnlyCardUnitsFor = function (cardUnits, files, vanilla, mla) {
+    var asItself = function (unit) {
+      return mla || isCommanderCell(vanilla.cellOf[unit]);
+    };
+    var hasCell = function (path) {
+      return Object.prototype.hasOwnProperty.call(vanilla.cellOf, path);
+    };
+    var named = _.filter(unitList(cardUnits), function (unit) {
+      return !hasCell(unit) || asItself(unit);
+    });
+    var changed = _.filter(unitList(files), function (file) {
+      return hasCell(file) && asItself(file);
+    });
+
+    return _.uniq(named.concat(changed));
+  };
+
   // A copy of a merged unit map, its spec_ids the race maps did not set
   // re-pointed to a race unit. See races.md, "Jobs" and "Add-ons".
   var unitMapFallback = function (map, raceMaps, vanilla, race, avoid) {
@@ -1026,6 +1056,8 @@ define([
     cardUsable: cardUsable,
     cardUnitsFor: cardUnitsFor,
     addonCardUnitsFor: addonCardUnitsFor,
+    allStockOnly: allStockOnly,
+    stockOnlyCardUnitsFor: stockOnlyCardUnitsFor,
     unitMapFallback: unitMapFallback,
   };
 });

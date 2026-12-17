@@ -669,6 +669,19 @@ army.
   `gwoCard.stockOnly(gwoCard.mods(gwoUnit.dox, "multiply", { max_health: 1.5 }))`.
   An army with no race cells (MLA with no add-on) applies the change as usual.
 
+An MLA player's `_upgrade_` card, other than the commander's
+(`_upgrade_subcommander`, `_upgrade_ubercannon`), has every mod it adds marked
+`stockOnly` where it is applied (`gw_inventory.js`,
+`cards_deal_helpers.upgradeMods`). An upgrade is tuned to the MLA unit it
+names, so no add-on unit takes its changes. A card whose entry has `races`, or
+names a race or add-on unit, keeps its mods as written, as the deal makes the
+same exceptions. A war's load applies the cards before `model.gwoCardsToUnits`
+is built, so an apply that finds the card's entry keeps the exception in the
+card's tags (`gwoUpgradeExcepted`), and an apply that finds none reads it
+there. A race player's cards are never marked, since the deal gives a
+race no other `_upgrade_` card. A card whose every mod is `stockOnly` lists no
+stand-in in its tooltip ([`races.md`](races.md), "Capability cells").
+
 A third flag is not about reach, but a race army is where it most often acts.
 A mod that cuts a weapon's ammo cost carries `ammoCost: true`, and `specs.mod`
 skips it on a weapon whose ammo refills over time, as some of Legion's do.

@@ -95,6 +95,25 @@ define([
     return indexed() ? list[entryIndex.at[cardId]] : undefined;
   };
 
+  var UPGRADE_EXCEPTED_TAG = "gwoUpgradeExcepted";
+
+  // A war's load applies its cards before any card table is read, so the
+  // exception an apply finds in the card's entry is kept in its tags.
+  var upgradeExcepted = function (races, inventory, cardId, entry) {
+    var tagged =
+      _.isFunction(inventory.getTag) &&
+      inventory.getTag(cardId, UPGRADE_EXCEPTED_TAG) === true;
+    if (!entry) {
+      return tagged;
+    }
+    var excepted =
+      _.isArray(entry.races) || races.namesForeignUnit(entry.units);
+    if (excepted !== tagged && _.isFunction(inventory.setTag)) {
+      inventory.setTag(cardId, UPGRADE_EXCEPTED_TAG, excepted);
+    }
+    return excepted;
+  };
+
   var isStartLoadoutCardId = function (cardId) {
     return _.isString(cardId) && _.includes(cardId, "_start_");
   };
@@ -361,6 +380,35 @@ define([
         return false;
       }
       return races.cardUsable(race, units);
+    },
+
+    // An MLA player's `_upgrade_` card keeps its mods on the files they name,
+    // with the deal rule's exceptions. See tech-cards.md, "Which races a card
+    // reaches".
+    upgradeMods: function (races, inventory, cardId, cardsToUnits, mods) {
+      if (!mlaOnlyCard(cardId) || !races.isMla(races.raceOf(inventory))) {
+        return mods;
+      }
+      var entry = entryFor(cardsToUnits, cardId);
+      if (upgradeExcepted(races, inventory, cardId, entry)) {
+        return mods;
+      }
+      return _.map(mods, function (mod) {
+        return _.isPlainObject(mod)
+          ? _.assign({}, mod, { stockOnly: true })
+          : mod;
+      });
+    },
+
+    // A Replicated Card's apply puts the tags back as they were before it, so
+    // the exception upgradeMods kept goes into `saved`, the tags it restores.
+    carryUpgradeTag: function (tags, saved, cardId) {
+      var value = tags[cardId] && tags[cardId][UPGRADE_EXCEPTED_TAG];
+      if (_.isUndefined(value)) {
+        return;
+      }
+      saved[cardId] = _.assign({}, saved[cardId]);
+      saved[cardId][UPGRADE_EXCEPTED_TAG] = value;
     },
 
     // A Sub Commander fights as the player's race, with one of its commanders.

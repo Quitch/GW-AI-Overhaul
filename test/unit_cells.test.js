@@ -1094,6 +1094,66 @@ describe("cardUnitsFor", () => {
   });
 });
 
+describe("allStockOnly", () => {
+  const mod = (stockOnly) => ({ file: ANT, path: "max_health", stockOnly });
+
+  it("is true only for a list whose every mod is stockOnly", () => {
+    assert.equal(cells.allStockOnly([mod(true), mod(true)]), true);
+    assert.equal(cells.allStockOnly([mod(true), mod(undefined)]), false);
+    assert.equal(cells.allStockOnly([mod("true")]), false);
+    assert.equal(cells.allStockOnly([mod(true), null]), false);
+  });
+
+  it("is false for no mods", () => {
+    assert.equal(cells.allStockOnly([]), false);
+    assert.equal(cells.allStockOnly(undefined), false);
+  });
+});
+
+describe("stockOnlyCardUnitsFor", () => {
+  it("lists an MLA player the card's units and its mods' units, with no stand-ins", () => {
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor([ANT], [ANT, STRYKER], vanilla, true),
+      [ANT, STRYKER]
+    );
+  });
+
+  it("leaves out a weapon or ammo a mod names", () => {
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor(
+        [ANT],
+        [ANT_WEAPON, ANT_AMMO, FACTORY_ARM],
+        vanilla,
+        true
+      ),
+      [ANT]
+    );
+  });
+
+  it("keeps for a race only the vanilla units cardUnitsFor keeps as themselves", () => {
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor(
+        [ANT, COMMANDER, "/pa/units/mod/x.json"],
+        [ANT, STRYKER, COLONEL, ANT_AMMO],
+        vanilla,
+        false
+      ),
+      [COMMANDER, "/pa/units/mod/x.json", COLONEL]
+    );
+  });
+
+  it("lists each unit once, and names nothing for no units", () => {
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor([ANT, ANT], [ANT], vanilla, true),
+      [ANT]
+    );
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor(undefined, undefined, vanilla, true),
+      []
+    );
+  });
+});
+
 describe("unitMapFallback", () => {
   it("re-points a vanilla spec_id the race maps did not set to the first race unit it stands for", () => {
     const map = {

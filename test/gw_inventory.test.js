@@ -1401,3 +1401,120 @@ describe("gw_inventory - Replicated Card", () => {
     );
   });
 });
+
+describe("gw_inventory - an upgrade card's mods", () => {
+  const UPGRADE = "gwaio_upgrade_x";
+  const health = { file: "/pa/a.json", path: "max_health", op: "multiply" };
+  const kept = Object.assign({ stockOnly: true }, health);
+
+  const holding = (cards, tags) => {
+    const inventory = new GWInventory();
+    inventory.load({ cards, maxCards: 5, tags });
+    return inventory;
+  };
+  const addingHealth = (value) => ({
+    buff: (inventory) => inventory.addMods([Object.assign({ value }, health)]),
+    dull: () => {},
+  });
+
+  beforeEach(() => {
+    cardModules.gwc_start_orbital = { buff: () => {}, dull: () => {} };
+    cardModules[UPGRADE] = addingHealth(2);
+    cardModules.gwc_combat_x = addingHealth(3);
+    cardModules.gwaio_upgrade_subcommander_x = addingHealth(4);
+  });
+
+  afterEach(() => {
+    delete global.model;
+  });
+
+  it("keeps an MLA player's upgrade on the files its mods name, and only its", () => {
+    const inventory = holding([
+      { id: "gwc_start_orbital" },
+      { id: "gwc_combat_x" },
+      { id: UPGRADE },
+      { id: "gwaio_upgrade_subcommander_x" },
+    ]);
+
+    inventory.applyCards();
+
+    assert.deepEqual(inventory.mods(), [
+      Object.assign({ value: 3 }, health),
+      Object.assign({ value: 2 }, kept),
+      Object.assign({ value: 4 }, health),
+    ]);
+  });
+
+  it("leaves a race player's upgrade, which the deal gave it for its own units", () => {
+    const inventory = holding([{ id: "gwc_start_orbital" }, { id: UPGRADE }], {
+      global: { playerRace: "legion" },
+    });
+
+    inventory.applyCards();
+
+    assert.deepEqual(inventory.mods(), [Object.assign({ value: 2 }, health)]);
+  });
+
+  it("leaves an upgrade whose entry lists its races", () => {
+    global.model = {
+      gwoCardsToUnits: [{ id: UPGRADE, units: [], races: ["mla"] }],
+    };
+    const inventory = holding([{ id: "gwc_start_orbital" }, { id: UPGRADE }]);
+
+    inventory.applyCards();
+
+    assert.deepEqual(inventory.mods(), [Object.assign({ value: 2 }, health)]);
+  });
+
+  it("keeps that exception through a save, for a load that runs before the table", () => {
+    global.model = {
+      gwoCardsToUnits: [{ id: UPGRADE, units: [], races: ["mla"] }],
+    };
+    const first = holding([{ id: "gwc_start_orbital" }, { id: UPGRADE }]);
+    first.applyCards();
+    delete global.model;
+
+    const loaded = new GWInventory();
+    loaded.load(JSON.parse(JSON.stringify(first.save())));
+    loaded.applyCards();
+
+    assert.deepEqual(loaded.mods(), [Object.assign({ value: 2 }, health)]);
+  });
+
+  it("keeps the exception a copy finds when its card has left the hand", () => {
+    global.model = {
+      gwoCardsToUnits: [{ id: UPGRADE, units: [], races: ["mla"] }],
+    };
+    const first = holding([
+      { id: "gwc_start_orbital" },
+      { id: "gwaio_replicate_copy", copy: { id: UPGRADE }, unique: 1.5 },
+    ]);
+    first.applyCards();
+    delete global.model;
+
+    assert.equal(first.getTag(UPGRADE, "gwoUpgradeExcepted"), true);
+    const loaded = new GWInventory();
+    loaded.load(JSON.parse(JSON.stringify(first.save())));
+    loaded.applyCards();
+
+    assert.deepEqual(loaded.mods(), [Object.assign({ value: 2 }, health)]);
+  });
+
+  it("marks a copy's stacking parts as its card's", () => {
+    const inventory = holding([
+      { id: "gwc_start_orbital" },
+      { id: UPGRADE },
+      { id: "gwaio_replicate_copy", copy: { id: UPGRADE }, unique: 1.5 },
+    ]);
+
+    inventory.applyCards();
+
+    assert.deepEqual(inventory.mods(), [
+      Object.assign({ value: 2 }, kept),
+      Object.assign({ value: 2 }, kept),
+    ]);
+    assert.deepEqual(inventory.gwoCardEffects[2].parts.mods, [
+      Object.assign({ value: 2 }, kept),
+    ]);
+  });
+});

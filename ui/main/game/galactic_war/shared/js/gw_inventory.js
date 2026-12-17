@@ -7,13 +7,17 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/defeat_team.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_cells.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_copy.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards_deal_helpers.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
 ], function (
   stockBank,
   gwoGamePatches,
   gwoBank,
   gwoDefeatTeam,
   unitCells,
-  replicateCopy
+  replicateCopy,
+  dealHelpers,
+  gwoRaces
 ) {
   var loadingAnotherPlayersCards = false;
   var holdCarried = false;
@@ -36,6 +40,23 @@ define([
     );
     gwoDefeatTeam.install(game);
     return stockPatch.apply(this, arguments);
+  };
+
+  // GWO - an `_upgrade_` card's mods stay on the files they name. See
+  // tech-cards.md, "Which races a card reaches".
+  var markUpgradeMods = function (inventory, cardId, from) {
+    var mods = inventory.mods();
+    var added = mods.slice(from);
+    var kept = dealHelpers.upgradeMods(
+      gwoRaces,
+      inventory,
+      cardId,
+      typeof model === "undefined" ? undefined : model.gwoCardsToUnits,
+      added
+    );
+    if (kept !== added) {
+      inventory.mods(mods.slice(0, from).concat(kept));
+    }
   };
 
   var GWInventory = function () {
@@ -221,6 +242,13 @@ define([
             }
             if (!before) {
               return;
+            }
+            // GWO - before a copy keeps its stacking parts, so they carry it
+            if (op === "buff") {
+              markUpgradeMods(self, cardId, before.mods);
+              if (replicated) {
+                dealHelpers.carryUpgradeTag(self.tags(), before.tags, cardId);
+              }
             }
             var parts = replicated
               ? replicateCopy.keepStacking(self, before)

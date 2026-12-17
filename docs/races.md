@@ -248,7 +248,10 @@ why: a tech card on its `gw_play/card_units.js` entry, and a loadout on its
 entry in `shared/loadout_ids.js` ("Which races a loadout reaches" below).
 `cards_deal_helpers.mlaOnlyCard` also withholds every `_upgrade_` card but the
 commander's (`ubercannon`, `subcommander`), since those are tuned to the MLA
-unit they name. A race gets its own.
+unit they name. A race gets its own. For the same reason, an MLA player's
+`_upgrade_` card reaches no add-on unit: `gw_inventory.js` marks the mods it
+adds `stockOnly` (`cards_deal_helpers.upgradeMods`), with the deal rule's
+exceptions ([`tech-cards.md`](tech-cards.md), "Which races a card reaches").
 
 The two loadout-picking scenes (`gw_start` and the co-op per-player loadout)
 still show those loadouts, in their usual place. `shared/loadouts.js` marks
@@ -403,6 +406,14 @@ the race or add-on units the entry names that the race fields, and the race
 units each stock unit in it stands for (`unit_cells.cardUnitsFor`).
 That lookup has no build reach, so a factory card lists Bugs' research factories but not their
 unlock tokens. A Commander-cell path is kept.
+
+A card whose every mod is `stockOnly` reaches no stand-in, so its tooltip lists
+none. `shared/card_mods.js` reads the mods by running the card's `buff` on a
+scratch copy of the inventory, marked as an apply marks them. For such a card,
+`races.cardUnitsFor` lists the entry's units and the units the mods name, each
+as itself (`unit_cells.stockOnlyCardUnitsFor`): a race keeps the race units, the
+lent units, and the Commander-cell paths among them, and a weapon or ammo names
+no unit. A card with any other mod, or none, lists as above.
 
 The tooltip names the units from the descriptor's `unitNames`, and otherwise
 from `gw_play/unit_names.js`. It highlights whatever `races.fieldedFor` would
@@ -1404,7 +1415,9 @@ on the add-on units it stands for too, and the original stays because the army
 still holds its file. No commander is retagged and no unit
 map falls back for MLA. An MLA AI army and a co-op viewer get the same
 treatment. For the tooltips, `unit_cells.addonCardUnitsFor` lists a card's
-own units and the add-on units they stand for.
+own units and the add-on units they stand for, unless every mod the card adds
+is `stockOnly` ("Capability cells" above). An `_upgrade_` card's mods are, so
+its changes stay on the MLA unit it names.
 
 **Exclusive units** carry a `Custom` bit nothing registered owns and none
 that is: Section 17's Big Bill, Pineapple, Floater and Horntail are
