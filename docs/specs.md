@@ -436,7 +436,7 @@ doubling and this order.
 several files: it lands the change on a spec before any of its bases
 ([`races.md`](races.md), "Capability cells"). Legion's commanders inherit
 `l_base.json` and `base_commander.json`, and its Minion inherits the Purger, so
-each takes the change once.
+each takes such a change once. Two changes on two files keep the list's order.
 
 The buckets cut across that rule: a child flattened in an earlier bucket does
 not get a later bucket's mods on the keys it inherits. A `replace` on a child and a

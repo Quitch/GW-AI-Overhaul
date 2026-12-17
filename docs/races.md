@@ -225,7 +225,9 @@ otherwise. `buildIndex` records each unit's and part's chain depth in
 `depthOf`. `specs.mod` flattens a spec at its first mod from its bases as they
 stand, so a child landed after its base would take the change from the base and
 again as its own ([`specs.md`](specs.md), "A modded spec is flattened"). The
-order between changes stays as the list gives it.
+order between changes stays as the list gives it. So a card that reaches a base
+and its child through two vanilla files, the base's first, still changes the
+child twice (#899).
 
 A race can mount a vanilla part itself. Legion's commanders mount the stock
 commander main gun, AA, and torpedo weapons, so they fire the stock ammo. Such a
