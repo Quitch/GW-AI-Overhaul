@@ -363,6 +363,27 @@ define([
       return races.cardUsable(race, units);
     },
 
+    // An MLA player's `_upgrade_` card keeps its mods on the files they name,
+    // with the deal rule's exceptions. See tech-cards.md, "Which races a card
+    // reaches".
+    upgradeMods: function (races, inventory, cardId, cardsToUnits, mods) {
+      if (!mlaOnlyCard(cardId) || !races.isMla(races.raceOf(inventory))) {
+        return mods;
+      }
+      var entry = entryFor(cardsToUnits, cardId);
+      if (
+        entry &&
+        (_.isArray(entry.races) || races.namesForeignUnit(entry.units))
+      ) {
+        return mods;
+      }
+      return _.map(mods, function (mod) {
+        return _.isPlainObject(mod)
+          ? _.assign({}, mod, { stockOnly: true })
+          : mod;
+      });
+    },
+
     // A Sub Commander fights as the player's race, with one of its commanders.
     // Mutates the subcommander; a no-op for MLA.
     applyRaceToSubcommander: function (subcommander, races, race, rng) {

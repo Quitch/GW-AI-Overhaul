@@ -248,7 +248,10 @@ why: a tech card on its `gw_play/card_units.js` entry, and a loadout on its
 entry in `shared/loadout_ids.js` ("Which races a loadout reaches" below).
 `cards_deal_helpers.mlaOnlyCard` also withholds every `_upgrade_` card but the
 commander's (`ubercannon`, `subcommander`), since those are tuned to the MLA
-unit they name. A race gets its own.
+unit they name. A race gets its own. For the same reason, an MLA player's
+`_upgrade_` card reaches no add-on unit: `gw_inventory.js` marks the mods it
+adds `stockOnly` (`cards_deal_helpers.upgradeMods`), with the deal rule's
+exceptions ([`tech-cards.md`](tech-cards.md), "Which races a card reaches").
 
 The two loadout-picking scenes (`gw_start` and the co-op per-player loadout)
 still show those loadouts, in their usual place. `shared/loadouts.js` marks

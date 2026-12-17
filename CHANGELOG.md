@@ -26,6 +26,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - Penchant AIs stop sending land raid and land attack platoons after targets on the seabed just because one of their units can hit them
 - Penchant Commanders build one when they need metal and have no advanced fabber on their planet
 - With Planetary Annihilation's new lobby colours, Sub Commander and enemy army colours stay distinct from the colours of co-op players 7 to 12
+- Add-on units no longer take unit upgrades
 
 ### Bugfix
 

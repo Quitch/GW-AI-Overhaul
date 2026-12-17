@@ -996,6 +996,55 @@ describe("races", () => {
     );
   });
 
+  describe("upgradeMods", () => {
+    const mods = [
+      { file: gwoUnit.ant, path: "max_health", op: "multiply", value: 2 },
+      null,
+    ];
+    const kept = [Object.assign({ stockOnly: true }, mods[0]), null];
+
+    it("marks an MLA player's upgrade card's mods stockOnly, as copies", () => {
+      const marked = helpers.upgradeMods(
+        races,
+        inventoryOf(undefined),
+        "gwaio_upgrade_ant",
+        cardsToUnits,
+        mods
+      );
+      assert.deepEqual(marked, kept);
+      assert.equal(mods[0].stockOnly, undefined);
+    });
+
+    it("leaves a race player's, a commander upgrade's, and any other card's", () => {
+      const of = (race, id) =>
+        helpers.upgradeMods(races, inventoryOf(race), id, cardsToUnits, mods);
+      assert.equal(of("fixture", "gwaio_upgrade_ant"), mods);
+      assert.equal(of("mla", "gwaio_upgrade_subcommander_1"), mods);
+      assert.equal(of("mla", "gwaio_upgrade_ubercannon_structure"), mods);
+      assert.equal(of("mla", "gwc_combat_vehicles"), mods);
+      assert.equal(of("mla", undefined), mods);
+    });
+
+    it("keeps the deal rule's exceptions: an entry's races, or a foreign unit", () => {
+      const of = (entry) =>
+        helpers.upgradeMods(
+          races,
+          inventoryOf("mla"),
+          "gwaio_upgrade_ant",
+          [entry],
+          mods
+        );
+      const id = "gwaio_upgrade_ant";
+      assert.equal(of({ id, units: [gwoUnit.ant], races: ["mla"] }), mods);
+      assert.equal(of({ id, units: [FIXTURE_RACE.units.fxTank] }), mods);
+      assert.deepEqual(of({ id, units: [gwoUnit.ant] }), kept);
+      assert.deepEqual(
+        helpers.upgradeMods(races, inventoryOf("mla"), id, undefined, mods),
+        kept
+      );
+    });
+  });
+
   it("withholds the shipped MLA-only tech cards from a race through their entries", () => {
     const shipped = loadCouiModule(
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/card_units.js"
