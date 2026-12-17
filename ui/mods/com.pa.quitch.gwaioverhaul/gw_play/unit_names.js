@@ -17,6 +17,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
       { name: "Icarus", path: gwoUnit.icarus },
       { name: "Horsefly", path: gwoUnit.horsefly },
       { name: "Angel", path: gwoUnit.angel },
+      { name: "!LOC:Grug", path: gwoUnit.replicate.grug },
+      { name: "!LOC:Replicate Factory", path: gwoUnit.replicate.factory },
       { name: "Zeus", path: gwoUnit.zeus },
       { name: "Pelican", path: gwoUnit.pelican },
       { name: "!LOC:Commander", path: gwoUnit.commander },

@@ -70,7 +70,7 @@ registerModuleStub("shared/gw_common", {
   },
 });
 registerModuleStub("shared/gw_inventory", FakeInventory);
-registerModuleStub(MOD + "/shared/units.js", {});
+registerModuleStub(MOD + "/shared/units.js", { replicate: {} });
 registerModuleStub(MOD + "/shared/ai.js", {
   aiInUse: (alignment, race) => io.aiInUse(alignment, race),
   getAIPathSource: () => "/pa/ai_ally/",

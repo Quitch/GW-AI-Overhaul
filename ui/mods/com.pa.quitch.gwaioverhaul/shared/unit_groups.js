@@ -500,7 +500,14 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   var fabbersCombatBasic = [gwoUnit.barnacle, gwoUnit.stitch];
   var fabbersCombatAdvanced = [gwoUnit.angel, gwoUnit.mend];
   var fabbersCombat = fabbersCombatBasic.concat(fabbersCombatAdvanced);
-  var fabbers = fabbersBasic.concat(fabbersAdvanced, fabbersCombat);
+  // Replicate Technology's units join the top-level groups alone: a card that
+  // unlocks a domain or tier group never grants them. See races.md, "Replicate".
+  var replicate = gwoUnit.replicate;
+  var fabbers = fabbersBasic.concat(
+    fabbersAdvanced,
+    fabbersCombat,
+    replicate.grug
+  );
 
   var landFactoriesBasic = [
     gwoUnit.airFactory,
@@ -524,7 +531,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   var factories = factoriesBasic.concat(
     factoriesAdvanced,
     gwoUnit.antiNukeLauncher,
-    gwoUnit.unitCannon
+    gwoUnit.unitCannon,
+    replicate.factory
   );
 
   // titansMobile, so a titan added there is picked up here automatically.
@@ -533,7 +541,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     navalMobile,
     orbitalMobile,
     vehiclesMobile,
-    titansMobile
+    titansMobile,
+    replicate.grug
   );
   var immobile = structures.concat(gwoUnit.ragnarok);
   var mobileNoCluster = airMobileNoCluster.concat(
@@ -541,7 +550,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     navalMobile,
     orbitalMobile,
     vehiclesMobile,
-    titansMobile
+    titansMobile,
+    replicate.grug
   );
 
   var energyIntel = structuresIntel.concat(
@@ -720,6 +730,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     gwoUnit.stitchBuildArm,
     gwoUnit.vehicleFabberAdvancedBuildArm,
     gwoUnit.vehicleFabberBuildArm,
+    replicate.grugToolBuildArm,
   ];
 
   // A factory here builds mobile units, so the missile launchers are out despite
@@ -736,6 +747,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     gwoUnit.unitCannonBuildArm,
     gwoUnit.vehicleFactoryAdvancedBuildArm,
     gwoUnit.vehicleFactoryBuildArm,
+    replicate.factoryBuildArm,
   ];
 
   // units all T2 fabbers have access to immediately
@@ -804,7 +816,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     orbitalCombat,
     vehiclesCombat,
     structuresDefences,
-    gwoUnit.commander
+    gwoUnit.commander,
+    replicate.grug
   );
   var combatMobile = _.difference(combat, structuresDefences);
 

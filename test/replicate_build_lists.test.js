@@ -1,0 +1,383 @@
+"use strict";
+
+// shared/replicate_build_lists.js and its two pool cards, Self-Replicating
+// Fabricators and Replicate Technology: the build lists they write, read
+// against every unit the harvested fixture holds, stock, race and add-on. See
+// tech-cards.md, "The Replicate pool".
+
+const { describe, it, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const { MOD_ROOT, loadCouiModule } = require("../scripts/lib/amd-loader.js");
+const { fixtureIndex } = require("../scripts/lib/addon-fixture.js");
+const { loadAllCards } = require("../scripts/lib/card-probe.js");
+const {
+  createCapturingInventory,
+  recordInto,
+} = require("../scripts/lib/capturing-inventory.js");
+const fixture = require("./fixtures/unit_types.json");
+
+const tech = loadCouiModule(MOD_ROOT + "/shared/replicate_build_lists.js");
+const pool = loadCouiModule(MOD_ROOT + "/shared/replicate_pool.js");
+const buildTypes = loadCouiModule(MOD_ROOT + "/shared/build_types.js");
+const gwoUnit = loadCouiModule(MOD_ROOT + "/shared/units.js");
+const gwoGroup = loadCouiModule(MOD_ROOT + "/shared/unit_groups.js");
+const gwoSpecs = loadCouiModule(MOD_ROOT + "/gw_play/specs.js");
+const races = loadCouiModule(MOD_ROOT + "/shared/races.js");
+const helpers = loadCouiModule(MOD_ROOT + "/shared/cards_deal_helpers.js");
+const cardUnits = loadCouiModule(MOD_ROOT + "/gw_play/card_units.js");
+const unitNames = loadCouiModule(MOD_ROOT + "/gw_play/unit_names.js");
+
+const cards = loadAllCards().byFile;
+const fabbersCard = cards.get("gwaio_replicate_fabbers.js");
+const rapidCard = cards.get("gwaio_start_rapid.js");
+const gwoCluster = loadCouiModule(MOD_ROOT + "/faction/cluster_setup.js");
+const techCard = cards.get("gwaio_replicate_tech.js");
+const replicate = gwoUnit.replicate;
+const ALL = Object.keys(fixture.units);
+const CLUSTER = 4;
+
+const inventory = (opts = {}) =>
+  createCapturingInventory({
+    answers: {
+      lookupCard: () => 0,
+      hasCard: (id) => (opts.held || []).includes(id),
+      getTag: (context, name, fallback) =>
+        context === "global" && name === "playerFaction"
+          ? opts.faction
+          : fallback,
+    },
+    capture: opts.capture,
+  });
+
+const buffed = (card, opts = {}) => {
+  const mods = [];
+  const units = [];
+  card.buff(
+    inventory({
+      ...opts,
+      capture: { addMods: recordInto(mods), addUnits: recordInto(units) },
+    })
+  );
+  return { mods, units };
+};
+
+// Every fixture unit as a spec, with `mods` applied as a battle applies them.
+const specsAfter = (mods) => {
+  const specs = {};
+  for (const unit of ALL) {
+    specs[unit] = {
+      unit_types: fixture.units[unit].slice(),
+      buildable_types: fixture.buildable[unit],
+    };
+  }
+  gwoSpecs.mod(specs, mods, ".player");
+  return specs;
+};
+
+const tagsOf = (spec) =>
+  spec.unit_types.map((type) => type.replace(/^UNITTYPE_/, ""));
+
+const builds = (specs, builder) =>
+  ALL.filter((unit) =>
+    buildTypes.matches(specs[builder].buildable_types, tagsOf(specs[unit]))
+  );
+
+const name = (path) => path.split("/").pop();
+
+const BEFORE = specsAfter([]);
+
+// The card's text names who builds the factory: the Commander and every
+// fabricator but the combat and orbital ones.
+const FACTORY_BUILDERS = [
+  "base_commander.json",
+  "bot_support_commander.json",
+  "fabrication_aircraft.json",
+  "fabrication_aircraft_adv.json",
+  "fabrication_bot.json",
+  "fabrication_bot_adv.json",
+  "fabrication_ship.json",
+  "fabrication_ship_adv.json",
+  "fabrication_vehicle.json",
+  "fabrication_vehicle_adv.json",
+];
+
+const factoryBuilders = (specs) =>
+  [gwoUnit.commander]
+    .concat(tech.fabbers)
+    .filter((unit) => builds(specs, unit).includes(replicate.factory))
+    .map(name)
+    .sort();
+
+describe("Self-Replicating Fabricators", () => {
+  it("names every unit of the fabbers group that has a build list, and no other", () => {
+    const listed = gwoGroup.fabbers.filter(
+      (unit) => fixture.buildable[unit] !== undefined
+    );
+    assert.deepEqual([...tech.fabbers].sort(), [...listed].sort());
+    assert.equal(fixture.buildable[gwoUnit.angel], undefined);
+    assert.ok(!tech.fabbers.includes(gwoUnit.angel));
+  });
+
+  it("gives each an expression that matches it and no other unit of any race or add-on", () => {
+    for (const [unit, expression] of tech.OWN_KIND) {
+      const matched = ALL.filter((candidate) =>
+        buildTypes.matches(expression, tagsOf(BEFORE[candidate]))
+      );
+      assert.deepEqual(matched.map(name), [name(unit)], expression);
+    }
+  });
+
+  it("adds each unit's own kind to what it built before, and nothing else", () => {
+    const after = specsAfter(buffed(fabbersCard).mods);
+    for (const unit of tech.fabbers) {
+      const before = builds(BEFORE, unit);
+      const added = builds(after, unit).filter(
+        (built) => !before.includes(built)
+      );
+      const already = before.includes(unit);
+      assert.deepEqual(added, already ? [] : [unit], name(unit));
+      assert.ok(builds(after, unit).includes(unit), name(unit));
+    }
+  });
+
+  it("keeps each change on the file it names", () => {
+    const { mods, units } = buffed(fabbersCard);
+    assert.deepEqual(units, []);
+    assert.ok(mods.every((mod) => mod.stockOnly === true));
+    assert.deepEqual(
+      mods.map((mod) => [mod.file, mod.path, mod.op]),
+      tech.fabbers.map((unit) => [unit, "buildable_types", "add"])
+    );
+  });
+
+  it("leaves a Cluster player's Colonel, a Sub Commander, unbuildable", () => {
+    const { mods } = buffed(fabbersCard, { faction: CLUSTER });
+    assert.ok(mods.length > 0);
+    assert.ok(!mods.some((mod) => mod.file === gwoUnit.colonel));
+  });
+
+  it("is withheld from Rapid Deployment Commander", () => {
+    assert.equal(fabbersCard.deal({}, {}, inventory()).chance, pool.CHANCE);
+    assert.equal(
+      fabbersCard.deal({}, {}, inventory({ held: ["gwaio_start_rapid"] }))
+        .chance,
+      0
+    );
+  });
+});
+
+describe("Replicate Technology", () => {
+  it("unlocks Replicate's factory and Grug, and no other unit", () => {
+    assert.deepEqual(buffed(techCard).units, [
+      replicate.factory,
+      replicate.grug,
+    ]);
+    assert.equal(techCard.deal({}, {}, inventory()).chance, pool.CHANCE);
+  });
+
+  it("marks the eight structures with a bit no unit carries", () => {
+    const marker = tech.MARKER;
+    assert.ok(!ALL.some((unit) => fixture.units[unit].includes(marker)));
+    const specs = specsAfter(buffed(techCard).mods);
+    assert.deepEqual(
+      ALL.filter((unit) => specs[unit].unit_types.includes(marker)).sort(),
+      [...tech.STRUCTURES].sort()
+    );
+  });
+
+  it("lets the Grug build exactly the eight, and the Grug too with Self-Replicating Fabricators", () => {
+    const specs = specsAfter(buffed(techCard).mods);
+    assert.deepEqual(
+      builds(specs, replicate.grug).sort(),
+      [...tech.STRUCTURES].sort()
+    );
+    const both = specsAfter(
+      buffed(techCard).mods.concat(buffed(fabbersCard).mods)
+    );
+    assert.deepEqual(
+      builds(both, replicate.grug).sort(),
+      [...tech.STRUCTURES, replicate.grug].sort()
+    );
+  });
+
+  it("gives the Grug the same list in either hand order", () => {
+    const techMods = buffed(techCard).mods;
+    const fabberMods = buffed(fabbersCard).mods;
+    const first = specsAfter(techMods.concat(fabberMods));
+    const second = specsAfter(fabberMods.concat(techMods));
+    assert.equal(
+      first[replicate.grug].buildable_types,
+      second[replicate.grug].buildable_types
+    );
+  });
+
+  it("lets the factory build the Grug alone, and the Commander and fabricators build the factory", () => {
+    const specs = specsAfter(buffed(techCard).mods);
+    assert.deepEqual(builds(specs, replicate.factory), [replicate.grug]);
+    assert.deepEqual(factoryBuilders(specs), FACTORY_BUILDERS);
+    assert.ok(!builds(BEFORE, gwoUnit.commander).includes(replicate.factory));
+  });
+
+  for (const [loadout, opts, expected] of [
+    ["Rapid Deployment Commander", {}, ["base_commander.json"]],
+    ["a Cluster player", { faction: CLUSTER }, FACTORY_BUILDERS],
+  ]) {
+    it("gives " + loadout + " the factory, the Grug, and the eight", () => {
+      const start =
+        opts.faction === CLUSTER
+          ? gwoCluster.clusterCommanderMods
+          : buffed(rapidCard).mods;
+      const specs = specsAfter(start.concat(buffed(techCard, opts).mods));
+      assert.deepEqual(factoryBuilders(specs), expected);
+      assert.deepEqual(builds(specs, replicate.factory), [replicate.grug]);
+      assert.deepEqual(
+        builds(specs, replicate.grug).sort(),
+        [...tech.STRUCTURES].sort()
+      );
+    });
+  }
+
+  it("keeps each change on the file it names", () => {
+    assert.ok(buffed(techCard).mods.every((mod) => mod.stockOnly === true));
+  });
+});
+
+describe("Who the two cards are dealt to", () => {
+  before(() => races.registerShipped());
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
+  const inventoryOf = (race) => ({
+    getTag: (context, key) =>
+      context === "global" && key === "playerRace" ? race : undefined,
+  });
+
+  for (const id of ["gwaio_replicate_fabbers", "gwaio_replicate_tech"]) {
+    it(id + " goes to MLA alone", () => {
+      assert.equal(
+        helpers.raceCanDeal(races, inventoryOf("mla"), id, cardUnits.cards),
+        true
+      );
+      assert.equal(
+        helpers.raceCanDeal(races, inventoryOf("legion"), id, cardUnits.cards),
+        false
+      );
+    });
+  }
+});
+
+describe("An MLA army that holds Replicate's factory and Grug", () => {
+  before(() => races.registerShipped());
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
+  const held = [
+    replicate.factory,
+    replicate.grug,
+    replicate.factoryAi,
+    replicate.combatGrug,
+    gwoUnit.dox,
+  ];
+
+  it("fields them, but neither of Replicate AI's own units", () => {
+    assert.deepEqual(races.ownedPaths("mla", held), [
+      replicate.factory,
+      replicate.grug,
+      gwoUnit.dox,
+    ]);
+    assert.deepEqual(races.ownedPaths("legion", held), [gwoUnit.dox]);
+  });
+
+  it("names them in a card's tooltip, as no other race's tooltip does", () => {
+    const mla = races.cardUnitsFor("mla", held);
+    assert.ok(mla.includes(replicate.grug));
+    assert.ok(mla.includes(replicate.factory));
+    assert.ok(!mla.includes(replicate.combatGrug));
+    const legion = races.cardUnitsFor("legion", held);
+    assert.ok(!legion.includes(replicate.grug));
+    const named = unitNames.units.map((entry) => entry.path);
+    assert.ok(named.includes(replicate.grug));
+    assert.ok(named.includes(replicate.factory));
+  });
+
+  it("keeps a card's mod on the Grug only once its spec is built", () => {
+    const mod = {
+      file: replicate.grug,
+      path: "max_health",
+      op: "multiply",
+      value: 2,
+    };
+    const cells = fixtureIndex("mla");
+    assert.deepEqual(
+      races.modsFor("mla", [mod], cells, () => true),
+      [mod]
+    );
+    assert.deepEqual(
+      races.modsFor("mla", [mod], cells, () => false),
+      []
+    );
+  });
+
+  it("puts the Grug and the factory only in groups no unlock card grants", () => {
+    const groupsOf = (unit) =>
+      Object.keys(gwoGroup)
+        .filter((key) => Array.isArray(gwoGroup[key]))
+        .filter((key) => gwoGroup[key].includes(unit))
+        .sort();
+    assert.deepEqual(groupsOf(replicate.grug), [
+      "combat",
+      "combatMobile",
+      "fabbers",
+      "mobile",
+      "mobileNoCluster",
+      "units",
+      "unitsNoCluster",
+    ]);
+    assert.deepEqual(groupsOf(replicate.factory), ["factories"]);
+    assert.deepEqual(groupsOf(replicate.grugToolBuildArm), ["fabberBuildArms"]);
+    assert.deepEqual(groupsOf(replicate.factoryBuildArm), ["factoryBuildArms"]);
+  });
+});
+
+describe("A stockOnly change to what a unit is", () => {
+  before(() => races.registerShipped());
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
+  const health = {
+    file: gwoUnit.galata,
+    path: "max_health",
+    op: "multiply",
+    value: 2,
+  };
+  const marker = {
+    file: gwoUnit.galata,
+    path: "unit_types",
+    op: "push",
+    value: tech.MARKER,
+  };
+  const standIns = (mods) =>
+    races
+      .modsFor("mla", mods, fixtureIndex("mla"), () => true)
+      .filter((mod) => mod.path === "max_health")
+      .map((mod) => mod.file);
+
+  it("lets the unit's other changes still reach the add-on units that stand for it", (t) => {
+    const reached = standIns([health]);
+    if (reached.length < 2) {
+      t.skip("fixture harvested without an add-on that stands for the Galata");
+      return;
+    }
+    assert.deepEqual(
+      standIns([health, { ...marker, stockOnly: true }]),
+      reached
+    );
+    assert.deepEqual(standIns([health, marker]), [gwoUnit.galata]);
+  });
+});

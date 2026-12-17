@@ -353,8 +353,9 @@ it. So do the unit lists a card hands `inventory.addUnits`,
 `inventory.removeUnits`, `gwoCard.flatMapMods`, and the has/missing helpers.
 
 One boundary serves the referees, the tooltips, and the deal.
-`races.ownedPaths` keeps the held paths a player owns: every stock path, and a
-race or add-on path its race fields. `races.fieldedFor` applies the cell rule
+`races.ownedPaths` keeps the held paths a player owns: every stock path, a
+race or add-on path its race fields, and for MLA the two units Replicate
+Technology lends (see "Replicate"). `races.fieldedFor` applies the cell rule
 above to those, with the war's `model.gwoSpecs` and the ally commander added
 unfiltered. `races.modsFor` drops a spec mod on a race or add-on path the
 player neither owns nor holds a spec for, so a Bugs unit a mixed card adds
@@ -1298,6 +1299,17 @@ Exiles 0.8.5.4 ships its own units at three of Replicate's paths
 active those three are Exiles units
 ([Exiles-Faction#51](https://github.com/NikolaMX/Exiles-Faction/issues/51)).
 `test/fixtures/unit_types.json` holds the Exiles copies for that reason.
+
+Replicate Technology, a card from the Replicate pool, lends an MLA player
+Replicate's factory (`factory_1`) and Grug (`r_grug`)
+([`tech-cards.md`](tech-cards.md), "The Replicate pool"). They are foreign
+units that MLA does not field by cell, so `races.js` keeps them for an MLA army
+in a list of its own (`lentToMla`), for `ownedPaths` and `cardUnitsFor`. No
+other race fields them. The Grug is in `gwoGroup.fabbers`, `mobile`, and
+`combat`, and its build arm is in `fabberBuildArms`. The factory is in
+`factories`, and its build arm is in `factoryBuildArms`. Neither is in a domain,
+tier, or class group, so a card that unlocks such a group never grants them,
+and a card that changes every structure does not reach the factory.
 
 ## Add-ons
 

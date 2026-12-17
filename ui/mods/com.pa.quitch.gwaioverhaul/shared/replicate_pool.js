@@ -11,6 +11,8 @@ define(function () {
       "gwaio_replicate_slots",
       "gwaio_replicate_subcommanders",
       "gwaio_replicate_copy",
+      "gwaio_replicate_fabbers",
+      "gwaio_replicate_tech",
     ],
     CHANCE: CHANCE,
     chanceIf: function (available) {
