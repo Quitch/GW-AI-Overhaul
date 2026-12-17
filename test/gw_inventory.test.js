@@ -1208,6 +1208,24 @@ describe("gw_inventory - Replicated Card", () => {
     assert.deepEqual(replicateCopy.candidates(inventory), [slots]);
   });
 
+  it("reads a card held by id alone as the card view does", () => {
+    cardModules.gwc_named_slots = {
+      visible: () => true,
+      describe: (params) => params.note || "!LOC:Two slots",
+      buff: (inventory) => inventory.maxCards(inventory.maxCards() + 2),
+      dull: () => {},
+    };
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      "gwc_named_slots",
+    ]);
+
+    inventory.applyCards();
+
+    assert.equal(effectsOf(inventory)[1].parts.hidden, undefined);
+    assert.deepEqual(replicateCopy.candidates(inventory), ["gwc_named_slots"]);
+  });
+
   it("takes back the tags a copy writes", () => {
     cardModules.gwc_counter = {
       buff: (inventory) => {
