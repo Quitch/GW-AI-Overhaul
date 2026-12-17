@@ -424,6 +424,33 @@ describe("buildIndex", () => {
     );
   });
 
+  it("records the base_spec links above each unit and part", () => {
+    assert.equal(vanilla.depthOf[BASE_VEHICLE], 0);
+    assert.equal(vanilla.depthOf[ANT], 1);
+    assert.equal(vanilla.depthOf[ANT_WEAPON], 0);
+    assert.equal(vanilla.depthOf[DOX_AMMO], 0);
+    assert.equal(race.depthOf[FX_TANK], 1);
+    assert.equal(race.depthOf[FX_TANK_WEAPON], 1);
+    assert.equal(race.depthOf[FX_TANK_AMMO], 0);
+    assert.equal(race.depthOf[ANT], undefined);
+    assert.equal(vanilla.depthOf[FX_TANK], undefined);
+
+    const LOOP_A = "/pa/units/land/v_loop_a/v_loop_a.json";
+    const LOOP_B = "/pa/units/land/v_loop_b/v_loop_b.json";
+    const MISSING = "/pa/units/land/base_missing/base_missing.json";
+    const loop = cells.buildIndex(
+      [LOOP_A, ANT],
+      {
+        [LOOP_A]: { base_spec: LOOP_B, unit_types: T("Custom58 Structure") },
+        [LOOP_B]: { base_spec: LOOP_A },
+        [ANT]: Object.assign({}, SPECS[ANT], { base_spec: MISSING }),
+      },
+      cells.vanillaMember
+    );
+    assert.equal(loop.depthOf[LOOP_A], 1);
+    assert.equal(loop.depthOf[ANT], 1);
+  });
+
   it("tells vanilla from a race by faction bit", () => {
     assert.equal(cells.vanillaMember(T("Bot Custom58")), true);
     assert.equal(cells.vanillaMember(T("Bot")), true);
@@ -882,6 +909,120 @@ describe("expandMods pass-through", () => {
       cells.expandMods([antMod], vanilla, race, undefined, { [ANT]: true }),
       [antMod]
     );
+  });
+});
+
+// specs.mod flattens a spec at its first mod from its bases as they stand, so
+// one change must land on a spec before any of its bases (Legion's commanders
+// inherit l_base and base_commander, its Minion the Purger). See specs.md, "A
+// modded spec is flattened".
+describe("expandMods, a change on a spec and its bases", () => {
+  const RX_BASE = "/pa/units/commanders/rx_base/rx_base.json";
+  const RX_GAMMA = "/pa/units/commanders/rx_gamma/rx_gamma.json";
+  const RX_GAMMA_WEAPON =
+    "/pa/units/commanders/rx_gamma/rx_gamma_tool_weapon.json";
+  const RX_GAMMA_AMMO = "/pa/units/commanders/rx_gamma/rx_gamma_ammo.json";
+  const MAIN_WEAPON =
+    "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json";
+  const MAIN_AMMO =
+    "/pa/units/commanders/base_commander/base_commander_ammo_laser.json";
+  const COMMANDER_TYPES = T("Commander Construction Land Mobile Custom7");
+  const chainSpecs = Object.assign({}, SPECS, {
+    [COMMANDER]: Object.assign({}, SPECS[COMMANDER], {
+      max_health: 100,
+      tools: [{ spec_id: MAIN_WEAPON }],
+    }),
+    [MAIN_WEAPON]: { ammo_id: MAIN_AMMO },
+    [MAIN_AMMO]: { damage: 80 },
+    [FX_COMMANDER]: Object.assign({}, SPECS[FX_COMMANDER], { max_health: 50 }),
+    [FX_COMMANDER_AMMO]: { damage: 12 },
+    [RX_BASE]: { base_spec: COMMANDER, unit_types: COMMANDER_TYPES },
+    [RX_GAMMA]: {
+      base_spec: RX_BASE,
+      unit_types: COMMANDER_TYPES,
+      tools: [{ spec_id: RX_GAMMA_WEAPON }],
+    },
+    [RX_GAMMA_WEAPON]: { ammo_id: RX_GAMMA_AMMO },
+    [RX_GAMMA_AMMO]: { base_spec: FX_COMMANDER_AMMO },
+  });
+  const units = UNITS.concat([RX_BASE, RX_GAMMA]);
+  const indexes = (specSet) => ({
+    v: cells.buildIndex(units, specSet, cells.vanillaMember),
+    r: cells.buildIndex(units, specSet, cells.raceMember("Custom7")),
+  });
+  const { v, r } = indexes(chainSpecs);
+  const mod = (file, path, value) => ({ file, path, op: "multiply", value });
+  const health = (file) => mod(file, "max_health", 1.5);
+  const damage = (file) => mod(file, "damage", 1.5);
+  const kept = (file) => file === COMMANDER || file === MAIN_AMMO;
+
+  it("lands a change on a race child before its race base", () => {
+    assert.deepEqual(cells.expandMods([health(COMMANDER)], v, r), [
+      health(RX_GAMMA),
+      health(RX_BASE),
+      health(FX_COMMANDER),
+    ]);
+    assert.deepEqual(cells.expandMods([damage(MAIN_AMMO)], v, r), [
+      damage(RX_GAMMA_AMMO),
+      damage(FX_COMMANDER_AMMO),
+    ]);
+  });
+
+  it("lands a change on a race target before the kept original it inherits", () => {
+    assert.deepEqual(cells.expandMods([health(COMMANDER)], v, r, kept), [
+      health(RX_GAMMA),
+      health(RX_BASE),
+      health(COMMANDER),
+      health(FX_COMMANDER),
+    ]);
+  });
+
+  it("keeps the order of the changes, and of the landings at one depth", () => {
+    assert.deepEqual(
+      cells.expandMods([damage(MAIN_AMMO), health(COMMANDER)], v, r),
+      [
+        damage(RX_GAMMA_AMMO),
+        damage(FX_COMMANDER_AMMO),
+        health(RX_GAMMA),
+        health(RX_BASE),
+        health(FX_COMMANDER),
+      ]
+    );
+
+    const unchained = indexes(
+      Object.fromEntries(
+        Object.entries(chainSpecs).map(([path, spec]) => {
+          const own = Object.assign({}, spec);
+          delete own.base_spec;
+          return [path, own];
+        })
+      )
+    );
+    assert.deepEqual(
+      cells.expandMods([health(COMMANDER)], unchained.v, unchained.r, kept),
+      [
+        health(COMMANDER),
+        health(FX_COMMANDER),
+        health(RX_BASE),
+        health(RX_GAMMA),
+      ]
+    );
+  });
+
+  it("gives a race child and its bases the change once in specs.mod", () => {
+    const files = structuredClone(chainSpecs);
+    specs.mod(
+      files,
+      cells.expandMods([health(COMMANDER), damage(MAIN_AMMO)], v, r, kept),
+      ""
+    );
+    assert.equal(files[COMMANDER].max_health, 150);
+    assert.equal(files[RX_BASE].max_health, 150);
+    assert.equal(files[RX_GAMMA].max_health, 150);
+    assert.equal(files[FX_COMMANDER].max_health, 75);
+    assert.equal(files[MAIN_AMMO].damage, 120);
+    assert.equal(files[FX_COMMANDER_AMMO].damage, 18);
+    assert.equal(files[RX_GAMMA_AMMO].damage, 18);
   });
 });
 

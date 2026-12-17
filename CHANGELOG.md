@@ -51,6 +51,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - Tech and AI tech that make units faster raise their braking, acceleration, and turning acceleration enough to keep their handling, so faster air and orbital units no longer cause braking distance warnings in the server log
 - With Planetary Annihilation 124753, co-op players picking their own loadout can pick GWO's loadouts, start with the war's faction and their own race, and are told why a loadout is refused
 - The war information panel shows the races a war allows on their own rows, correctly capitalised
+- Legion and Bugs commanders, and some Legion and Exiles units, no longer take a tech's change more than once, for players and AIs alike: Commander Armor Tech gave Legion commanders eight times their health, not twice
 
 ## v7.13.0 - 2026-11-29
 
