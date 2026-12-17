@@ -59,7 +59,7 @@ define(function () {
     return parts.mods.length > 0 || parts.slots > 1 || parts.minions.length > 0;
   };
 
-  // As gw_play/cards.js shows a card, which hides it when any of these throws.
+  // As gw_play/cards.js shows a card.
   var hiddenCard = function (card, params) {
     try {
       _.forEach(["describe", "summarize", "icon", "audio"], function (key) {
@@ -71,6 +71,7 @@ define(function () {
         card.visible === true || !!(card.visible && card.visible(params))
       );
     } catch (e) {
+      // The view hides a card when any of these throws.
       return true;
     }
   };
