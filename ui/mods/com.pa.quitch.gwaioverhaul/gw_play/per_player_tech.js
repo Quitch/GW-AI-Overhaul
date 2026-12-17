@@ -70,6 +70,7 @@ define(function () {
   // A viewer's subcommander armies, and the colour position the next viewer
   // starts from. subcommanderTech, gwoColour, refereeCoop and
   // resolvePersonality are injected - see testing.md, "Coverage".
+  // params.replicateAlly: replicate_ally.js armyParams, optional.
   var buildViewerSubcommanderArmies = function (params) {
     var subcommanderTech = params.subcommanderTech;
     var playerInventory = params.playerInventory;
@@ -87,14 +88,21 @@ define(function () {
     var minionCount = subcommanderTech.applySubcommanderDuplicationTech(cards);
 
     _.forEach(playerInventory.minions(), function (minion) {
+      var replicate =
+        !!params.replicateAlly && params.replicateAlly.isAlly(minion);
+      var specTag = replicate ? params.replicateAlly.tag : playerTag;
       // A fresh object, as the host's referee builds one: the tech mutators
       // write in place, and the minion here is the saved inventory one.
       // Editing it would bake the bonus in past a discard of the card that
       // granted it. See tech-cards.md.
-      var minionPersonality = params.resolvePersonality(minion);
+      var minionPersonality = replicate
+        ? params.replicateAlly.resolvePersonality(minion)
+        : params.resolvePersonality(minion);
       subcommanderTech.applySubcommanderTacticsTech(minionPersonality, cards);
       subcommanderTech.applySubcommanderFabberTech(minionPersonality, cards);
-      minionPersonality.ai_path = params.viewerAiPath;
+      minionPersonality.ai_path = replicate
+        ? params.replicateAlly.aiPath()
+        : params.viewerAiPath;
 
       // Duplicated subcommanders share one colour, the same way the host's
       // duplication tech produces a single army with several commander slots.
@@ -112,20 +120,22 @@ define(function () {
         duplicateIndex < minionCount;
         duplicateIndex++
       ) {
+        var slot = {
+          ai: true,
+          name: minion.name || "Helper",
+          commander:
+            stripKnownSpecTag(minion.commander || params.playerCommander) +
+            specTag,
+        };
+        if (replicate) {
+          slot.landing_policy = params.replicateAlly.landing;
+        }
         armies.push({
-          slots: [
-            {
-              ai: true,
-              name: minion.name || "Helper",
-              commander:
-                stripKnownSpecTag(minion.commander || params.playerCommander) +
-                playerTag,
-            },
-          ],
+          slots: [slot],
           color: minionColour,
           econ_rate: params.subcommanderEconRate,
           personality: minionPersonality,
-          spec_tag: playerTag,
+          spec_tag: specTag,
           alliance_group: 1,
         });
       }

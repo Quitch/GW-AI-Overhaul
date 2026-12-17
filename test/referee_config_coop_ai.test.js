@@ -112,6 +112,33 @@ describe("setupCoopAiSubcommanders", () => {
     );
   });
 
+  it("builds a per-player AI's Replicate Sub Commander on a Replicate tag and tree", () => {
+    const REPLICATE = "/pa/units/commanders/replicate/replicate.json";
+    const entry = ownEntry(".player2", [
+      { name: "Alpha", commander: MINION },
+      { name: "Replicate", race: "replicate", commander: REPLICATE },
+    ]);
+    const armies = subcommanderArmies([entry], 0);
+
+    assert.equal(armies.length, 2);
+    const [own, replicate] = armies;
+    assert.equal(own.spec_tag, ".player2");
+    assert.equal(replicate.spec_tag, ".ai_replicate_player2");
+    assert.equal(
+      replicate.slots[0].commander,
+      REPLICATE + ".ai_replicate_player2"
+    );
+    assert.equal(replicate.slots[0].landing_policy, "on_player_planet");
+    assert.equal(
+      replicate.personality.ai_path,
+      gwoAI.getSubcommanderPathForViewer(
+        entry.inventory,
+        ".ai_replicate_player2",
+        "replicate"
+      )
+    );
+  });
+
   it("gives its Sub Commanders the queller tag on the Queller brain alone", () => {
     const tagsOn = (brain) =>
       subcommanderArmies(

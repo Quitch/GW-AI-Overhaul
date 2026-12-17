@@ -99,6 +99,7 @@
           "gwaio_replicate_copy",
           "gwaio_replicate_offers",
           "gwaio_replicate_slots",
+          "gwaio_replicate_subcommander",
           "gwaio_replicate_subcommanders",
           "gwaio_upgrade_subcommander_duplication",
           "gwaio_upgrade_subcommander_fabber",

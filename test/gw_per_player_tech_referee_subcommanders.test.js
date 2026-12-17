@@ -30,6 +30,9 @@ const personalities = loadCouiModule(
 const gwoAI = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js"
 );
+const replicateAlly = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js"
+);
 
 // As gw_play/per_player_tech_referee.js injects it, for the player faction below.
 const resolvePersonality = (minion) =>
@@ -268,6 +271,74 @@ describe("buildViewerSubcommanderArmies", () => {
       result.armies[0].slots[0].commander,
       "/pa/units/commanders/imperial_alpha/imperial_alpha.json.player0"
     );
+  });
+
+  it("fields a Replicate Sub Commander on its own tag and tree, with the viewer's Sub Commander cards", () => {
+    const replicateCommander = "/pa/units/commanders/replicate/replicate.json";
+    const resolved = [];
+    const result = build({
+      playerInventory: makeInventory({
+        minionsList: [
+          makeMinion(),
+          makeMinion({
+            name: "Replicate",
+            race: "replicate",
+            commander: replicateCommander,
+          }),
+        ],
+        cardsList: [TACTICS_CARD, DUPLICATION_CARD],
+      }),
+      replicateAlly: {
+        isAlly: replicateAlly.isAlly,
+        tag: ".ai_replicate_player0",
+        landing: "on_player_planet",
+        aiPath: () => "/pa/ai_race_replicate/player_.ai_replicate_player0/",
+        resolvePersonality: (minion) => {
+          resolved.push(minion.name);
+          return resolvePersonality(minion);
+        },
+      },
+    });
+
+    assert.equal(result.armies.length, 4);
+    assert.equal(result.colourPosition, 2);
+    assert.deepEqual(resolved, ["Replicate"]);
+    const [own, , replicate, duplicate] = result.armies;
+    assert.equal(own.spec_tag, ".player0");
+    assert.equal(own.slots[0].landing_policy, undefined);
+    assert.equal(
+      own.personality.ai_path,
+      "/pa/ai_subcommander/player_.player0/"
+    );
+    for (const army of [replicate, duplicate]) {
+      assert.equal(army.spec_tag, ".ai_replicate_player0");
+      assert.equal(
+        army.slots[0].commander,
+        replicateCommander + ".ai_replicate_player0"
+      );
+      assert.equal(army.slots[0].landing_policy, "on_player_planet");
+      assert.equal(army.slots[0].name, "Replicate");
+      assert.equal(
+        army.personality.ai_path,
+        "/pa/ai_race_replicate/player_.ai_replicate_player0/"
+      );
+    }
+    assert.deepEqual(
+      replicate.personality.personality_tags,
+      own.personality.personality_tags
+    );
+    assert.notDeepEqual(own.personality.personality_tags, ["SlowerExpansion"]);
+  });
+
+  it("fields a Replicate Sub Commander as any other without the Replicate parameters", () => {
+    const result = build({
+      playerInventory: makeInventory({
+        minionsList: [makeMinion({ race: "replicate" })],
+      }),
+    });
+
+    assert.equal(result.armies[0].spec_tag, ".player0");
+    assert.equal(result.armies[0].slots[0].landing_policy, undefined);
   });
 
   it("falls back to the player's commander and colour for a bare minion", () => {

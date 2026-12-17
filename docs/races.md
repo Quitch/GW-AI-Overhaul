@@ -1279,7 +1279,8 @@ and two AI-only units: the AI's factory (`factory_1_ai`, a copy of
 (`r_grug_combat`, a Grug without `Fabber` or `Construction`). Replicate ships
 every other unit. The unit-type bit is `Custom5`. There is one commander,
 `replicate_commander_1`, which builds `Custom5 - Bot - NoBuild`, as the Grug
-does. GWO's AI fields it only on Replicate stars.
+does. GWO's AI fields it on Replicate stars, and as the player's Replicate
+Sub Commander ([`tech-cards.md`](tech-cards.md), "The Replicate pool").
 
 Replicate AI's `unit_list.json` lists only the stock units and its two own.
 Community Mods and GW Server Mods merge the server mods' lists, so the game

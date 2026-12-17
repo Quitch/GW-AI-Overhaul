@@ -81,7 +81,7 @@
   },
   "Absurd": {
     "message": "Absurd",
-    "description": "AI personality trait: a one-word characterisation of an enemy Commander's play style, shown after \"Personality:\" in the Planetary Intelligence panel of the galaxy map (gw_play) and in the war-info panel. Adjective or noun used as a label, singular, no punctuation. A penchant word (Artillery, Fortress, Assault...) may be appended after it with a space, so keep it short. The same trait key is shared by all four stock factions and the Cluster faction; translate it once. \"Absurd\" describes a bizarre, unpredictable play style. (gw_faction_0.js and the other faction files, cluster_faction.js)"
+    "description": "AI personality trait: a one-word characterisation of an enemy Commander's play style, shown after \"Personality:\" in the Planetary Intelligence panel of the galaxy map (gw_play) and in the war-info panel. Adjective or noun used as a label, singular, no punctuation. A penchant word (Artillery, Fortress, Assault...) may be appended after it with a space, so keep it short. The same trait key is shared by all four stock factions and the Cluster faction; translate it once. \"Absurd\" describes a bizarre, unpredictable play style. It is also the personality of every Replicate Sub Commander, shown after 'Personality:' on that card. (gw_faction_0.js and the other faction files, cluster_faction.js; replicate_ally.js)"
   },
   "Acquire": {
     "message": "Acquire",
@@ -102,6 +102,10 @@
   "Additional Data Bank": {
     "message": "Additional Data Bank",
     "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. 'Data Bank' is the game's own name for a card slot in the player's hand; this card adds slots (two in gwc_add_card_slot, one in the obsolete gwaio_enable_bot_aa kept for old saves). Noun phrase, singular, used as a title; reuse the stock translation of 'Data Bank'. Must agree with the description 'Adds a new slot for another technology.'. (gwc_add_card_slot.js, gwaio_enable_bot_aa.js)"
+  },
+  "Adds a Replicate Sub Commander that will join you in battles. It builds Replicate's units, which receive your tech. It lands on your planet and cannot leave it.": {
+    "message": "Adds a Replicate Sub Commander that will join you in battles. It builds Replicate's units, which receive your tech. It lands on your planet and cannot leave it.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. First line of the 'Replicate Sub Commander' card, dealt only at a Replicate star, followed by '<br>' and the 'Name:' and 'Personality:' lines. The card gives the player an AI-controlled ally commander of the Replicate faction for every battle. It builds the Replicate faction's own units, and the player's tech cards improve those units as they improve the player's own. It always lands on the same planet as the player and cannot travel to another planet. 'Sub Commander' must use the same translation as the 'Sub Commander' card. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. (gwaio_replicate_subcommander.js)"
   },
   "Adds a Sub Commander that will join you in battles.": {
     "message": "Adds a Sub Commander that will join you in battles.",
@@ -2417,7 +2421,7 @@
   },
   "Name:": {
     "message": "Name:",
-    "description": "Label, a noun with a trailing colon, inside the body text of the 'Sub Commander' card. Shown in the Data Bank card list, the card tooltip and the tech deal. The game prints it after a line break and then appends a space and the Sub Commander's name (e.g. 'Name: Invictus'), so keep the colon (or your locale's equivalent) and no trailing space. Sits on the line above the sibling label 'Personality:'; match its style. (gwc_minion.js)"
+    "description": "Label, a noun with a trailing colon, inside the body text of the 'Sub Commander' and 'Replicate Sub Commander' cards. Shown in the Data Bank card list, the card tooltip and the tech deal. The game prints it after a line break and then appends a space and the Sub Commander's name (e.g. 'Name: Invictus'), so keep the colon (or your locale's equivalent) and no trailing space. Sits on the line above the sibling label 'Personality:'; match its style. (gwc_minion.js; gwaio_replicate_subcommander.js)"
   },
   "Named after the famous Earth cosmologist, Sagan was fittingly the home to the Coalition Center for Astronomical Studies (CCAS). Astronomers, physicists, and cosmologists from all across the Progenitor Coalition vied for jobs at the prestigious institution. The CCAS as was instrumental in helping to chart new trade routes and discovering new systems to colonize during the rise of the Progenitor Coalition.": {
     "message": "Named after the famous Earth cosmologist, Sagan was fittingly the home to the Coalition Center for Astronomical Studies (CCAS). Astronomers, physicists, and cosmologists from all across the Progenitor Coalition vied for jobs at the prestigious institution. The CCAS as was instrumental in helping to chart new trade routes and discovering new systems to colonize during the rise of the Progenitor Coalition.",
@@ -2825,7 +2829,7 @@
   },
   "Personality:": {
     "message": "Personality:",
-    "description": "Label, a noun with a trailing colon, used in two places: inside the body text of the 'Sub Commander' card (Data Bank, card tooltip and tech deal), and as a table-row label in the Sub Commander detail panel on the galaxy map. It is followed by a space and the AI personality name of that Sub Commander (e.g. 'Personality: Aggressive'). 'Personality' means the AI's behaviour profile. Keep the colon (or your locale's equivalent) and no trailing space; on the card it sits directly under the sibling label 'Name:', so match its style. (gwc_minion.js; gwo_panel.html)"
+    "description": "Label, a noun with a trailing colon, used in two places: inside the body text of the 'Sub Commander' and 'Replicate Sub Commander' cards (Data Bank, card tooltip and tech deal), and as a table-row label in the Sub Commander detail panel on the galaxy map. It is followed by a space and the AI personality name of that Sub Commander (e.g. 'Personality: Aggressive'). 'Personality' means the AI's behaviour profile. Keep the colon (or your locale's equivalent) and no trailing space; on the card it sits directly under the sibling label 'Name:', so match its style. (gwc_minion.js; gwaio_replicate_subcommander.js; gwo_panel.html)"
   },
   "Phoenix Upgrade Tech": {
     "message": "Phoenix Upgrade Tech",
@@ -3114,6 +3118,10 @@
   "Replicate Factory": {
     "message": "Replicate Factory",
     "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. The Replicate faction's factory, which builds Grugs; a player gets it from the 'Replicate Technology' card. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. Noun, singular, title case. (unit_names.js)"
+  },
+  "Replicate Sub Commander": {
+    "message": "Replicate Sub Commander",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. The card gives the player an AI-controlled ally commander of the Replicate faction. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. 'Sub Commander' must use the same translation as the 'Sub Commander' card. Noun phrase used as a title, title case. (gwaio_replicate_subcommander.js)"
   },
   "Replicate Technology": {
     "message": "Replicate Technology",

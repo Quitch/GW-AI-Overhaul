@@ -193,6 +193,17 @@ The brain is `aiInUse("coop", race)`. It reads the race's `coop` cell, then its
 before the co-op column therefore runs its co-op AIs exactly as it runs its
 enemy.
 
+## Replicate Sub Commanders
+
+A Replicate Sub Commander ([`tech-cards.md`](tech-cards.md), "The Replicate
+pool") reads Replicate's tree at the path
+`getSubcommanderPathForViewer(inventory, tag, "replicate")` gives, where `tag`
+is its holder's Replicate tag, such as `.ai_replicate_player`. That tag is
+never `.player`, so the path is always scoped, apart from the enemy's Replicate
+tree and from every other holder's. A race tree job writes it from Replicate's
+source with the holder's AI mods ([`ai-pipeline.md`](ai-pipeline.md), "Race
+trees").
+
 ## Why scoped trees can nest safely
 
 Scoping nests one `ai_path` inside another. A Guardians fight on the Titans brain
