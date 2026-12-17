@@ -10,6 +10,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - With the Queller AI mod 5.28.0 or later enabled, the AI settings can give Bugs and Exiles the Queller AI brain
 - Every war starts with the Geothermal Plant, except with Space Excavation Commander and Tourist Commander
 - Geothermal Plant Upgrade Tech lets the Geothermal Plant be built on metal deposits instead of energy spots
+- With the Replicate AI mod enabled, wars larger than Small have optional Replicate stars, held at boss strength, that offer eight new cards found nowhere else
 
 ### API
 
@@ -18,6 +19,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - AI mods can `widen` a unit type in the unit type expressions of every build condition and placement rule, so they also count the units of a second type
 - Cards can make units faster or slower with `gwoCard.navigationScale`, which changes braking, acceleration, and turning acceleration by the square of the speed change so units keep their handling
 - Card mods that `multiply` a unit's braking or acceleration leave it unchanged when it is 0 or less
+- A card's unit type change kept on the stock unit no longer stops other cards' changes to that unit from reaching race and add-on units
 
 ### Changed
 

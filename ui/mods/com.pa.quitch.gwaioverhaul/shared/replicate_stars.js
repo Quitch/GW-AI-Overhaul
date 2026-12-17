@@ -4,7 +4,7 @@ define(function () {
   var RACE = "replicate";
 
   // By galaxy size index, read at each call so a test can change it.
-  var counts = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var counts = [0, 1, 1, 2, 2, 3, 3, 4, 4];
 
   var MOON = {
     starting_planet: true,

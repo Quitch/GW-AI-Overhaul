@@ -40,11 +40,11 @@ function pick(edges, options) {
 }
 
 describe("countFor", () => {
-  it("is zero at every galaxy size until the stars are switched on", () => {
-    assert.equal(replicateStars.counts.length, 9);
-    for (let size = 0; size < 9; size++) {
-      assert.equal(replicateStars.countFor(size), 0);
-    }
+  it("gives 0, 1, 1, 2, 2, 3, 3, 4, and 4 stars by galaxy size", () => {
+    assert.deepEqual(
+      [0, 1, 2, 3, 4, 5, 6, 7, 8].map(replicateStars.countFor),
+      [0, 1, 1, 2, 2, 3, 3, 4, 4]
+    );
   });
 
   it("reads the table at each call, so a test can set it", () => {

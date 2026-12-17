@@ -40,6 +40,7 @@ This mod works with Planetary Annihilation: TITANS only. It changes the followin
   - Queller: a greater challenge at the cost of performance
   - Penchant: increased personality
 - Play as, and against, the unit factions other mods add (see Races below)
+- Optional Replicate stars with cards found nowhere else, when the Replicate AI mod is enabled (see Races below)
 
 ## Installation
 
@@ -93,6 +94,8 @@ Chosen when you create a war, from the Game Options panel, and applied for its d
 ## Races
 
 With [GW Server Mods](https://github.com/Quitch/GW-Server-Mods) active, a war can be fought as a unit faction from a server mod, and every enemy faction fields one too. Legion Expansion, Bug Faction and Exiles are supported. Choose your race in the war setup. Every installed race is in play for the enemy; to keep one out of a war, switch it off in the Opponent column behind the AI button. The Co-op column's switches do the same for the AI players a co-op host adds under **Separate races**. Your tech cards apply to your race's units, your Sub Commanders follow your race, and each race is fought by the AI brains that know it (see the AI button in the war setup).
+
+With Replicate AI also active, a war larger than Small has one to four Replicate stars, by galaxy size. Each is a moon held by a Replicate swarm at boss strength. A Replicate star never blocks the only route to a boss or the treasure planet, and it fights on when its faction is defeated. Winning there offers three cards from a pool of eight that no other system deals. Replicate is never a player race.
 
 In co-op, **Separate races** lets every player pick their own race and commander when they choose their loadout. It needs Separate loadout & tech, and offers the races the war was created with that the host still runs.
 
