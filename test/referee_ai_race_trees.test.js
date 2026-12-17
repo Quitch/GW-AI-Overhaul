@@ -37,6 +37,9 @@ const gwoUnit = loadCouiModule(
 const raceCells = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/race_cells.js"
 );
+const gwoAI = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js"
+);
 
 const installModel = useModel();
 
@@ -607,6 +610,46 @@ describe("raceTreeJobs", () => {
     assert.equal(job.overridesBrain(PLATOONS), true);
     assert.equal(job.keepLive(PLATOONS), true);
     assert.equal(job.overridesBrain(OWN), false);
+  });
+  it("gives each player's Replicate Sub Commanders Replicate's tree at a path of their own, with that player's AI mods", () => {
+    races.registerShipped();
+    const ally = { name: "Replicate", race: "replicate" };
+    const hostMod = { op: "append", type: "fabber", value: "host" };
+    const viewerMod = { op: "append", type: "fabber", value: "viewer" };
+    const fixture = buildGame({
+      aiInUse: "Titans",
+      perPlayerTech: true,
+      minions: [ally],
+      aiMods: [hostMod],
+    });
+    installModel(fixture.game, []);
+    const viewers = [
+      { inventory: { minions: [{ name: "Sub" }], aiMods: [], mods: [] } },
+      { inventory: { minions: [ally], aiMods: [viewerMod], mods: [] } },
+    ];
+    const pathOf = (inventory, tag) =>
+      gwoAI.getSubcommanderPathForViewer(inventory, tag, "replicate");
+
+    const jobs = raceTreeJobs(fixture.game, viewers, []);
+    const replicate = jobs.filter((job) =>
+      job.destination.includes(".ai_replicate_")
+    );
+
+    assert.deepEqual(
+      replicate.map((job) => job.destination),
+      [
+        pathOf(fixture.inventory, ".ai_replicate_player"),
+        pathOf(viewers[1].inventory, ".ai_replicate_player1"),
+      ]
+    );
+    assert.deepEqual(replicate[0].aiMods, [hostMod]);
+    assert.deepEqual(replicate[1].aiMods, [viewerMod]);
+    for (const job of replicate) {
+      assert.equal(
+        job.source,
+        gwoAI.getAIPathSource("subcommander", "replicate")
+      );
+    }
   });
   it("gives a Titans race tree no live root", () => {
     races.register(FIXTURE_RACE);

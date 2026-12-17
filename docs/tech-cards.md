@@ -456,6 +456,42 @@ host's battle config gives the army that many commander slots, and the
 per-player referee fields that many armies for a viewer's or a co-op AI player's
 Sub Commander. The war panel shows the count, as "x2" or "x3".
 
+Replicate Sub Commander adds a Sub Commander that fights as Replicate
+(`shared/replicate_ally.js`). Its record is a copy of the player's faction's
+Absurd Sub Commander, named Replicate, with `race: "replicate"` and Replicate's
+commander. Its `buff` pushes the record into `inventory.minions()`, as
+`gwc_minion.js` does, but adds no unit: the player cannot build Replicate's
+commander.
+
+- It fights on a spec tag of its own: `.ai_replicate` and the holder's tag
+  without its dot, so `.ai_replicate_player` for the host and
+  `.ai_replicate_player0` for the first viewer. The tag starts with `.ai`, so
+  `referee.js` adds its unit list to the battle's. `referee_game_files.js`
+  writes every unit on that tag, then the holder's spec mods, which
+  `races.modsFor` carries onto Replicate's units by cell, as it does for a race
+  army. `replicateAlly.modsOf` first leaves out each mod that names the
+  factory or the Grug lent to MLA (see Replicate Technology below). Those two
+  units are in MLA's groups, so without that a card would change them twice:
+  once by name and once by cell. `replicateAlly.childFirst` then puts each
+  spec's mods before its base's. The Combat Grug's base is the Grug, and
+  `specs.mod` flattens a spec from its base as it stands at the spec's first
+  mod ([`specs.md`](specs.md), "A modded spec is flattened").
+- It reads Replicate's tree at a path of its own,
+  `getSubcommanderPathForViewer` with that tag, written with the holder's AI
+  mods. Only Titans carries Replicate, so it runs Titans whatever the war's
+  brain.
+- The Sub Commander cards apply to it as to any other Sub Commander, on the
+  host's path and on the per-player path.
+- Its commanders land on the player's planet (`on_player_planet`), because
+  Replicate cannot leave its planet.
+- The host's referee, the per-player referee, and a co-op AI player's set-up
+  each field the Replicate Sub Commanders their player holds. Each player's
+  spec plan and the Cluster check leave it out, because it has its own tag and
+  tree.
+- It is not dealt in a war whose planets flood: when the player, the host, or
+  a connected player holds Naval Start or Tsunami. Replicate has no naval
+  units. A flooding card taken after it is not refused.
+
 Replicated Card is a copy of one card the player holds, picked at random when
 it is dealt. Its record is `{ id: "gwaio_replicate_copy", copy, unique }`, with
 the copied card's name and icon (`copyName`, `copyIcon`) read when it is dealt,

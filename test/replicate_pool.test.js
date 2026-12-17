@@ -23,13 +23,28 @@ const gwoGroup = loadCouiModule(MOD + "shared/unit_groups.js");
 const gwoUnit = loadCouiModule(MOD + "shared/units.js");
 const cardUnits = loadCouiModule(MOD + "gw_play/card_units.js");
 const replicateCopy = loadCouiModule(MOD + "shared/replicate_copy.js");
+const GWFactions = loadCouiModule("shared/gw_factions");
 
 const poolCard = (id) => cards.get(id + ".js");
+
+// The model a co-op deal reads: the host's inventory, and each connected
+// viewer's saved one.
+const coopGame = (opts = {}) => {
+  const game = {
+    inventory: () => inventory({ held: opts.hostHeld }),
+    coopPlayerInventoryData: () => opts.viewers || [],
+  };
+  return {
+    game: () => game,
+    gwCampaignConnectedClients: () =>
+      (opts.viewers || []).map((viewer) => ({ id: viewer.id })),
+  };
+};
 
 const inventory = (opts = {}) =>
   createCapturingInventory({
     answers: {
-      hasCard: () => false,
+      hasCard: (id) => (opts.held || []).includes(id),
       handIsFull: () => !!opts.full,
       cards: () => [],
       units: () => [],
@@ -46,6 +61,7 @@ describe("the Replicate pool", () => {
       "gwaio_replicate_offers",
       "gwaio_replicate_slots",
       "gwaio_replicate_subcommanders",
+      "gwaio_replicate_subcommander",
       "gwaio_replicate_copy",
       "gwaio_replicate_fabbers",
       "gwaio_replicate_tech",
@@ -72,15 +88,17 @@ describe("the Replicate pool", () => {
 
   it("deals every card at one equal weight, a full hand or not", () => {
     const requireCards = global.requireGW;
+    const model = global.model;
     const loader = () => undefined;
     loader.defined = () => false;
     global.requireGW = loader;
+    global.model = coopGame();
     try {
       for (const id of pool.cards) {
         for (const full of [false, true]) {
           const dealt = poolCard(id).deal(
             {},
-            { candidates: [{ id: "gwc_x" }] },
+            { candidates: [{ id: "gwc_x" }], faction: 0 },
             inventory({ full, minions: [{ name: "Sub" }] })
           );
           assert.equal(dealt.chance, pool.CHANCE, id);
@@ -88,6 +106,7 @@ describe("the Replicate pool", () => {
       }
     } finally {
       global.requireGW = requireCards;
+      global.model = model;
     }
   });
 
@@ -112,6 +131,103 @@ describe("Replicated Sub Commanders", () => {
     const mods = [];
     card.buff(inventory({ capture: { addMods: recordInto(mods) } }));
     assert.deepEqual(mods, []);
+  });
+});
+
+describe("Replicate Sub Commander", () => {
+  const card = poolCard("gwaio_replicate_subcommander");
+  let model;
+
+  beforeEach(() => {
+    model = global.model;
+    global.model = coopGame();
+  });
+
+  afterEach(() => {
+    global.model = model;
+  });
+
+  const dealFor = (faction, held) =>
+    card.deal(
+      {},
+      card.getContext(
+        {},
+        { getTag: (group, key) => (key === "playerFaction" ? faction : null) }
+      ),
+      inventory({ held })
+    );
+
+  it("deals the player's faction's Absurd Sub Commander as Replicate", () => {
+    GWFactions.forEach((faction, index) => {
+      const absurd = faction.minions.find(
+        (minion) => minion.character === "!LOC:Absurd"
+      );
+      const before = structuredClone(absurd);
+      const { minion } = dealFor(index).params;
+
+      assert.equal(minion.name, "Replicate", index);
+      assert.equal(minion.race, "replicate", index);
+      assert.equal(minion.character, "!LOC:Absurd", index);
+      assert.equal(minion.commander, gwoUnit.replicate.commander, index);
+      assert.equal("econ_rate" in minion, false, index);
+      assert.deepEqual(minion.personality, absurd.personality, index);
+      assert.deepEqual(absurd, before, index);
+    });
+  });
+
+  it("is not dealt in a war whose planets flood", () => {
+    assert.equal(dealFor(0).chance, pool.CHANCE);
+    assert.equal(dealFor(0, ["gwaio_start_naval"]).chance, 0);
+    assert.equal(dealFor(0, ["gwaio_enable_tsunami"]).chance, 0);
+
+    global.model = coopGame({ hostHeld: ["gwaio_enable_tsunami"] });
+    assert.equal(dealFor(0).chance, 0);
+
+    global.model = coopGame({
+      viewers: [{ id: 7, inventory: { cards: [{ id: "gwaio_start_naval" }] } }],
+    });
+    assert.equal(dealFor(0).chance, 0);
+  });
+
+  it("adds the Sub Commander and no unit to the player", () => {
+    const minions = [];
+    const units = [];
+    const held = inventory({ capture: { addUnits: recordInto(units) } });
+    held.minions = Object.assign(() => minions, {
+      push: (minion) => minions.push(minion),
+    });
+    const minion = { name: "Replicate", race: "replicate" };
+
+    card.buff(held, { minion });
+    card.dull(held, { minion });
+
+    assert.deepEqual(minions, [minion]);
+    assert.deepEqual(units, []);
+  });
+
+  it("describes the Sub Commander it adds", () => {
+    const loc = global.loc;
+    global.loc = (key) => "[" + key + "]";
+    try {
+      const text = card.describe({
+        minion: { name: "Replicate", character: "!LOC:Absurd" },
+      });
+      assert.deepEqual(text.slice(1), [
+        "<br>",
+        "!LOC:Name:",
+        " Replicate",
+        "<br>",
+        "!LOC:Personality:",
+        " [!LOC:Absurd]",
+      ]);
+      assert.match(text[0], /^!LOC:Adds a Replicate Sub Commander/);
+    } finally {
+      global.loc = loc;
+    }
+    assert.equal(card.summarize(), "!LOC:Replicate Sub Commander");
+    assert.match(card.icon(), /^coui:\/\//);
+    assert.ok(card.audio().found);
+    assert.equal(card.visible(), true);
   });
 });
 

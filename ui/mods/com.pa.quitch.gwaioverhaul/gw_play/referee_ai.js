@@ -9,6 +9,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_trees.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_ai_mods.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/race_cells.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
 ], function (
   gwoAI,
   gwoCard,
@@ -19,7 +20,8 @@ define([
   unitCells,
   raceTrees,
   raceAiMods,
-  raceCells
+  raceCells,
+  replicateAlly
 ) {
   // The walk append, prepend and replace share. A build entry for toBuild that
   // carries idToMod (and refId/refValue, when given) is the target; otherwise
@@ -913,6 +915,27 @@ define([
         [viewer.inventory]
       );
     });
+    _.forEach(
+      replicateAlly.holders(
+        inventory,
+        viewers,
+        coopAis,
+        game.perPlayerTechCards()
+      ),
+      function (holder) {
+        add(
+          "subcommander",
+          replicateAlly.RACE,
+          gwoAI.getSubcommanderPathForViewer(
+            holder.inventory,
+            replicateAlly.tagFor(holder.tag),
+            replicateAlly.RACE
+          ),
+          holder.inventory,
+          [holder.inventory]
+        );
+      }
+    );
     // A race co-op AI player's own tree, on its co-op brain, and under
     // per-player tech its Sub Commanders' as a viewer's. See coop.md.
     _.forEach(coopAis, function (coopAi) {
@@ -1114,9 +1137,11 @@ define([
     var game = model.game();
     var inventory = game.inventory();
     var ai = gwoAI.currentStarAi(game);
+    // A Replicate Sub Commander reads Replicate's tree, never Cluster's.
+    var ownAllies = _.reject(inventory.minions(), replicateAlly.isAlly);
     var alliedCommanders = _.isUndefined(ai.ally)
-      ? inventory.minions()
-      : inventory.minions().concat(ai.ally);
+      ? ownAllies
+      : ownAllies.concat(ai.ally);
     var numberOfAllies = alliedCommanders.length;
     var playerIsCluster = gwoCard.playerIsCluster(inventory);
     var enemyIsCluster =
