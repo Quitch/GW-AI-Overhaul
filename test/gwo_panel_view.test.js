@@ -28,6 +28,7 @@ const HOST = { id: "1", name: "Host", role: "host" };
 const VIEWER = { id: "2", name: "Viewer", role: "viewer" };
 const LABELS = { expanded: "Galactic War Overhaul", missing: "missing:" };
 const DUPLICATION = { id: "gwaio_upgrade_subcommander_duplication" };
+const REPLICATED = { id: "gwaio_replicate_subcommanders" };
 
 const icon = (raceId) => races.byId(raceId).playerIcon;
 
@@ -634,6 +635,23 @@ describe("commanderList", () => {
     const scene = installScene({ minions: [sub], cards: [DUPLICATION] });
 
     assert.equal(scene.list("Human")[1].name, "Sub x2");
+    assert.equal(sub.name, "Sub");
+  });
+
+  it("counts every Commander in a Sub Commander's army", () => {
+    const sub = {
+      name: "Sub",
+      color: HOST_COLOUR,
+      character: "!LOC:Tactician",
+    };
+    const replicated = installScene({ minions: [sub], cards: [REPLICATED] });
+    assert.equal(replicated.list("Human")[1].name, "Sub x2");
+
+    const both = installScene({
+      minions: [sub],
+      cards: [DUPLICATION, REPLICATED],
+    });
+    assert.equal(both.list("Human")[1].name, "Sub x3");
     assert.equal(sub.name, "Sub");
   });
 

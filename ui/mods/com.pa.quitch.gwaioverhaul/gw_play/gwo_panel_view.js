@@ -204,10 +204,11 @@ define([
       var subcommander = subcommanderData.subcommander;
       // avoid modifying the original name to prevent duplication of addendum
       var subcommanderName = subcommander.name;
-      if (
-        gwoSubcommanderTech.hasDuplicatedSubcommanders(subcommanderData.cards)
-      ) {
-        subcommanderName += " x2";
+      var commanders = gwoSubcommanderTech.applySubcommanderDuplicationTech(
+        subcommanderData.cards
+      );
+      if (commanders > 1) {
+        subcommanderName += " x" + commanders;
       }
       var icon = raceIcon(
         _.isUndefined(subcommander.race) ? playerRace : subcommander.race

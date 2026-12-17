@@ -73,6 +73,33 @@ describe("setupAlliedCommanders", () => {
     assert.equal(paths[2], paths[0]);
   });
 
+  it("gives each Sub Commander's army a Commander per duplicating card", () => {
+    const fixture = buildGame({ aiInUse: "Titans" });
+    installModel(fixture.game);
+
+    const slotsWith = (cards) => {
+      const armies = [];
+      refereeConfig.setupAlliedCommanders(
+        [makeAiDescriptor()],
+        cards,
+        armies,
+        fixture.inventory,
+        ".player"
+      );
+      return armies[0].slots.length;
+    };
+
+    assert.equal(slotsWith([]), 1);
+    assert.equal(slotsWith([{ id: "gwaio_replicate_subcommanders" }]), 2);
+    assert.equal(
+      slotsWith([
+        { id: "gwaio_upgrade_subcommander_duplication" },
+        { id: "gwaio_replicate_subcommanders" },
+      ]),
+      3
+    );
+  });
+
   it("routes a Cluster player's allies to the cluster path", () => {
     const fixture = buildGame({
       aiInUse: "Titans",

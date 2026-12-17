@@ -134,9 +134,10 @@ asks of them.
 
 ## Referee-time cards
 
-The three `gwaio_upgrade_subcommander_*` cards carry an empty `buff`/`dull`. They
-are markers. `shared/referee_subcommander_tech.js` reads the live card list while
-the battle config is being built. Nothing is written at acquisition time.
+The three `gwaio_upgrade_subcommander_*` cards and the Replicate pool's
+Replicated Sub Commanders carry an empty `buff`/`dull`. They are markers.
+`shared/referee_subcommander_tech.js` reads the live card list while the battle
+config is being built. Nothing is written at acquisition time.
 
 That is deliberate, and the reason is `gwc_minion.js`. Its `buff` pushes
 `params.minion` into `inventory.minions()`. `params.minion` is the card's **own
@@ -447,12 +448,24 @@ is false there, and every reroll reads it:
 - The co-op AI driver's `rerollsOffered(starIndex)` gives the AI no reroll to
   decide on ([`coop.md`](coop.md), "AI players' tech").
 
+Replicated Sub Commanders is dealt only to a player with a Sub Commander, as Sub
+Commander Duplication Tech is, at the same weight (`replicatePool.chanceIf`).
+`applySubcommanderDuplicationTech` counts one Commander for each Sub Commander
+army, plus one for each of the two cards, so both together give three. The
+host's battle config gives the army that many commander slots, and the
+per-player referee fields that many armies for a viewer's or a co-op AI player's
+Sub Commander. The war panel shows the count, as "x2" or "x3".
+
+The pool has no card that adds metal to a planet, because raising a planet's
+`metalDensity` and `metalClusters` does not scale its metal spots. At 1.5 times
+both values, the system editor's full preview gave 84% more spots on one planet,
+186% more on another, and 47% fewer on a small lava planet.
+
 The pool cards reach races as any card does. Protocol: Replication's
 `card_units.js` entry is `gwoGroup.mobile`, which holds no commander, and the
-card mods the same group. Replicated Offers and Empty Slots change no unit, so
-they are in `gwoCardsWithoutTooltip`. A co-op AI player judges a pool card
-through `cards_coop_ai_tech.js`, which looks a card up in the deck and then in
-the pool.
+card mods the same group. The other pool cards change no unit, so they are in
+`gwoCardsWithoutTooltip`. A co-op AI player judges a pool card through
+`cards_coop_ai_tech.js`, which looks a card up in the deck and then in the pool.
 
 ## Third-party card mods
 
