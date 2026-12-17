@@ -1124,6 +1124,7 @@ describe("gw_inventory - Replicated Card", () => {
       dull: () => {},
     };
     cardModules.gwc_mixed = {
+      visible: () => true,
       buff: (inventory, params) => {
         inventory.maxCards(inventory.maxCards() + 1);
         inventory.addMods([multiply, push]);
@@ -1133,10 +1134,12 @@ describe("gw_inventory - Replicated Card", () => {
       dull: (inventory) => inventory.addMods([push]),
     };
     cardModules.gwc_slots = {
+      visible: () => true,
       buff: (inventory) => inventory.maxCards(inventory.maxCards() + 2),
       dull: () => {},
     };
     cardModules.gwc_minion = {
+      visible: () => true,
       buff: (inventory, params) => inventory.minions.push(params.minion),
       dull: () => {},
     };
@@ -1150,7 +1153,12 @@ describe("gw_inventory - Replicated Card", () => {
 
     const effects = effectsOf(inventory);
     assert.equal(effects.length, 2);
-    assert.deepEqual(effects[0].parts, { mods: [], slots: 3, minions: [] });
+    assert.deepEqual(effects[0].parts, {
+      mods: [],
+      slots: 3,
+      minions: [],
+      hidden: true,
+    });
     assert.equal(effects[1].record, mixed);
     assert.deepEqual(effects[1].parts, {
       mods: [multiply],

@@ -182,7 +182,8 @@ describe("replicate_copy - what can be copied", () => {
     );
     assert.equal(replicateCopy.hiddenCard({ visible: false }, params), true);
     assert.equal(replicateCopy.hiddenCard({ visible: true }, params), false);
-    assert.equal(replicateCopy.hiddenCard({}, params), false);
+    assert.equal(replicateCopy.hiddenCard({}, params), true);
+    assert.equal(replicateCopy.hiddenCard({ visible: "yes" }, params), true);
     assert.equal(
       replicateCopy.hiddenCard(
         {
@@ -192,7 +193,7 @@ describe("replicate_copy - what can be copied", () => {
         },
         undefined
       ),
-      false
+      true
     );
   });
 

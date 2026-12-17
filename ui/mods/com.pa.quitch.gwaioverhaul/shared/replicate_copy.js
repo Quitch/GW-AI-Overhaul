@@ -59,13 +59,14 @@ define(function () {
     return parts.mods.length > 0 || parts.slots > 1 || parts.minions.length > 0;
   };
 
+  // As gw_play/cards.js shows a card, which hides it when visible throws.
   var hiddenCard = function (card, params) {
     try {
-      return _.isFunction(card.visible)
-        ? !card.visible(params)
-        : card.visible === false;
+      return !(
+        card.visible === true || !!(card.visible && card.visible(params))
+      );
     } catch (e) {
-      return false;
+      return true;
     }
   };
 
