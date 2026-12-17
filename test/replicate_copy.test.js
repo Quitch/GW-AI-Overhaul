@@ -25,6 +25,7 @@ function inventoryOf(state = {}) {
     maxCards: makeObservable(state.maxCards || 0),
     minions: makeObservableArray(state.minions || []),
     cards: makeObservableArray(state.cards || []),
+    tags: makeObservable(state.tags || {}),
   };
 }
 
@@ -98,9 +99,12 @@ describe("replicate_copy - what a card added", () => {
       mods: [earlier],
       aiMods: [{ op: "load" }],
       maxCards: 4,
+      tags: { gwc_x: { count: 1 } },
     });
     const before = replicateCopy.snapshot(inventory);
     const stacking = mod("add", 5);
+    inventory.tags().gwc_x.count = 2;
+    inventory.tags().gwc_y = { seen: true };
     inventory.units(["/pa/c.json"]);
     inventory.removedUnits(["/pa/b.json", "/pa/a.json"]);
     inventory.mods([earlier, mod("replace", 1), stacking]);
@@ -117,6 +121,7 @@ describe("replicate_copy - what a card added", () => {
     assert.deepEqual(inventory.aiMods(), [{ op: "load" }]);
     assert.equal(inventory.maxCards(), 5);
     assert.deepEqual(inventory.minions(), [{ name: "Sub" }]);
+    assert.deepEqual(inventory.tags(), { gwc_x: { count: 1 } });
   });
 
   it("puts back the slots a copy would take away", () => {
@@ -194,24 +199,63 @@ describe("replicate_copy - what can be copied", () => {
     ]);
   });
 
-  it("never offers Add Card Slot, held or copied", () => {
+  it("never offers Add Card Slot or Empty Slots, held or copied", () => {
     const loadout = { id: "gwc_start_air" };
     const slot = { id: "gwc_add_card_slot" };
+    const empty = { id: "gwaio_replicate_slots", unique: 1.5 };
     const copy = { id: replicateCopy.COPY_ID, copy: "gwc_add_card_slot" };
     const multiplier = { id: "gwc_x" };
     const twoSlots = parts({ slots: 2 });
     const inventory = inventoryOf({
-      cards: [loadout, slot, "gwc_add_card_slot", copy, multiplier],
+      cards: [loadout, slot, "gwc_add_card_slot", empty, copy, multiplier],
     });
     replicateCopy.setTable(inventory, [
       { record: loadout, parts: twoSlots },
       { record: slot, parts: twoSlots },
       { record: "gwc_add_card_slot", parts: twoSlots },
+      { record: empty, parts: parts({ slots: 4 }) },
       { record: copy, parts: twoSlots },
       { record: multiplier, parts: parts({ mods: [mod("multiply", 2)] }) },
     ]);
 
     assert.deepEqual(replicateCopy.candidates(inventory), [multiplier]);
+  });
+
+  it("offers each distinct card once, however many copies of it are held", () => {
+    const loadout = { id: "gwc_start_air" };
+    const multiplier = { id: "gwc_x" };
+    const minion = { id: "gwc_minion", minion: { name: "A" }, unique: 1.2 };
+    const otherMinion = {
+      id: "gwc_minion",
+      minion: { name: "B" },
+      unique: 1.7,
+    };
+    const copyOf = (record, unique) => ({
+      id: replicateCopy.COPY_ID,
+      copy: JSON.parse(JSON.stringify(record)),
+      unique,
+    });
+    const stacking = parts({ mods: [mod("multiply", 2)] });
+    const cards = [
+      loadout,
+      multiplier,
+      copyOf(multiplier, 1.1),
+      copyOf(multiplier, 1.3),
+      minion,
+      otherMinion,
+      copyOf(minion, 1.9),
+    ];
+    const inventory = inventoryOf({ cards });
+    replicateCopy.setTable(
+      inventory,
+      cards.map((record) => ({ record, parts: stacking }))
+    );
+
+    assert.deepEqual(replicateCopy.candidates(inventory), [
+      multiplier,
+      minion,
+      otherMinion,
+    ]);
   });
 
   it("offers nothing from an inventory that was never applied", () => {

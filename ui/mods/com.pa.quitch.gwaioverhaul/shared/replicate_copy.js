@@ -5,7 +5,7 @@ define(function () {
   var COPY_ID = "gwaio_replicate_copy";
   // Not enumerable, so neither save() nor a copy of the inventory carries it.
   var TABLE = "gwoCardEffects";
-  var NOT_COPIED = ["gwc_add_card_slot"];
+  var NOT_COPIED = ["gwc_add_card_slot", "gwaio_replicate_slots"];
 
   var stackingMod = function (mod) {
     var value = mod && mod.value;
@@ -26,6 +26,7 @@ define(function () {
       aiMods: inventory.aiMods().length,
       maxCards: inventory.maxCards(),
       minions: inventory.minions().length,
+      tags: _.cloneDeep(inventory.tags()),
     };
   };
 
@@ -44,6 +45,7 @@ define(function () {
     inventory.mods(inventory.mods().slice(0, before.mods).concat(parts.mods));
     inventory.aiMods(inventory.aiMods().slice(0, before.aiMods));
     inventory.maxCards(before.maxCards + parts.slots);
+    inventory.tags(before.tags);
     return parts;
   };
 
@@ -76,7 +78,7 @@ define(function () {
   // The hand's first card is the war's loadout, which is never copied.
   var candidates = function (inventory) {
     var cards = inventory.cards();
-    return _(inventory[TABLE] || [])
+    var held = _(inventory[TABLE] || [])
       .filter(function (entry) {
         return (
           !!entry && stacks(entry.parts) && _.indexOf(cards, entry.record) > 0
@@ -89,6 +91,16 @@ define(function () {
         return _.includes(NOT_COPIED, cardId(record));
       })
       .value();
+    return _.reduce(
+      held,
+      function (distinct, record) {
+        var seen = _.some(distinct, function (kept) {
+          return _.isEqual(kept, record);
+        });
+        return seen ? distinct : distinct.concat([record]);
+      },
+      []
+    );
   };
 
   return {

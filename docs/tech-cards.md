@@ -468,12 +468,15 @@ so the view loads no other card to show it.
 - Every apply records what each card's `buff` added in the inventory's
   `gwoCardEffects`. It is not enumerable, so no save or copy carries it. A card
   whose `buff` throws records nothing. `getContext` offers each held card that
-  added a stacking part, never the hand's first card, the loadout, and never
-  Add Card Slot (`gwc_add_card_slot`). A copy of a copy copies the original.
+  added a stacking part, never the hand's first card, the loadout. It never
+  offers Add Card Slot or Empty Slots. Both are hidden so that they cannot be
+  discarded, and a copy can be discarded, which would leave the hand over its
+  slots. A copy of a copy copies the original, and each distinct card is
+  offered once, however many copies of it are held.
 - `gw_inventory.js` applies a copy as the card it names, with that card's params
   and tag context, in `buff` and in `dull`. It then takes back all but the
-  stacking parts: the units, the AI mods, the other mods, and any fall in
-  `maxCards`. A copy outlives its original. `hasCard` skips a copy, as it skips
+  stacking parts: the units, the AI mods, the other mods, the tags, and any fall
+  in `maxCards`. A copy outlives its original. `hasCard` skips a copy, as it skips
   any `unique` record, so the copied card still counts as held once.
 - A co-op AI player's deal and `chanceOf` load the applied save with
   `coopAiEffects.dealInventory`, which carries what each card added.

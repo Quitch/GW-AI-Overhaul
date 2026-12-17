@@ -1176,6 +1176,26 @@ describe("gw_inventory - Replicated Card", () => {
     });
   });
 
+  it("takes back the tags a copy writes", () => {
+    cardModules.gwc_counter = {
+      buff: (inventory) => {
+        inventory.setTag("", "count", inventory.getTag("", "count", 0) + 1);
+        inventory.addMods([multiply]);
+      },
+      dull: () => {},
+    };
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: "gwc_counter" },
+      { id: COPY, copy: { id: "gwc_counter" }, unique: 1.4 },
+    ]);
+
+    inventory.applyCards();
+
+    assert.deepEqual(inventory.tags().gwc_counter, { count: 1 });
+    assert.deepEqual(inventory.mods(), [multiply, multiply]);
+  });
+
   it("applies a copy of a card held by id alone", () => {
     const inventory = inventoryHolding([
       { id: "gwc_start_orbital" },
