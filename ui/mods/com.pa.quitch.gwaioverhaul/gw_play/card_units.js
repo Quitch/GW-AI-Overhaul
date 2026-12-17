@@ -1,7 +1,8 @@
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_groups.js",
-], function (gwoUnit, gwoGroup) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_build_lists.js",
+], function (gwoUnit, gwoGroup, replicateBuilds) {
   var advancedBotFabbers = [
     gwoUnit.colonel,
     gwoUnit.mend,
@@ -24,7 +25,10 @@ define([
         // gwc_bld_efficiency_cdr's. Not gwoGroup.factories - that has the
         // anti-nuke launcher, which builds nothing.
         id: "gwc_bld_efficiency_fabs",
-        units: gwoGroup.fabbers.concat(gwoGroup.structuresFactories),
+        units: gwoGroup.fabbers.concat(
+          gwoGroup.structuresFactories,
+          gwoUnit.replicate.factory
+        ),
       },
       { id: "gwc_combat_air", units: gwoGroup.airMobile },
       { id: "gwc_combat_bots", units: gwoGroup.botsMobile },
@@ -532,6 +536,18 @@ define([
         units: gwoGroup.units,
       },
       { id: "gwaio_replicate_protocol", units: gwoGroup.mobile },
+      {
+        // Hand-picked build lists for MLA's fabricators.
+        id: "gwaio_replicate_fabbers",
+        units: replicateBuilds.fabbers,
+        races: ["mla"],
+      },
+      {
+        // Its Grug builds MLA's own structures, marked by a spare unit type.
+        id: "gwaio_replicate_tech",
+        units: replicateBuilds.UNITS.concat(replicateBuilds.STRUCTURES),
+        races: ["mla"],
+      },
     ],
   };
 

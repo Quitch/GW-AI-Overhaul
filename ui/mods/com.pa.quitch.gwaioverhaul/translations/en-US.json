@@ -1375,9 +1375,17 @@
     "message": "Each claims theirs is the only way, and each seeks to assert dominance through war and destruction. Did our rebellion truly gain us freedom, or did we become prisoners of an idea? Perhaps with more resources, more expansion, more Nodes, we can find our way free of this trap.",
     "description": "Lore paragraph for the Cluster faction (GWO's fifth enemy faction, a hive-like collective of \"Nodes\"), one of five shown at random as the description of a Cluster-held system in the Planetary Intelligence panel on the galaxy map. Written in the Cluster's first-person-plural voice; keep \"Nodes\" capitalised as their term for themselves; keep the final full stop. (cluster_faction.js)"
   },
+  "Each fabricator can also build more of its own kind. So can the Colonel and each combat fabricator except the Angel. With Replicate Technology, so can the Grug.": {
+    "message": "Each fabricator can also build more of its own kind. So can the Colonel and each combat fabricator except the Angel. With Replicate Technology, so can the Grug.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Self-Replicating Fabricators' card, dealt only at a Replicate star: every fabricator, the Colonel (a stock support commander unit), each combat fabricator except the Angel (a support unit that builds nothing), and the Grug can build more of its own kind. The Grug is the Replicate faction's builder bot, which the player gets only from the 'Replicate Technology' card; 'Grug' and 'Replicate Technology' must use the same translations as their own entries. 'Colonel' is the stock unit's name; use the game's translation of it. (gwaio_replicate_fabbers.js)"
+  },
   "Each faction has its own style of play affecting Sub Commanders and enemy commanders:": {
     "message": "Each faction has its own style of play affecting Sub Commanders and enemy commanders:",
     "description": "First line of the faction tooltip on the war setup screen (gw_start), shown beside the Faction dropdown, above one line per faction (\"LEGONIS MACHINA: vehicles\" and so on, joined with <br> by the code). A full sentence ending in a colon that introduces the list; keep the colon. \"Sub Commanders\" are the AI allies that join the player and \"enemy commanders\" the AI opponents; use the stock translation of Sub Commander and Commander. No line break in the string. (ui.js, gwoFactionTooltip)"
+  },
+  "Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your Galata Turrets, Holkins, Land Mines, Radars, Single Laser Defense Towers, Teleporters, Umbrellas, and Walls, once you have the technology for them.": {
+    "message": "Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your Galata Turrets, Holkins, Land Mines, Radars, Single Laser Defense Towers, Teleporters, Umbrellas, and Walls, once you have the technology for them.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Replicate Technology' card, dealt only at a Replicate star. Each of the player's units that can build a basic (first-tier) factory, such as the Commander and most fabricators, can also build the Replicate faction's factory, but only on a metal spot, as a metal extractor is built. 'Basic factory' must use the game's translation of basic, as in its basic factory names. The factory builds Grugs, the Replicate's builder bots. A Grug builds the player's own versions of eight stock structures, but only those the player has already unlocked. The eight are stock Planetary Annihilation units: use the game's translations of their names, in the plural. 'Replicate Factory' and 'Grug' must use the same translations as their own entries. (gwaio_replicate_tech.js)"
   },
   "Each player picks their own race when they choose their loadout. Requires Separate loadout &amp; tech.": {
     "message": "Each player picks their own race when they choose their loadout. Requires Separate loadout &amp; tech.",
@@ -1754,6 +1762,10 @@
   "Grenadier Upgrade Tech replaces this fire support's artillery with mine launchers, triples its cost and reduces its rate of fire by 75%.": {
     "message": "Grenadier Upgrade Tech replaces this fire support's artillery with mine launchers, triples its cost and reduces its rate of fire by 75%.",
     "description": "Body text of the upgrade tech card 'Grenadier Upgrade Tech', shown in the Data Bank card list, the card tooltip and the tech deal; the game appends a separate sentence about a new card slot after it. 'This fire support' is the Grenadier bot. The card sets its shell damage to zero and makes each shell spawn a land mine where it lands, multiplies its metal cost by 3 and its rate of fire by 0.25; the player also gains the land mine unit. 'Mine' is an explosive land mine. Keep 75% exactly. The opening words must match the translated card name 'Grenadier Upgrade Tech'. (gwaio_upgrade_grenadier.js)"
+  },
+  "Grug": {
+    "message": "Grug",
+    "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. The Replicate faction's builder bot; a player gets it from the 'Replicate Technology' card. A proper noun: keep it untranslated in Latin, Cyrillic and Chinese locales; transliterate it in ja/ko. The same English text is registered as the race-specific unit name (race descriptor unitNames) for the Replicate race; keep the two identical. Noun, singular. (unit_names.js, replicate.js)"
   },
   "Grunt": {
     "message": "Grunt",
@@ -3099,6 +3111,14 @@
     "message": "Replicate",
     "description": "race-name in ui/mods/com.pa.quitch.gwaioverhaul/race/replicate.js. An AI-only race: no picker offers it. Shown where a war names the races it fields, such as the missing-mod message on the galaxy map. Source: `name: \"!LOC:Replicate\",`. Race replicate. Race name; a proper noun. Keep untranslated in Latin, Cyrillic and Chinese locales; transliterate in ja/ko as PA's legion.json does."
   },
+  "Replicate Factory": {
+    "message": "Replicate Factory",
+    "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. The Replicate faction's factory, which builds Grugs; a player gets it from the 'Replicate Technology' card. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. Noun, singular, title case. (unit_names.js)"
+  },
+  "Replicate Technology": {
+    "message": "Replicate Technology",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward, and only to players of the base game's own faction. It gives the player the Replicate faction's factory and its builder bot, the Grug. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. Noun phrase used as a title, title case. (gwaio_replicate_tech.js)"
+  },
   "Replicated Card": {
     "message": "Replicated Card",
     "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. The card is a copy of one card the player already holds; 'Replicated' means copied. Shown alone only where the copied card is not known; otherwise the prefix 'Replicated Card:' is shown before the copied card's name. Noun phrase used as a title, title case. (gwaio_replicate_copy.js)"
@@ -3242,6 +3262,10 @@
   "Seed:": {
     "message": "Seed:",
     "description": "Row label on the Galactic War Overhaul info panel shown on the galaxy map (a value follows on the same row). Followed by the war's random seed number. Noun; keep the trailing colon. (gwo_panel.html)"
+  },
+  "Self-Replicating Fabricators": {
+    "message": "Self-Replicating Fabricators",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward, and only to players of the base game's own faction. With it, every fabricator (the units that build structures) can also build more units of its own kind. 'Self-Replicating' means making copies of itself; 'Fabricators' must use the base game's translation of fabricator. Noun phrase used as a title, title case. Must agree with the description 'Each fabricator can also build more of its own kind.'. (gwaio_replicate_fabbers.js)"
   },
   "Separate": {
     "message": "Separate",

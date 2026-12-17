@@ -790,10 +790,16 @@ define([
   // The files a mod list remakes: once one mod changes a unit's identity,
   // every mod on that unit in the list is part of the same conversion (the
   // Angel's commander cost, health and storage go with its new type bits).
+  // A stockOnly mod changes its own file alone, so it remakes nothing.
   var remadeFiles = function (mods) {
     var files = {};
     _.forEach(mods, function (mod) {
-      if (mod && _.isString(mod.file) && isIdentityMod(mod)) {
+      if (
+        mod &&
+        _.isString(mod.file) &&
+        mod.stockOnly !== true &&
+        isIdentityMod(mod)
+      ) {
         files[mod.file] = true;
       }
     });

@@ -453,12 +453,30 @@ define([
     );
   };
 
+  // Replicate Technology's units, which an MLA army fields once it holds
+  // them, in a war with Replicate stars. See races.md, "Replicate".
+  var lentToMla = {};
+  lentToMla[gwoUnit.replicate.factory] = true;
+  lentToMla[gwoUnit.replicate.grug] = true;
+  var lending = true;
+
+  var lendReplicate = function (on) {
+    lending = !!on;
+  };
+
+  var fieldsForeign = function (raceId, path, cells) {
+    return (
+      (lending && hasOwn(lentToMla, path) && isMla(raceId)) ||
+      fieldsUnit(raceId, path, cells)
+    );
+  };
+
   // See races.md, "Capability cells".
   var ownedPaths = function (raceId, paths, cells) {
     var foreign = foreignUnitPaths();
 
     return _.filter(paths || [], function (path) {
-      return !foreign[path] || fieldsUnit(raceId, path, cells);
+      return !foreign[path] || fieldsForeign(raceId, path, cells);
     });
   };
 
@@ -599,7 +617,7 @@ define([
       return !!foreign[path];
     });
     var fielded = _.filter(split[0], function (path) {
-      return fieldsUnit(raceId, path, cells);
+      return fieldsForeign(raceId, path, cells);
     });
     var stock = split[1];
 
@@ -991,6 +1009,7 @@ define([
     foreignUnitPaths: foreignUnitPaths,
     namesForeignUnit: namesForeignUnit,
     fieldsUnit: fieldsUnit,
+    lendReplicate: lendReplicate,
     ownedPaths: ownedPaths,
     fieldedFor: fieldedFor,
     modsFor: modsFor,
@@ -1035,6 +1054,7 @@ define([
       activeMods = undefined;
       disabledCache = undefined;
       reachable = {};
+      lending = true;
     },
     registerShipped: registerShipped,
   };

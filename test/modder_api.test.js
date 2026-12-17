@@ -411,7 +411,7 @@ describe("the unit and group ids cards are written against", () => {
     );
   });
 
-  it("keeps the combat fabbers out of the basic and advanced fabbers, and in fabbers", () => {
+  it("keeps the combat fabbers out of the basic and advanced fabbers, and in fabbers with the Grug", () => {
     assert.deepEqual(
       gwoGroup.fabbersCombat,
       gwoGroup.fabbersCombatBasic.concat(gwoGroup.fabbersCombatAdvanced)
@@ -420,7 +420,8 @@ describe("the unit and group ids cards are written against", () => {
       gwoGroup.fabbers,
       gwoGroup.fabbersBasic.concat(
         gwoGroup.fabbersAdvanced,
-        gwoGroup.fabbersCombat
+        gwoGroup.fabbersCombat,
+        gwoUnit.replicate.grug
       )
     );
     for (const unit of gwoGroup.fabbersCombat) {

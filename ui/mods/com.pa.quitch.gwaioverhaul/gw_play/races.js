@@ -133,6 +133,7 @@
 
         var settings = gwoAI.originSettings(model.game());
         var recorded = settings && settings.races;
+        gwoRaces.lendReplicate(!_.isEmpty(replicateStars.warRaces(settings)));
 
         // Every race this client has to answer for. See coop.md, "Shared tech
         // versus per-player tech".

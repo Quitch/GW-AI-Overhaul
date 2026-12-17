@@ -47,6 +47,8 @@ describe("the Replicate pool", () => {
       "gwaio_replicate_slots",
       "gwaio_replicate_subcommanders",
       "gwaio_replicate_copy",
+      "gwaio_replicate_fabbers",
+      "gwaio_replicate_tech",
     ]);
     for (const id of pool.cards) {
       assert.ok(poolCard(id), id);

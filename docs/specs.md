@@ -147,6 +147,15 @@ This op table deliberately lacks stock's `eval` op. A descriptor that uses it is
 skipped like any unknown op: once its file is found, `specs.mod` logs
 `Invalid operation in mod`. The rest of the hand still applies.
 
+### The op ordering
+
+`specs.mod` applies a list by op, not in list order: every `clone`, then every
+`replace`, `multiplyOrCreate`, `multiply`, and `add`, and then the other ops in
+list order (`orderOfOperations`). A `replace` therefore never discards a change
+that another descriptor makes with a later op, whatever the order of the hand.
+Two `replace` descriptors on one value still apply in list order, and the last
+one wins.
+
 ### Ammo-cost mods
 
 A descriptor can carry `ammoCost: true`. `specs.mod` skips that descriptor on a
