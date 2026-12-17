@@ -728,7 +728,13 @@ Replicate stars only while Replicate AI is active. Replicate is an AI-only race
 `raceInfo.races`: `war_generation.js` finds it in `raceInfo.mods` instead.
 
 `shared/replicate_stars.js` holds the count for each galaxy size, in `counts`,
-by size index. The shipped table is all zero.
+by size index:
+
+| Size  | Small | Medium | Large | Epic | Uber | Vast | Gigantic | Ridiculous | Marathon |
+| ----- | ----- | ------ | ----- | ---- | ---- | ---- | -------- | ---------- | -------- |
+| Stars | 0     | 1      | 1     | 2    | 2    | 3    | 3        | 4          | 4        |
+
+Vast and the larger sizes come from Bigger Galactic War.
 
 ### Placement
 
