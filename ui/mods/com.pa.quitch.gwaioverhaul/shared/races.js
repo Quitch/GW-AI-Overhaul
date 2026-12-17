@@ -480,16 +480,28 @@ define([
     });
   };
 
+  // A raceOnly mod is for the armies of the race it names. See
+  // tech-cards.md, "Which races a card reaches".
+  var forRace = function (raceId, mod) {
+    return (
+      !mod ||
+      !mod.raceOnly ||
+      normalizeId(mod.raceOnly) ===
+        (isMla(raceId) ? MLA_ID : normalizeId(raceId))
+    );
+  };
+
   // See races.md, "Capability cells".
   var modsFor = function (raceId, mods, cells, has) {
     var foreign = foreignUnitPaths();
     var owned = _.filter(mods || [], function (mod) {
       var file = mod && mod.file;
       return (
-        !_.isString(file) ||
-        !foreign[file] ||
-        (_.isFunction(has) && has(file)) ||
-        fieldsUnit(raceId, file, cells)
+        forRace(raceId, mod) &&
+        (!_.isString(file) ||
+          !foreign[file] ||
+          (_.isFunction(has) && has(file)) ||
+          fieldsUnit(raceId, file, cells))
       );
     });
 

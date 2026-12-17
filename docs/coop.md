@@ -803,6 +803,10 @@ costs the AI nothing later. The AI then deletes those cards, as a player could
 with Delete Tech. `shared/coop_ai_guardians.js`'s `last` decides that they are
 last: some star holds them, and no star holds a boss that is not them.
 
+The Guardians do not take a `raceOnly` mod of a race other than their own:
+`races.modsFor` drops it ([`tech-cards.md`](tech-cards.md), "Which races a card
+reaches").
+
 An AI **owes a prune** while The Guardians are last, it owes no deal, and its
 `gwaioAi.guardiansPrunedAt` is not its `techCardDealCount`. A pass settles
 every owed deal first, then serves each owing AI's prune in slot order. The

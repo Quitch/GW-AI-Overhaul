@@ -319,14 +319,69 @@ describe("Self-Replicating Fabricators for a race", () => {
       const applied = mods();
       assert.ok(applied.every((mod) => mod.stockOnly === true));
       assert.deepEqual(
-        applied.map((mod) => [mod.file, mod.path, mod.op]),
-        units.map((unit) => [
-          unit,
-          "buildable_types",
-          unit === gwoUnit.colonel ? "replace" : "add",
-        ])
+        applied.map((mod) => [mod.file, mod.path, mod.op, mod.raceOnly]),
+        units.map((unit) =>
+          unit === gwoUnit.colonel
+            ? [unit, "buildable_types", "replace", race]
+            : [unit, "buildable_types", "add", undefined]
+        )
       );
     });
+  }
+
+  // The Guardians mirror the host's race, hold a spec for every unit, and
+  // take every player's mods. Every race's Colonel is the one stock file. See
+  // coop.md, "Before The Guardians".
+  const guardiansColonel = (hostRace, ...hands) => {
+    const cells = races.isMla(hostRace) ? undefined : fixtureIndex(hostRace);
+    const specs = specsAfter(
+      races.modsFor(hostRace, hands.flat(), cells, (file) =>
+        Object.hasOwn(fixture.units, file)
+      )
+    );
+    gwoSpecs.mod(
+      specs,
+      races.unitRetagMods(hostRace, gwoUnit.colonel),
+      ".player"
+    );
+    return specs[gwoUnit.colonel].buildable_types;
+  };
+  const held = (race) => buffed(fabbersCard, { race }).mods;
+  const ownKind = (race) =>
+    tech.RACE_OWN_KIND[race].find(([unit]) => unit === gwoUnit.colonel)[1];
+  const STOCK = fixture.buildable[gwoUnit.colonel];
+
+  for (const race of RACES) {
+    it(
+      race +
+        ": leaves the Guardians' Colonel alone in an MLA host's war, Rapid Deployment's list included",
+      () => {
+        const rapid = buffed(rapidCard).mods;
+        assert.notEqual(guardiansColonel("mla", rapid), STOCK);
+        assert.equal(
+          guardiansColonel("mla", rapid, held(race)),
+          guardiansColonel("mla", rapid)
+        );
+        assert.equal(guardiansColonel("mla", held(race)), STOCK);
+        assert.equal(
+          guardiansColonel("mla", held("mla"), held(race)),
+          guardiansColonel("mla", held("mla"))
+        );
+      }
+    );
+
+    it(
+      race +
+        ": gives the Guardians' Colonel the host's own kind, whichever race's player also holds the card",
+      () => {
+        const alone = guardiansColonel(race, held(race));
+        assert.equal(alone, ownKind(race) + " | " + STOCK);
+        for (const other of RACES) {
+          assert.equal(guardiansColonel(race, held(race), held(other)), alone);
+          assert.equal(guardiansColonel(race, held(other), held(race)), alone);
+        }
+      }
+    );
   }
 });
 

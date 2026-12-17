@@ -558,8 +558,14 @@ the inventory (`races.raceOf`). Every change they make is `stockOnly`, and a
   unit type no unit of the army carried. A Legion army holds no `Custom58`
   unit, so a clause added after the stock list, which ends on `Custom58`, left
   a Legion Colonel able to build nothing. With the own kind first, it builds a
-  Colonel. No race holds Rapid Deployment, the one other card that replaces
-  this list.
+  Colonel. The entry is `raceOnly`
+  (["Which races a card reaches"](#which-races-a-card-reaches)): every race's
+  Colonel is the one stock file, and The Guardians take every player's mods
+  ([`coop.md`](coop.md), "Before The Guardians"). Without the flag, a Legion
+  player's `replace` also landed on the Guardians' Colonel in a war of another
+  race, over that race's entry or over Rapid Deployment's list, which is the
+  one other card that replaces this list. No race player holds Rapid
+  Deployment, so the two never meet in one hand.
 - Replicate Technology unlocks Replicate's factory (`factory_1`) and Grug
   (`r_grug`). The factory gains the unit types that the basic factories carry,
   except `Basic`: `Custom58`, `CmdBuild`, and `FabAdvBuild`. A unit that can
@@ -694,6 +700,13 @@ army.
   with the flag set:
   `gwoCard.stockOnly(gwoCard.mods(gwoUnit.dox, "multiply", { max_health: 1.5 }))`.
   An army with no race cells (MLA with no add-on) applies the change as usual.
+- **`raceOnly: "<race id>"` on a mod.** `races.modsFor` keeps that change for
+  an army of the race it names, and drops it for every other army with no
+  warning. It is for a change to a stock file that only one race's army should
+  take, where another player's mods reach the army: The Guardians take every
+  player's ([`coop.md`](coop.md), "Before The Guardians"). `"mla"` names an MLA
+  army. Self-Replicating Fabricators sets it on a race's Colonel entry ("The
+  Replicate pool"). No helper sets it: the card writes the field.
 
 An MLA player's `_upgrade_` card, other than the commander's
 (`_upgrade_subcommander`, `_upgrade_ubercannon`), has every mod it adds marked

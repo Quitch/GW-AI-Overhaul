@@ -495,6 +495,23 @@ describe("what a race player fields, and the mods that reach it", () => {
     ]);
   });
 
+  it("keeps a raceOnly mod for an army of the race it names, and for no other", () => {
+    const own = Object.assign(mod(gwoUnit.dox), { raceOnly: "fixture" });
+    const mla = Object.assign(mod(gwoUnit.dox), { raceOnly: "mla" });
+    const index = fixtureIndex();
+
+    assert.deepEqual(races.modsFor("fixture", [own, mla]), [own]);
+    assert.deepEqual(
+      races
+        .modsFor("fixture", [own, mla], index, () => true)
+        .filter((kept) => kept.file === gwoUnit.dox),
+      [own]
+    );
+    for (const army of ["mla", undefined, "not-registered"]) {
+      assert.deepEqual(races.modsFor(army, [own, mla]), [mla], String(army));
+    }
+  });
+
   it("changes a race file as named once the cells are built, never re-aimed by cell", () => {
     const index = bitlessIndex();
     races.setCells("fixture", index);
