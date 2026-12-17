@@ -400,6 +400,17 @@ define([
       });
     },
 
+    // A Replicated Card's apply puts the tags back as they were before it, so
+    // the exception upgradeMods kept goes into `saved`, the tags it restores.
+    carryUpgradeTag: function (tags, saved, cardId) {
+      var value = tags[cardId] && tags[cardId][UPGRADE_EXCEPTED_TAG];
+      if (_.isUndefined(value)) {
+        return;
+      }
+      saved[cardId] = _.assign({}, saved[cardId]);
+      saved[cardId][UPGRADE_EXCEPTED_TAG] = value;
+    },
+
     // A Sub Commander fights as the player's race, with one of its commanders.
     // Mutates the subcommander; a no-op for MLA.
     applyRaceToSubcommander: function (subcommander, races, race, rng) {

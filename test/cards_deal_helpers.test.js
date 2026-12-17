@@ -1066,6 +1066,22 @@ describe("races", () => {
       assert.equal(tags[id].gwoUpgradeExcepted, false);
       assert.deepEqual(of(undefined), kept);
     });
+
+    it("carries the exception into the tags a copy's apply restores", () => {
+      const id = "gwaio_upgrade_ant";
+      const saved = { [id]: { level: 2 } };
+      helpers.carryUpgradeTag(
+        { [id]: { gwoUpgradeExcepted: true } },
+        saved,
+        id
+      );
+      assert.deepEqual(saved, { [id]: { level: 2, gwoUpgradeExcepted: true } });
+
+      const none = {};
+      helpers.carryUpgradeTag({ [id]: { level: 3 } }, none, id);
+      helpers.carryUpgradeTag({}, none, id);
+      assert.deepEqual(none, {});
+    });
   });
 
   it("withholds the shipped MLA-only tech cards from a race through their entries", () => {

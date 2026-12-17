@@ -246,6 +246,9 @@ define([
             // GWO - before a copy keeps its stacking parts, so they carry it
             if (op === "buff") {
               markUpgradeMods(self, cardId, before.mods);
+              if (replicated) {
+                dealHelpers.carryUpgradeTag(self.tags(), before.tags, cardId);
+              }
             }
             var parts = replicated
               ? replicateCopy.keepStacking(self, before)
