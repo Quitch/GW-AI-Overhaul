@@ -564,7 +564,7 @@ describe("what a race player fields, and the mods that reach it", () => {
         gwoUnit.colonel,
         FX_TANK,
       ]);
-      index.vanilla.cellOf[gwoUnit.colonel] = "Land/Advanced/Commander";
+      index.vanilla.cellOf[gwoUnit.colonel] = "Bot/Advanced/Commander";
       assert.deepEqual(of([gwoUnit.colonel, gwoUnit.ant]), [
         gwoUnit.colonel,
         FX_TANK,
