@@ -434,8 +434,8 @@ Replicated Offers adds its card at every star, not only at Replicate stars. Ever
 pool card deals at the one weight, `replicatePool.CHANCE`. The dealer never
 offers one card twice in a hand, so a pool with fewer dealable cards than the
 offer deals a short hand. Empty Slots carries `unique`, as Additional Data Bank
-does, so it is dealt again at the next Replicate star. Each other pool card is
-dealt only while it is not held.
+does, so it is dealt again at the next Replicate star. Replicated Card carries
+`unique` too. Each other pool card is dealt only while it is not held.
 
 A Replicate star's offer is never rerolled. `cards_deal_helpers.rerollsOffered`
 is false there, and every reroll reads it:
@@ -455,6 +455,28 @@ army, plus one for each of the two cards, so both together give three. The
 host's battle config gives the army that many commander slots, and the
 per-player referee fields that many armies for a viewer's or a co-op AI player's
 Sub Commander. The war panel shows the count, as "x2" or "x3".
+
+Replicated Card is a copy of one card the player holds, picked at random when
+it is dealt. Its record is `{ id: "gwaio_replicate_copy", copy, unique }`, with
+the copied card's name and icon (`copyName`, `copyIcon`) read when it is dealt,
+so the view loads no other card to show it.
+
+- `shared/replicate_copy.js` decides what stacks: a `multiply` mod by a number
+  other than 1, an `add` mod of a number other than 0, a rise in `maxCards` of
+  more than the one slot a card makes for itself, and a Sub Commander. Other
+  ops, a string `add`, unlocks, and AI mods do not.
+- Every apply records what each card's `buff` added in the inventory's
+  `gwoCardEffects`. It is not enumerable, so no save or copy carries it. A card
+  whose `buff` throws records nothing. `getContext` offers each held card that
+  added a stacking part, never the hand's first card, the loadout, and never
+  Add Card Slot (`gwc_add_card_slot`). A copy of a copy copies the original.
+- `gw_inventory.js` applies a copy as the card it names, with that card's params
+  and tag context, in `buff` and in `dull`. It then takes back all but the
+  stacking parts: the units, the AI mods, the other mods, and any fall in
+  `maxCards`. A copy outlives its original. `hasCard` skips a copy, as it skips
+  any `unique` record, so the copied card still counts as held once.
+- A co-op AI player's deal and `chanceOf` load the applied save with
+  `coopAiEffects.dealInventory`, which carries what each card added.
 
 The pool has no card that adds metal to a planet, because raising a planet's
 `metalDensity` and `metalClusters` does not scale its metal spots. At 1.5 times
@@ -523,6 +545,10 @@ ties the card to the races that field it when the race or add-on registers a
 `units` table that lists it; without one the path counts as stock. In `deal` it checks
 `gwoCard.fieldedUnits(inventory)`, the held paths the race owns plus the race
 or add-on units they bring, rather than `inventory.units()`.
+
+Replicated Card reads a card's effect from what its `buff` adds through
+`addMods`, `maxCards` and `minions`. A card whose effect is read some other way,
+by a scene script or at battle set-up, is never offered as a copy.
 
 **Register in every scene the data is read in.** `model` is a fresh page per scene.
 A mod that pushes its loadouts only in `gw_start` is therefore missing from the

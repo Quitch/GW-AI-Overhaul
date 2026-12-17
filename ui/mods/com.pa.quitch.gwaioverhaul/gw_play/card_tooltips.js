@@ -96,6 +96,7 @@
           "gwaio_enable_orbitalbombardment",
           "gwaio_enable_suddendeath",
           "gwaio_enable_tsunami",
+          "gwaio_replicate_copy",
           "gwaio_replicate_offers",
           "gwaio_replicate_slots",
           "gwaio_replicate_subcommanders",

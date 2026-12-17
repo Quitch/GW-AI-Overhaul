@@ -1105,3 +1105,229 @@ describe("gw_inventory - the inventory itself", () => {
     assert.deepEqual(mutations, []);
   });
 });
+
+// Replicated Card: each card's buff records what it added, and a copy applies
+// the card it names with only the parts that stack. See tech-cards.md, "The
+// Replicate pool".
+describe("gw_inventory - Replicated Card", () => {
+  const COPY = "gwaio_replicate_copy";
+  const effectsOf = (inventory) => inventory.gwoCardEffects;
+  const multiply = { file: "/pa/a.json", path: "x", op: "multiply", value: 2 };
+  const push = { file: "/pa/a.json", path: "t", op: "push", value: "Custom1" };
+
+  beforeEach(() => {
+    cardModules.gwc_start_orbital = {
+      buff: (inventory) => inventory.maxCards(inventory.maxCards() + 3),
+      dull: () => {},
+    };
+    cardModules.gwc_mixed = {
+      buff: (inventory, params) => {
+        inventory.maxCards(inventory.maxCards() + 1);
+        inventory.addMods([multiply, push]);
+        inventory.addAIMods([{ op: "load", value: params && params.ai }]);
+        inventory.addUnits(["/pa/units/new.json"]);
+      },
+      dull: (inventory) => inventory.addMods([push]),
+    };
+    cardModules.gwc_slots = {
+      buff: (inventory) => inventory.maxCards(inventory.maxCards() + 2),
+      dull: () => {},
+    };
+    cardModules.gwc_minion = {
+      buff: (inventory, params) => inventory.minions.push(params.minion),
+      dull: () => {},
+    };
+  });
+
+  it("records what each card's buff added, by its place in the hand", () => {
+    const mixed = { id: "gwc_mixed", ai: 1 };
+    const inventory = inventoryHolding([{ id: "gwc_start_orbital" }, mixed]);
+
+    inventory.applyCards();
+
+    const effects = effectsOf(inventory);
+    assert.equal(effects.length, 2);
+    assert.deepEqual(effects[0].parts, { mods: [], slots: 3, minions: [] });
+    assert.equal(effects[1].record, mixed);
+    assert.deepEqual(effects[1].parts, {
+      mods: [multiply],
+      slots: 1,
+      minions: [],
+    });
+  });
+
+  it("applies a copy as its card, with only the stacking parts", () => {
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: "gwc_mixed", ai: 1 },
+      { id: COPY, copy: { id: "gwc_mixed", ai: 2 }, unique: 1.5 },
+    ]);
+
+    inventory.applyCards();
+
+    assert.deepEqual(inventory.mods(), [multiply, push, multiply, push]);
+    assert.deepEqual(inventory.aiMods(), [{ op: "load", value: 1 }]);
+    assert.deepEqual(inventory.units(), ["/pa/units/new.json"]);
+    assert.equal(inventory.maxCards(), 5);
+    assert.deepEqual(effectsOf(inventory)[2].parts, {
+      mods: [multiply],
+      slots: 1,
+      minions: [],
+    });
+  });
+
+  it("applies a copy of a card held by id alone", () => {
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: COPY, copy: "gwc_slots", unique: 1.2 },
+    ]);
+
+    inventory.applyCards();
+
+    assert.equal(inventory.maxCards(), 5);
+  });
+
+  it("adds a copied Sub Commander again", () => {
+    const minion = { name: "Sub" };
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: "gwc_minion", minion, unique: 1.1 },
+      { id: COPY, copy: { id: "gwc_minion", minion }, unique: 1.3 },
+    ]);
+
+    inventory.applyCards();
+
+    assert.deepEqual(inventory.minions(), [minion, minion]);
+  });
+
+  it("still applies a copy whose original has left the hand", () => {
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: COPY, copy: { id: "gwc_mixed" }, unique: 1.5 },
+    ]);
+
+    inventory.applyCards();
+
+    assert.deepEqual(inventory.mods(), [multiply]);
+    assert.deepEqual(inventory.units(), []);
+  });
+
+  it("records nothing for a card that throws, and still filters a copy that throws", () => {
+    mock.method(console, "error", () => {});
+    cardModules.gwc_thrower = {
+      buff: (inventory) => {
+        inventory.addMods([multiply]);
+        inventory.addUnits(["/pa/units/thrown.json"]);
+        throw new Error("buff exploded");
+      },
+      dull: () => {},
+    };
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: "gwc_thrower" },
+      { id: COPY, copy: { id: "gwc_thrower" }, unique: 1.4 },
+    ]);
+
+    inventory.applyCards();
+
+    assert.equal(effectsOf(inventory)[1], undefined);
+    assert.equal(effectsOf(inventory)[2], undefined);
+    assert.deepEqual(inventory.units(), ["/pa/units/thrown.json"]);
+    assert.deepEqual(inventory.mods(), [multiply, multiply]);
+  });
+
+  it("treats a Replicated Card record that names no card as its own card", () => {
+    mock.method(console, "error", () => {});
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: COPY, unique: 1.5 },
+    ]);
+
+    inventory.applyCards();
+
+    assert.equal(inventory.maxCards(), 3);
+    assert.equal(effectsOf(inventory)[1], undefined);
+  });
+
+  it("runs a copy at once when the card it names is loaded", () => {
+    const requireCards = global.requireGW;
+    const loads = [];
+    const loader = (ids) => {
+      if (typeof ids === "string") {
+        return cardModules[ids.replace("cards/", "")];
+      }
+      loads.push(ids);
+      return undefined;
+    };
+    loader.defined = (id) =>
+      Object.hasOwn(cardModules, id.replace("cards/", ""));
+    global.requireGW = loader;
+    try {
+      const finished = [];
+      const inventory = inventoryHolding([
+        { id: "gwc_start_orbital" },
+        { id: COPY, copy: { id: "gwc_slots" }, unique: 1.5 },
+      ]);
+      inventory.gwoFinish = (done) => finished.push(done);
+      const done = () => {};
+
+      inventory.applyCards(done);
+
+      assert.deepEqual(loads, []);
+      assert.deepEqual(finished, [done]);
+      assert.equal(inventory.maxCards(), 5);
+    } finally {
+      global.requireGW = requireCards;
+    }
+  });
+
+  it("keeps the record out of save(), and rebuilds it on every pass", () => {
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: "gwc_mixed" },
+    ]);
+    inventory.applyCards();
+    const first = effectsOf(inventory);
+
+    inventory.cards.push({ id: "gwc_slots" });
+    inventory.applyCards();
+
+    assert.notEqual(effectsOf(inventory), first);
+    assert.equal(effectsOf(inventory).length, 3);
+    assert.equal(
+      JSON.stringify(inventory.save()).includes("gwoCardEffects"),
+      false
+    );
+    assert.equal(Object.keys(inventory).includes("gwoCardEffects"), false);
+  });
+
+  it("rebuilds it on a dirty re-run", () => {
+    let calls = 0;
+    cardModules.gwc_reapply = {
+      buff: (inventory) => {
+        calls++;
+        inventory.addMods([multiply]);
+        if (calls === 1) {
+          inventory.applyCards();
+        }
+      },
+      dull: () => {},
+    };
+    const inventory = inventoryHolding([
+      { id: "gwc_start_orbital" },
+      { id: "gwc_reapply" },
+    ]);
+
+    inventory.applyCards();
+    const first = effectsOf(inventory);
+    drain();
+
+    assert.equal(calls, 2);
+    assert.notEqual(effectsOf(inventory), first);
+    assert.deepEqual(effectsOf(inventory)[1].parts.mods, [multiply]);
+    assert.equal(
+      JSON.stringify(inventory.save()).includes("gwoCardEffects"),
+      false
+    );
+  });
+});

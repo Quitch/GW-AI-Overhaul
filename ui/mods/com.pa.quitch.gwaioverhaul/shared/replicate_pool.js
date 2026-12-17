@@ -10,6 +10,7 @@ define(function () {
       "gwaio_replicate_offers",
       "gwaio_replicate_slots",
       "gwaio_replicate_subcommanders",
+      "gwaio_replicate_copy",
     ],
     CHANCE: CHANCE,
     chanceIf: function (available) {

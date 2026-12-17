@@ -563,6 +563,10 @@
     "message": "Applies tech to all its units.",
     "description": "Tooltip on the \"?\" beside the Replicate heading in the Planetary Intelligence panel on the galaxy map (gw_play); says that the Replicate AI's tech bonuses go to every unit it fields, where each faction's go only to the unit types it favours. \"Its\" is the Replicate. Full sentence; keep the full stop. (section_of_foreign_intelligence.js)"
   },
+  "Applies the copied card again, but only the parts that stack: changes to unit stats by a multiplier or an amount, extra Data Bank slots, and Sub Commanders. Unlocks and other changes are not copied.": {
+    "message": "Applies the copied card again, but only the parts that stack: changes to unit stats by a multiplier or an amount, extra Data Bank slots, and Sub Commanders. Unlocks and other changes are not copied.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Replicated Card' card, dealt only at a Replicate star: it is a copy of one card the player already holds, chosen at random when it is dealt, and its name shows which card. The copy repeats only the parts of that card that add up when applied twice: a unit stat multiplied or raised by an amount, extra Data Bank slots (card slots in the player's hand), and Sub Commanders (allied AI commanders). It does not repeat unit unlocks or any other change. 'Sub Commanders' must use the same translation as the 'Sub Commander' card, in the plural. (gwaio_replicate_copy.js)"
+  },
   "Apply Settings": {
     "message": "Apply Settings",
     "description": "Confirm button at the bottom of three modal dialogs on the war setup screen (gw_start): the AI modal, the Commander modal and the Game Options modal. Imperative verb + plural noun, title case, no punctuation. Uses the base game's existing \"Apply Settings\" entry (co-op settings modal), so match that translation. (ai_modal.html, commander_modal.html, difficulty_options.html)"
@@ -3094,6 +3098,14 @@
   "Replicate": {
     "message": "Replicate",
     "description": "race-name in ui/mods/com.pa.quitch.gwaioverhaul/race/replicate.js. An AI-only race: no picker offers it. Shown where a war names the races it fields, such as the missing-mod message on the galaxy map. Source: `name: \"!LOC:Replicate\",`. Race replicate. Race name; a proper noun. Keep untranslated in Latin, Cyrillic and Chinese locales; transliterate in ja/ko as PA's legion.json does."
+  },
+  "Replicated Card": {
+    "message": "Replicated Card",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. The card is a copy of one card the player already holds; 'Replicated' means copied. Shown alone only where the copied card is not known; otherwise the prefix 'Replicated Card:' is shown before the copied card's name. Noun phrase used as a title, title case. (gwaio_replicate_copy.js)"
+  },
+  "Replicated Card:": {
+    "message": "Replicated Card:",
+    "description": "Prefix of a tech card's name, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. It is followed by a space and the translated name of the card that was copied, for example 'Replicated Card: Sub Commander'. Must use the same translation as the card name 'Replicated Card', followed by the colon your language uses before a name. (gwaio_replicate_copy.js)"
   },
   "Replicated Offers": {
     "message": "Replicated Offers",

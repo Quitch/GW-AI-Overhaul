@@ -32,7 +32,7 @@ const KNOWN_FIELDS = new Set(REQUIRED_FIELDS.concat(OPTIONAL_FIELDS));
 // Coverage floor. NOT_SHIPPED is swallowed generically below, so one broken
 // dependency can demote every card requiring it from checked to excluded with CI
 // still green. Raise this when coverage genuinely rises; never lower it to pass.
-const MIN_CHECKED = 180;
+const MIN_CHECKED = 181;
 
 function checkShape(file, card) {
   const problems = [];

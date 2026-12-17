@@ -55,7 +55,15 @@ registerModuleStub(
       seen.effectsOptions = options;
       return { name: "effects" };
     },
-    { plain, plainSave }
+    {
+      plain,
+      plainSave,
+      dealInventory: (GWInventory, applied) => {
+        const inventory = new GWInventory();
+        inventory.load(plain(applied));
+        return inventory;
+      },
+    }
   )
 );
 registerModuleStub(MOD + "/shared/coop_ai_cards.js", {
