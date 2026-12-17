@@ -473,8 +473,9 @@ so the view loads no other card to show it.
   than its own slot. Those cards are hidden so that they cannot be discarded,
   and a copy can be discarded, which would leave the hand over its slots. A
   card is hidden as `gw_play/cards.js` shows it: unless its `visible` is `true`
-  or returns true for its params. A card with no `visible`, or one whose
-  `visible` throws, is hidden. A copy of a copy copies the original, and each
+  or returns true for its params. A card with no `visible` is hidden, and so is
+  one whose `visible`, `describe`, `summarize`, `icon`, or `audio` throws for
+  its params. A copy of a copy copies the original, and each
   distinct card is offered once, however many copies of it are held.
 - `gw_inventory.js` applies a copy as the card it names, with that card's params
   and tag context, in `buff` and in `dull`. It then takes back all but the

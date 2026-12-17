@@ -184,6 +184,28 @@ describe("replicate_copy - what can be copied", () => {
     assert.equal(replicateCopy.hiddenCard({ visible: true }, params), false);
     assert.equal(replicateCopy.hiddenCard({}, params), true);
     assert.equal(replicateCopy.hiddenCard({ visible: "yes" }, params), true);
+    const throwing = () => {
+      throw new Error("bad params");
+    };
+    for (const key of ["describe", "summarize", "icon", "audio"]) {
+      assert.equal(
+        replicateCopy.hiddenCard({ visible: true, [key]: throwing }, params),
+        true,
+        key
+      );
+    }
+    assert.equal(
+      replicateCopy.hiddenCard({ visible: true, summarize: "!LOC:x" }, params),
+      true
+    );
+    const seen = [];
+    const shown = {
+      visible: true,
+      describe: (p) => seen.push(p),
+      icon: (p) => seen.push(p),
+    };
+    assert.equal(replicateCopy.hiddenCard(shown, params), false);
+    assert.deepEqual(seen, [params, params]);
     assert.equal(
       replicateCopy.hiddenCard(
         {
