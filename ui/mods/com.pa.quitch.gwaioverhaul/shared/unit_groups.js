@@ -647,8 +647,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   var deathPayloads = [
     gwoUnit.aresDeath,
     gwoUnit.atlasDeath,
-    gwoUnit.commanderDeath,
     gwoUnit.commanderDeathAir,
+    gwoUnit.commanderDeath,
     gwoUnit.heliosDeath,
     gwoUnit.jigDeath,
     gwoUnit.manhattanDeath,
