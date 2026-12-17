@@ -1043,6 +1043,29 @@ describe("races", () => {
         kept
       );
     });
+
+    it("keeps an exception in the card's tags for an apply with no entry", () => {
+      const tags = { global: { playerRace: "mla" } };
+      const inventory = {
+        getTag: (context, name) => (tags[context] || {})[name],
+        setTag: (context, name, value) => {
+          tags[context] = Object.assign({}, tags[context], { [name]: value });
+        },
+      };
+      const id = "gwaio_upgrade_ant";
+      const of = (table) =>
+        helpers.upgradeMods(races, inventory, id, table, mods);
+
+      assert.deepEqual(of([{ id, units: [gwoUnit.ant] }]), kept);
+      assert.equal(tags[id], undefined);
+      assert.equal(of([{ id, units: [gwoUnit.ant], races: ["mla"] }]), mods);
+      assert.equal(tags[id].gwoUpgradeExcepted, true);
+      assert.equal(of(undefined), mods);
+      assert.equal(of([{ id: "tank_card", units: [gwoUnit.ant] }]), mods);
+      assert.deepEqual(of([{ id, units: [gwoUnit.ant] }]), kept);
+      assert.equal(tags[id].gwoUpgradeExcepted, false);
+      assert.deepEqual(of(undefined), kept);
+    });
   });
 
   it("withholds the shipped MLA-only tech cards from a race through their entries", () => {

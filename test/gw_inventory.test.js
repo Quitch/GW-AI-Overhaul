@@ -1466,6 +1466,21 @@ describe("gw_inventory - an upgrade card's mods", () => {
     assert.deepEqual(inventory.mods(), [Object.assign({ value: 2 }, health)]);
   });
 
+  it("keeps that exception through a save, for a load that runs before the table", () => {
+    global.model = {
+      gwoCardsToUnits: [{ id: UPGRADE, units: [], races: ["mla"] }],
+    };
+    const first = holding([{ id: "gwc_start_orbital" }, { id: UPGRADE }]);
+    first.applyCards();
+    delete global.model;
+
+    const loaded = new GWInventory();
+    loaded.load(JSON.parse(JSON.stringify(first.save())));
+    loaded.applyCards();
+
+    assert.deepEqual(loaded.mods(), [Object.assign({ value: 2 }, health)]);
+  });
+
   it("marks a copy's stacking parts as its card's", () => {
     const inventory = holding([
       { id: "gwc_start_orbital" },

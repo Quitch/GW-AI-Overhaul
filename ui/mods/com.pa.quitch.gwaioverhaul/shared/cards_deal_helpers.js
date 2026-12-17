@@ -95,6 +95,25 @@ define([
     return indexed() ? list[entryIndex.at[cardId]] : undefined;
   };
 
+  var UPGRADE_EXCEPTED_TAG = "gwoUpgradeExcepted";
+
+  // A war's load applies its cards before any card table is read, so the
+  // exception an apply finds in the card's entry is kept in its tags.
+  var upgradeExcepted = function (races, inventory, cardId, entry) {
+    var tagged =
+      _.isFunction(inventory.getTag) &&
+      inventory.getTag(cardId, UPGRADE_EXCEPTED_TAG) === true;
+    if (!entry) {
+      return tagged;
+    }
+    var excepted =
+      _.isArray(entry.races) || races.namesForeignUnit(entry.units);
+    if (excepted !== tagged && _.isFunction(inventory.setTag)) {
+      inventory.setTag(cardId, UPGRADE_EXCEPTED_TAG, excepted);
+    }
+    return excepted;
+  };
+
   var isStartLoadoutCardId = function (cardId) {
     return _.isString(cardId) && _.includes(cardId, "_start_");
   };
@@ -371,10 +390,7 @@ define([
         return mods;
       }
       var entry = entryFor(cardsToUnits, cardId);
-      if (
-        entry &&
-        (_.isArray(entry.races) || races.namesForeignUnit(entry.units))
-      ) {
+      if (upgradeExcepted(races, inventory, cardId, entry)) {
         return mods;
       }
       return _.map(mods, function (mod) {

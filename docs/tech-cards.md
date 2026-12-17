@@ -675,7 +675,10 @@ An MLA player's `_upgrade_` card, other than the commander's
 `cards_deal_helpers.upgradeMods`). An upgrade is tuned to the MLA unit it
 names, so no add-on unit takes its changes. A card whose entry has `races`, or
 names a race or add-on unit, keeps its mods as written, as the deal makes the
-same exceptions. A race player's cards are never marked, since the deal gives a
+same exceptions. A war's load applies the cards before `model.gwoCardsToUnits`
+is built, so an apply that finds the card's entry keeps the exception in the
+card's tags (`gwoUpgradeExcepted`), and an apply that finds none reads it
+there. A race player's cards are never marked, since the deal gives a
 race no other `_upgrade_` card. A card whose every mod is `stockOnly` lists no
 stand-in in its tooltip ([`races.md`](races.md), "Capability cells").
 
