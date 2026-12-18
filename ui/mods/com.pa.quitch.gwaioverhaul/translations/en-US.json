@@ -3273,7 +3273,7 @@
   },
   "Self-Replicating Fabricators": {
     "message": "Self-Replicating Fabricators",
-    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward, and only to players of the base game's own faction. With it, every fabricator (the units that build structures) can also build more units of its own kind. 'Self-Replicating' means making copies of itself; 'Fabricators' must use the base game's translation of fabricator. Noun phrase used as a title, title case. Must agree with the description 'Each fabricator can also build more of its own kind.'. (gwaio_replicate_fabbers.js)"
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward, and only to players of the base game's own faction or of the Legion, Bugs, or Exiles races. With it, every fabricator (the units that build structures) can also build more units of its own kind. 'Self-Replicating' means making copies of itself; 'Fabricators' must use the base game's translation of fabricator. Noun phrase used as a title, title case. Must agree with the description 'Each fabricator can also build more of its own kind.'. (gwaio_replicate_fabbers.js)"
   },
   "Separate": {
     "message": "Separate",
