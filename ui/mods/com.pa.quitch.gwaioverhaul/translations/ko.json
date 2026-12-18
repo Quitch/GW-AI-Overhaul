@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "바라쿠다 업그레이드 기술은 잠수함의 발사 속도를 200% 증가시킵니다."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "기본 경제 시설 - 에너지와 금속을 생산합니다. 일반 발전소보다 훨씬 효율적입니다. 금속 매장지에만 건설할 수 있습니다."
+  },
   "Beginner": {
     "message": "초보자"
   },
@@ -218,7 +221,7 @@
   "Co-op": {
     "message": "협동"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "협동 AI 종족:"
   },
   "Co-op host setup": {
@@ -308,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "큰 행성과 행성계를 훨씬 빨리 만납니다."
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "적 종족:"
   },
   "Eradicate": {
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-비기너"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Geothermal Plant 업그레이드 기술"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Geothermal Plant 업그레이드 기술은 이 기본 경제 시설을 에너지 매장지 대신 금속 매장지에 건설할 수 있게 해줍니다."
   },
   "HEALTHY": {
     "message": "건실함"
@@ -808,6 +817,12 @@
   },
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "은하가 너무 작아 모든 적 진영이 본거지 행성계를 가질 수 없습니다. 더 큰 은하를 선택하거나 \"진영 스케일링\"을 켜서 작은 은하의 진영 수를 줄이십시오."
+  },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "선택한 종족을 호스트가 사용할 수 없습니다. 다른 종족을 선택하십시오."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "호스트가 이 로드아웃을 준비하지 못했습니다. 다른 로드아웃을 선택하거나 다시 시도하십시오."
   },
   "The host does not have this mod.": {
     "message": "호스트에게 이 모드가 없습니다."

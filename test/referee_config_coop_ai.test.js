@@ -68,8 +68,8 @@ describe("setupCoopAiSubcommanders", () => {
     [192, 192, 192],
   ];
 
-  function subcommanderArmies(entries, colourStart) {
-    const fixture = buildGame({ aiInUse: "Titans" });
+  function subcommanderArmies(entries, colourStart, aiAllyInUse) {
+    const fixture = buildGame({ aiInUse: "Titans", aiAllyInUse });
     installModel(fixture.game);
     const armies = [];
     configSetup.setupCoopAiSubcommanders(entries, armies, {
@@ -112,6 +112,49 @@ describe("setupCoopAiSubcommanders", () => {
     );
   });
 
+  it("builds a per-player AI's Replicate Sub Commander on a Replicate tag and tree", () => {
+    const REPLICATE = "/pa/units/commanders/replicate/replicate.json";
+    const entry = ownEntry(".player2", [
+      { name: "Alpha", commander: MINION },
+      { name: "Replicate", race: "replicate", commander: REPLICATE },
+    ]);
+    const armies = subcommanderArmies([entry], 0);
+
+    assert.equal(armies.length, 2);
+    const [own, replicate] = armies;
+    assert.equal(own.spec_tag, ".player2");
+    assert.equal(replicate.spec_tag, ".ai_replicate_player2");
+    assert.equal(
+      replicate.slots[0].commander,
+      REPLICATE + ".ai_replicate_player2"
+    );
+    assert.equal(replicate.slots[0].landing_policy, "on_player_planet");
+    assert.equal(
+      replicate.personality.ai_path,
+      gwoAI.getSubcommanderPathForViewer(
+        entry.inventory,
+        ".ai_replicate_player2",
+        "replicate"
+      )
+    );
+  });
+
+  it("gives its Sub Commanders the queller tag on the Queller brain alone", () => {
+    const tagsOn = (brain) =>
+      subcommanderArmies(
+        [
+          ownEntry(".player2", [
+            { name: "Alpha", commander: MINION, personalityId: "armour" },
+          ]),
+        ],
+        3,
+        brain
+      )[0].personality.personality_tags;
+
+    assert.ok(tagsOn("Queller").includes("queller"));
+    assert.ok(!tagsOn("Titans").includes("queller"));
+  });
+
   // The humans' Sub Commanders come first in the colour sequence, then each
   // AI's in slot order.
   it("carries the colour sequence on from one AI to the next", () => {
@@ -135,6 +178,25 @@ describe("setupCoopAiSubcommanders", () => {
           refereeCoop.alliedColourIndex(position)
         )
       )
+    );
+  });
+
+  it("gives a Sub Commander on the Queller brain adv_eco_mod_alone 0", () => {
+    const aloneOn = (aiAllyInUse) =>
+      subcommanderArmies(
+        [
+          ownEntry(".player2", [
+            { name: "Alpha", commander: MINION, personalityId: "armour" },
+          ]),
+        ],
+        0,
+        aiAllyInUse
+      )[0].personality.adv_eco_mod_alone;
+
+    assert.equal(aloneOn("Queller"), 0);
+    assert.equal(
+      aloneOn("Titans"),
+      gwoPersonality.base("armour", 0).adv_eco_mod_alone
     );
   });
 

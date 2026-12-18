@@ -1,6 +1,8 @@
-// Exploring a star, dealt from GWO's deck. See shadowing.md, "Function
-// hijacking".
-define(function () {
+// Exploring a star, dealt from GWO's deck, or a Replicate star's pool. See
+// shadowing.md, "Function hijacking".
+define([
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (replicateStars) {
   return function (params) {
     var game = params.game;
     var inventory = params.inventory;
@@ -52,6 +54,9 @@ define(function () {
 
       var starIndex = game.currentStar();
       var star = game.galaxy().stars()[starIndex];
+      if (!helpers.rerollsOffered(gwoSettings, starIndex)) {
+        model.gwoOfferRerolls(false);
+      }
       var cardsOffered;
       if (force === true) {
         cardsOffered = exploreCardsOffered();
@@ -83,6 +88,7 @@ define(function () {
         count: cardsOffered - model.gwoRerollsUsed() - star.cardList().length,
         star: star,
         systemCards: star.cardList(),
+        pool: replicateStars.isReplicateStar(gwoSettings, starIndex),
         // A reroll re-enters here with the iteration index back at 0, so
         // the reroll count is what makes it deal a different hand.
         rng: gwoStreams.exploreDealRng(

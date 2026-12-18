@@ -12,12 +12,18 @@ define([
   var TITANS = "Titans";
 
   // Which unit factions each AI brain has build orders for. Titans reads the
-  // race mod's own files; Queller ships Legion beside MLA; Penchant is MLA only.
+  // race mod's own files; Queller ships Legion beside MLA, and its server mod
+  // Bugs and Exiles too; Penchant ships Penchant AI's copies of the race's
+  // files and reads the rest from the mod.
   var BRAINS = {
     Titans: "*",
-    Queller: [MLA_ID, "legion"],
-    Penchant: [MLA_ID],
+    Queller: [MLA_ID, "legion", "bugs", "exiles"],
+    Penchant: [MLA_ID, "legion", "bugs", "exiles"],
   };
+
+  // Brains whose race trees also take the race mod's own files, as the race's
+  // `titans` layer names them, from this root. See races.md, "Race trees".
+  var LIVE_ROOTS = { penchant: "/pa/ai/" };
 
   var VANILLA_BIT = "Custom58";
   var VANILLA_UNIT_TYPE = "UNITTYPE_" + VANILLA_BIT;
@@ -47,6 +53,10 @@ define([
   var cellsById = {};
   // foreignUnitPaths, rebuilt after any registration.
   var foreignCache;
+  // { identifier: true } for the active server mods, as race_mods.js last
+  // read them. Undefined until then, and nothing is disabled.
+  var activeMods;
+  var disabledCache;
 
   var normalizeId = ids.normalize;
 
@@ -72,6 +82,34 @@ define([
     return byPath;
   };
 
+  // Only a race tree's builds are silenced, so an entry names race units
+  // alone. This refuses the stock paths it can tell (a table can key one),
+  // not every one. See races.md, "Disabled units".
+  var compileDisabled = function (entries, unitPaths) {
+    var valid =
+      _.isArray(entries) &&
+      _.every(entries, function (entry) {
+        return (
+          _.isPlainObject(entry) &&
+          _.isArray(entry.units) &&
+          _.every(entry.units, function (path) {
+            return unitPaths[path] === true && !stockPaths[path];
+          }) &&
+          _.isArray(entry.unlessServerMods) &&
+          _.every(entry.unlessServerMods, _.isString)
+        );
+      });
+
+    if (!valid) {
+      throw new Error(
+        "gwoRaces: disabledUnits takes [{ units, unlessServerMods }], with" +
+          " units from the race's own table that are not stock"
+      );
+    }
+
+    return entries;
+  };
+
   // `units` is the race's own table (race key -> race path), for cards
   // written for the race alone.
   var compile = function (descriptor) {
@@ -86,9 +124,11 @@ define([
 
     return _.assign({}, descriptor, {
       id: normalizeId(descriptor.id),
+      aiOnly: descriptor.aiOnly === true,
       serverMods: _.map(descriptor.serverMods || [], normalizeId),
       commanders: descriptor.commanders || [],
       ai: descriptor.ai || {},
+      disabledUnits: compileDisabled(descriptor.disabledUnits || [], unitPaths),
       units: units,
       unitPaths: unitPaths,
       unitNames: compileNames(units, descriptor.unitNames),
@@ -131,12 +171,15 @@ define([
       throw new Error("gwoRaces: a race needs an id other than mla");
     }
 
+    var compiled = compile(descriptor);
+
     if (!registry[id]) {
       order.push(id);
     }
 
-    registry[id] = compile(descriptor);
+    registry[id] = compiled;
     foreignCache = undefined;
+    disabledCache = undefined;
 
     return registry[id];
   };
@@ -163,6 +206,19 @@ define([
     var wanted = normalizeId(id);
 
     return !wanted || wanted === MLA_ID || !registry[wanted];
+  };
+
+  // A race only GWO's own AI armies field: never offered to a player, an
+  // enemy faction, or a brain table row. Takes a descriptor or an id. See
+  // races.md, "AI-only races".
+  var isAiOnly = function (race) {
+    var descriptor = _.isString(race) ? byId(race) : race;
+
+    return !!(descriptor && descriptor.aiOnly);
+  };
+
+  var offerable = function (list) {
+    return _.reject(list || [], isAiOnly);
   };
 
   var hasServerMod = function (active, descriptor) {
@@ -280,24 +336,76 @@ define([
     return !isMla(raceId) && hasOwn(byId(raceId).unitPaths, path);
   };
 
+  // Replaces the set. `mods` is [{ identifier, fileSystem }]. A mod installed
+  // as a folder is left out: its files reach no Galactic War battle.
+  var setActiveServerMods = function (mods) {
+    activeMods = {};
+    _.forEach(mods || [], function (mod) {
+      var identifier = normalizeId(mod && mod.identifier);
+      if (identifier && !mod.fileSystem) {
+        activeMods[identifier] = true;
+      }
+    });
+    disabledCache = undefined;
+  };
+
+  var serverModActive = function (identifier) {
+    return hasOwn(activeMods, normalizeId(identifier));
+  };
+
+  // { path: true } for every unit a race disables while none of the server
+  // mods its entry names is active. See races.md, "Disabled units".
+  var disabledUnits = function () {
+    if (!disabledCache) {
+      disabledCache = {};
+      _.forEach(activeMods ? all() : [], function (race) {
+        _.forEach(race.disabledUnits, function (entry) {
+          if (!_.some(entry.unlessServerMods, serverModActive)) {
+            _.forEach(entry.units, function (path) {
+              disabledCache[path] = true;
+            });
+          }
+        });
+      });
+    }
+
+    return disabledCache;
+  };
+
+  var withoutDisabled = function (paths) {
+    var disabled = disabledUnits();
+
+    if (_.isEmpty(disabled)) {
+      return paths;
+    }
+
+    return _.reject(paths, function (path) {
+      return hasOwn(disabled, path);
+    });
+  };
+
   // What a player of this race fields for the paths held, through its cells.
-  // A path in `removed` is never brought in by translation. See races.md,
-  // "Capability cells".
+  // A path in `removed` is never brought in by translation, and a disabled
+  // unit is never fielded. See races.md, "Capability cells".
   var fieldedFor = function (raceId, held, cells, removed) {
     if (!cells) {
-      return held || [];
+      return withoutDisabled(held || []);
     }
 
     if (isMla(raceId)) {
-      return unitCells.addonUnitsFor(held, cells.vanilla, cells.race, removed);
+      return withoutDisabled(
+        unitCells.addonUnitsFor(held, cells.vanilla, cells.race, removed)
+      );
     }
 
-    return unitCells.buildableStockUnits(
-      unitCells.raceUnitsFor(held, cells.vanilla, cells.race, removed),
-      held,
-      stockUnitsFor(raceId),
-      cells.vanilla,
-      cells.race
+    return withoutDisabled(
+      unitCells.buildableStockUnits(
+        unitCells.raceUnitsFor(held, cells.vanilla, cells.race, removed),
+        held,
+        stockUnitsFor(raceId),
+        cells.vanilla,
+        cells.race
+      )
     );
   };
 
@@ -323,6 +431,10 @@ define([
   // `index` defaults to the race's published cells. See races.md,
   // "Capability cells".
   var fieldsUnit = function (raceId, path, index) {
+    if (hasOwn(disabledUnits(), path)) {
+      return false;
+    }
+
     if (ownTable(raceId, path)) {
       return true;
     }
@@ -341,13 +453,48 @@ define([
     );
   };
 
+  // Replicate Technology's units, which an army of MLA or of a race the card
+  // has a list for fields once it holds them, in a war with Replicate stars.
+  // See races.md, "Replicate".
+  var lent = {};
+  lent[gwoUnit.replicate.factory] = true;
+  lent[gwoUnit.replicate.grug] = true;
+  var BORROWERS = ["legion", "bugs", "exiles"];
+  var lending = true;
+
+  var lendReplicate = function (on) {
+    lending = !!on;
+  };
+
+  var borrowsReplicate = function (raceId) {
+    return isMla(raceId) || _.includes(BORROWERS, normalizeId(raceId));
+  };
+
+  var fieldsForeign = function (raceId, path, cells) {
+    return (
+      (lending && hasOwn(lent, path) && borrowsReplicate(raceId)) ||
+      fieldsUnit(raceId, path, cells)
+    );
+  };
+
   // See races.md, "Capability cells".
   var ownedPaths = function (raceId, paths, cells) {
     var foreign = foreignUnitPaths();
 
     return _.filter(paths || [], function (path) {
-      return !foreign[path] || fieldsUnit(raceId, path, cells);
+      return !foreign[path] || fieldsForeign(raceId, path, cells);
     });
+  };
+
+  // A raceOnly mod is for the armies of the race it names. See
+  // tech-cards.md, "Which races a card reaches".
+  var forRace = function (raceId, mod) {
+    return (
+      !mod ||
+      !mod.raceOnly ||
+      normalizeId(mod.raceOnly) ===
+        (isMla(raceId) ? MLA_ID : normalizeId(raceId))
+    );
   };
 
   // See races.md, "Capability cells".
@@ -356,10 +503,11 @@ define([
     var owned = _.filter(mods || [], function (mod) {
       var file = mod && mod.file;
       return (
-        !_.isString(file) ||
-        !foreign[file] ||
-        (_.isFunction(has) && has(file)) ||
-        fieldsUnit(raceId, file, cells)
+        forRace(raceId, mod) &&
+        (!_.isString(file) ||
+          !foreign[file] ||
+          (_.isFunction(has) && has(file)) ||
+          fieldsUnit(raceId, file, cells))
       );
     });
 
@@ -390,6 +538,16 @@ define([
     return addon ? addon.unitNames[path] : undefined;
   };
 
+  // A race layer that names server mods ships in them alone, so the brain
+  // runs the race while one is active, or before the first read. See
+  // races.md, "Brains".
+  var layerModActive = function (brain, raceId) {
+    var config = byId(raceId).ai[brainKeyOf(brain)];
+    var mods = (config && config.serverMods) || [];
+
+    return !mods.length || !activeMods || _.some(mods, serverModActive);
+  };
+
   var supportedBy = function (brain, raceId) {
     var supported = BRAINS[brain];
 
@@ -398,7 +556,8 @@ define([
     }
 
     return (
-      supported === "*" || _.includes(supported || [], normalizeId(raceId))
+      (supported === "*" || _.includes(supported || [], normalizeId(raceId))) &&
+      layerModActive(brain, raceId)
     );
   };
 
@@ -468,19 +627,43 @@ define([
     return !index || unitCells.cardUsable(split[1], index.vanilla, index.race);
   };
 
-  // The units a card's entry reaches for a player of this race, for the
-  // tooltips. See races.md, "Capability cells".
-  var cardUnitsFor = function (raceId, cardUnits, cells) {
+  // The units a card reaches for a player of this race, for the tooltips.
+  // `mods` are what the card adds; when each is stockOnly, the units they
+  // name join the entry's, and no stand-in is listed. See races.md,
+  // "Capability cells".
+  var cardUnitsFor = function (raceId, cardUnits, cells, mods) {
     var foreign = foreignUnitPaths();
-    var split = _.partition(unitCells.unitList(cardUnits), function (path) {
+    var isForeign = function (path) {
       return !!foreign[path];
-    });
-    var fielded = _.filter(split[0], function (path) {
-      return fieldsUnit(raceId, path, cells);
-    });
-    var stock = split[1];
+    };
+    // A race's table names its weapons and ammo too.
+    var isForeignUnit = function (path) {
+      return hasOwn(cells.race.cellOf, path) || hasOwn(lent, path);
+    };
+    var stockOnly = !!cells && unitCells.allStockOnly(mods);
+    var named = _.partition(unitCells.unitList(cardUnits), isForeign);
+    var changed = _.partition(
+      stockOnly
+        ? unitCells.unitList(_.filter(_.pluck(mods, "file"), _.isString))
+        : [],
+      isForeign
+    );
+    var fielded = _.filter(
+      named[0].concat(_.filter(changed[0], isForeignUnit)),
+      function (path) {
+        return fieldsForeign(raceId, path, cells);
+      }
+    );
+    var stock = named[1];
 
-    if (cells) {
+    if (stockOnly) {
+      stock = unitCells.stockOnlyCardUnitsFor(
+        stock,
+        changed[1],
+        cells.vanilla,
+        isMla(raceId)
+      );
+    } else if (cells) {
       stock = (
         isMla(raceId) ? unitCells.addonCardUnitsFor : unitCells.cardUnitsFor
       )(stock, cells.vanilla, cells.race);
@@ -580,6 +763,12 @@ define([
 
   var brainKeyOf = function (brain) {
     return _.isString(brain) ? brain.toLowerCase() : "";
+  };
+
+  var liveRootOf = function (brain) {
+    var key = brainKeyOf(brain);
+
+    return _.has(LIVE_ROOTS, key) ? LIVE_ROOTS[key] : undefined;
   };
 
   // Every layer a brain's merged source listing carries beside the base
@@ -845,6 +1034,8 @@ define([
     byId: byId,
     all: all,
     isMla: isMla,
+    isAiOnly: isAiOnly,
+    offerable: offerable,
     detect: detect,
     registerAddon: registerAddon,
     addonById: addonById,
@@ -852,17 +1043,23 @@ define([
     detectAddons: detectAddons,
     activateAddons: activateAddons,
     activeAddons: activeAddons,
+    setActiveServerMods: setActiveServerMods,
+    disabledUnits: disabledUnits,
+    withoutDisabled: withoutDisabled,
     knownBits: knownBits,
     addonUnitPaths: addonUnitPaths,
     foreignUnitPaths: foreignUnitPaths,
     namesForeignUnit: namesForeignUnit,
     fieldsUnit: fieldsUnit,
+    lendReplicate: lendReplicate,
+    borrowsReplicate: borrowsReplicate,
     ownedPaths: ownedPaths,
     fieldedFor: fieldedFor,
     modsFor: modsFor,
     cardUnitsFor: cardUnitsFor,
     unitName: unitName,
     brainKeyOf: brainKeyOf,
+    liveRootOf: liveRootOf,
     layersFor: layersFor,
     supportedBy: supportedBy,
     brainFor: brainFor,
@@ -897,7 +1094,10 @@ define([
       activeAddonIds = [];
       cellsById = {};
       foreignCache = undefined;
+      activeMods = undefined;
+      disabledCache = undefined;
       reachable = {};
+      lending = true;
     },
     registerShipped: registerShipped,
   };

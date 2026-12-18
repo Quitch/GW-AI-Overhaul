@@ -77,6 +77,8 @@ define([
   var INVERTED =
     /cost|cooldown|delay|build_time|_demand|consumption|reload|per_shot/i;
   var STAT_OPS = ["multiply", "add"];
+  // gwoCard.navigationScale squares these, so their root is the speed-up.
+  var SQUARED = /^navigation\.(brake|acceleration|turn_accel)$/;
   // Paths whose unknown-size mods earn no extra: build lists, which reach
   // sizes, and where a built unit spawns; orders, which an AI never gives;
   // and text and looks.
@@ -261,7 +263,103 @@ define([
     return -Math.min(1, (-mod.value * WEIGHTS.drainSeconds) / health);
   };
 
-  var modDirection = function (mod, lookup) {
+  var isSquared = function (mod) {
+    return (
+      mod.op === "multiply" &&
+      SQUARED.test(mod.path || "") &&
+      _.isNumber(mod.value) &&
+      mod.value > 0
+    );
+  };
+
+  var multipliesBy = function (mods, file, path, value) {
+    return _.filter(mods, function (mod) {
+      return (
+        mod.op === "multiply" &&
+        mod.file === file &&
+        mod.path === path &&
+        _.isNumber(mod.value) &&
+        Math.abs(mod.value - value) < 1e-9
+      );
+    }).length;
+  };
+
+  // How many move_speed multiplies of `mod`'s value paths.navigation with
+  // one value left on its file: those that no navigationScale set, marked by
+  // its turn_accel, accounts for, while a brake and an acceleration of that
+  // value are there too.
+  var alikeSpeeds = function (mods, mod) {
+    var file = mod.file;
+    var value = mod.value;
+    if (
+      mod.path === "navigation.turn_accel" ||
+      !multipliesBy(mods, file, "navigation.brake", value) ||
+      !multipliesBy(mods, file, "navigation.acceleration", value)
+    ) {
+      return 0;
+    }
+    return (
+      multipliesBy(mods, file, "navigation.move_speed", value) -
+      multipliesBy(mods, file, "navigation.turn_accel", value * value)
+    );
+  };
+
+  // Which of `mods` read by their root. Each move_speed multiply on a file
+  // stands for one card, so it pairs with one squared multiply per path:
+  // first a brake or acceleration of its own value where the file holds
+  // both, as paths.navigation with one value leaves them, then one of its
+  // square (navigationScale). Values alone cannot tell every mix apart:
+  // where one card's speed-up is another's square, a pair can be misread.
+  var rootedIn = function (mods) {
+    var speeds = {};
+    _.forEach(mods, function (mod) {
+      if (
+        mod.op === "multiply" &&
+        mod.path === "navigation.move_speed" &&
+        _.isNumber(mod.value)
+      ) {
+        if (!_.has(speeds, mod.file)) {
+          speeds[mod.file] = [];
+        }
+        speeds[mod.file].push(mod.value);
+      }
+    });
+    var taken = {};
+    var claim = function (mod, wanted) {
+      var key = mod.file + "|" + mod.path;
+      if (!_.has(taken, key)) {
+        taken[key] = {};
+      }
+      var pool = _.has(speeds, mod.file) ? speeds[mod.file] : [];
+      var match = _.findIndex(pool, function (speed, i) {
+        return !taken[key][i] && Math.abs(speed - wanted) < 1e-9;
+      });
+      if (match === -1) {
+        return false;
+      }
+      taken[key][match] = true;
+      return true;
+    };
+    var squared = _.map(mods, isSquared);
+    var alikeTaken = {};
+    var linear = _.map(mods, function (mod, i) {
+      if (!squared[i]) {
+        return false;
+      }
+      var key = mod.file + "|" + mod.path + "|" + mod.value;
+      var used = _.has(alikeTaken, key) ? alikeTaken[key] : 0;
+      if (used >= alikeSpeeds(mods, mod) || !claim(mod, mod.value)) {
+        return false;
+      }
+      alikeTaken[key] = used + 1;
+      return true;
+    });
+    return _.map(mods, function (mod, i) {
+      return squared[i] && !linear[i] && claim(mod, Math.sqrt(mod.value));
+    });
+  };
+
+  var modDirection = function (mod, lookup, rooted) {
     if (isDrain(mod)) {
       return drainDirection(mod, lookup);
     }
@@ -269,7 +367,7 @@ define([
     var direction = WEIGHTS.otherOp;
 
     if (mod.op === "multiply" && _.isNumber(value)) {
-      direction = value - 1;
+      direction = (rooted && isSquared(mod) ? Math.sqrt(value) : value) - 1;
     } else if (mod.op === "add" && _.isNumber(value)) {
       direction = WEIGHTS.addStep * sign(value);
     }
@@ -300,18 +398,19 @@ define([
     return best;
   };
 
+  var modDirections = function (mods, lookup) {
+    var rooted = rootedIn(mods);
+    return _.map(mods, function (mod, i) {
+      return modDirection(mod, lookup, rooted[i]);
+    });
+  };
+
   var meanDirection = function (mods, lookup) {
-    return (
-      _.sum(mods, function (mod) {
-        return modDirection(mod, lookup);
-      }) / mods.length
-    );
+    return _.sum(modDirections(mods, lookup)) / mods.length;
   };
 
   var totalDirection = function (mods, lookup) {
-    return _.sum(mods, function (mod) {
-      return modDirection(mod, lookup);
-    });
+    return _.sum(modDirections(mods, lookup));
   };
 
   // A file's drains are scored as one, apart from its other mods, so a buff
@@ -929,6 +1028,7 @@ define([
     unitWorth: unitWorth,
     setValue: setValue,
     modDirection: modDirection,
+    modDirections: modDirections,
     focusDomain: focusDomain,
     teamDomains: teamDomains,
     scoreCard: scoreCard,

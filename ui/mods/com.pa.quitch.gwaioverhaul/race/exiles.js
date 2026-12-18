@@ -40,6 +40,28 @@ define(function () {
       "/pa/units/land/teleporter/teleporter.json",
       "/pa/units/land/metal_extractor/metal_extractor.json",
     ],
+    // Every AI that sees a deployed Ambush Turret keeps its army at home.
+    // See races.md, "Disabled units".
+    disabledUnits: [
+      {
+        units: [
+          "/pa/units/land/ambush_twr/hid/ambush_twr_hid.json",
+          "/pa/units/land/ambush_twr/ambush_twr.json",
+        ],
+        unlessServerMods: [
+          "com.pa.quitch.AIBugfixEnhancement",
+          "com.pa.quitch.AIBugfixEnhancement-dev",
+        ],
+      },
+      // An AI that loads a zero-damage missile stops the battle server.
+      {
+        units: ["/pa/units/land/missile_facility/missile_facility.json"],
+        unlessServerMods: [
+          "com.pa.quitch.AIBugfixEnhancement",
+          "com.pa.quitch.AIBugfixEnhancement-dev",
+        ],
+      },
+    ],
     commanders: [
       { spec: "/pa/units/commanders/exiles_maxim/exiles_maxim.json" },
       { spec: "/pa/units/commanders/exiles_taurus/exiles_taurus.json" },
@@ -54,8 +76,9 @@ define(function () {
     ai: {
       // exiles/ sub-directories under each build directory, one unit map.
       // The mod also ships platoon_templates.json and platoon_land_builds.json
-      // at the vanilla paths; those ride into every race tree's base layer
-      // with the merged content. See races.md.
+      // at the vanilla paths; those ride into every Titans race tree's base
+      // layer with the merged content, and a Penchant tree keeps the brain's
+      // own copies. See races.md.
       titans: {
         unitMaps: ["/pa/ai/unit_maps/exiles.json"],
         sources: [
@@ -63,6 +86,36 @@ define(function () {
           { dir: "/pa/ai/factory_builds/", match: "exiles/" },
           { dir: "/pa/ai/platoon_builds/", match: "exiles/" },
           { dir: "/pa/ai/platoon_templates/", match: "exiles/" },
+        ],
+      },
+      // Only Queller's server mod carries Exiles, beside the other races in
+      // every tier. The tree is the tier minus the Legion and Bugs sides. An
+      // Exiles army builds MLA's orbital units, so it keeps the MLA side.
+      // That side and the subpersonality files go through the stock strip:
+      // MLA's orders lose the units Exiles re-points, as builders or as
+      // targets.
+      queller: {
+        serverMods: [
+          "com.pa.quitch.qQuellerAI",
+          "com.pa.quitch.qQuellerAI-dev",
+        ],
+        unitMaps: ["unit_maps/exiles.json"],
+        exclude: ["/legion/", "/bugs/"],
+        strip: ["/mla/", "/subpersonalities/"],
+      },
+      penchant: {
+        unitMaps: ["/pa/ai/unit_maps/exiles.json"],
+        sources: [
+          { dir: "/pa/ai_penchant/fabber_builds/", match: "exiles/" },
+          { dir: "/pa/ai_penchant/factory_builds/", match: "exiles/" },
+          {
+            dir: "/pa/ai_penchant/fabber_builds/",
+            match: "penchants/exiles/",
+          },
+          {
+            dir: "/pa/ai_penchant/factory_builds/",
+            match: "penchants/exiles/",
+          },
         ],
       },
     },

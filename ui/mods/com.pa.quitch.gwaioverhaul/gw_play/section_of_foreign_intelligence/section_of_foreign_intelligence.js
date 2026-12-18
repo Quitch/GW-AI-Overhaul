@@ -49,7 +49,12 @@
       return _.isUndefined(commander.faction) ? index + 1 : 0;
     };
 
-    var getFactionName = function (commander, currentFaction, GWFactions) {
+    var getFactionName = function (
+      commander,
+      currentFaction,
+      GWFactions,
+      ownTechRace
+    ) {
       if (_.isUndefined(commander.faction)) {
         return {
           name: "",
@@ -69,12 +74,20 @@
         "!LOC:Prefers bots and vehicles; applies tech to structures.",
       ];
       // A copy: the ALLY suffix below must not reach shared/gw_factions.
-      var faction = commander.mirrorMode
-        ? { name: "Guardians", tooltip: "!LOC:A mystery." }
-        : {
-            name: GWFactions[commander.faction].name,
-            tooltip: factionTooltips[commander.faction],
-          };
+      var faction;
+      if (commander.mirrorMode) {
+        faction = { name: "Guardians", tooltip: "!LOC:A mystery." };
+      } else if (ownTechRace) {
+        faction = {
+          name: loc(ownTechRace.name),
+          tooltip: "!LOC:Applies tech to all its units.",
+        };
+      } else {
+        faction = {
+          name: GWFactions[commander.faction].name,
+          tooltip: factionTooltips[commander.faction],
+        };
+      }
 
       if (currentFaction === playerFaction) {
         faction.name += " (" + loc("!LOC:ALLY") + ")";
@@ -180,6 +193,7 @@
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/eradication_label.js",
         "shared/gw_factions",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/gwo_flat_planets.js",
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
       ],
       function (
         gwoColour,
@@ -191,7 +205,8 @@
         gwoStarThreat,
         eradicationLabel,
         GWFactions,
-        gwoFlatPlanets
+        gwoFlatPlanets,
+        replicateStars
       ) {
         var starCardsView = gwoStarCardsView();
         _.assign(gwoBuffType, gwoAI.BUFF_TYPES, { commanders: 5 });
@@ -264,7 +279,16 @@
           var numCommanders = getNumberOfCommanders(commander);
           // The race shows through the icon, not the name. See races.md.
           var raceDescriptor = gwoRaces.byId(commander.race);
-          var faction = getFactionName(commander, factionIndex, GWFactions);
+          var ownTechRace =
+            raceDescriptor && raceDescriptor.id === replicateStars.RACE
+              ? raceDescriptor
+              : undefined;
+          var faction = getFactionName(
+            commander,
+            factionIndex,
+            GWFactions,
+            ownTechRace
+          );
 
           if (numCommanders > 1) {
             name = name.concat(" x", numCommanders);
@@ -294,6 +318,7 @@
             // By index, not name: an ally's name carries a suffix.
             cluster:
               !commander.mirrorMode &&
+              !ownTechRace &&
               gwoAI.factionIndex(commander) === gwoAI.CLUSTER_FACTION,
             tooltip: faction.tooltip,
             iconFill: icon.fill,

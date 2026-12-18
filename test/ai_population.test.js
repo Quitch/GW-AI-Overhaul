@@ -3,7 +3,7 @@
 // Tests for gw_start/ai_population.js, with hand-built galaxies of the shape
 // gw_start/war_generation.js hands it.
 
-const { describe, it } = require("node:test");
+const { describe, it, mock, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 
 const { loadCouiModule } = require("../scripts/lib/amd-loader.js");
@@ -18,6 +18,12 @@ const gwoAI = loadCouiModule(
 );
 const population = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_start/ai_population.js"
+);
+const gwoRaces = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"
+);
+const replicateStars = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js"
 );
 
 const CLUSTER = 4;
@@ -377,6 +383,47 @@ describe("populate", () => {
     gwoAI.penchantTags(ally.penchantName).forEach((tag) => {
       assert.ok(ally.personality.personality_tags.includes(tag));
     });
+    assert.ok(!ally.personality.personality_tags.includes("queller"));
+  });
+
+  it("draws each Penchant AI's penchant for the race it fights as", () => {
+    const { war, teamInfo, boss, worker, guardian } = warWith({
+      settings: { alliedCommanderChance: 100 },
+      brains: { aiByRace: {}, ai: "Penchant", aiAlly: "Penchant" },
+    });
+    [boss, worker, guardian].forEach((ai) => {
+      ai.race = "legion";
+    });
+    war.raceByFaction = { 0: "legion", 2: "legion" };
+    const penchants = mock.method(gwoAI, "penchants", () => ({
+      penchantName: "",
+      penchants: [],
+    }));
+    try {
+      population.populate(war, teamInfo);
+      const races = penchants.mock.calls.map((call) => call.arguments[1]);
+
+      assert.ok(races.includes("legion"), races.join());
+      // The ally fights as the player's race: MLA here.
+      assert.ok(races.includes("mla"), races.join());
+      assert.equal(worker.ally.race, "mla");
+    } finally {
+      penchants.mock.restore();
+    }
+  });
+
+  it("gives an ally the queller tag on the Queller brain alone", () => {
+    const tagsOn = (brain) => {
+      const { war, teamInfo, worker } = warWith({
+        settings: { alliedCommanderChance: 100 },
+        brains: { aiByRace: {}, ai: "Titans", aiAlly: brain },
+      });
+      population.populate(war, teamInfo);
+      return worker.ally.personality.personality_tags;
+    };
+
+    assert.ok(tagsOn("Queller").includes("queller"));
+    assert.ok(!tagsOn("Titans").includes("queller"));
   });
 
   it("gives an ally no economy of its own, unless the start card forbids allies", () => {
@@ -430,5 +477,161 @@ describe("brainForRace", () => {
     const brains = { aiByRace: {}, ai: "Queller", aiAlly: "Titans" };
     assert.equal(population.brainForRace(brains, "mla", "enemy"), "Queller");
     assert.equal(population.brainForRace(brains, "mla", "ally"), "Titans");
+  });
+});
+
+// warWith's stars: 0 the origin, 1 the Guardians, 2 a worker, 3 the boss, 4
+// neutral. By default the boss is reachable without the worker's star.
+function replicateWar(options) {
+  const opts = options || {};
+  const built = warWith(opts);
+  const edges = opts.edges || [
+    [0, 1],
+    [0, 2],
+    [0, 4],
+    [4, 3],
+    [2, 3],
+  ];
+  const neighbors = {};
+  edges.forEach(([a, b]) => {
+    (neighbors[a] = neighbors[a] || []).push(b);
+    (neighbors[b] = neighbors[b] || []).push(a);
+  });
+  built.war.galaxy.neighborsMap = () => neighbors;
+  built.war.galaxy.origin = () => 0;
+  built.war.sizeIndex = 3;
+  built.war.replicateActive = opts.replicateActive !== false;
+  return built;
+}
+
+describe("Replicate stars", () => {
+  const shipped = replicateStars.counts.slice();
+
+  beforeEach(() => {
+    gwoRaces.reset();
+    gwoRaces.registerShipped();
+    replicateStars.counts[3] = 1;
+  });
+
+  afterEach(() => {
+    replicateStars.counts.splice(0, replicateStars.counts.length, ...shipped);
+    gwoRaces.reset();
+  });
+
+  it("turn a faction worker into a Replicate army at boss strength", () => {
+    const { war, teamInfo, worker } = replicateWar({
+      settings: {
+        landAnywhereChance: 100,
+        eradicationModeChance: 100,
+        ffaChance: 100,
+        alliedCommanderChance: 100,
+      },
+      brains: { aiByRace: {}, ai: "Penchant", aiAlly: "Titans" },
+    });
+    worker.team = 0;
+
+    const outcome = population.populate(war, teamInfo);
+
+    assert.deepEqual(outcome.replicateStars, [2]);
+    assert.equal(worker.race, "replicate");
+    assert.equal(
+      worker.commander,
+      "/pa/units/commanders/replicate_commander_1/replicate_commander_1.json"
+    );
+    assert.equal(worker.name, "Replicate");
+    assert.equal(worker.character, "!LOC:Unknown");
+    assert.deepEqual(worker.color, [
+      [255, 255, 255],
+      [255, 192, 203],
+    ]);
+    // bossCommanders, 2, for one player.
+    assert.equal(worker.commanderCount, 2);
+    [
+      "team",
+      "minions",
+      "foes",
+      "ally",
+      "penchantName",
+      "landAnywhere",
+      "suddenDeath",
+      "bountyMode",
+      "eradicationMode",
+      "eradicationModeSubCommanders",
+      "eradicationModeFactories",
+      "eradicationModeFabbers",
+    ].forEach((key) => {
+      assert.equal(Object.hasOwn(worker, key), false, key);
+    });
+    // Penchant runs no Replicate, so it fights on TITANS, at the furthest
+    // star's economy and buffs.
+    assert.ok(worker.personality.personality_tags.includes("GalacticWar"));
+    assert.ok(
+      !worker.personality.personality_tags.some((tag) =>
+        tag.startsWith("Penchant")
+      )
+    );
+    assert.ok(worker.econ_rate >= 1.3 * 0.9);
+    assert.equal(worker.typeOfBuffs.length, 1);
+  });
+
+  it("field the difficulty's boss commanders for every player", () => {
+    const { war, teamInfo, worker } = replicateWar({ playerCount: 2 });
+
+    population.populate(war, teamInfo);
+
+    assert.equal(worker.commanderCount, 4);
+  });
+
+  it("never take the Guardians, a boss, or the only way to one", () => {
+    const { war, teamInfo, worker, guardian, boss } = replicateWar({
+      edges: [
+        [0, 1],
+        [0, 2],
+        [2, 3],
+        [0, 4],
+      ],
+    });
+
+    const outcome = population.populate(war, teamInfo);
+
+    assert.deepEqual(outcome.replicateStars, []);
+    assert.notEqual(worker.race, "replicate");
+    assert.equal(guardian.name, "The Guardians");
+    assert.equal(boss.boss, true);
+  });
+
+  it("are not placed without Replicate AI, or at a size whose count is zero", () => {
+    const inactive = replicateWar({ replicateActive: false });
+    assert.deepEqual(
+      population.populate(inactive.war, inactive.teamInfo).replicateStars,
+      []
+    );
+    assert.notEqual(inactive.worker.race, "replicate");
+
+    replicateStars.counts[3] = 0;
+    const zero = replicateWar();
+    assert.deepEqual(
+      population.populate(zero.war, zero.teamInfo).replicateStars,
+      []
+    );
+    assert.notEqual(zero.worker.race, "replicate");
+  });
+
+  it("draw only from the war's replicate stream", () => {
+    const { war, teamInfo } = replicateWar();
+    const paths = [];
+    war.rng = recordStreams(war.rng, "", paths);
+
+    population.populate(war, teamInfo);
+
+    assert.deepEqual(
+      [...new Set(paths)].filter((path) => path.startsWith("replicate")),
+      [
+        "replicate",
+        "replicate/pick",
+        "replicate/star.2",
+        "replicate/star.2/commander",
+      ]
+    );
   });
 });

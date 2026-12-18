@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "De opwaardeertechnologie voor de Barracuda verhoogt de vuursnelheid van de onderzeeër met 200%."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Eenvoudige economie - produceert energie en metaal. Veel efficiënter dan gewone energiecentrales. Kan alleen op metaalafzettingen worden geplaatst."
+  },
   "Beginner": {
     "message": "Beginner"
   },
@@ -218,7 +221,7 @@
   "Co-op": {
     "message": "Co-op"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "Co-op-AI-rassen:"
   },
   "Co-op host setup": {
@@ -308,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "Kom veel eerder grote planeten en systemen tegen."
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "Vijandelijke rassen:"
   },
   "Eradicate": {
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-BEGINNER"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Opwaardeertechnologie voor de Geothermal Plant"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Met de opwaardeertechnologie voor de Geothermal Plant kan dit eenvoudige economiegebouw op metaalafzettingen worden gebouwd in plaats van op energiebronnen."
   },
   "HEALTHY": {
     "message": "GEZOND"
@@ -808,6 +817,12 @@
   },
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "Het sterrenstelsel is te klein om elke vijandige factie een thuisstelsel te geven. Kies een groter sterrenstelsel of schakel \"Factie-opschaling\" in, zodat kleinere sterrenstelsels minder facties hebben."
+  },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "De host kan het gekozen ras niet inzetten. Kies een ander ras."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "De host kon deze uitrusting niet klaarzetten. Kies een andere uitrusting of probeer het opnieuw."
   },
   "The host does not have this mod.": {
     "message": "De host heeft deze mod niet."

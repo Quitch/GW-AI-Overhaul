@@ -57,11 +57,31 @@ define(function () {
           { dir: "/pa/ai/platoon_templates/", match: "legion_" },
         ],
       },
-      // Queller carries Legion beside MLA in every tier; the tree is the tier
-      // minus the MLA side.
+      // Queller carries Legion beside the other races in every tier; the tree
+      // is the tier minus their sides. The subpersonality files hold every
+      // race's entries, so they go through the stock strip: MLA's orders lose
+      // the units Legion re-points, as builders or as targets.
       queller: {
         unitMaps: ["unit_maps/legion.json"],
-        exclude: ["/mla/", "/unit_maps/mla.json"],
+        exclude: ["/mla/", "/bugs/", "/exiles/"],
+        strip: ["/subpersonalities/"],
+      },
+      // Penchant AI's copies of the gated legion_* files and its Legion
+      // twins; the rest of Legion's AI is the mod's own. See races.md.
+      penchant: {
+        unitMaps: ["/pa/ai/unit_maps/legion.json"],
+        sources: [
+          { dir: "/pa/ai_penchant/fabber_builds/", match: "legion_" },
+          { dir: "/pa/ai_penchant/factory_builds/", match: "legion_" },
+          {
+            dir: "/pa/ai_penchant/fabber_builds/",
+            match: "penchants/legion/",
+          },
+          {
+            dir: "/pa/ai_penchant/factory_builds/",
+            match: "penchants/legion/",
+          },
+        ],
       },
     },
     units: {

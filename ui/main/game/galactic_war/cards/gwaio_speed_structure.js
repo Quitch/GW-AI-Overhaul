@@ -24,8 +24,7 @@ define([
         gwoCard.flatMapMods(
           gwoGroup.nomadStructures,
           "multiply",
-          gwoCard.paths.navigation,
-          1.5
+          gwoCard.navigationScale(1.5)
         )
       );
     },

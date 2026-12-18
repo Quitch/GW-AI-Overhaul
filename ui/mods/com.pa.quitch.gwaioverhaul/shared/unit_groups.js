@@ -329,7 +329,11 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   var structuresDefences = structuresDefencesBasic.concat(
     structuresDefencesAdvanced
   );
-  var structuresEcoBasic = [gwoUnit.energyPlant, gwoUnit.metalExtractor];
+  var structuresEcoBasic = [
+    gwoUnit.energyPlant,
+    gwoUnit.geothermalPlant,
+    gwoUnit.metalExtractor,
+  ];
   var structuresEcoAdvanced = [
     gwoUnit.energyPlantAdvanced,
     gwoUnit.jig,
@@ -496,7 +500,14 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   var fabbersCombatBasic = [gwoUnit.barnacle, gwoUnit.stitch];
   var fabbersCombatAdvanced = [gwoUnit.angel, gwoUnit.mend];
   var fabbersCombat = fabbersCombatBasic.concat(fabbersCombatAdvanced);
-  var fabbers = fabbersBasic.concat(fabbersAdvanced, fabbersCombat);
+  // Replicate Technology's units join the top-level groups alone: a card that
+  // unlocks a domain or tier group never grants them. See races.md, "Replicate".
+  var replicate = gwoUnit.replicate;
+  var fabbers = fabbersBasic.concat(
+    fabbersAdvanced,
+    fabbersCombat,
+    replicate.grug
+  );
 
   var landFactoriesBasic = [
     gwoUnit.airFactory,
@@ -520,7 +531,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   var factories = factoriesBasic.concat(
     factoriesAdvanced,
     gwoUnit.antiNukeLauncher,
-    gwoUnit.unitCannon
+    gwoUnit.unitCannon,
+    replicate.factory
   );
 
   // titansMobile, so a titan added there is picked up here automatically.
@@ -529,7 +541,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     navalMobile,
     orbitalMobile,
     vehiclesMobile,
-    titansMobile
+    titansMobile,
+    replicate.grug
   );
   var immobile = structures.concat(gwoUnit.ragnarok);
   var mobileNoCluster = airMobileNoCluster.concat(
@@ -537,7 +550,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     navalMobile,
     orbitalMobile,
     vehiclesMobile,
-    titansMobile
+    titansMobile,
+    replicate.grug
   );
 
   var energyIntel = structuresIntel.concat(
@@ -580,7 +594,9 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     navalAmmo,
     orbitalAmmo,
     titansAmmo,
-    vehiclesAmmo
+    vehiclesAmmo,
+    replicate.grugAmmo,
+    replicate.grugAaAmmo
   );
 
   // The main gun's ammo comes before the base it inherits from. See specs.md,
@@ -631,8 +647,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   var deathPayloads = [
     gwoUnit.aresDeath,
     gwoUnit.atlasDeath,
-    gwoUnit.commanderDeath,
     gwoUnit.commanderDeathAir,
+    gwoUnit.commanderDeath,
     gwoUnit.heliosDeath,
     gwoUnit.jigDeath,
     gwoUnit.manhattanDeath,
@@ -674,7 +690,9 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     navalWeapons,
     orbitalWeapons,
     titansWeapons,
-    vehiclesWeapons
+    vehiclesWeapons,
+    replicate.grugWeapon,
+    replicate.grugAaWeapon
   );
   var weapons = _.uniq(
     weaponsMobile.concat(
@@ -716,6 +734,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     gwoUnit.stitchBuildArm,
     gwoUnit.vehicleFabberAdvancedBuildArm,
     gwoUnit.vehicleFabberBuildArm,
+    replicate.grugToolBuildArm,
   ];
 
   // A factory here builds mobile units, so the missile launchers are out despite
@@ -732,6 +751,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     gwoUnit.unitCannonBuildArm,
     gwoUnit.vehicleFactoryAdvancedBuildArm,
     gwoUnit.vehicleFactoryBuildArm,
+    replicate.factoryBuildArm,
   ];
 
   // units all T2 fabbers have access to immediately
@@ -800,7 +820,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     orbitalCombat,
     vehiclesCombat,
     structuresDefences,
-    gwoUnit.commander
+    gwoUnit.commander,
+    replicate.grug
   );
   var combatMobile = _.difference(combat, structuresDefences);
 

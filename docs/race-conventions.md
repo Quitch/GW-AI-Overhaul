@@ -14,7 +14,12 @@ race needs something new.
    relies on" below), `commanders`, `commanderArtHue`, `colourFaction`, `playerIcon`, `ai`, `units`, and `unitNames`. `stockUnits` is optional: the stock units the race
    builds with an MLA builder it fields, although a race unit shares their cell
    (Exiles' teleporter and basic metal extractor; [`races.md`](races.md),
-   "Units a race builds itself").
+   "Units a race builds itself"). `disabledUnits` is optional too: units no
+   army may build unless a server mod that fixes them is active (Exiles'
+   Ambush Turret, and the Bugs and Exiles nuke launchers;
+   [`races.md`](races.md), "Disabled units"). So is `aiOnly: true`, for a
+   race that only GWO's own AI armies field: no picker, enemy pool, or brain
+   table row offers it ([`races.md`](races.md), "AI-only races").
 2. **Unit table.** `units` keys every spec the race ships by a name of the
    race's own (`shank`, `crusher`). It keys parts by owner plus role
    (`shankAmmo`, `crusherWeapon`, `fabBuildArm`), research factories as
@@ -46,9 +51,16 @@ race needs something new.
    race-specific names.
 
    Add `ai.queller` only when the Queller mod ships the race (`unitMaps`
-   relative to the tier, `exclude` the MLA side). Add the brain to `BRAINS` in
-   `shared/races.js` if a brain gains a race. The AI modal's per-race cells
-   (`shared/brain_table.js`) offer it from there automatically.
+   relative to the tier, `exclude` the MLA side). Add `ai.penchant` only when
+   Penchant AI ships the race: `sources` under `/pa/ai_penchant/` for the
+   files GWO copies from it, and `unitMaps` naming the race mod's live map by
+   its absolute path. Add `live` for a file the race mod ships at a path GWO's
+   Penchant tree also has, when the race's copy must win, and `liveExclude`
+   for a name fragment of an add-on's files in the race mod's own folders
+   ([`races.md`](races.md), "Race trees"). Add the brain to
+   `BRAINS` in `shared/races.js` if a brain gains a race. The AI modal's
+   per-race cells (`shared/brain_table.js`) offer it from there
+   automatically.
 
 4. **Fixture.** Add any companion mod that supplies base specs to
    `COMPANIONS` in `scripts/lib/server-mods.js`. The race's own `serverMods`
@@ -137,7 +149,7 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
   units by type: a factory key wants the race's basic factory of that kind.
   `null` keeps the stock unit where the race has none (Bugs have no bot
   factory). `test/race_*.test.js` pins the table. `test/races.test.js`
-  checks that every unit it and `stockUnits` name is in the harvested unit
+  checks that every unit it, `stockUnits`, and `disabledUnits` name is in the harvested unit
   list (`test/fixtures/unit_types.json`), so a renamed unit fails; nothing
   checks that each is the right unit.
 - **Cells and jobs decide what a race player fields.** Nothing per race is
@@ -201,10 +213,12 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
   itself. Exiles ships its pair in both its client and its server mod, and GW
   Server Mods' root mount reaches the server copy.
 - **Brains.** Titans runs every race, with the mod's own `/pa/ai/` files
-  layered over the base game's. Queller runs MLA and Legion. Penchant runs
-  MLA. A brain that does not know a race in play is not offered, and
+  layered over the base game's. Queller runs MLA and Legion, and Bugs and
+  Exiles while its server mod is active. Penchant runs MLA, Legion, Bugs, and
+  Exiles. A brain that does not know a race in play is not offered, and
   `races.brainFor` uses Titans instead.
-- **The enemy pool is every installed race plus MLA.** To keep a race out of a
+- **The enemy pool is every installed race that is not AI-only, plus MLA.**
+  Every offer site filters through `races.isAiOnly`. To keep a race out of a
   war, disable its mod. Cluster is drawn for like any faction. `gwoAI.isCluster`
   gates its MLA-only mechanics.
 - **GW Server Mods** is the only source of which server mods are active, and
@@ -272,3 +286,8 @@ the mod's author. The report is kept outside the repo (the user's Desktop).
   the table has no key for the part. Report this upstream.
 - Osmech has no AI data. A player fields its units by cell; an AI army never
   builds them.
+- Commander-Merger 1.9 gives every faction's nukes to the Anti-Nuke Launcher
+  and the Iron Dome, but not to the Ward, so a Ward lets the Bugs nuke and the
+  Exiles missiles through. The fix is in Commander-Merger PR #18, which is not
+  released. This is the one fault GWO patches, at the owner's request, until
+  the fix is released ([`specs.md`](specs.md), "Carried upstream fixes").

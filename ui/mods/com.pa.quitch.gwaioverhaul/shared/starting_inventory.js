@@ -1,7 +1,7 @@
-// A co-op player's starting inventory, built from their loadout: a viewer's in
-// the per-player loadout scene, and a co-op AI player's on the host. The deck,
-// its loaded cards and GWInventory are handed in, so neither caller pulls in the
-// other's scene. See coop.md, "The per-player loadout scene".
+// A co-op player's starting inventory, built from their loadout: a viewer's,
+// and a co-op AI player's on the host. The deck, its loaded cards and
+// GWInventory are handed in, so neither caller pulls in the other's scene. See
+// coop.md, "The per-player loadout scene".
 define(function () {
   // A loadout that quietly banked tech would hand the player cards nobody
   // dealt them, so anything but the loadout alone in first place, with room

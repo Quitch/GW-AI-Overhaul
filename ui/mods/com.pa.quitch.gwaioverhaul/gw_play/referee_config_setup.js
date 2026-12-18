@@ -12,6 +12,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai_personality.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/per_player_tech.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
 ], function (
   gwoColour,
   gwoAI,
@@ -20,7 +21,8 @@ define([
   subcommanderTech,
   gwoRaces,
   gwoPersonality,
-  perPlayerTech
+  perPlayerTech,
+  replicateAlly
 ) {
   var applySubcommanderTacticsTech =
     subcommanderTech.applySubcommanderTacticsTech;
@@ -167,7 +169,8 @@ define([
     specTag,
     alliance,
     econRateOverride,
-    rng
+    rng,
+    landingPolicy
   ) {
     var slotsArray = [];
     var landingOptions = [
@@ -175,9 +178,14 @@ define([
       "on_player_planet",
       "no_restriction",
     ];
-    var aiLandingOptions = rng
-      ? rng.shuffle(landingOptions)
-      : _.shuffle(landingOptions);
+    var aiLandingOptions;
+    if (landingPolicy) {
+      aiLandingOptions = [landingPolicy];
+    } else {
+      aiLandingOptions = rng
+        ? rng.shuffle(landingOptions)
+        : _.shuffle(landingOptions);
+    }
     _.times(gwoAI.commanderCount(ai), function (count) {
       slotsArray.push(
         aiCommander(ai.name, ai.commander, aiLandingOptions, count)
@@ -222,8 +230,10 @@ define([
 
     _.forEach(allies, function (liveAlly, index) {
       var ally = _.cloneDeep(liveAlly);
-      // An ally always fights as the player's race.
-      ally.race = playerRace;
+      // An ally fights as the player's race, bar a Replicate Sub Commander.
+      var replicate = replicateAlly.isAlly(liveAlly);
+      var specTag = replicate ? replicateAlly.tagFor(playerTag) : playerTag;
+      ally.race = replicate ? replicateAlly.RACE : playerRace;
       // A Sub Commander comes from the player's faction; the record carries
       // none, so its personality resolves against that.
       ally.faction = playerFaction;
@@ -234,7 +244,9 @@ define([
         playerFaction,
         ffa
       );
-      ally.personality.ai_path = setAIPath(playerIsCluster, true, ally.race);
+      ally.personality.ai_path = replicate
+        ? gwoAI.getSubcommanderPathForViewer(inventory, specTag, ally.race)
+        : setAIPath(playerIsCluster, true, ally.race);
       ally.personality = applySubcommanderTacticsTech(ally.personality, cards);
       ally.personality = applySubcommanderFabberTech(ally.personality, cards);
       ally.commanderCount = applySubcommanderDuplicationTech(cards);
@@ -242,10 +254,11 @@ define([
       var subcommanderArmy = setupAIArmy(
         ally,
         allyIndex,
-        playerTag,
+        specTag,
         1,
         gwoAI.subcommanderEconRate,
-        battleRng && battleRng.stream("landing_ally", firstPosition + index)
+        battleRng && battleRng.stream("landing_ally", firstPosition + index),
+        replicate ? replicateAlly.LANDING : undefined
       );
       armies.push(subcommanderArmy);
     });
@@ -444,9 +457,16 @@ define([
           return gwoPersonality.resolve(minion, {
             side: "ally",
             faction: options.playerFaction,
+            brain: gwoAI.aiInUse("subcommander", entry.race),
             penchantTags: gwoAI.penchantTags(minion.penchantName),
           });
         },
+        replicateAlly: replicateAlly.armyParams(
+          { tag: entry.tag, inventory: saved },
+          options.playerFaction,
+          gwoAI,
+          gwoPersonality
+        ),
       });
 
       colourPosition = built.colourPosition;

@@ -3,7 +3,8 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/faction/cluster_setup.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js",
-], function (inventory, gwoCluster, gwoAI, gwoCard) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (inventory, gwoCluster, gwoAI, gwoCard, replicateStars) {
   var BUFF = gwoAI.BUFF_TYPES;
 
   // Path by path, each over every unit: the order the stored mods have always
@@ -16,11 +17,20 @@ define([
     );
   };
 
+  var speedUp = function (units, multiplier) {
+    return _.flatten(
+      _.map(gwoCard.navigationScale(multiplier), function (value, path) {
+        return multiply(units, value, path);
+      })
+    );
+  };
+
   var legonisTech = [];
   var foundationTech = [];
   var synchronousTech = [];
   var revenantsTech = [];
   var clusterTech = [];
+  var replicateTech = [];
   var factionTechs = [
     legonisTech,
     foundationTech,
@@ -28,15 +38,15 @@ define([
     revenantsTech,
     clusterTech,
   ];
+  var techTables = factionTechs.concat([replicateTech]);
   var factionCommanders = [
     inventory.commanderUnits, // Legonis Machina
     inventory.commanderUnits, // Foundation
     inventory.commanderUnits, // Synchronous
     inventory.commanderUnits, // Revenants
     inventory.clusterCommanderUnits,
+    inventory.replicateCommanderUnits,
   ];
-  var speedPaths = gwoCard.paths.navigation;
-
   var setupAITech0FabricationTech = function () {
     var factionUnits = [
       inventory.legonisUnits,
@@ -44,9 +54,10 @@ define([
       inventory.synchronousUnits,
       inventory.revenantsUnitsWithAmmo,
       inventory.clusterUnitsImmobile,
+      inventory.replicateUnits,
     ];
     _.forEach(factionUnits, function (units, i) {
-      factionTechs[i][0] = multiply(units, 0.75, "build_metal_cost");
+      techTables[i][0] = multiply(units, 0.75, "build_metal_cost");
     });
   };
 
@@ -57,6 +68,7 @@ define([
       inventory.synchronousAmmo,
       inventory.revenantsAmmo,
       inventory.clusterAmmo,
+      inventory.replicateAmmo,
     ];
     var factionWeapons = [
       inventory.legonisWeapons,
@@ -64,14 +76,15 @@ define([
       inventory.synchronousWeapons,
       inventory.revenantsWeapons,
       inventory.clusterWeapons,
+      inventory.replicateWeapons,
     ];
     var ammoPaths = gwoCard.paths.damage;
     var weaponPaths = gwoCard.paths.energyWeapon;
     _.forEach(factionAmmo, function (ammos, i) {
-      factionTechs[i][1] = multiply(ammos, 1.25, ammoPaths);
+      techTables[i][1] = multiply(ammos, 1.25, ammoPaths);
     });
     _.forEach(factionWeapons, function (weapons, i) {
-      factionTechs[i][1] = factionTechs[i][1].concat(
+      techTables[i][1] = techTables[i][1].concat(
         gwoCard.ammoCost(multiply(weapons, 0.25, weaponPaths))
       );
     });
@@ -84,12 +97,13 @@ define([
       inventory.synchronousUnits,
       inventory.revenantsUnits,
       inventory.clusterUnitsImmobile,
+      inventory.replicateUnits,
     ];
     _.forEach(factionUnits, function (units, i) {
-      factionTechs[i][2] = multiply(units, 1.5, "max_health");
+      techTables[i][2] = multiply(units, 1.5, "max_health");
     });
     _.forEach(factionCommanders, function (commanders, i) {
-      factionTechs[i][2] = factionTechs[i][2].concat(
+      techTables[i][2] = techTables[i][2].concat(
         multiply(commanders, 2, "max_health")
       );
     });
@@ -102,17 +116,16 @@ define([
       inventory.synchronousUnitsMobile,
       inventory.revenantsUnitsMobile,
       inventory.clusterUnitsMobile,
+      inventory.replicateUnitsMobile,
     ];
     _.forEach(factionUnits, function (units, i) {
-      factionTechs[i][3] = multiply(units, 1.5, speedPaths);
+      techTables[i][3] = speedUp(units, 1.5);
     });
     _.forEach(factionCommanders, function (commanders, i) {
-      factionTechs[i][3] = factionTechs[i][3].concat(
-        multiply(commanders, 2, speedPaths)
-      );
+      techTables[i][3] = techTables[i][3].concat(speedUp(commanders, 2));
     });
     foundationTech[3] = foundationTech[3].concat(
-      multiply(inventory.foundationUnitsMobileAir, 1.25, speedPaths)
+      speedUp(inventory.foundationUnitsMobileAir, 1.25)
     );
   };
 
@@ -123,9 +136,10 @@ define([
       inventory.synchronousBuildArms,
       inventory.revenantsBuildArms,
       inventory.clusterBuildArms,
+      inventory.replicateBuildArms,
     ];
     _.forEach(factionBuildArms, function (buildArms, i) {
-      factionTechs[i][4] = multiply(
+      techTables[i][4] = multiply(
         buildArms,
         0.5,
         "construction_demand.energy"
@@ -140,19 +154,18 @@ define([
       inventory.synchronousUnitsMobile,
       inventory.revenantsUnitsMobile,
       inventory.clusterUnitsMobile,
+      inventory.replicateUnitsMobile,
     ];
     _.forEach(factionUnits, function (units, i) {
-      factionTechs[i][6] = multiply(units, 1.5, speedPaths);
+      techTables[i][6] = speedUp(units, 1.5);
     });
     _.forEach(factionCommanders, function (commanders, i) {
-      factionTechs[i][6] = factionTechs[i][6].concat(
-        multiply(commanders, 3, speedPaths)
-      );
+      techTables[i][6] = techTables[i][6].concat(speedUp(commanders, 3));
     });
     foundationTech[6] = foundationTech[6].concat(
-      multiply(inventory.foundationUnitsMobileAir, 1.25, speedPaths)
+      speedUp(inventory.foundationUnitsMobileAir, 1.25)
     );
-    _.forEach(factionTechs, function (faction) {
+    _.forEach(techTables, function (faction) {
       faction[BUFF.combat] = faction[BUFF.combat].concat(
         faction[BUFF.damage],
         faction[BUFF.health]
@@ -167,9 +180,10 @@ define([
       inventory.synchronousUnitsImmobile,
       inventory.revenantsUnitsFactories,
       inventory.clusterUnitsFactories,
+      inventory.replicateUnitsFactories,
     ];
     _.forEach(factionUnits, function (units, i) {
-      factionTechs[i][7] = multiply(units, 0.5, "factory_cooldown_time");
+      techTables[i][7] = multiply(units, 0.5, "factory_cooldown_time");
     });
   };
 
@@ -184,10 +198,25 @@ define([
   setupAITech6CombatTech();
   setupAITech7CooldownTech();
 
+  // A race with a table of its own takes it in place of its faction's. Its
+  // mods name every file they change, stock ones included, so none is re-aimed
+  // by cell. See galaxy.md, "Replicate stars".
+  var raceTechs = {};
+  raceTechs[replicateStars.RACE] = _.map(replicateTech, function (mods) {
+    return mods && gwoCard.stockOnly(mods);
+  });
+
+  var granted = function (loadout, techs, buffs) {
+    _.forEach(buffs, function (buff) {
+      loadout = loadout.concat(techs[buff] || []);
+    });
+    return loadout;
+  };
+
   // The spec mods an AI's recorded buffs grant: a Cluster AI's commander mods
-  // first, then the faction tech per buff index. Built per launch from the
-  // live tables, so a rebalance reaches wars in progress. An index with no
-  // tech (a v5.11.0 save can carry a 5) grants nothing. See galaxy.md.
+  // first, then the faction's or race's tech per buff index. Built per launch
+  // from the live tables, so a rebalance reaches wars in progress. An index
+  // with no tech (a v5.11.0 save can carry a 5) grants nothing. See galaxy.md.
   // Tech aimed at the Angel and Colonel belongs to an MLA Cluster, whose Sub
   // Commanders they are. Any other Cluster army fields neither, and without
   // the conversion mods pinning them the multipliers would expand by cell
@@ -196,12 +225,15 @@ define([
     inventory.clusterCommanderAmmo
   );
 
-  var loadoutFor = function (faction, buffs, isCluster) {
-    var techs = factionTechs[faction] || [];
-    var loadout = isCluster ? gwoCluster.clusterCommanderMods.slice() : [];
-    _.forEach(buffs, function (buff) {
-      loadout = loadout.concat(techs[buff] || []);
-    });
+  var loadoutFor = function (faction, buffs, isCluster, race) {
+    if (Object.prototype.hasOwnProperty.call(raceTechs, race)) {
+      return granted([], raceTechs[race], buffs);
+    }
+    var loadout = granted(
+      isCluster ? gwoCluster.clusterCommanderMods.slice() : [],
+      factionTechs[faction] || [],
+      buffs
+    );
     if (!isCluster && faction === gwoAI.CLUSTER_FACTION) {
       loadout = _.reject(loadout, function (mod) {
         return _.includes(clusterSubCommanderFiles, mod.file);
@@ -212,6 +244,7 @@ define([
 
   return {
     factionTechs: factionTechs,
+    raceTechs: raceTechs,
     loadoutFor: loadoutFor,
   };
 });

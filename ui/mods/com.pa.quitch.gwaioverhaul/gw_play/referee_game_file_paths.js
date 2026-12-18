@@ -3,7 +3,8 @@
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_ai_mods.js",
-], function (gwoCard, raceAiMods) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js",
+], function (gwoCard, raceAiMods, gwoUnit) {
   var getAIUnitMapPath = function (x1, aiInUse) {
     var append = x1 ? "_x1.json" : ".json";
 
@@ -144,6 +145,33 @@ define([
     return _.assign({}, json, { build_list: items });
   };
 
+  // The keys of `maps` that name a unit in `units` ({ path: true }).
+  var keysNaming = function (maps, units) {
+    var keys = {};
+
+    _.forEach(maps, function (map) {
+      _.forEach(map && map.unit_map, function (entry, key) {
+        if (entry && units[entry.spec_id] === true) {
+          keys[key] = true;
+        }
+      });
+    });
+
+    return keys;
+  };
+
+  // Zeroes the priority of every build of a unit `keys` names, so no builder
+  // is ordered to build it. See races.md, "Disabled units".
+  var silenceBuilds = function (json, keys) {
+    _.forEach(json && json.build_list, function (build) {
+      if (build && keys[build.to_build] === true) {
+        build.priority = 0;
+      }
+    });
+
+    return json;
+  };
+
   // An army's classic and Titans maps (raceUnitMap over the brain's two maps),
   // with the maps they came from: bases and raceMaps. A native Promise.
   // params: race, brain, source, cells, unitCells, gwoRaces.
@@ -213,6 +241,10 @@ define([
         race: mergeUnitMaps(undefined, maps.raceMaps).unit_map,
         cells: cells,
         engineKeys: params.gwoRaces.engineKeysFor(params.race),
+        disabled: keysNaming(
+          [maps.classic, maps.x1],
+          params.gwoRaces.disabledUnits()
+        ),
       };
     });
   };
@@ -349,6 +381,27 @@ define([
     return files;
   };
 
+  // Carried from Commander-Merger PR #18 until it ships. See specs.md,
+  // "Carried upstream fixes".
+  var wardTargets = [
+    "/pa/units/land/nuke_launcher/nuke_launcher_ammo.json",
+    "/pa/units/structure/bug_nuke/ammo/bug_nuke_ammo.json",
+    "/pa/units/land/l_nuke_launcher/l_nuke_launcher_ammo.json",
+    "/pa/units/land/missile_facility/large_stun_ammo.json",
+    "/pa/units/land/missile_facility/large_DOT_ammo.json",
+    "/pa/units/land/missile_facility/precision_strike_ammo.json",
+  ];
+
+  var addWardTargets = function (item, data) {
+    if (
+      item === gwoUnit.wardWeapon &&
+      _.isArray(_.get(data, "anti_entity_targets"))
+    ) {
+      data.anti_entity_targets = _.union(data.anti_entity_targets, wardTargets);
+    }
+    return data;
+  };
+
   // Mirrors the fetch, parse and error handling the base game's genUnitSpecs
   // does internally.
   var specFetch = function (item) {
@@ -361,7 +414,7 @@ define([
           } catch (e) {
             // Mirror base behaviour: keep whatever came back if it won't parse.
           }
-          resolve(data);
+          resolve(addWardTargets(item, data));
         },
         error: function (request, status, error) {
           reject(error);
@@ -372,12 +425,19 @@ define([
 
   // The spec mods an army carries into the battle: derived from the buffs the
   // war recorded, or the descriptors a war saved before that baked in.
-  var armyInventory = function (army, loadoutFor, factionIndexFn, isClusterFn) {
+  var armyInventory = function (
+    army,
+    loadoutFor,
+    factionIndexFn,
+    isClusterFn,
+    race
+  ) {
     if (_.isArray(army.typeOfBuffs)) {
       return loadoutFor(
         factionIndexFn(army),
         army.typeOfBuffs,
-        isClusterFn(army)
+        isClusterFn(army),
+        race
       );
     }
     return army.inventory || [];
@@ -476,6 +536,7 @@ define([
     raceUnitMap: raceUnitMap,
     repointedKeys: repointedKeys,
     stripStockBuilds: stripStockBuilds,
+    silenceBuilds: silenceBuilds,
     armyUnitMaps: armyUnitMaps,
     raceKeysFor: raceKeysFor,
     clusterArmyIndex: clusterArmyIndex,

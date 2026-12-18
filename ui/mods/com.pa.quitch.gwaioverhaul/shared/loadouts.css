@@ -76,3 +76,10 @@
 #start-cards > .card .gwo-loadout-races .tooltip {
   position: fixed;
 }
+
+/* The co-op loadout scene's refusal, styled as gw_start's war-generation
+   error: 7:1 or better over the scene's dark background image. */
+.gwo-loadout-error {
+  margin: 0 20px 10px;
+  color: #f99;
+}

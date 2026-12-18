@@ -13,6 +13,9 @@ const cells = loadCouiModule(
 const specs = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/specs.js"
 );
+const ICARUS = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"
+).icarus;
 
 const T = (list) => list.split(" ").map((tag) => "UNITTYPE_" + tag);
 
@@ -353,6 +356,99 @@ describe("buildIndex", () => {
       cells.buildIndex(UNITS, noBuildList, cells.vanillaMember).fieldable,
       {}
     );
+  });
+
+  it("puts the Geothermal Plant with the energy plants while it makes energy, and keeps its tags", () => {
+    const GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
+    const OTHER = "/pa/units/land/v_both/v_both.json";
+    const STOCK =
+      "Custom58 Structure Basic EnergyProduction MetalProduction CmdBuild FabBuild Economy FabOrbBuild";
+    const indexAs = (path, types) =>
+      cells.buildIndex(
+        [path],
+        { [path]: { unit_types: T(types) } },
+        cells.vanillaMember
+      );
+    const cellAs = (path, types) => indexAs(path, types).cellOf[path];
+
+    assert.equal(cellAs(GEOTHERMAL, STOCK), "Land/Basic/Energy");
+    assert.ok(
+      indexAs(GEOTHERMAL, STOCK).tagsOf[GEOTHERMAL].includes("MetalProduction")
+    );
+    assert.equal(cellAs(OTHER, STOCK), "Land/Basic/Metal");
+    assert.equal(
+      cellAs(GEOTHERMAL, "Custom58 Structure Basic MetalProduction Economy"),
+      "Land/Basic/Metal"
+    );
+    assert.equal(
+      cellAs(GEOTHERMAL, STOCK + " Advanced"),
+      "Land/Advanced/Energy"
+    );
+    assert.equal(cellAs(GEOTHERMAL, STOCK + " Defense"), "Land/Basic/Defense");
+  });
+
+  it("puts a unit that inherits the Geothermal Plant with it", () => {
+    const GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
+    const CHILD = "/pa/units/land/v_geo/v_geo.json";
+    const GRANDCHILD = "/pa/units/land/v_geo2/v_geo2.json";
+    const RACE = "/pa/units/land/r_geo/r_geo.json";
+    const LOOP_A = "/pa/units/land/v_loop_a/v_loop_a.json";
+    const LOOP_B = "/pa/units/land/v_loop_b/v_loop_b.json";
+    const BOTH = "Structure Basic EnergyProduction MetalProduction Economy";
+    const specsWith = (raceTypes) => ({
+      [GEOTHERMAL]: { unit_types: T("Custom58 " + BOTH) },
+      [CHILD]: { base_spec: GEOTHERMAL },
+      [GRANDCHILD]: { base_spec: CHILD },
+      [RACE]: { base_spec: GEOTHERMAL, unit_types: T("Custom1 " + raceTypes) },
+      [LOOP_A]: { base_spec: LOOP_B, unit_types: T("Custom58 " + BOTH) },
+      [LOOP_B]: { base_spec: LOOP_A },
+    });
+    const units = [GEOTHERMAL, CHILD, GRANDCHILD, RACE, LOOP_A, LOOP_B];
+    const vanillaCells = cells.buildIndex(
+      units,
+      specsWith(BOTH),
+      cells.vanillaMember
+    ).cellOf;
+    const raceCell = (types) =>
+      cells.buildIndex(units, specsWith(types), cells.raceMember("Custom1"))
+        .cellOf[RACE];
+
+    assert.equal(vanillaCells[CHILD], "Land/Basic/Energy");
+    assert.equal(vanillaCells[GRANDCHILD], "Land/Basic/Energy");
+    assert.equal(vanillaCells[LOOP_A], "Land/Basic/Metal");
+    assert.equal(vanillaCells[LOOP_B], "Land/Basic/Metal");
+    assert.equal(raceCell(BOTH), "Land/Basic/Energy");
+    assert.equal(
+      raceCell("Structure Basic MetalProduction Economy"),
+      "Land/Basic/Metal"
+    );
+  });
+
+  it("records the base_spec links above each unit and part", () => {
+    assert.equal(vanilla.depthOf[BASE_VEHICLE], 0);
+    assert.equal(vanilla.depthOf[ANT], 1);
+    assert.equal(vanilla.depthOf[ANT_WEAPON], 0);
+    assert.equal(vanilla.depthOf[DOX_AMMO], 0);
+    assert.equal(race.depthOf[FX_TANK], 1);
+    assert.equal(race.depthOf[FX_TANK_WEAPON], 1);
+    assert.equal(race.depthOf[FX_TANK_AMMO], 0);
+    assert.equal(race.depthOf[ANT], undefined);
+    assert.equal(vanilla.depthOf[FX_TANK], undefined);
+
+    const LOOP_A = "/pa/units/land/v_loop_a/v_loop_a.json";
+    const LOOP_B = "/pa/units/land/v_loop_b/v_loop_b.json";
+    const MISSING = "/pa/units/land/base_missing/base_missing.json";
+    const loop = cells.buildIndex(
+      [LOOP_A, ANT],
+      {
+        [LOOP_A]: { base_spec: LOOP_B, unit_types: T("Custom58 Structure") },
+        [LOOP_B]: { base_spec: LOOP_A },
+        [ANT]: Object.assign({}, SPECS[ANT], { base_spec: MISSING }),
+      },
+      cells.vanillaMember
+    );
+    assert.equal(loop.depthOf[LOOP_A], 1);
+    assert.equal(loop.depthOf[ANT], 1);
   });
 
   it("tells vanilla from a race by faction bit", () => {
@@ -816,6 +912,120 @@ describe("expandMods pass-through", () => {
   });
 });
 
+// specs.mod flattens a spec at its first mod from its bases as they stand, so
+// one change must land on a spec before any of its bases (Legion's commanders
+// inherit l_base and base_commander, its Minion the Purger). See specs.md, "A
+// modded spec is flattened".
+describe("expandMods, a change on a spec and its bases", () => {
+  const RX_BASE = "/pa/units/commanders/rx_base/rx_base.json";
+  const RX_GAMMA = "/pa/units/commanders/rx_gamma/rx_gamma.json";
+  const RX_GAMMA_WEAPON =
+    "/pa/units/commanders/rx_gamma/rx_gamma_tool_weapon.json";
+  const RX_GAMMA_AMMO = "/pa/units/commanders/rx_gamma/rx_gamma_ammo.json";
+  const MAIN_WEAPON =
+    "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json";
+  const MAIN_AMMO =
+    "/pa/units/commanders/base_commander/base_commander_ammo_laser.json";
+  const COMMANDER_TYPES = T("Commander Construction Land Mobile Custom7");
+  const chainSpecs = Object.assign({}, SPECS, {
+    [COMMANDER]: Object.assign({}, SPECS[COMMANDER], {
+      max_health: 100,
+      tools: [{ spec_id: MAIN_WEAPON }],
+    }),
+    [MAIN_WEAPON]: { ammo_id: MAIN_AMMO },
+    [MAIN_AMMO]: { damage: 80 },
+    [FX_COMMANDER]: Object.assign({}, SPECS[FX_COMMANDER], { max_health: 50 }),
+    [FX_COMMANDER_AMMO]: { damage: 12 },
+    [RX_BASE]: { base_spec: COMMANDER, unit_types: COMMANDER_TYPES },
+    [RX_GAMMA]: {
+      base_spec: RX_BASE,
+      unit_types: COMMANDER_TYPES,
+      tools: [{ spec_id: RX_GAMMA_WEAPON }],
+    },
+    [RX_GAMMA_WEAPON]: { ammo_id: RX_GAMMA_AMMO },
+    [RX_GAMMA_AMMO]: { base_spec: FX_COMMANDER_AMMO },
+  });
+  const units = UNITS.concat([RX_BASE, RX_GAMMA]);
+  const indexes = (specSet) => ({
+    v: cells.buildIndex(units, specSet, cells.vanillaMember),
+    r: cells.buildIndex(units, specSet, cells.raceMember("Custom7")),
+  });
+  const { v, r } = indexes(chainSpecs);
+  const mod = (file, path, value) => ({ file, path, op: "multiply", value });
+  const health = (file) => mod(file, "max_health", 1.5);
+  const damage = (file) => mod(file, "damage", 1.5);
+  const kept = (file) => file === COMMANDER || file === MAIN_AMMO;
+
+  it("lands a change on a race child before its race base", () => {
+    assert.deepEqual(cells.expandMods([health(COMMANDER)], v, r), [
+      health(RX_GAMMA),
+      health(RX_BASE),
+      health(FX_COMMANDER),
+    ]);
+    assert.deepEqual(cells.expandMods([damage(MAIN_AMMO)], v, r), [
+      damage(RX_GAMMA_AMMO),
+      damage(FX_COMMANDER_AMMO),
+    ]);
+  });
+
+  it("lands a change on a race target before the kept original it inherits", () => {
+    assert.deepEqual(cells.expandMods([health(COMMANDER)], v, r, kept), [
+      health(RX_GAMMA),
+      health(RX_BASE),
+      health(COMMANDER),
+      health(FX_COMMANDER),
+    ]);
+  });
+
+  it("keeps the order of the changes, and of the landings at one depth", () => {
+    assert.deepEqual(
+      cells.expandMods([damage(MAIN_AMMO), health(COMMANDER)], v, r),
+      [
+        damage(RX_GAMMA_AMMO),
+        damage(FX_COMMANDER_AMMO),
+        health(RX_GAMMA),
+        health(RX_BASE),
+        health(FX_COMMANDER),
+      ]
+    );
+
+    const unchained = indexes(
+      Object.fromEntries(
+        Object.entries(chainSpecs).map(([path, spec]) => {
+          const own = Object.assign({}, spec);
+          delete own.base_spec;
+          return [path, own];
+        })
+      )
+    );
+    assert.deepEqual(
+      cells.expandMods([health(COMMANDER)], unchained.v, unchained.r, kept),
+      [
+        health(COMMANDER),
+        health(FX_COMMANDER),
+        health(RX_BASE),
+        health(RX_GAMMA),
+      ]
+    );
+  });
+
+  it("gives a race child and its bases the change once in specs.mod", () => {
+    const files = structuredClone(chainSpecs);
+    specs.mod(
+      files,
+      cells.expandMods([health(COMMANDER), damage(MAIN_AMMO)], v, r, kept),
+      ""
+    );
+    assert.equal(files[COMMANDER].max_health, 150);
+    assert.equal(files[RX_BASE].max_health, 150);
+    assert.equal(files[RX_GAMMA].max_health, 150);
+    assert.equal(files[FX_COMMANDER].max_health, 75);
+    assert.equal(files[MAIN_AMMO].damage, 120);
+    assert.equal(files[FX_COMMANDER_AMMO].damage, 18);
+    assert.equal(files[RX_GAMMA_AMMO].damage, 18);
+  });
+});
+
 describe("cardUsable", () => {
   it("is true when a unit the card names stands for a race unit", () => {
     assert.equal(cells.cardUsable([ANT, DOX], vanilla, race), true);
@@ -881,6 +1091,66 @@ describe("cardUnitsFor", () => {
     const original = [ANT, COMMANDER];
     cells.cardUnitsFor(original, vanilla, race);
     assert.deepEqual(original, [ANT, COMMANDER]);
+  });
+});
+
+describe("allStockOnly", () => {
+  const mod = (stockOnly) => ({ file: ANT, path: "max_health", stockOnly });
+
+  it("is true only for a list whose every mod is stockOnly", () => {
+    assert.equal(cells.allStockOnly([mod(true), mod(true)]), true);
+    assert.equal(cells.allStockOnly([mod(true), mod(undefined)]), false);
+    assert.equal(cells.allStockOnly([mod("true")]), false);
+    assert.equal(cells.allStockOnly([mod(true), null]), false);
+  });
+
+  it("is false for no mods", () => {
+    assert.equal(cells.allStockOnly([]), false);
+    assert.equal(cells.allStockOnly(undefined), false);
+  });
+});
+
+describe("stockOnlyCardUnitsFor", () => {
+  it("lists an MLA player the card's units and its mods' units, with no stand-ins", () => {
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor([ANT], [ANT, STRYKER], vanilla, true),
+      [ANT, STRYKER]
+    );
+  });
+
+  it("leaves out a weapon or ammo a mod names", () => {
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor(
+        [ANT],
+        [ANT_WEAPON, ANT_AMMO, FACTORY_ARM],
+        vanilla,
+        true
+      ),
+      [ANT]
+    );
+  });
+
+  it("keeps for a race only the vanilla units cardUnitsFor keeps as themselves", () => {
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor(
+        [ANT, COMMANDER, "/pa/units/mod/x.json"],
+        [ANT, STRYKER, COLONEL, ANT_AMMO],
+        vanilla,
+        false
+      ),
+      [COMMANDER, "/pa/units/mod/x.json", COLONEL]
+    );
+  });
+
+  it("lists each unit once, and names nothing for no units", () => {
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor([ANT, ANT], [ANT], vanilla, true),
+      [ANT]
+    );
+    assert.deepEqual(
+      cells.stockOnlyCardUnitsFor(undefined, undefined, vanilla, true),
+      []
+    );
   });
 });
 
@@ -1414,6 +1684,46 @@ describe("jobs", () => {
 
     assert.deepEqual(standIns(V("aa")), [R("aa"), R("plain")]);
     assert.deepEqual(standIns(V("artillery")), [R("artillery"), R("plain")]);
+  });
+
+  it("drops the Icarus's Fighter job, so it stays the home of unmatched units", () => {
+    const { v, standIns } = indexes(
+      { fighter: "FactoryBuild Fighter" },
+      { fighter: "Fighter", bomb: "SelfDestruct" },
+      (specs) => {
+        specs[ICARUS] = {
+          unit_types: T(
+            "Basic Land Mobile Offense Tank Custom58 FactoryBuild Fighter EnergyProduction Economy"
+          ),
+        };
+      }
+    );
+
+    assert.deepEqual(v.jobsOf[ICARUS], ["EnergyProduction", "Economy"]);
+    assert.deepEqual(standIns(V("fighter")), [R("fighter")]);
+    assert.deepEqual(standIns(ICARUS), [R("bomb")]);
+  });
+
+  it("keeps every other job the Icarus's types give", () => {
+    const jobsAs = (types) =>
+      cells.buildIndex(
+        [ICARUS],
+        { [ICARUS]: { unit_types: T(types + " Custom58") } },
+        cells.vanillaMember
+      ).jobsOf[ICARUS];
+
+    assert.deepEqual(jobsAs("Basic Air Mobile Offense Bomber"), ["Bomber"]);
+    assert.deepEqual(
+      jobsAs("Basic Air Mobile Offense Bomber EnergyProduction Economy"),
+      ["Bomber", "EnergyProduction", "Economy"]
+    );
+    assert.deepEqual(
+      jobsAs("Basic Air Mobile Offense Heavy Fighter EnergyProduction Economy"),
+      ["Heavy", "EnergyProduction", "Economy"]
+    );
+    assert.deepEqual(jobsAs("Basic AirDefense Defense Land Structure"), [
+      "AirDefense",
+    ]);
   });
 
   it("leaves a unit whose job no race unit shares, and no home, standing for nothing", () => {

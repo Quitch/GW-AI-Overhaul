@@ -32,12 +32,11 @@ define([
           gwoCard.flatMapMods(gwoGroup.mobile, "add", {
             passive_health_regen: -1,
           }),
-          gwoCard.flatMapMods(mobileUnits, "multiply", {
-            "navigation.move_speed": 2,
-            "navigation.acceleration": 2,
-            "navigation.brake": 2,
-            "navigation.turn_speed": 2,
-          }),
+          gwoCard.flatMapMods(
+            mobileUnits,
+            "multiply",
+            gwoCard.navigationScale(2)
+          ),
           gwoCard.flatMapMods(gwoGroup.ammo, "multiply", {
             damage: 2,
             splash_damage: 2,

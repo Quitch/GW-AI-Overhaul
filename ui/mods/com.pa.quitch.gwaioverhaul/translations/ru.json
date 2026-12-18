@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "Технология модернизации \"Барракуды\" увеличивает скорострельность подводной лодки на 200%."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Базовая экономика – Производит энергию и металл. Значительно эффективнее обычных электростанций. Может размещаться только на залежах металла."
+  },
   "Beginner": {
     "message": "Новичок"
   },
@@ -218,7 +221,7 @@
   "Co-op": {
     "message": "Кооператив"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "Расы ИИ кооператива:"
   },
   "Co-op host setup": {
@@ -308,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "Встречайте большие планеты и системы гораздо раньше."
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "Расы врага:"
   },
   "Eradicate": {
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-НАЧАЛЬНЫЙ"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Технология модернизации Geothermal Plant"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Технология модернизации Geothermal Plant позволяет строить это базовое экономическое сооружение на залежах металла, а не на источниках энергии."
   },
   "HEALTHY": {
     "message": "Здоровый"
@@ -808,6 +817,12 @@
   },
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "Галактика слишком мала, чтобы у каждой вражеской фракции была родная система. Выберите галактику побольше или включите параметр «Корректировка фракций», чтобы в небольших галактиках было меньше фракций."
+  },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "Хост не может использовать выбранную вами расу. Выберите другую расу."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "Хосту не удалось подготовить это снаряжение. Выберите другое снаряжение или повторите попытку."
   },
   "The host does not have this mod.": {
     "message": "У хоста нет этого мода."

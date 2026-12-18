@@ -34,6 +34,9 @@ function generate(cards, options) {
       { name: "Moon", generator: { biome: "moon", waterHeight: 0 } },
     ],
   });
+  if (opts.replicateStars) {
+    system.gwaio.replicateStars = opts.replicateStars;
+  }
   const untouched = JSON.stringify(system);
   fixture.game.stats = () => ({ turns: () => 1 });
   fixture.game.save = () => ({});
@@ -73,6 +76,31 @@ describe("referee_config system", () => {
     assert.equal(config.system.planets[0].generator.biome, "earth");
     assert.equal(config.system.planets[0].generator.waterHeight, 35);
     assert.equal(JSON.stringify(system), untouched);
+  });
+
+  it("fights a Replicate star's moon as generated, whatever the cards", () => {
+    const { config } = generate(
+      [
+        { id: "gwaio_enable_orbitalbombardment" },
+        { id: "gwaio_enable_tsunami" },
+        { id: "gwaio_start_naval" },
+      ],
+      { replicateStars: [0] }
+    );
+
+    assert.equal(config.system.planets[0].generator.biome, "earth");
+    assert.equal(config.system.planets[0].generator.waterHeight, 35);
+    assert.equal(config.system.planets[1].generator.waterHeight, 0);
+  });
+
+  it("glasses and floods a star that is not a Replicate star", () => {
+    const { config } = generate(
+      [{ id: "gwaio_enable_orbitalbombardment" }, { id: "gwaio_start_naval" }],
+      { replicateStars: [5] }
+    );
+
+    assert.equal(config.system.planets[0].generator.biome, "moon");
+    assert.equal(config.system.planets[0].generator.waterHeight, 50);
   });
 
   it("names the player's army slot from the session display name", () => {

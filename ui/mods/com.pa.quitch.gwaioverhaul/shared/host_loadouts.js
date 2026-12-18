@@ -26,15 +26,20 @@ define([
     );
   };
 
-  // GWO's loadouts and every one a mod registered in this scene, less those
-  // whose module does not load. Resolves the ids written.
-  var publish = function (inventory) {
-    var ids = _.uniq(
+  // GWO's loadouts and every one a mod registered in this scene.
+  var candidates = function () {
+    return _.uniq(
       gwoLoadoutIds.all.concat(
         cardIds(model.gwoStartingCards),
         cardIds(model.gwoNewStartCards)
       )
     );
+  };
+
+  // The candidates less those whose module does not load. Resolves the ids
+  // written.
+  var publish = function (inventory) {
+    var ids = candidates();
     var cards = [];
     var deck = [];
     var loaded = $.Deferred();
@@ -50,5 +55,10 @@ define([
     return written.promise();
   };
 
-  return { read: read, offers: offers, publish: publish };
+  return {
+    read: read,
+    offers: offers,
+    candidates: candidates,
+    publish: publish,
+  };
 });

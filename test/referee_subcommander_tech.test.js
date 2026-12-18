@@ -17,6 +17,7 @@ const subcommanderTech = loadCouiModule(
 const TACTICS_CARD = { id: "gwaio_upgrade_subcommander_tactics" };
 const FABBER_CARD = { id: "gwaio_upgrade_subcommander_fabber" };
 const DUPLICATION_CARD = { id: "gwaio_upgrade_subcommander_duplication" };
+const REPLICATED_CARD = { id: "gwaio_replicate_subcommanders" };
 
 describe("applySubcommanderTacticsTech", () => {
   it("rewrites the personality for aggression when the tactics card is held", () => {
@@ -85,6 +86,47 @@ describe("applySubcommanderDuplicationTech", () => {
     assert.equal(
       subcommanderTech.applySubcommanderDuplicationTech([TACTICS_CARD]),
       1
+    );
+  });
+
+  it("returns 2 when only Replicated Sub Commanders is held", () => {
+    assert.equal(
+      subcommanderTech.applySubcommanderDuplicationTech([REPLICATED_CARD]),
+      2
+    );
+  });
+
+  it("returns 3 when both cards are held", () => {
+    assert.equal(
+      subcommanderTech.applySubcommanderDuplicationTech([
+        DUPLICATION_CARD,
+        REPLICATED_CARD,
+      ]),
+      3
+    );
+  });
+
+  it("counts each card once, however many copies are held", () => {
+    assert.equal(
+      subcommanderTech.applySubcommanderDuplicationTech([
+        DUPLICATION_CARD,
+        REPLICATED_CARD,
+        REPLICATED_CARD,
+      ]),
+      3
+    );
+  });
+});
+
+describe("hasReplicatedSubcommanders", () => {
+  it("is true only when Replicated Sub Commanders is held", () => {
+    assert.equal(
+      subcommanderTech.hasReplicatedSubcommanders([REPLICATED_CARD]),
+      true
+    );
+    assert.equal(
+      subcommanderTech.hasReplicatedSubcommanders([DUPLICATION_CARD]),
+      false
     );
   });
 });

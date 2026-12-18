@@ -21,6 +21,7 @@ const HOST_COMMANDER =
   "/pa/units/commanders/imperial_invictus/imperial_invictus.json";
 const VIEWER_COMMANDER = "/pa/units/commanders/quad_osiris/quad_osiris.json";
 const SUB_COMMANDER = "/pa/units/commanders/raptor_nemicus/raptor_nemicus.json";
+const REPLICATE_COMMANDER = "/pa/units/commanders/replicate/replicate.json";
 
 function makeInventory(data) {
   const tags = data.tags || {};
@@ -60,6 +61,8 @@ function resetIo() {
   io.retagMods = [];
   io.plans = [];
   io.modCalls = [];
+  io.aiInUse = () => "Titans";
+  io.resolves = [];
 }
 
 registerModuleStub("shared/gw_common", {
@@ -68,12 +71,19 @@ registerModuleStub("shared/gw_common", {
   },
 });
 registerModuleStub("shared/gw_inventory", FakeInventory);
-registerModuleStub(MOD + "/shared/units.js", {});
+registerModuleStub(MOD + "/shared/units.js", {
+  replicate: {
+    factory: "/pa/units/addon/factory_1/factory_1.json",
+    grug: "/pa/units/addon/r_grug/r_grug.json",
+  },
+});
 registerModuleStub(MOD + "/shared/ai.js", {
-  aiInUse: () => "Titans",
+  aiInUse: (alignment, race) => io.aiInUse(alignment, race),
   getAIPathSource: () => "/pa/ai_ally/",
   subcommanderEconRate: 1.5,
   penchantTags: () => [],
+  getSubcommanderPathForViewer: (inventory, tag, race) =>
+    "/pa/ai_" + race + tag + "/",
 });
 registerModuleStub(MOD + "/shared/referee_subcommander_tech.js", {
   hasSmartSubcommanders: () => false,
@@ -113,7 +123,10 @@ registerModuleStub(MOD + "/gw_play/race_cells.js", {
 });
 registerModuleStub(MOD + "/shared/unit_cells.js", {});
 registerModuleStub(MOD + "/shared/ai_personality.js", {
-  resolve: (minion) => ({ name: minion.name }),
+  resolve: (minion, options) => {
+    io.resolves.push(options);
+    return { name: minion.name };
+  },
 });
 
 const referee = loadCouiModule(MOD + "/gw_play/per_player_tech_referee.js");
@@ -241,6 +254,57 @@ describe("the per-player tech referee's apply", () => {
       );
       assert.equal(config.files, files);
       assert.equal(errors.mock.callCount(), 0);
+    });
+  });
+
+  it("resolves the viewer's Sub Commander on its race's Sub Commander brain", () => {
+    const { ref, options } = setup();
+    io.aiInUse = (alignment, race) =>
+      alignment === "subcommander" && race === "mla" ? "Queller" : "Titans";
+
+    return referee.apply(ref, options).then(() => {
+      assert.deepEqual(
+        io.resolves.map((resolved) => [resolved.side, resolved.brain]),
+        [["ally", "Queller"]]
+      );
+    });
+  });
+
+  it("fields the viewer's Replicate Sub Commander as Replicate, on a tag of its own", () => {
+    const record = viewerRecord();
+    record.inventory.minions.push({
+      name: "Replicate",
+      race: "replicate",
+      commander: REPLICATE_COMMANDER,
+    });
+    const { ref, options } = setup({ record });
+    io.aiInUse = (alignment, race) => alignment + ":" + race;
+
+    return referee.apply(ref, options).then((ok) => {
+      assert.equal(ok, true);
+      assert.deepEqual(io.plans[0].commanders, [undefined, SUB_COMMANDER]);
+      assert.deepEqual(
+        io.resolves.map((resolved) => [resolved.side, resolved.brain]),
+        [
+          ["ally", "subcommander:mla"],
+          ["ally", "subcommander:replicate"],
+        ]
+      );
+
+      const config = ref.config();
+      assert.equal(config.armies.length, 5);
+      const ally = config.armies[4];
+      assert.equal(ally.spec_tag, ".ai_replicate_player0");
+      assert.equal(
+        ally.slots[0].commander,
+        REPLICATE_COMMANDER + ".ai_replicate_player0"
+      );
+      assert.equal(ally.slots[0].landing_policy, "on_player_planet");
+      assert.equal(
+        ally.personality.ai_path,
+        "/pa/ai_replicate.ai_replicate_player0/"
+      );
+      assert.equal(config.armies[3].spec_tag, ".player0");
     });
   });
 

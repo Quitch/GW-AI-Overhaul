@@ -27,8 +27,16 @@ define(function () {
     return _.some(cards, { id: "gwaio_upgrade_subcommander_duplication" });
   };
 
+  var hasReplicatedSubcommanders = function (cards) {
+    return _.some(cards, { id: "gwaio_replicate_subcommanders" });
+  };
+
   var applySubcommanderDuplicationTech = function (cards) {
-    return hasDuplicatedSubcommanders(cards) ? 2 : 1;
+    return (
+      1 +
+      (hasDuplicatedSubcommanders(cards) ? 1 : 0) +
+      (hasReplicatedSubcommanders(cards) ? 1 : 0)
+    );
   };
 
   var hasSmartSubcommanders = function (inventory) {
@@ -45,6 +53,7 @@ define(function () {
     applySubcommanderFabberTech: applySubcommanderFabberTech,
     applySubcommanderDuplicationTech: applySubcommanderDuplicationTech,
     hasDuplicatedSubcommanders: hasDuplicatedSubcommanders,
+    hasReplicatedSubcommanders: hasReplicatedSubcommanders,
     hasSmartSubcommanders: hasSmartSubcommanders,
   };
 });

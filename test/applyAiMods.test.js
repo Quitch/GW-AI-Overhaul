@@ -139,6 +139,24 @@ describe("applyAiMods - replace", () => {
     assert.equal(json.build_list[0].priority, 999);
   });
 
+  // A later op that edits one entry's conditions in place must not reach
+  // another entry's, or the descriptor's own value.
+  it("gives each entry its own copy of an object value", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [[{ test_type: "Old" }]] },
+      { to_build: "Bot", build_conditions: [[{ test_type: "Old" }]] },
+    ]);
+    const value = [[{ test_type: "A" }]];
+    applyAiMods(json, [
+      { op: "replace", toBuild: "Bot", idToMod: "build_conditions", value },
+      { op: "new", toBuild: "Bot", idToMod: true, value: { test_type: "B" } },
+    ]);
+    const expected = [[{ test_type: "A" }, { test_type: "B" }]];
+    assert.deepEqual(json.build_list[0].build_conditions, expected);
+    assert.deepEqual(json.build_list[1].build_conditions, expected);
+    assert.deepEqual(value, [[{ test_type: "A" }]]);
+  });
+
   it("with matchAll replaces every matching build_conditions test entry", () => {
     const json = buildJson([
       {
@@ -161,6 +179,207 @@ describe("applyAiMods - replace", () => {
     assert.equal(json.build_list[0].build_conditions[0][0].priority, 0);
     assert.equal(json.build_list[0].build_conditions[1][0].priority, 0);
   });
+});
+
+describe("applyAiMods - a condition field whose value is falsy", () => {
+  function conditions(tests) {
+    return buildJson([{ to_build: "Bot", build_conditions: [tests] }]);
+  }
+
+  it("replace reaches a test whose field is false", () => {
+    const json = conditions([{ test_type: "AloneOnPlanet", boolean: false }]);
+    applyAiMods(json, [
+      {
+        op: "replace",
+        toBuild: "Bot",
+        idToMod: "boolean",
+        value: true,
+        refId: "test_type",
+        refValue: "AloneOnPlanet",
+      },
+    ]);
+    assert.equal(json.build_list[0].build_conditions[0][0].boolean, true);
+  });
+
+  it("append adds to a test whose field is 0", () => {
+    const json = conditions([{ test_type: "UnitCount", value0: 0 }]);
+    applyAiMods(json, [
+      {
+        op: "append",
+        toBuild: "Bot",
+        idToMod: "value0",
+        value: 3,
+        refId: "test_type",
+        refValue: "UnitCount",
+      },
+    ]);
+    assert.equal(json.build_list[0].build_conditions[0][0].value0, 3);
+  });
+
+  it("prepend writes onto a test whose field is an empty string", () => {
+    const json = conditions([{ test_type: "UnitCount", string0: "" }]);
+    applyAiMods(json, [
+      {
+        op: "prepend",
+        toBuild: "Bot",
+        idToMod: "string0",
+        value: "Enemy",
+        refId: "test_type",
+        refValue: "UnitCount",
+      },
+    ]);
+    assert.equal(json.build_list[0].build_conditions[0][0].string0, "Enemy");
+  });
+
+  for (const op of ["append", "prepend"]) {
+    it(op + " leaves a test whose field is null", () => {
+      const json = conditions([{ test_type: "UnitCount", string0: null }]);
+      applyAiMods(json, [
+        {
+          op: op,
+          toBuild: "Bot",
+          idToMod: "string0",
+          value: "Enemy",
+          refId: "test_type",
+          refValue: "UnitCount",
+        },
+      ]);
+      assert.equal(json.build_list[0].build_conditions[0][0].string0, null);
+    });
+  }
+
+  it("replace writes over a test whose field is null", () => {
+    const json = conditions([{ test_type: "UnitCount", string0: null }]);
+    applyAiMods(json, [
+      {
+        op: "replace",
+        toBuild: "Bot",
+        idToMod: "string0",
+        value: "Enemy",
+        refId: "test_type",
+        refValue: "UnitCount",
+      },
+    ]);
+    assert.equal(json.build_list[0].build_conditions[0][0].string0, "Enemy");
+  });
+
+  for (const op of ["append", "prepend", "replace"]) {
+    it("with matchAll, " + op + " still skips a test without the field", () => {
+      const json = conditions([
+        { test_type: "A", value0: 0 },
+        { test_type: "B" },
+      ]);
+      applyAiMods(json, [
+        { op: op, toBuild: "Bot", idToMod: "value0", value: 2, matchAll: true },
+      ]);
+      assert.deepEqual(json.build_list[0].build_conditions[0], [
+        { test_type: "A", value0: 2 },
+        { test_type: "B" },
+      ]);
+    });
+  }
+});
+
+describe("applyAiMods - fields append and prepend cannot extend", () => {
+  for (const op of ["append", "prepend"]) {
+    for (const value of [undefined, null, NaN, Infinity]) {
+      it(op + " does nothing without a value (" + value + ")", () => {
+        const json = buildJson([
+          {
+            to_build: "Bot",
+            builders: ["A"],
+            build_conditions: [[{ test_type: "A", list: ["B"] }]],
+          },
+        ]);
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "builders", value },
+          { op: op, toBuild: "Bot", idToMod: "list", value, matchAll: true },
+        ]);
+        assert.deepEqual(json.build_list[0].builders, ["A"]);
+        assert.deepEqual(json.build_list[0].build_conditions[0][0].list, ["B"]);
+      });
+    }
+
+    for (const value of [NaN, Infinity]) {
+      it(op + " leaves a number field given " + value, () => {
+        const json = buildJson([{ to_build: "Bot", priority: 5 }]);
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "priority", value },
+        ]);
+        assert.equal(json.build_list[0].priority, 5);
+      });
+    }
+
+    const mismatches = [
+      ["a string field", "Enemy", undefined],
+      ["a string field", "Enemy", { a: 1 }],
+      ["a string field", "Enemy", 3],
+      ["a number field", 5, "x"],
+      ["a boolean field", false, "x"],
+      ["a boolean field", false, true],
+    ];
+    for (const [field, current, value] of mismatches) {
+      it(op + " leaves " + field + " given " + JSON.stringify(value), () => {
+        const json = buildJson([
+          {
+            to_build: "Bot",
+            build_conditions: [[{ test_type: "A", field0: current }]],
+          },
+        ]);
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "field0", value, matchAll: true },
+        ]);
+        assert.equal(json.build_list[0].build_conditions[0][0].field0, current);
+      });
+    }
+
+    for (const current of [null, undefined]) {
+      it(op + " leaves a build field that holds " + current, () => {
+        const json = buildJson([{ to_build: "Bot", priority: current }]);
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "priority", value: 10 },
+        ]);
+        assert.equal(json.build_list[0].priority, current);
+        assert.ok(Object.hasOwn(json.build_list[0], "priority"));
+      });
+    }
+
+    it(op + " leaves a string build field when the value is an array", () => {
+      const json = buildJson([{ to_build: "Bot", name: "X", builders: ["B"] }]);
+      applyAiMods(json, [
+        { op: op, toBuild: "Bot", idToMod: "name", value: ["A"] },
+        { op: op, toBuild: "Bot", idToMod: "builders", value: ["A"] },
+      ]);
+      assert.equal(json.build_list[0].name, "X");
+      assert.equal(json.build_list[0].builders.length, 2);
+    });
+
+    it(op + " leaves a string test field when the value is an array", () => {
+      const json = buildJson([
+        {
+          to_build: "Bot",
+          build_conditions: [
+            [
+              { test_type: "A", string0: "Enemy" },
+              { test_type: "B", string0: ["Ally"] },
+            ],
+          ],
+        },
+      ]);
+      applyAiMods(json, [
+        {
+          op: op,
+          toBuild: "Bot",
+          idToMod: "string0",
+          value: ["X", "Y"],
+          matchAll: true,
+        },
+      ]);
+      const tests = json.build_list[0].build_conditions[0];
+      assert.equal(tests[0].string0, "Enemy");
+      assert.equal(tests[1].string0.length, 3);
+    });
+  }
 });
 
 describe("applyAiMods - unset", () => {
@@ -282,6 +501,106 @@ describe("applyAiMods - new", () => {
   });
 });
 
+describe("applyAiMods - copies of an object value", () => {
+  // A later op that edits one written value in place must not reach another
+  // entry's, or the descriptor's own value.
+  for (const op of ["append", "prepend"]) {
+    it(
+      "gives each build its own copy of the groups that " + op + " adds",
+      () => {
+        const json = buildJson([
+          { to_build: "Bot", build_conditions: [] },
+          { to_build: "Bot", build_conditions: [] },
+        ]);
+        const value = [[{ test_type: "A" }]];
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "build_conditions", value },
+          {
+            op: "new",
+            toBuild: "Bot",
+            idToMod: true,
+            value: { test_type: "B" },
+          },
+        ]);
+        const expected = [[{ test_type: "A" }, { test_type: "B" }]];
+        assert.deepEqual(json.build_list[0].build_conditions, expected);
+        assert.deepEqual(json.build_list[1].build_conditions, expected);
+        assert.deepEqual(value, [[{ test_type: "A" }]]);
+      }
+    );
+
+    it(
+      "gives each test its own copy of the objects that " + op + " adds",
+      () => {
+        const json = buildJson([
+          {
+            to_build: "Bot",
+            build_conditions: [[{ test_type: "A", list: [] }], [{ list: [] }]],
+          },
+        ]);
+        const value = [{ n: 1 }];
+        applyAiMods(json, [
+          { op: op, toBuild: "Bot", idToMod: "list", value, matchAll: true },
+        ]);
+        const groups = json.build_list[0].build_conditions;
+        groups[0][0].list[0].n = 2;
+        assert.deepEqual(groups[1][0].list, [{ n: 1 }]);
+        assert.deepEqual(value, [{ n: 1 }]);
+      }
+    );
+  }
+
+  it("gives each condition group its own copy of a new test", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [[], []] },
+      { to_build: "Bot", build_conditions: [[]] },
+    ]);
+    const value = { test_type: "A", value0: 1 };
+    applyAiMods(json, [
+      { op: "new", toBuild: "Bot", idToMod: true, value },
+      {
+        op: "append",
+        toBuild: "Bot",
+        idToMod: "value0",
+        value: 1,
+        matchAll: true,
+      },
+    ]);
+    const pushed = { test_type: "A", value0: 2 };
+    assert.deepEqual(json.build_list[0].build_conditions, [[pushed], [pushed]]);
+    assert.deepEqual(json.build_list[1].build_conditions, [[pushed]]);
+    assert.deepEqual(value, { test_type: "A", value0: 1 });
+  });
+
+  it("gives each build its own copy of a new condition group", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [] },
+      { to_build: "Bot", build_conditions: [] },
+    ]);
+    const value = [{ test_type: "A" }];
+    applyAiMods(json, [{ op: "new", toBuild: "Bot", value }]);
+    json.build_list[0].build_conditions[0].push({ test_type: "B" });
+    assert.deepEqual(json.build_list[1].build_conditions, [
+      [{ test_type: "A" }],
+    ]);
+    assert.deepEqual(value, [{ test_type: "A" }]);
+  });
+
+  it("gives each template its own copy of a squad", () => {
+    const first = { platoon_templates: { Squad1: { units: [] } } };
+    const second = { platoon_templates: { Squad1: { units: [] } } };
+    const value = { unit_types: "Tank", min_count: 0 };
+    const mods = [{ op: "squad", toBuild: "Squad1", value }];
+    applyAiMods(first, mods);
+    applyAiMods(second, mods);
+    first.platoon_templates.Squad1.units[0].min_count = 5;
+    assert.deepEqual(second.platoon_templates.Squad1.units, [
+      { unit_types: "Tank", min_count: 0 },
+    ]);
+    assert.deepEqual(value, { unit_types: "Tank", min_count: 0 });
+  });
+});
+
 describe("applyAiMods - silence", () => {
   const silence = {
     op: "silence",
@@ -346,8 +665,233 @@ describe("applyAiMods - squad", () => {
   });
 });
 
+describe("applyAiMods - widen", () => {
+  const widen = {
+    op: "widen",
+    value: { type: "Structure", also: "Custom49" },
+  };
+  const test = (expression) => ({
+    test_type: "UnitCountInBase",
+    unit_type_string0: expression,
+  });
+  const written = (json) =>
+    json.build_list.map((build) => build.build_conditions[0][0]);
+
+  it("widens every whole-word type in every build's tests, whatever its to_build", () => {
+    const json = buildJson([
+      {
+        to_build: "BasicRadar",
+        build_conditions: [
+          [test("Recon & Structure - Orbital"), test("Mobile | Structure")],
+        ],
+      },
+      {
+        to_build: "BasicLandDefense",
+        build_conditions: [[test("Structure & Basic & SurfaceDefense")]],
+      },
+    ]);
+    applyAiMods(json, [widen]);
+    assert.deepEqual(
+      json.build_list.flatMap((build) =>
+        build.build_conditions[0].map((entry) => entry.unit_type_string0)
+      ),
+      [
+        "Recon & (Structure | Custom49) - Orbital",
+        "Mobile | (Structure | Custom49)",
+        "(Structure | Custom49) & Basic & SurfaceDefense",
+      ]
+    );
+  });
+
+  it("widens unit_type_string1 too, and leaves other fields alone", () => {
+    const json = buildJson([
+      {
+        to_build: "Bot",
+        build_conditions: [
+          [
+            {
+              test_type: "UnitRatio",
+              string0: "Structure",
+              unit_type_string0: "Structure",
+              unit_type_string1: "Factory - Structure",
+            },
+          ],
+        ],
+      },
+    ]);
+    applyAiMods(json, [widen]);
+    assert.deepEqual(written(json), [
+      {
+        test_type: "UnitRatio",
+        string0: "Structure",
+        unit_type_string0: "(Structure | Custom49)",
+        unit_type_string1: "Factory - (Structure | Custom49)",
+      },
+    ]);
+  });
+
+  it("widens the unit counts of a build's placement rules", () => {
+    const json = buildJson([
+      {
+        to_build: "BasicLandDefense",
+        placement_rules: {
+          placement_type: "FromMainBasePerimeter",
+          unit_count_rules: [
+            { unit_type_string: "Structure & Basic & SurfaceDefense" },
+            { unit_type_string: "Factory", alliance: "Ally" },
+          ],
+        },
+      },
+    ]);
+    applyAiMods(json, [widen]);
+    assert.deepEqual(json.build_list[0].placement_rules, {
+      placement_type: "FromMainBasePerimeter",
+      unit_count_rules: [
+        { unit_type_string: "(Structure | Custom49) & Basic & SurfaceDefense" },
+        { unit_type_string: "Factory", alliance: "Ally" },
+      ],
+    });
+  });
+
+  it("leaves a type that only contains the name", () => {
+    const json = buildJson([
+      {
+        to_build: "Bot",
+        build_conditions: [[test("StructureX | XStructure")]],
+      },
+    ]);
+    applyAiMods(json, [widen]);
+    assert.equal(written(json)[0].unit_type_string0, "StructureX | XStructure");
+  });
+
+  it("changes nothing on a second copy", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [[test("Structure & Defense")]] },
+    ]);
+    applyAiMods(json, [widen, widen]);
+    assert.equal(
+      written(json)[0].unit_type_string0,
+      "(Structure | Custom49) & Defense"
+    );
+  });
+
+  it("nests a second widen of the same type with another type", () => {
+    const json = buildJson([
+      { to_build: "Bot", build_conditions: [[test("Structure & Defense")]] },
+    ]);
+    applyAiMods(json, [
+      widen,
+      { op: "widen", value: { type: "Structure", also: "Custom48" } },
+    ]);
+    assert.equal(
+      written(json)[0].unit_type_string0,
+      "((Structure | Custom48) | Custom49) & Defense"
+    );
+  });
+
+  for (const value of [
+    undefined,
+    {},
+    { type: "Structure" },
+    { type: "Structure", also: "Custom49 | Bot" },
+    { type: "Struct.*", also: "Custom49" },
+    { type: "UNITTYPE_Structure", also: "Custom49" },
+    { type: "Structure", also: "UNITTYPE_Custom49" },
+    { type: 7, also: "Custom49" },
+  ]) {
+    it("does nothing with the value " + JSON.stringify(value), () => {
+      const json = buildJson([
+        { to_build: "Bot", build_conditions: [[test("Structure")]] },
+      ]);
+      applyAiMods(json, [{ op: "widen", value: value }]);
+      assert.equal(written(json)[0].unit_type_string0, "Structure");
+    });
+  }
+
+  it("does not throw on a build without conditions or a test that is not an object", () => {
+    const json = buildJson([
+      { to_build: "Bot" },
+      { to_build: "Tank", build_conditions: [[null, "Structure"]] },
+      { to_build: "Wall", placement_rules: { unit_count_rules: [null] } },
+    ]);
+    assert.doesNotThrow(() => {
+      applyAiMods(json, [widen]);
+    });
+  });
+});
+
 describe("applyAiMods - op order", () => {
   const ADVANCED_ONLY = ["AdvancedBotFactory"];
+
+  it("runs widen after every other op, so a refValue still finds the type as written", () => {
+    const json = buildJson([
+      {
+        to_build: "BasicLandDefenseSingle",
+        build_conditions: [
+          [
+            {
+              test_type: "UnitCountInBase",
+              unit_type_string0: "Structure & Basic & SurfaceDefense",
+              value0: 3,
+            },
+          ],
+        ],
+      },
+      {
+        to_build: "TML",
+        build_conditions: [
+          [
+            {
+              test_type: "UnitCountInBase",
+              unit_type_string0: "Structure & Basic & SurfaceDefense",
+            },
+          ],
+        ],
+      },
+    ]);
+    applyAiMods(json, [
+      { op: "widen", value: { type: "Structure", also: "Custom49" } },
+      {
+        op: "replace",
+        toBuild: "BasicLandDefenseSingle",
+        idToMod: "value0",
+        value: 1,
+        refId: "unit_type_string0",
+        refValue: "Structure & Basic & SurfaceDefense",
+      },
+      {
+        op: "append",
+        toBuild: "TML",
+        idToMod: "unit_type_string0",
+        value: " - Construction",
+        refId: "unit_type_string0",
+        refValue: "Structure & Basic & SurfaceDefense",
+      },
+      {
+        op: "new",
+        toBuild: "TML",
+        idToMod: true,
+        value: {
+          test_type: "UnitCountOnPlanet",
+          unit_type_string0: "Structure",
+        },
+      },
+    ]);
+    assert.deepEqual(json.build_list[0].build_conditions[0][0], {
+      test_type: "UnitCountInBase",
+      unit_type_string0: "(Structure | Custom49) & Basic & SurfaceDefense",
+      value0: 1,
+    });
+    assert.deepEqual(
+      json.build_list[1].build_conditions[0].map(
+        (entry) => entry.unit_type_string0
+      ),
+      [
+        "(Structure | Custom49) & Basic & SurfaceDefense - Construction",
+        "(Structure | Custom49)",
+      ]
+    );
+  });
 
   it("runs a replace before an append written ahead of it", () => {
     const json = buildJson([

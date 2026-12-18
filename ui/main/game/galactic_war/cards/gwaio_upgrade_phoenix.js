@@ -19,6 +19,9 @@ define([
             gwoCard.mods(gwoUnit.phoenix, "push", {
               unit_types: "UNITTYPE_Gunship",
             }),
+            gwoCard.mods(gwoUnit.phoenix, "pull", {
+              unit_types: "UNITTYPE_Fighter",
+            }),
             gwoCard.mods(gwoUnit.phoenixAmmo, "replace", {
               "armor_damage_map.AT_Structure": 1,
             }),
@@ -28,13 +31,34 @@ define([
           )
       );
 
-      inventory.addAIMods([
-        {
-          type: "factory",
-          op: "load",
-          value: "gwaio_upgrade_phoenix.json",
-        },
-      ]);
+      var gunshipConditions = [
+        [
+          { test_type: "AloneOnPlanet", boolean: false },
+          { test_type: "CanAffordBuildDemand" },
+        ],
+        [
+          { test_type: "AloneOnPlanet", boolean: true },
+          { test_type: "CanAffordBuildDemand" },
+          {
+            test_type: "UnitCountOnPlanet",
+            unit_type_string0: "Gunship",
+            compare0: "<",
+            value0: 20,
+          },
+        ],
+      ];
+      // fabber: Rapid Deployment Commander's fabbers build the Phoenix.
+      inventory.addAIMods(
+        _.map(["factory", "fabber"], function (type) {
+          return {
+            type: type,
+            op: "replace",
+            toBuild: "AdvancedFighter",
+            idToMod: "build_conditions",
+            value: gunshipConditions,
+          };
+        })
+      );
     },
   });
 });

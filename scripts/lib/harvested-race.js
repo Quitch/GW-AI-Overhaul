@@ -69,8 +69,38 @@ function unnamedCardUnits(raceId) {
   return unnamed;
 }
 
+const AIBF = "com.pa.quitch.AIBugfixEnhancement";
+
+// The descriptor's units that races.disabledUnits() lists under each server-mod
+// set an AI Bugfixes gate must tell apart. It leaves the registry reset to the
+// shipped races, dropping any cells, add-ons, or server mods the caller set.
+function disabledUnderAibfStates(descriptor, raceModId) {
+  const paths = Object.values(descriptor.units);
+  const disabledWith = (mods) => {
+    races.setActiveServerMods(mods);
+    return Object.keys(races.disabledUnits()).filter((path) =>
+      paths.includes(path)
+    );
+  };
+  try {
+    return {
+      raceModOnly: disabledWith([{ identifier: raceModId }]),
+      none: disabledWith([]),
+      releaseZip: disabledWith([{ identifier: AIBF }]),
+      devZip: disabledWith([{ identifier: AIBF + "-dev" }]),
+      devFolder: disabledWith([
+        { identifier: AIBF + "-dev", fileSystem: true },
+      ]),
+    };
+  } finally {
+    races.reset();
+    races.registerShipped();
+  }
+}
+
 module.exports = {
   withheldCards,
   expectedWithheld,
   unnamedCardUnits,
+  disabledUnderAibfStates,
 };

@@ -54,23 +54,35 @@ files, and `referee_game_files.js` writes the tagged ones.
 
 ## The op table
 
-Seven ops work on `json.build_list` and are valid for `fabber`/`factory`/`platoon`
+Eight ops work on `json.build_list` and are valid for `fabber`/`factory`/`platoon`
 only. One works on `json.platoon_templates` and is valid for `template` only.
 
-| Op        | Applies to        | Behaviour                                                                                                                                                                            |
-| --------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `append`  | build lists       | Concatenates to an array field, or `+=` for a string/number.                                                                                                                         |
-| `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                 |
-| `replace` | build lists       | Overwrites the field outright.                                                                                                                                                       |
-| `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                      |
-| `remove`  | build lists       | Removes deep-equal entries from each `build_conditions` test array.                                                                                                                  |
-| `new`     | build lists       | Pushes a new entry into each test array if `idToMod` is truthy, otherwise into `build_conditions` itself. `idToMod` is a flag here, not a field name. `""` reads as the second form. |
-| `silence` | build lists       | Sets `priority` to 0 on every build whose `builders` are all in `value.builders`, except a build whose `to_build` is in `value.except`.                                              |
-| `squad`   | platoon templates | Pushes a unit into `platoon_templates[toBuild].units`.                                                                                                                               |
+| Op        | Applies to        | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `append`  | build lists       | Concatenates a copy of the value to an array field, or `+=` for a string field and a string value, or a number field and a finite number value. It leaves any other field as it is, silently, as when nothing matches. With a value that is `null`, `undefined`, or a number that is not finite, it does nothing. The items of an array value are added as they are, unchecked, as `new` and `squad` add theirs.                                                |
+| `prepend` | build lists       | The mirror of `append`, value-first.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `replace` | build lists       | Overwrites the field outright, with a copy of the value.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `unset`   | build lists       | Deletes the field outright. Carries no `value`.                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `remove`  | build lists       | Removes deep-equal entries from each `build_conditions` test array.                                                                                                                                                                                                                                                                                                                                                                                             |
+| `new`     | build lists       | Pushes a copy of the value into each test array if `idToMod` is truthy, otherwise into `build_conditions` itself. `idToMod` is a flag here, not a field name. `""` reads as the second form.                                                                                                                                                                                                                                                                    |
+| `silence` | build lists       | Sets `priority` to 0 on every build whose `builders` are all in `value.builders`, except a build whose `to_build` is in `value.except`.                                                                                                                                                                                                                                                                                                                         |
+| `widen`   | build lists       | Rewrites every whole-word `value.type` in every test's `unit_type_string0` and `unit_type_string1`, and in every placement rule's `unit_count_rules` `unit_type_string`, as `(type \| also)`, where `value` is `{ type, also }`, two bare unit type names (`Structure`, not `UNITTYPE_Structure`). A group it has already written is kept, so a repeat counts the same units, and one straight after the first changes nothing. Any other `value` does nothing. |
+| `squad`   | platoon templates | Pushes a copy of the value into `platoon_templates[toBuild].units`.                                                                                                                                                                                                                                                                                                                                                                                             |
 
 `silence` does not use the `toBuild` matcher. It selects a build by its
 `builders`, and it reads only `value`. A build with one builder outside
 `value.builders` stays as it is, and so does a build with no `builders`.
+
+`widen` does not use it either: it reaches every build in every file of its
+`type`. It lets a count find units that a card took a type from. Nomad
+Commander pulls `Structure` from the structures it makes mobile and pushes
+`Custom49` onto them, then widens `Structure` by `Custom49` in the fabber and
+factory builds. The conditions and placement rules there then count those
+units as structures again, and platoons still take them as mobile. The land
+attack templates select by `Tank | Bot`, so the card also pushes a `squad` row
+for each role those units can fill, and appends the armed ones and the
+artillery to the land attack pool counts. Those counts leave out a tank or bot
+that is `OrbitalDefense`, but not the Catapult.
 
 `load` is **not in this table**. It is not an op at all.
 `addApplicableAiLoadModsToFileList` handles it separately. That function appends
@@ -132,7 +144,13 @@ var validMatch =
 If that holds, the op applies to the build entry itself. If it does not, the op
 descends into `build.build_conditions`, which is an array of arrays of test
 objects. There the op applies to every test where `matchAll` is set, or where
-`test[refId] === refValue`.
+`test[refId] === refValue`. `replace` then writes only to a test that has the
+field `idToMod`, whatever its value, so a `matchAll` op passes over the tests
+without it and still reaches a `false`, `0`, or `""`. `append` and `prepend`
+write to an array field, to a string field given a string, or to a number field
+given a finite number, so they reach a `0` or `""` and pass over every other
+test. With a value that is `null`, `undefined`, or a number that is not finite,
+they write nothing at all.
 
 `remove` and `new` skip the same entries, but ignore `refId`, `refValue`, and
 `matchAll`: every entry left takes the op, as the op table describes it.
@@ -150,8 +168,8 @@ next section.
 var arrayValue = _.isArray(value) ? value : [value];
 ```
 
-This looks redundant, and it is not. `append` does `build[idToMod].concat(value)`,
-with the array first, so it absorbs a scalar correctly. `prepend` must do
+This looks redundant, and it is not. `append` concatenates the value onto
+`build[idToMod]`, with the array first, so it absorbs a scalar correctly. `prepend` must do
 `value.concat(build[idToMod])`, with the value first. So a scalar `value` would
 dispatch to `String.prototype.concat` instead of `Array.prototype.concat`.
 
@@ -166,10 +184,10 @@ That is why `test/applyAiMods.test.js` pins the bug on a numeric target, where
 ### Op order
 
 `applyAiMods` runs every `replace` first, then every `append`, `prepend`, or
-`unset` that carries a `refId`, then the rest. Each group keeps the order of the list that it
-was given. The list holds the descriptors of every card in the inventory, and a
-Guardians list holds every player's. `gw_play/specs.js` `orderOfOperations`
-orders spec ops by op.
+`unset` that carries a `refId`, then the rest, and every `widen` last. Each
+group keeps the order of the list that it was given. The list holds the
+descriptors of every card in the inventory, and a Guardians list holds every
+player's. `gw_play/specs.js` `orderOfOperations` orders spec ops by op.
 
 A descriptor with a `refId` finds its entry by `refValue`, for example
 `builders` equal to `["AdvancedBotFactory"]`. An `append` to `builders` that
@@ -180,19 +198,23 @@ descriptor then matches nothing. Bot Factory Upgrade Tech appends to the
 Commander appends `UnitCannon` to the `builders` of two of them with
 `matchAll`.
 
-Three things follow from this:
+Four things follow from this:
 
 - A `refId` matches the entry as it was before every other `append`,
-  `prepend`, `unset`, `remove`, `new`, or `silence`, from any card. It still
-  sees every `replace`, and every earlier `append`, `prepend`, or `unset` with a
-  `refId`. A `remove` or `new` reads no `refId`, so carrying one does not move
-  it.
+  `prepend`, `unset`, `remove`, `new`, `silence`, or `widen`, from any card.
+  It still sees every `replace`, and every earlier `append`, `prepend`, or
+  `unset` with a `refId`. A `remove` or `new` reads no `refId`, so carrying
+  one does not move it.
 - A `remove` runs after every `replace`, and it matches a whole test, so it
   misses a test that a `replace` changed. A test that a `new` adds comes after
   every `replace` and every `append`, `prepend`, or `unset` with a `refId`, so none of them reaches it.
 - `silence` runs after every `replace`, so it zeroes a build even when a card
   replaced its `priority`. Under the Guardians, one player's Rapid Deployment
   Commander therefore silences another player's factory upgrade.
+- `widen` runs after everything else, so it also rewrites what the others
+  wrote, a test that a `new` adds included. Single Laser Defense Tower Upgrade
+  Tech finds its caps by the stock expression, and Nomad Commander's widen
+  then rewrites the cap it writes.
 
 The order is applied inside `applyAiMods`, after a race tree's descriptors are
 aimed. The aim's passes read the list in its given order (see "Race trees").
@@ -324,9 +346,15 @@ race tree would take none of them. That is why its `shared/loadout_ids.js` entry
 names MLA alone, as the other loadouts that remake MLA units do.
 
 **Kept as written.** `refId` and `refValue`, which name one stock item.
+`widen`, whose value names unit types, not keys.
 Conditions and their `string0` keys, which the army's map resolves. `platoon`
 and `template` descriptors. `silence` has its `builders` and `except` aimed
 without the guard, and is dropped when no builder is left.
+
+**Disabled units.** After a file's descriptors are applied, every fabber and
+factory build of a unit the race disables has its `priority` set to 0
+([`races.md`](races.md), "Disabled units"). A `replace` of that `priority`
+therefore does not bring the build back.
 
 **Passes.** As `expandMods` lands a spec mod ([`races.md`](races.md),
 "Capability cells"), a target and a change land once per pass. Two stock keys
@@ -384,8 +412,10 @@ console) creates its own.
 `writeRaceTree` through a `typeof module !== "undefined"` guard. That branch
 never executes in the game's Chromium runtime. It exists so tests can reach
 functions that `define()` never returns: `test/applyAiMods.test.js`,
-`test/botfactory_ai_mods.test.js`, and `test/rapid_builders.test.js` take
-`applyAiMods`, and
+`test/botfactory_ai_mods.test.js`, `test/nomad_ai_mods.test.js`,
+`test/phoenix_ai_mods.test.js`,
+`test/rapid_builders.test.js`, and
+`test/singlelaserdefensetower_ai_mods.test.js` take `applyAiMods`, and
 `test/referee_ai_race_trees.test.js`, `test/referee_ai_coop_trees.test.js`, and
 `test/referee_ai_file_processing.test.js` take the rest. Tests reach them with `requireShippedModule`, not
 `loadCouiModule`. See [`testing.md`](testing.md).

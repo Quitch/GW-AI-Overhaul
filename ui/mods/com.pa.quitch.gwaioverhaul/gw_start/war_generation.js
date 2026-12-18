@@ -66,6 +66,8 @@ define([
     var gwoWarStore = modules.gwoWarStore;
     var generationFailure = modules.generationFailure;
     var gwoFlatPlanets = modules.gwoFlatPlanets;
+    var gwoReplicateStars = modules.gwoReplicateStars;
+    var gwoReplicateSystems = modules.gwoReplicateSystems;
 
     var warGenerationAttempts = 0;
     // The seed the player actually asked for, captured on the first attempt.
@@ -382,6 +384,11 @@ define([
       var loreRng = warRng.stream("lore");
       run.raceInfo = model.gwoRaceInfo();
       run.installedRaces = _.pluck(run.raceInfo.races, "id");
+      // An AI-only race is never in raceInfo.races, only in its mods.
+      run.replicateActive = _.some(
+        gwoRaces.detect(_.pluck(run.raceInfo.mods || [], "identifier")),
+        { id: gwoReplicateStars.RACE }
+      );
       run.playerRace = _.includes(
         run.installedRaces,
         model.gwoDifficultySettings.playerRace()
@@ -682,6 +689,8 @@ define([
           lore: { neutral: run.neutralLore, ai: run.aiLore },
           startCardBreaksAllies: startCardAllyCompatibility(run.game),
           sharedSystems: scene.sharedSystemsActive(),
+          sizeIndex: run.sizeIndex,
+          replicateActive: run.replicateActive,
         },
         teamInfo
       );
@@ -692,6 +701,24 @@ define([
         run.spawnShortage = true;
       }
       run.treasureStar = outcome.treasureStar;
+      run.replicateStars = outcome.replicateStars;
+    };
+
+    var makeReplicateSystems = function (run) {
+      if (
+        model.makeGameBusy() !== run.token ||
+        run.failed === true ||
+        _.isEmpty(run.replicateStars)
+      ) {
+        return;
+      }
+
+      return gwoReplicateSystems.makeAll(
+        run.game.galaxy().stars(),
+        run.replicateStars,
+        run.rng.stream("replicate"),
+        run.game.content()
+      );
     };
 
     var recordWar = function (run) {
@@ -710,6 +737,8 @@ define([
         brains: run.brains,
         installedRaces: run.installedRaces,
         treasureStar: run.treasureStar,
+        replicateStars: run.replicateStars,
+        sharedSystems: scene.sharedSystemsActive(),
         playerCount: run.playerCount,
         playerRace: run.playerRace,
         raceByFaction: run.raceByFaction,
@@ -837,6 +866,7 @@ define([
             moveIn,
             placeAis,
             populateAis,
+            makeReplicateSystems,
             recordWar,
             storeWar,
           ],

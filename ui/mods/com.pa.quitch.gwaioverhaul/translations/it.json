@@ -155,6 +155,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "La tecnologia per il miglioramento del Barracuda aumenta del 200% la cadenza di fuoco del sottomarino."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Economia normale - Produce energia e metallo. Molto più efficiente delle normali centrali energetiche. Può essere posizionata solo sui depositi di metallo."
+  },
   "Beginner": {
     "message": "Principiante"
   },
@@ -221,7 +224,7 @@
   "Co-op": {
     "message": "Cooperativa"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "Razze IA cooperativa:"
   },
   "Co-op host setup": {
@@ -311,7 +314,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "Incontra pianeti e sistemi grandi molto prima."
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "Razze nemiche:"
   },
   "Eradicate": {
@@ -364,6 +367,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-PRINCIPIANTE"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Tecnologia per il miglioramento della Geothermal Plant"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "La tecnologia per il miglioramento della Geothermal Plant permette di costruire questa struttura economica sui depositi di metallo invece che sui depositi energetici."
   },
   "HEALTHY": {
     "message": "SANA"
@@ -817,6 +826,12 @@
   },
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "La galassia è troppo piccola perché ogni fazione nemica abbia un sistema d'origine. Scegli una galassia più grande o attiva \"Scala fazione\" così che le galassie più piccole abbiano meno fazioni."
+  },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "L'host non può schierare la razza che hai scelto. Scegli un'altra razza."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "L'host non è riuscito a preparare questo equipaggiamento. Scegli un altro equipaggiamento o riprova."
   },
   "The host does not have this mod.": {
     "message": "L'host non ha questa mod."

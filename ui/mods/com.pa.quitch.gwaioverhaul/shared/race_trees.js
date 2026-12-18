@@ -17,6 +17,12 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     });
   };
 
+  var excludedLive = function (context, filePath) {
+    return _.some(context.liveExclude, function (fragment) {
+      return _.includes(filePath, fragment);
+    });
+  };
+
   var layerClaims = function (layer, filePath) {
     return (
       _.includes(layer.unitMaps, filePath) ||
@@ -31,6 +37,16 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     var brainKey = gwoRaces.brainKeyOf(brain);
     var config = (race && race.ai[brainKey]) || {};
     var layers = gwoRaces.layersFor(brainKey);
+    var liveRoot = gwoRaces.liveRootOf(brain);
+    var titans = (race && race.ai.titans) || {};
+    // The race mod's own files: its titans sources, not its add-ons'.
+    var liveSources = liveRoot ? titans.sources || [] : [];
+    // Files the race mod ships at the brain's own paths, taken in place of the
+    // brain's copy.
+    var liveOverrides = liveRoot ? config.live || [] : [];
+    // Fragments of the names of files an add-on ships among the race mod's
+    // own, which the live root's listing cannot tell apart by folder.
+    var liveExclude = liveRoot ? config.liveExclude || [] : [];
 
     return {
       isRace: !!race && race.id !== gwoRaces.MLA_ID,
@@ -42,8 +58,13 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
         .map("sources")
         .flatten()
         .value(),
-      modSources: config.sources || [],
+      liveRoot: liveRoot,
+      liveSources: liveSources,
+      liveOverrides: liveOverrides,
+      liveExclude: liveExclude,
+      modSources: liveRoot ? liveSources : config.sources || [],
       exclude: config.exclude || [],
+      strip: config.strip || [],
       aiConfig: sourceRoot + "ai_config.json",
       mapsDir: sourceRoot + "unit_maps/",
       templatesDir: sourceRoot + "platoon_templates/",
@@ -78,13 +99,19 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     return !matchesAnySource(context.otherSources, filePath);
   };
 
-  // Under a brain that carries the race: the tier minus the MLA side.
+  var matchesAnyFragment = function (fragments, filePath) {
+    return _.some(fragments, function (fragment) {
+      return _.includes(filePath, fragment);
+    });
+  };
+
+  // Under a brain that carries the race: the tier minus the other races'
+  // sides and maps.
   var carriedFile = function (context, filePath) {
     return (
       context.exclude.length > 0 &&
-      !_.some(context.exclude, function (fragment) {
-        return _.includes(filePath, fragment);
-      })
+      !_.startsWith(filePath, context.mapsDir) &&
+      !matchesAnyFragment(context.exclude, filePath)
     );
   };
 
@@ -127,9 +154,40 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     };
   };
 
+  // Which files of the live root's listing replace the brain's copy at the
+  // same relative path. See races.md, "Race trees".
+  var liveOverrideFilter = function (context) {
+    return function (filePath) {
+      return (
+        context.isRace &&
+        _.endsWith(filePath, ".json") &&
+        matchesAnySource(context.liveOverrides, filePath)
+      );
+    };
+  };
+
+  // Which files of the live root's listing the race tree takes, under a brain
+  // that reads the race mod's own files. The referee drops any the brain
+  // ships at the same relative path, unless it replaces the brain's copy. See
+  // races.md, "Race trees".
+  var liveFilter = function (context) {
+    var overrides = liveOverrideFilter(context);
+
+    return function (filePath) {
+      return (
+        overrides(filePath) ||
+        (context.isRace &&
+          _.endsWith(filePath, ".json") &&
+          matchesAnySource(context.liveSources, filePath) &&
+          !excludedLive(context, filePath))
+      );
+    };
+  };
+
   // Whether the race mod itself put this file in the tree - the base layer
   // does not count. The referee warns when nothing matches: no race files in
-  // the merged listing means the race's server mod is not mounted.
+  // the merged listing means the race's server mod is not mounted. Under a
+  // brain with a live root, the listing tested is the live root's.
   var raceLayerFilter = function (context) {
     var keep = treeFilter(context);
 
@@ -139,7 +197,10 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
       }
 
       if (context.modSources.length) {
-        return matchesAnySource(context.modSources, filePath);
+        return (
+          matchesAnySource(context.modSources, filePath) &&
+          !excludedLive(context, filePath)
+        );
       }
 
       if (!context.exclude.length) {
@@ -156,20 +217,25 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
     };
   };
 
-  // Whether a file of the race's tree is a stock factory or fabber build list:
-  // kept from the base layer, so the referee strips MLA's orders from it. A
-  // brain that carries the race has none. See races.md, "Race trees".
+  // Whether a file of the race's tree is a factory or fabber build list that
+  // holds MLA's orders, so the referee strips them from it: a stock list kept
+  // from the base layer, or under a brain that carries the race, a file its
+  // `strip` names. See races.md, "Race trees".
   var stockBuildFilter = function (context) {
     var keep = treeFilter(context);
+    var holdsMlaOrders = function (filePath) {
+      return context.ownLayer.sources.length > 0
+        ? !layerClaims(context.ownLayer, filePath)
+        : matchesAnyFragment(context.strip, filePath);
+    };
 
     return function (filePath) {
       return (
-        context.ownLayer.sources.length > 0 &&
         keep(filePath) &&
         _.some(context.buildDirs, function (dir) {
           return _.startsWith(filePath, dir);
         }) &&
-        !layerClaims(context.ownLayer, filePath)
+        holdsMlaOrders(filePath)
       );
     };
   };
@@ -230,6 +296,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"], function (
   return {
     treeContext: treeContext,
     treeFilter: treeFilter,
+    liveFilter: liveFilter,
+    liveOverrideFilter: liveOverrideFilter,
     raceLayerFilter: raceLayerFilter,
     stockBuildFilter: stockBuildFilter,
     raceLayerTest: raceLayerTest,

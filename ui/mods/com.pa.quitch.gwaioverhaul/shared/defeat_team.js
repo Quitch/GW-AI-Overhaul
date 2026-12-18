@@ -21,6 +21,9 @@ define(function () {
     });
 
     var isDefeated = function (ai) {
+      if (defeatedTeam === undefined) {
+        return !!ai.mirrorMode;
+      }
       if (ai.team === defeatedTeam) {
         return true;
       }

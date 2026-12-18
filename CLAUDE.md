@@ -40,7 +40,7 @@ the traps that have actually caused bugs here.
 | Translation files, the i18n tooling, the catalog and the scope rule         | [`docs/translations.md`](docs/translations.md)         |
 | Checking a change in a running game: test clients, logs, console recipes    | [`docs/live-testing.md`](docs/live-testing.md)         |
 | WCAG audit results, what the engine rules out, rules for new markup         | [`docs/accessibility.md`](docs/accessibility.md)       |
-| Where the version lives, cutting a release (owner only)                     | [`docs/releasing.md`](docs/releasing.md)               |
+| Where the version lives, cutting a release (owner only), the player wiki    | [`docs/releasing.md`](docs/releasing.md)               |
 
 These are worth knowing before you touch anything, each covered in full by the doc
 named:
@@ -71,7 +71,8 @@ named:
   co-op, card code must use the inventory passed to it. ([`coop.md`](docs/coop.md))
 - **Part of this mod is a public API with a downstream consumer.** The `model.gwo*`
   globals, the helper names `shared/cards.js` returns, the key names in
-  `shared/units.js` / `shared/unit_groups.js`, and the `deal()` signature are all
+  `shared/units.js` / `shared/unit_groups.js`, `CHANCE` in
+  `shared/replicate_pool.js`, and the `deal()` signature are all
   built against by the sibling [New-GW-Cards](https://github.com/Quitch/New-GW-Cards)
   template, which documents them in its own README and card templates. Renaming or
   dropping any of them breaks every mod written from it, and breaks it _silently_ -

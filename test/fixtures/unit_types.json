@@ -121,6 +121,20 @@
       "UNITTYPE_Sub",
       "UNITTYPE_Custom58"
     ],
+    "/pa/units/addon/factory_1/factory_1.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Land",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Factory",
+      "UNITTYPE_FabBuild"
+    ],
+    "/pa/units/addon/factory_1_ai/factory_1_ai.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Land",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Factory",
+      "UNITTYPE_FabBuild"
+    ],
     "/pa/units/addon/jammer_titan/jammer_titan.json": [
       "UNITTYPE_Land",
       "UNITTYPE_Structure",
@@ -167,6 +181,57 @@
       "UNITTYPE_Advanced",
       "UNITTYPE_Custom58"
     ],
+    "/pa/units/addon/r_air_defense/r_air_defense.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Basic",
+      "UNITTYPE_Land",
+      "UNITTYPE_AirDefense",
+      "UNITTYPE_Defense",
+      "UNITTYPE_CmdBuild",
+      "UNITTYPE_FabBuild",
+      "UNITTYPE_FabAdvBuild",
+      "UNITTYPE_CombatFabAdvBuild"
+    ],
+    "/pa/units/addon/r_artillery/r_artillery.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Land",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Defense",
+      "UNITTYPE_Artillery",
+      "UNITTYPE_Advanced",
+      "UNITTYPE_FabAdvBuild",
+      "UNITTYPE_Important"
+    ],
+    "/pa/units/addon/r_grug/r_grug.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Bot",
+      "UNITTYPE_Fabber",
+      "UNITTYPE_Construction",
+      "UNITTYPE_Mobile",
+      "UNITTYPE_Land",
+      "UNITTYPE_Advanced",
+      "UNITTYPE_FactoryBuild",
+      "UNITTYPE_Amphibious"
+    ],
+    "/pa/units/addon/r_grug_combat/r_grug_combat.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Bot",
+      "UNITTYPE_Mobile",
+      "UNITTYPE_Land",
+      "UNITTYPE_Advanced",
+      "UNITTYPE_FactoryBuild",
+      "UNITTYPE_Amphibious"
+    ],
+    "/pa/units/addon/r_mine/r_mine.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Land",
+      "UNITTYPE_Naval",
+      "UNITTYPE_Defense",
+      "UNITTYPE_CombatFabBuild",
+      "UNITTYPE_CombatFabAdvBuild"
+    ],
     "/pa/units/addon/r_radar/r_radar.json": [
       "UNITTYPE_Custom6",
       "UNITTYPE_Land",
@@ -188,6 +253,17 @@
       "UNITTYPE_CombatFabBuild",
       "UNITTYPE_FabOrbBuild"
     ],
+    "/pa/units/addon/r_turret_1/r_turret_1.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Basic",
+      "UNITTYPE_Land",
+      "UNITTYPE_SurfaceDefense",
+      "UNITTYPE_Defense",
+      "UNITTYPE_FabBuild",
+      "UNITTYPE_CmdBuild",
+      "UNITTYPE_CombatFabAdvBuild"
+    ],
     "/pa/units/addon/r_umbrella/r_umbrella.json": [
       "UNITTYPE_Custom6",
       "UNITTYPE_Structure",
@@ -198,6 +274,16 @@
       "UNITTYPE_FabAdvBuild",
       "UNITTYPE_CombatFabAdvBuild",
       "UNITTYPE_CmdBuild"
+    ],
+    "/pa/units/addon/r_wall/r_wall.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Basic",
+      "UNITTYPE_Wall",
+      "UNITTYPE_FabBuild",
+      "UNITTYPE_FabAdvBuild",
+      "UNITTYPE_CmdBuild",
+      "UNITTYPE_CombatFabAdvBuild"
     ],
     "/pa/units/addon/rex/rex.json": [
       "UNITTYPE_Bot",
@@ -692,6 +778,7 @@
       "UNITTYPE_Custom58",
       "UNITTYPE_Offense",
       "UNITTYPE_Air",
+      "UNITTYPE_Fighter",
       "UNITTYPE_EnergyProduction",
       "UNITTYPE_Mobile",
       "UNITTYPE_Basic",
@@ -1825,6 +1912,15 @@
       "UNITTYPE_Amphibious",
       "UNITTYPE_NoBuild"
     ],
+    "/pa/units/commanders/replicate_commander_1/replicate_commander_1.json": [
+      "UNITTYPE_Custom5",
+      "UNITTYPE_Commander",
+      "UNITTYPE_Construction",
+      "UNITTYPE_Mobile",
+      "UNITTYPE_Land",
+      "UNITTYPE_Amphibious",
+      "UNITTYPE_NoBuild"
+    ],
     "/pa/units/commanders/tank_aeson/tank_aeson.json": [
       "UNITTYPE_Custom58",
       "UNITTYPE_Commander",
@@ -2189,7 +2285,8 @@
       "UNITTYPE_Land",
       "UNITTYPE_Defense",
       "UNITTYPE_FabAdvBuild",
-      "UNITTYPE_CombatFabAdvBuild"
+      "UNITTYPE_CombatFabAdvBuild",
+      "UNITTYPE_Shield"
     ],
     "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher.json": [
       "UNITTYPE_Land",
@@ -2830,6 +2927,17 @@
       "UNITTYPE_Naval",
       "UNITTYPE_Defense"
     ],
+    "/pa/units/land/geothermal/geothermal.json": [
+      "UNITTYPE_Custom58",
+      "UNITTYPE_Structure",
+      "UNITTYPE_Basic",
+      "UNITTYPE_EnergyProduction",
+      "UNITTYPE_MetalProduction",
+      "UNITTYPE_CmdBuild",
+      "UNITTYPE_FabBuild",
+      "UNITTYPE_Economy",
+      "UNITTYPE_FabOrbBuild"
+    ],
     "/pa/units/land/hail/hail.json": [
       "UNITTYPE_Tank",
       "UNITTYPE_Mobile",
@@ -2854,6 +2962,7 @@
       "UNITTYPE_Mobile",
       "UNITTYPE_Land",
       "UNITTYPE_Basic",
+      "UNITTYPE_Artillery",
       "UNITTYPE_FactoryBuild"
     ],
     "/pa/units/land/hyena/hyena.json": [
@@ -3748,6 +3857,7 @@
       "UNITTYPE_Offense",
       "UNITTYPE_Land",
       "UNITTYPE_Advanced",
+      "UNITTYPE_OrbitalDefense",
       "UNITTYPE_FactoryBuild"
     ],
     "/pa/units/land/stalker/stalker.json": [
@@ -3831,6 +3941,7 @@
       "UNITTYPE_Land",
       "UNITTYPE_Advanced",
       "UNITTYPE_FactoryBuild",
+      "UNITTYPE_AirDefense",
       "UNITTYPE_CannonBuildable"
     ],
     "/pa/units/land/t_bot_fab/t_bot_fab.json": [
@@ -4228,6 +4339,7 @@
       "UNITTYPE_FactoryBuild",
       "UNITTYPE_CannonBuildable",
       "UNITTYPE_Offense",
+      "UNITTYPE_Artillery",
       "UNITTYPE_Custom6"
     ],
     "/pa/units/land/tripod/tripod.json": [
@@ -4240,6 +4352,7 @@
       "UNITTYPE_Land",
       "UNITTYPE_Important",
       "UNITTYPE_Advanced",
+      "UNITTYPE_Artillery",
       "UNITTYPE_Amphibious"
     ],
     "/pa/units/land/unit_cannon/unit_cannon.json": [
@@ -5264,6 +5377,7 @@
       "UNITTYPE_Mobile",
       "UNITTYPE_Offense",
       "UNITTYPE_Basic",
+      "UNITTYPE_Artillery",
       "UNITTYPE_FactoryBuild"
     ],
     "/pa/units/sea/attack_sub/attack_sub.json": [
@@ -6670,6 +6784,10 @@
   },
   "buildable": {
     "/pa/units/addon/fabrication_sub/fabrication_sub.json": "(Naval & Structure & Basic | Naval & Factory & Advanced | Air & Factory & Basic | FabBuild) & Custom58",
+    "/pa/units/addon/factory_1/factory_1.json": "FactoryBuild & Custom5",
+    "/pa/units/addon/factory_1_ai/factory_1_ai.json": "FactoryBuild & Custom5",
+    "/pa/units/addon/r_grug/r_grug.json": "Custom5 - Bot - NoBuild",
+    "/pa/units/addon/r_grug_combat/r_grug_combat.json": "Custom5 - Bot - NoBuild",
     "/pa/units/air/air_factory/air_factory.json": "(Air & Mobile & Basic | Air & Fabber & Basic & Mobile) & FactoryBuild & Custom58",
     "/pa/units/air/air_factory_adv/air_factory_adv.json": "Air & Mobile & FactoryBuild & Custom58",
     "/pa/units/air/bug_air_fab/bug_air_fab.json": "((Land & Structure & Basic | Factory & Basic & FabBuild | Factory & Advanced & Air | FabBuild) & Custom2)",
@@ -6770,6 +6888,7 @@
     "/pa/units/commanders/raptor_unicorn/raptor_unicorn.json": "CmdBuild & Custom58",
     "/pa/units/commanders/raptor_xov/raptor_xov.json": "CmdBuild & Custom58",
     "/pa/units/commanders/raptor_zaazzaa/raptor_zaazzaa.json": "CmdBuild & Custom58",
+    "/pa/units/commanders/replicate_commander_1/replicate_commander_1.json": "Custom5 - Bot - NoBuild",
     "/pa/units/commanders/tank_aeson/tank_aeson.json": "CmdBuild & Custom58",
     "/pa/units/commanders/tank_banditks/tank_banditks.json": "CmdBuild & Custom58",
     "/pa/units/commanders/tank_base/tank_base.json": "CmdBuild & Custom58",
@@ -6984,6 +7103,7 @@
         "UNITTYPE_Custom58",
         "UNITTYPE_Offense",
         "UNITTYPE_Air",
+        "UNITTYPE_Fighter",
         "UNITTYPE_EnergyProduction",
         "UNITTYPE_Mobile",
         "UNITTYPE_Basic",
@@ -8201,6 +8321,17 @@
         "UNITTYPE_FactoryBuild",
         "UNITTYPE_CannonBuildable"
       ],
+      "/pa/units/land/geothermal/geothermal.json": [
+        "UNITTYPE_Custom58",
+        "UNITTYPE_Structure",
+        "UNITTYPE_Basic",
+        "UNITTYPE_EnergyProduction",
+        "UNITTYPE_MetalProduction",
+        "UNITTYPE_CmdBuild",
+        "UNITTYPE_FabBuild",
+        "UNITTYPE_Economy",
+        "UNITTYPE_FabOrbBuild"
+      ],
       "/pa/units/land/land_barrier/land_barrier.json": [
         "UNITTYPE_Custom58",
         "UNITTYPE_Structure",
@@ -8278,7 +8409,8 @@
         "UNITTYPE_Advanced",
         "UNITTYPE_MetalProduction",
         "UNITTYPE_FabAdvBuild",
-        "UNITTYPE_Economy"
+        "UNITTYPE_Economy",
+        "UNITTYPE_CmdBuild"
       ],
       "/pa/units/land/metal_storage/metal_storage.json": [
         "UNITTYPE_Custom58",

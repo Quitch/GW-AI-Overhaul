@@ -365,6 +365,7 @@ function setup(overrides) {
     running: [],
     dealt: [],
     saveHolds: [],
+    rerollStars: [],
   };
   const hands = _.cloneDeep(options.hands);
   const rerolled = _.cloneDeep(options.rerolled);
@@ -421,6 +422,10 @@ function setup(overrides) {
     chanceOf: () => 0,
     isLoadout: (id) => /_start/.test(id),
     rerollsRemain: (used, offered) => used < offered - 1,
+    rerollsOffered: (starIndex) => {
+      calls.rerollStars.push(starIndex);
+      return !options.noRerollStar;
+    },
     armyGap,
     armyGapClosable,
     factoryCards: options.factoryCards || (() => ["gwc_enable_bots_t1"]),
@@ -620,6 +625,19 @@ describe("coop_ai_driver.run", () => {
       "air",
     ]);
     assert.ok(lines.some((line) => /-> reroll \(best/.test(line)));
+  });
+
+  it("never rerolls at a star whose offer is not rerolled", async () => {
+    const run = setup({
+      hands: { 1: [hand(["junk", "junk2", "junk3"])] },
+      rerolled: [hand(["air", "junk"])],
+      noRerollStar: true,
+    });
+    await run.driver.run();
+
+    assert.equal(run.calls.rerolls.length, 0);
+    assert.deepEqual(run.calls.rerollStars, [0]);
+    assert.deepEqual(cardIds(run.store.find("gwo_ai_1")), ["gwc_start_bot"]);
   });
 
   it("declines a hand worth nothing once no reroll is left, and still counts it", async () => {

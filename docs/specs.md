@@ -34,7 +34,9 @@ Where every path takes the **same** value, pass the paths as a list and give the
 value last. This avoids repeating the value per key. The attribute sets that cards
 scale together are published as `gwoCard.paths`: `navigation` (the four movement
 stats), `damage` (`damage` and `splash_damage`) and `energyWeapon` (the ammo
-triple). The example is therefore also:
+triple). To make units faster or slower, use `navigationScale(value)` and not
+`paths.navigation` ([Scaling movement](#scaling-movement)). The example is
+therefore also:
 
 ```js
 gwoCard.flatMapMods(gwoGroup.botsAmmo, "multiply", gwoCard.paths.damage, 1.25);
@@ -42,14 +44,27 @@ gwoCard.flatMapMods(gwoGroup.botsAmmo, "multiply", gwoCard.paths.damage, 1.25);
 
 To scale one of those sets **and** something else in the same pass, build the map
 with `eachPath(paths, value)` and merge the rest into it. Two concatenated
-`flatMapMods` calls would emit every unit's navigation entries before any unit's
-health. This form keeps each unit's entries together:
+`flatMapMods` calls would emit every unit's damage entries before any unit's
+splash radius. This form keeps each unit's entries together:
+
+```js
+gwoCard.flatMapMods(
+  gwoGroup.botsAmmo,
+  "multiply",
+  _.assign(gwoCard.eachPath(gwoCard.paths.damage, 1.25), {
+    splash_radius: 1.25,
+  })
+);
+```
+
+`navigationScale(value)` already returns a props map, so it merges the same
+way:
 
 ```js
 gwoCard.flatMapMods(
   gwoGroup.botsMobile,
   "multiply",
-  _.assign(gwoCard.eachPath(gwoCard.paths.navigation, 1.5), { max_health: 1.5 })
+  _.assign(gwoCard.navigationScale(1.5), { max_health: 1.5 })
 );
 ```
 
@@ -84,25 +99,30 @@ gwoCard.mods(
 
 ## The op table
 
-| Op                 | Behaviour                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| `multiply`         | Numeric multiply. Skips a missing target. Warns and leaves unchanged if it is not a number.      |
-| `add`              | Numeric add or string concat. A nullish target becomes the value.                                |
-| `replace`          | Overwrites outright.                                                                             |
-| `merge`            | `_.assign` into a plain object. Warns if the target is not one.                                  |
-| `push`             | Appends to an array, wrapping a non-array target first.                                          |
-| `pull`             | `_.pull`: removes values from an array.                                                          |
-| `prepend`          | **GWO addition.** The counterpart to `push`, value-first.                                        |
-| `wipe`             | **GWO addition.** String substitution: `[from, to]`, or a bare value to delete every occurrence. |
-| `multiplyOrCreate` | **GWO addition.** Multiplies if numeric, creates the value if absent.                            |
-| `clone`            | Deep-copies a spec to a new tagged id. Runs first, so other ops can target the copy.             |
-| `tag`              | Rewrites a `.json` reference to carry the current `specTag`.                                     |
+| Op                 | Behaviour                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `multiply`         | Numeric multiply. Skips a missing target. Warns and leaves unchanged if it is not a number.                      |
+| `add`              | Numeric add or string concat. A nullish target becomes the value.                                                |
+| `replace`          | Overwrites outright.                                                                                             |
+| `merge`            | `_.assign` into a plain object. Warns if the target is not one.                                                  |
+| `push`             | Appends to an array, wrapping a non-array target first.                                                          |
+| `pull`             | `_.pull`: removes values from an array.                                                                          |
+| `prepend`          | **GWO addition.** The counterpart to `push`, value-first. A string value on a string target goes in front of it. |
+| `wipe`             | **GWO addition.** String substitution: `[from, to]`, or a bare value to delete every occurrence.                 |
+| `multiplyOrCreate` | **GWO addition.** Multiplies if numeric, creates the value if absent.                                            |
+| `clone`            | Deep-copies a spec to a new tagged id. Runs first, so other ops can target the copy.                             |
+| `tag`              | Rewrites a `.json` reference to carry the current `specTag`.                                                     |
 
-`prepend` and `wipe` exist because the base ops cannot do those jobs. Order matters
-for `buildable_types` and build lists, where the engine takes the **first** match.
-To append an alternative and to prepend one are therefore genuinely different
-operations. `wipe` substitutes _within_ a string value. Every base op replaces the
-whole thing.
+`prepend` and `wipe` exist because the base ops cannot do those jobs. `prepend`
+puts a string value in front of a string target, so a card can put a clause at
+the front of a `buildable_types` expression, where `add` puts it at the end. Any
+other target becomes a list, as with `push`. The order of an expression's clauses
+matters on build 124755: a unit gets no build list at all when the first clause
+ends on a unit type that no unit of the army carries
+([`tech-cards.md`](tech-cards.md), "The Replicate pool"). `prepend` runs after
+every `add` and `replace` (see the op ordering), so it puts its value in front of
+what those left. `wipe` substitutes _within_ a string value. Every base op
+replaces the whole thing.
 
 `multiplyOrCreate` is a GWO addition, but the behaviour it provides is not new. It
 is what the base game's `multiply` did: `attribute !== undefined ? attribute * value : value`.
@@ -131,6 +151,15 @@ holds it.
 This op table deliberately lacks stock's `eval` op. A descriptor that uses it is
 skipped like any unknown op: once its file is found, `specs.mod` logs
 `Invalid operation in mod`. The rest of the hand still applies.
+
+### The op ordering
+
+`specs.mod` applies a list by op, not in list order: every `clone`, then every
+`replace`, `multiplyOrCreate`, `multiply`, and `add`, and then the other ops in
+list order (`orderOfOperations`). A `replace` therefore never discards a change
+that another descriptor makes with a later op, whatever the order of the hand.
+Two `replace` descriptors on one value still apply in list order, and the last
+one wins.
 
 ### Ammo-cost mods
 
@@ -184,6 +213,36 @@ Augmentation Commander's Uber Cannon cut, and the AI's Ammunition Tech
 `test/lob_upgrade_ammo_cost.test.js` fails a shipped card that cuts those
 paths without the flag.
 
+### Scaling movement
+
+A unit made `k` times faster keeps its handling only if `brake` and
+`acceleration` grow by `k²`. Its distance to stop is
+`move_speed² / (2 × brake)`, and to reach full speed it is the same with
+`acceleration`. Scale all four stats by `k`, as `paths.navigation` with one
+value does, and both distances grow `k` times. The server then warns once the
+braking distance passes 150, the radius of a small moon:
+
+```text
+WARN nav spec[/pa/units/air/bomber/bomber.json.player] moveSpeed[...] vs brake[...] results in a VERY LARGE distanceToStartBraking[...]!!!
+```
+
+Cards stack by multiplying, so the warning follows a few speed cards on an air
+or orbital unit. `navigationScale(k)` gives `move_speed` and `turn_speed` `k`,
+which keeps the turning circle, and `brake`, `acceleration`, and `turn_accel`
+`k²`. `multiply` skips a path a unit lacks, so only the ships, titans, and other
+units that set `turn_accel` get it. Stacked, `k₁²·k₂²` is `(k₁k₂)²`, so the
+distances hold whatever cards a unit has. The unit stops and starts in `1/k` of
+the time instead.
+
+The co-op AI's card scorer reads a squared multiply by its root, but only beside
+a `move_speed` multiply of that root on the same file. A card that scales every
+path by one value is read at that value.
+
+`multiply` leaves a `navigation.brake` or `navigation.acceleration` of 0 or less
+alone. A `brake` of `-1` stops a unit on the next sim tick (commanders and
+bots), and a multiple of it cannot stop it sooner. Every other path, and every
+other op, is unaffected.
+
 ### Creating an attribute that doesn't exist
 
 No op ever learns whether the attribute was there. The path walker creates the leaf
@@ -205,8 +264,8 @@ the missing target, as at a missing leaf, so `tag` and `clone` warn and `multipl
 stays silent. A `clone` of a missing target creates no copy, so a later mod that
 names the copy is dropped with `"Warning: File not found in mod"`. A radar
 card's `observerPaths(5, "radius")` therefore scales the observer items a unit has
-and adds none. A `multiply` of `gwoCard.paths.navigation` gives a structure no
-`navigation` at all.
+and adds none. A `multiply` of `gwoCard.navigationScale(1.5)` gives a structure
+no `navigation` at all.
 
 | Op                        | Attribute missing                             | Attribute present, holding `null` |
 | ------------------------- | --------------------------------------------- | --------------------------------- |
@@ -378,6 +437,12 @@ buckets ([the op table](#the-op-table)), and each bucket keeps the list's
 order, so the rule holds for every op. `test/specs.test.js` pins both the
 doubling and this order.
 
+`unitCells.expandMods` applies the same rule when it lands one change on
+several files: it lands the change on a spec before any of its bases
+([`races.md`](races.md), "Capability cells"). Legion's commanders inherit
+`l_base.json` and `base_commander.json`, and its Minion inherits the Purger, so
+each takes such a change once. Two changes on two files keep the list's order.
+
 The buckets cut across that rule: a child flattened in an earlier bucket does
 not get a later bucket's mods on the keys it inherits. A `replace` on a child and a
 `multiply` on its base in one call leave the child with the base's old value.
@@ -462,6 +527,26 @@ file again instead of inheriting the rejection.
 and `references` are both walks over it, so the two cannot disagree about what
 counts as a reference. Projectiles such as Lob ammo can spawn units when they
 expire, so `spawn_unit_on_death` is one of them.
+
+### Carried upstream fixes
+
+`specFetch` in `gw_play/referee_game_file_paths.js` adds the Bugs nuke, the
+Legion nuke, and the three Exiles missiles to the Ward tool's
+`anti_entity_targets` (`gwoUnit.wardWeapon`), in the order of
+[Commander-Merger PR #18](https://github.com/Ferret-Master/Commander-Merger/pull/18),
+which is not released yet. It keeps the entries it reads, without duplicates,
+and appends the ones that are missing, so the stock list, Legion's two-entry
+copy, and a Commander-Merger copy that already holds all six all end with the
+six. The fix sits at the fetch, not in a shadow of the tool, because Legion's
+server zip ships the same path and a zip that GW Server Mods mounts at the root
+hides a GWO shadow. Every spec set the referees build reads through `specFetch`:
+enemy AIs, Guardians, the host and its allies, co-op AI players, and per-player
+viewers. The targets are not a reference field, so they stay untagged in every
+army's copy.
+
+Remove it, as #810 tracks, once a Commander-Merger release ships the PR and GW
+Server Mods mounts Commander-Merger over Legion. If it is removed before both
+are released, a Legion war reads Legion's two-entry list again.
 
 ## The lobby overlay
 

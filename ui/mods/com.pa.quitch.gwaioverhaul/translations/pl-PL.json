@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "Technologia ulepszająca Barracudy zwiększa szybkostrzelność okrętu podwodnego o 200%."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Zarządzanie zasobami – wytwarza energię i metal. Znacznie wydajniejsza od zwykłych elektrowni. Może zostać postawiona tylko na złożach metalu."
+  },
   "Beginner": {
     "message": "Początkujący"
   },
@@ -218,7 +221,7 @@
   "Co-op": {
     "message": "Kooperacja"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "Rasy SI kooperacji:"
   },
   "Co-op host setup": {
@@ -308,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "Napotykaj duże planety i systemy znacznie wcześniej."
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "Rasy wroga:"
   },
   "Eradicate": {
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "WG-POCZĄTKUJĄCY"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Technologia ulepszająca Geothermal Plant"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Technologia ulepszająca Geothermal Plant pozwala stawiać tę podstawową konstrukcję zasobową na złożach metalu zamiast na źródłach energii."
   },
   "HEALTHY": {
     "message": "ZDROWA"
@@ -808,6 +817,12 @@
   },
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "Galaktyka jest za mała, aby każda wroga frakcja miała system macierzysty. Wybierz większą galaktykę lub włącz „Skalowanie frakcji”, aby mniejsze galaktyki miały mniej frakcji."
+  },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "Gospodarz nie może wystawić wybranej przez ciebie rasy. Wybierz inną rasę."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "Gospodarz nie mógł przygotować tego wyposażenia. Wybierz inne wyposażenie lub spróbuj ponownie."
   },
   "The host does not have this mod.": {
     "message": "Gospodarz nie ma tego moda."

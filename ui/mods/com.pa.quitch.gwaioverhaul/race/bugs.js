@@ -37,6 +37,17 @@ define(function () {
       AntiNukeSilo: "/pa/units/structure/bug_anti_nuke/bug_anti_nuke.json",
       ControlModule: "/pa/units/structure/bug_catalyst/bug_catalyst.json",
     },
+    // An AI that loads its zero-damage missile stops the battle server. See
+    // races.md, "Disabled units".
+    disabledUnits: [
+      {
+        units: ["/pa/units/structure/bug_nuke/bug_nuke.json"],
+        unlessServerMods: [
+          "com.pa.quitch.AIBugfixEnhancement",
+          "com.pa.quitch.AIBugfixEnhancement-dev",
+        ],
+      },
+    ],
     commanders: [
       { spec: "/pa/units/commanders/bug_commander/bug_commander.json" },
     ],
@@ -57,6 +68,51 @@ define(function () {
           { dir: "/pa/ai/platoon_builds/", match: "bugs/" },
           { dir: "/pa/ai/platoon_templates/", match: "bugs.json" },
         ],
+      },
+      // Only Queller's server mod carries Bugs, beside the other races in
+      // every tier. The tree is the tier minus their sides. The
+      // subpersonality files hold every race's entries, so they go through
+      // the stock strip: MLA's orders lose the units Bugs re-points, as
+      // builders or as targets.
+      queller: {
+        serverMods: [
+          "com.pa.quitch.qQuellerAI",
+          "com.pa.quitch.qQuellerAI-dev",
+        ],
+        unitMaps: ["unit_maps/bugs.json"],
+        exclude: ["/mla/", "/legion/", "/exiles/"],
+        strip: ["/subpersonalities/"],
+      },
+      penchant: {
+        unitMaps: ["/pa/ai/unit_maps/bugs.json"],
+        sources: [
+          { dir: "/pa/ai_penchant/fabber_builds/", match: "bugs/" },
+          { dir: "/pa/ai_penchant/factory_builds/", match: "bugs/" },
+          {
+            dir: "/pa/ai_penchant/fabber_builds/",
+            match: "penchants/bugs/",
+          },
+          {
+            dir: "/pa/ai_penchant/factory_builds/",
+            match: "penchants/bugs/",
+          },
+          { dir: "/pa/ai_penchant/platoon_builds/", match: "bugs/" },
+          {
+            dir: "/pa/ai_penchant/platoon_builds/",
+            match: "penchants/bugs/",
+          },
+        ],
+        // Bugs' copies of these vanilla-path files point the orbital and unit
+        // cannon platoons at its own templates.
+        live: [
+          {
+            dir: "/pa/ai/platoon_builds/",
+            match: "platoon_orbital_builds.json",
+          },
+          { dir: "/pa/ai/platoon_builds/", match: "platoon_misc_builds.json" },
+        ],
+        // Second Wave's Bugs builds, which share Bugs' own folder.
+        liveExclude: ["_2wa.json"],
       },
     },
     units: {

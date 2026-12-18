@@ -137,7 +137,10 @@ function setup(overrides = {}) {
       starCardForRecord: (rec, starIndex) =>
         rec.gwaioStarCards && rec.gwaioStarCards.cards[String(starIndex)],
     },
-    gwoSettings: { treasureStar: options.treasureStar },
+    gwoSettings: {
+      treasureStar: options.treasureStar,
+      replicateStars: options.replicateStars,
+    },
     gwoRaces: {
       raceOf: (inventory) =>
         (inventory && inventory.tags && inventory.tags.global
@@ -526,6 +529,44 @@ describe("dealCoopPlayerPendingTechCards - the treasure planet", () => {
     await deal(1);
 
     assert.equal(calls.deals.length, 1);
+  });
+});
+
+describe("dealCoopPlayerPendingTechCards - a Replicate star", () => {
+  it("deals each player's whole offer from the pool", async () => {
+    const { calls } = build({ replicateStars: [1] });
+
+    const updates = await deal(1);
+
+    assert.equal(calls.deals.length, 1);
+    assert.equal(calls.deals[0].pool, true);
+    assert.equal(calls.deals[0].count, 3);
+    assert.equal(updates[0].pendingTechCards.cards.length, 3);
+  });
+
+  it("deals from the deck on every other star", async () => {
+    const { calls } = build({ replicateStars: [2] });
+
+    await deal(1);
+
+    assert.equal(calls.deals[0].pool, false);
+  });
+
+  it("deals an AI player's hand at a Replicate star from the pool", async () => {
+    const run = build({
+      replicateStars: [5],
+      records: { gwo_ai_1: record("gwo_ai_1") },
+    });
+
+    await run.handle.pendingHandForRecord({
+      client: { id: "gwo_ai_1", name: "AI1" },
+      record: run.options.records.gwo_ai_1,
+      dealIndex: 2,
+      starIndex: 5,
+      star: {},
+    });
+
+    assert.equal(run.calls.deals[0].pool, true);
   });
 });
 

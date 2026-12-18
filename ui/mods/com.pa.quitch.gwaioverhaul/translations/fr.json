@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "La Technologie de mise à niveau du Barracuda augmente la cadence de tir du sous-marin de 200 %."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Économie basique - Produit de l'énergie et du métal. Nettement plus efficace que les centrales d'énergie classiques. Ne peut être placée que sur un gisement de métal."
+  },
   "Beginner": {
     "message": "Débutant"
   },
@@ -218,7 +221,7 @@
   "Co-op": {
     "message": "Coop"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "Races des IA coop :"
   },
   "Co-op host setup": {
@@ -308,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "Rencontrez de grandes planètes et de grands systèmes bien plus tôt."
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "Races ennemies :"
   },
   "Eradicate": {
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-DÉBUTANT"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Technologie de mise à niveau de la Geothermal Plant"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "La technologie de mise à niveau de la Geothermal Plant permet de construire cette structure économique basique sur des gisements de métal au lieu de gisements d'énergie."
   },
   "HEALTHY": {
     "message": "SAINE"
@@ -808,6 +817,12 @@
   },
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "La galaxie est trop petite pour que chaque faction ennemie ait un système d'origine. Choisissez une galaxie plus grande ou activez « Mise à l'échelle des factions » pour que les petites galaxies aient moins de factions."
+  },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "L'hôte ne peut pas déployer la race que vous avez choisie. Choisissez une autre race."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "L'hôte n'a pas pu préparer cet arsenal. Choisissez un autre arsenal ou réessayez."
   },
   "The host does not have this mod.": {
     "message": "L'hôte n'a pas ce mod."

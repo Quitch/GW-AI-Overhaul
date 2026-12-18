@@ -164,11 +164,31 @@ define([
       : ai.bountyModeValue;
   };
 
+  var MLA = races.MLA_ID;
+
+  // Penchant AI's factionSupport, for the races GWO ships Penchant AI's files
+  // for: the flavours each race does not play. MLA plays every flavour, and a
+  // race not in the table only those in ANY_RACE.
+  var UNSUPPORTED = {
+    legion: [],
+    bugs: ["!LOC:Minelayer"],
+    exiles: [
+      "!LOC:Artillery",
+      "!LOC:Boomer",
+      "!LOC:Minelayer",
+      "!LOC:Tactical",
+    ],
+  };
+  var ANY_RACE = ["", "!LOC:Platoon"];
+
   var PENCHANTS = [
     // Vanilla. Must be an array like every other entry - the caller concats
     // this onto personality_tags, and "" would concat as one empty tag.
     { name: "", tags: [] },
-    { name: "!LOC:Artillery", tags: ["Artillery"] },
+    {
+      name: "!LOC:Artillery",
+      tags: ["Artillery"],
+    },
     {
       name: "!LOC:Fortress",
       tags: ["Fortress", "Minelayer", "PenchantT1Defence", "PenchantT2Defence"],
@@ -405,9 +425,19 @@ define([
     },
 
     // rng is optional. War creation passes the AI's own stream; the play-scene
-    // callers are outside the seeded path and pass nothing.
-    penchants: function (rng) {
-      var penchant = rng ? rng.pick(PENCHANTS) : _.sample(PENCHANTS);
+    // callers are outside the seeded path and pass nothing. Only the flavours
+    // that play the AI's race are drawn. See galaxy.md.
+    penchants: function (rng, race) {
+      var raceId = races.isMla(race) ? races.MLA_ID : races.normalizeId(race);
+      var pool = _.filter(PENCHANTS, function (penchant) {
+        return (
+          raceId === MLA ||
+          _.includes(ANY_RACE, penchant.name) ||
+          (_.has(UNSUPPORTED, raceId) &&
+            !_.includes(UNSUPPORTED[raceId], penchant.name))
+        );
+      });
+      var penchant = rng ? rng.pick(pool) : _.sample(pool);
 
       return {
         penchants: penchant.tags,

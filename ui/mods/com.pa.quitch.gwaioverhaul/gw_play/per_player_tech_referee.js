@@ -22,6 +22,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/race_cells.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_cells.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai_personality.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
 ], function (
   GW,
   GWInventory,
@@ -38,7 +39,8 @@ define([
   gwoRaces,
   gwoRaceCells,
   unitCells,
-  gwoPersonality
+  gwoPersonality,
+  replicateAlly
 ) {
   var getPlayerTagGivenIndex = perPlayerTech.getPlayerTagGivenIndex;
   var stripKnownSpecTag = perPlayerTech.stripKnownSpecTag;
@@ -100,7 +102,10 @@ define([
         race: race,
         isMla: isMla,
         commanders: [inventory.getTag("global", "commander")].concat(
-          _.pluck(inventory.minions(), "commander")
+          _.pluck(
+            _.reject(inventory.minions(), replicateAlly.isAlly),
+            "commander"
+          )
         ),
         unitCells: unitCells,
         gwoRaces: gwoRaces,
@@ -378,9 +383,16 @@ define([
             return gwoPersonality.resolve(minion, {
               side: "ally",
               faction: playerFaction,
+              brain: gwoAI.aiInUse("subcommander", viewerRace),
               penchantTags: gwoAI.penchantTags(minion.penchantName),
             });
           },
+          replicateAlly: replicateAlly.armyParams(
+            { tag: playerTags[index], inventory: thisPlayersInventory },
+            playerFaction,
+            gwoAI,
+            gwoPersonality
+          ),
         });
         colourPosition = viewerSubcommanders.colourPosition;
         _.forEach(viewerSubcommanders.armies, function (subcommanderArmy) {

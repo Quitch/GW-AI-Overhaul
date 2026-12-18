@@ -4,7 +4,8 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/brain_table.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ids.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/loadout_ids.js",
-], function (brainTable, ids, gwoLoadoutIds) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (brainTable, ids, gwoLoadoutIds, replicateStars) {
   // Cards a race player is not offered unless their entry names race units:
   // unit upgrades are tuned to the MLA unit they name (the commander's
   // excepted - every race has one). A race gets its own. See races.md.
@@ -94,13 +95,32 @@ define([
     return indexed() ? list[entryIndex.at[cardId]] : undefined;
   };
 
+  var UPGRADE_EXCEPTED_TAG = "gwoUpgradeExcepted";
+
+  // A war's load applies its cards before any card table is read, so the
+  // exception an apply finds in the card's entry is kept in its tags.
+  var upgradeExcepted = function (races, inventory, cardId, entry) {
+    var tagged =
+      _.isFunction(inventory.getTag) &&
+      inventory.getTag(cardId, UPGRADE_EXCEPTED_TAG) === true;
+    if (!entry) {
+      return tagged;
+    }
+    var excepted =
+      _.isArray(entry.races) || races.namesForeignUnit(entry.units);
+    if (excepted !== tagged && _.isFunction(inventory.setTag)) {
+      inventory.setTag(cardId, UPGRADE_EXCEPTED_TAG, excepted);
+    }
+    return excepted;
+  };
+
   var isStartLoadoutCardId = function (cardId) {
     return _.isString(cardId) && _.includes(cardId, "_start_");
   };
 
   var helpers = {
-    // The base count, plus one for a full hand and one for the Lucky start card.
-    // A falsy inventory yields the base count.
+    // The base count, plus one each for a full hand, the Lucky start card and
+    // Replicated Offers. A falsy inventory yields the base count.
     cardsOfferedCount: function (offer, inventory) {
       var cardsToOffer = offer;
 
@@ -112,12 +132,15 @@ define([
         cardsToOffer++;
       }
 
-      if (
-        inventory &&
-        _.isFunction(inventory.hasCard) &&
-        inventory.hasCard("gwaio_start_lucky")
-      ) {
-        cardsToOffer++;
+      if (inventory && _.isFunction(inventory.hasCard)) {
+        _.forEach(
+          ["gwaio_start_lucky", "gwaio_replicate_offers"],
+          function (id) {
+            if (inventory.hasCard(id)) {
+              cardsToOffer++;
+            }
+          }
+        );
       }
 
       return cardsToOffer;
@@ -248,6 +271,12 @@ define([
       return rerollsUsed < cardsOffered - 1;
     },
 
+    // A Replicate star's offer is never rerolled. See tech-cards.md, "The
+    // Replicate pool".
+    rerollsOffered: function (gwaio, starIndex) {
+      return !replicateStars.isReplicateStar(gwaio, starIndex);
+    },
+
     isStartLoadoutCardId: isStartLoadoutCardId,
 
     filterStartLoadoutCards: function (cards) {
@@ -324,7 +353,7 @@ define([
         return;
       }
 
-      subcommander.penchantName = gwoAI.penchants(rng).penchantName;
+      subcommander.penchantName = gwoAI.penchants(rng, race).penchantName;
     },
 
     mlaOnlyCard: mlaOnlyCard,
@@ -351,6 +380,35 @@ define([
         return false;
       }
       return races.cardUsable(race, units);
+    },
+
+    // An MLA player's `_upgrade_` card keeps its mods on the files they name,
+    // with the deal rule's exceptions. See tech-cards.md, "Which races a card
+    // reaches".
+    upgradeMods: function (races, inventory, cardId, cardsToUnits, mods) {
+      if (!mlaOnlyCard(cardId) || !races.isMla(races.raceOf(inventory))) {
+        return mods;
+      }
+      var entry = entryFor(cardsToUnits, cardId);
+      if (upgradeExcepted(races, inventory, cardId, entry)) {
+        return mods;
+      }
+      return _.map(mods, function (mod) {
+        return _.isPlainObject(mod)
+          ? _.assign({}, mod, { stockOnly: true })
+          : mod;
+      });
+    },
+
+    // A Replicated Card's apply puts the tags back as they were before it, so
+    // the exception upgradeMods kept goes into `saved`, the tags it restores.
+    carryUpgradeTag: function (tags, saved, cardId) {
+      var value = tags[cardId] && tags[cardId][UPGRADE_EXCEPTED_TAG];
+      if (_.isUndefined(value)) {
+        return;
+      }
+      saved[cardId] = _.assign({}, saved[cardId]);
+      saved[cardId][UPGRADE_EXCEPTED_TAG] = value;
     },
 
     // A Sub Commander fights as the player's race, with one of its commanders.

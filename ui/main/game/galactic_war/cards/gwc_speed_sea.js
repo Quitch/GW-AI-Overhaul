@@ -24,8 +24,7 @@ define([
         gwoCard.flatMapMods(
           gwoGroup.navalMobile,
           "multiply",
-          gwoCard.paths.navigation,
-          1.5
+          gwoCard.navigationScale(1.5)
         )
       );
     },

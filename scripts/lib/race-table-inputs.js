@@ -64,8 +64,8 @@ const TABLES = [
     id: "bugs",
     file: MOD_DIR + "race/bugs.js",
     strategy: "race",
-    // commander-merge supplies files the bugs zip leans on; the race's own
-    // zip shadows it, as it does at runtime.
+    // commander-merge supplies files the bugs zip leans on. It mounts first,
+    // so its copy of a file both ship is the one the game loads.
     mods: ["com.pa.ferretmaster.bugs", "com.pa.ferretmaster.commander-merge"],
     bit: "Custom2",
     // A unit counts when its own unit_types carry the bit, as when the table
@@ -88,6 +88,24 @@ const TABLES = [
     // key is what a race-only card addresses, so it stays whatever a release
     // names the unit.
     keys: { "/pa/units/land/jelly/jelly.json": "jelly" },
+  },
+  {
+    id: "replicate",
+    file: MOD_DIR + "race/replicate.js",
+    strategy: "race",
+    // Replicate AI's unit list holds only the stock units and its two AI
+    // twins, which Community Mods merges into Replicate's, so Replicate's
+    // list comes first and the twins are keyed here. Each twin shares its
+    // display name with the unit it copies.
+    mods: ["pa.mla.unit.replicate", "com.pa.quitch.replicate-ai"],
+    baseGame: true,
+    bit: "Custom5",
+    namePrefix: "^Replicate ",
+    stemPrefix: "^r_",
+    units: {
+      combatGrug: "/pa/units/addon/r_grug_combat/r_grug_combat.json",
+      factoryAi: "/pa/units/addon/factory_1_ai/factory_1_ai.json",
+    },
   },
   {
     id: "second_wave",

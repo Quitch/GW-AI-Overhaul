@@ -87,7 +87,7 @@ Every `validate:*` script that `npm run validate` runs has a row here.
 | `validate:cards`        | Every card exports the fixed contract shape.                                                                                                                                                                                                     |
 | `validate:ai-mods`      | Every card's `buff()`/`dull()` emits descriptors matching `referee_ai.js`'s contract.                                                                                                                                                            |
 | `validate:schemas`      | AI build-order JSON and difficulty/personality data: type consistency.                                                                                                                                                                           |
-| `validate:refs`         | Cross-references: loadout ids against card files, unit keys, AI builder roles and fabber/factory `to_build` keys against the unit maps.                                                                                                          |
+| `validate:refs`         | Cross-references: loadout ids against card files, unit keys, AI builder roles and fabber/factory `to_build` keys against the unit maps. A race's Penchant files are left to `validate:race-trees`, as their keys are in the race's map.          |
 | `validate:sonar`        | `sonar-project.properties`: no stale exclusion or issue-ignore paths, every issue-ignore criterion listed and complete, every analysed file is UTF-8.                                                                                            |
 | `validate:docs`         | The hand-maintained inventories in `docs/` (scene, shadowed-file, `pa/` tree, AI-path tree and validator tables) against the tree and `package.json`.                                                                                            |
 | `validate:translations` | The translation files under `translations/`: PA locale names, PA's table shape, sorted unique keys, the en-US catalog equal to the keys the tree asks the game to translate, other files a subset of it, placeholders and style codes preserved. |
@@ -125,7 +125,15 @@ fires. That is how `HasEcoForAdvanced` (the real test is `HaveEcoForAdvanced`)
 went unnoticed.
 
 CI has no base install, so this list has to be committed. **Collect it again, by
-hand, after a PA patch adds tests.**
+hand, after a PA patch adds tests.** With `PA_MEDIA` set to the install's media
+folder, this lists every `test_type` the base game's AI data uses, the stock AI
+and its Queller copy included. Compare it with `KNOWN_TEST_TYPES` in
+`scripts/validate/schemas.js`:
+
+```sh
+grep -rhoE '"test_type" *: *"[A-Za-z0-9_]+"' "$PA_MEDIA"/pa/ai* "$PA_MEDIA"/pa_ex1/ai* \
+  | sed -E 's/.*"([A-Za-z0-9_]+)"$/\1/' | sort -u
+```
 
 **`test/fixtures/unit_types.json` is harvested from the install too, by a
 script.** `npm run harvest:unit-types` writes it. It holds every listed unit's
@@ -134,9 +142,20 @@ installed game (`pa_ex1` over `pa`) and the race and add-on server mods'
 `download/` zips. A `server_mods/` build is never read, because it can hold
 changes the mod has not released.
 The mods are the shipped descriptors' `serverMods`, every race's and then
-every add-on's, as `validate:race-trees` layers them. A companion mod that a
+every add-on's. A companion mod that a
 descriptor does not list, such as the Bugs commander-merge, is in
-`scripts/lib/server-mods.js`. The mods are read in that order.
+`scripts/lib/server-mods.js`. The harvest sorts them with `byMountOrder`, as
+`validate:race-trees` sorts the server mods, so the mod first in Community
+Mods' mount order wins a shared spec: commander-merge, at priority 90, beats
+Bugs, at 100, on the Bugs commander. Mods at one priority keep that list
+order, and the later one wins. In game they mount in each player's install
+order. So when two of them ship copies of a spec under `units/` that give it
+different `unit_types` or `buildable_types`, up its `base_spec` chain, the
+harvest prints a warning. It also warns for a field that the copies agree on,
+when the chain they read for that field reaches a spec that it warns about
+for the field. It skips a pair when a copy is not a JSON object, or when a
+chain cannot be followed. The harvest does not fail, because GWO cannot
+change the other mods' priorities.
 
 The top-level `units` and `buildable` are that runtime view, so a mod's copy of
 a stock spec replaces the stock one there. `stock` holds the same two tables
@@ -146,6 +165,7 @@ PA build 124720 made the Skitter cannon-buildable, and Legion's copy hid it
 until Legion's zip caught up. The harvest prints each stock unit whose types the
 mods change. `scripts/lib/unit-types-harvest.js` builds both views, and
 `test/unit_types_harvest.test.js` checks it over in-memory roots.
+`test/harvest_unit_types.test.js` runs the script over fixture installs.
 
 With that fixture, `test/unit_groups_cells.test.js` can check the cell
 classifier against `unit_groups.js` in CI, over `stock`,
@@ -164,11 +184,14 @@ the fixture is fresh, its `buildable_types` as well as its `unit_types`.
 **`test/fixtures/race_specs.json` is the race tables' source, harvested the
 same way.** `scripts/harvest-race-specs.js` (`npm run harvest:race-specs`)
 writes it. For each table in `scripts/lib/race-table-inputs.js` it holds the
-mod's unit list and the specs that the listed units reach through
-`base_spec`, `tools`, `ammo_id` and `death_weapon`, trimmed to the fields
-that name and key a unit, and grouped by the mod that ships each spec. A
-spec that does not parse stops the harvest with the mod and spec path, so a
-broken unit cannot drop out of a table unseen.
+mod's unit list and the specs that the listed units reach through `base_spec`,
+`tools`, `ammo_id` and `death_weapon`, trimmed to the fields that name and key
+a unit, and grouped by the mod that ships each spec. A spec two of the table's
+mods ship is read from the mod first in mount order, as in game, so
+commander-merge supplies the Bugs and Exiles commanders. At one priority the
+mod the table lists first wins. A spec that does not parse stops the harvest
+with the mod and spec path, so a broken unit cannot drop out of a table
+unseen.
 `unit_types.json` cannot stand in for it: it carries no display names and no
 parts. `test/race_tables.test.js` calls `generateAll` from
 `scripts/lib/race-tables.js`, the generator behind
@@ -189,7 +212,18 @@ stock UI renders shared terms, and the game's text for the Playglot export. `val
 **`npm run validate:race-trees` is local-only for the same reason.** It runs
 the real `referee_ai.js` over the actual files on disk. Those files are the PA
 install (`pa_ex1` over `pa`), GWO's own shadows, each race's server mod and
-every add-on's, merged in mount order. Node has no GW Server Mods to activate
+every add-on's, merged in the order that the referee reads them in. From
+GW Server Mods 1.6.3, the referee's teardown adds GW Server Mods' server-mod
+layer before the referee reads, and that layer puts every server mod over
+GWO ([architecture.md](architecture.md), "Battle launch, end to end").
+Among the server mods, the mod first in Community
+Mods' mount order wins a shared path: the lowest `priority` in its
+`modinfo.json`, or 100 where it has none or it is 0. Mods at the same
+priority mount in each player's install order. So when two of them ship
+different copies of an AI file, the validator prints a warning. It warns even
+when a mod at a lower priority ships the file too, because that mod settles it
+only for players who enable it. It does not fail, because GWO cannot
+change the other mods' priorities. Node has no GW Server Mods to activate
 add-ons, so the validator activates every registered one itself, matching
 its own `descriptorLayers()`. The check requires the Titans race
 tree to match that merge exactly, minus every other layer. An MLA pass then
@@ -197,12 +231,30 @@ requires the sweep into `/pa/ai/player_guardians/` to hold the base files
 and MLA's add-on files, untagged add-on maps included, and no race layer but
 its templates. It then re-runs with every mod mounted to prove that no other
 layer's files but its templates leak into any tree, and that every platoon
-build in each tree finds its template there. It also checks each mounted descriptor's `unitMaps` and `sources`
-against the merge, so a descriptor that has gone stale fails rather than
+build in each tree finds its template there. Those runs also mount AI
+Bugfixes and Enhancements' store zip where it is installed, because a war
+mounts it beside the races while it is active. It ships templates that a race
+mod has not released, such as the Bugs land attack templates that GWO's
+Penchant copy of Bugs' land platoon builds names. Without that zip, the
+`bugs (Penchant)` runs report those templates missing. It also checks each mounted descriptor's `unitMaps` and `sources`
+against a merge of the race and add-on mods alone, so a descriptor that has gone stale fails rather than
 silently claiming nothing. The reverse holds too: every AI file an add-on's
 server mod ships must be claimed by one of its layers, so a layer the mod
 grows upstream (Second Wave's Bugs layer in 0.16.1) fails here instead of
 being dropped from every tree.
+
+A Penchant pass does the same for each race with an `ai.penchant` layer, over
+`ai_penchant/` and `ai/` merged together. The race's Penchant tree must match
+the merge: the brain's files minus every other Penchant layer, then the race
+mod's own files (its `titans` sources, less its `liveExclude` names) at each
+path GWO's copies leave free, and the merge's copy of each file its `live`
+list names. Every builder role and fabber or factory `to_build` in that tree must be a key
+of the tree's two base maps or the race's map, which `validate:refs` cannot
+check without the race mod. The scoped MLA tree under
+`/pa/ai_penchant/player_guardians/` must hold no race's Penchant layer. Each
+race's Penchant tree, and the scoped MLA tree, are checked again with every
+mod mounted, and each race's `ai.penchant` against the merge: a file its
+`live` list names must come from one of the race's own server mods.
 
 CI has none of those files, so the unit tests pin the same contract on mocked
 listings (`test/race_trees.test.js`, `test/races.test.js`,
@@ -211,6 +263,27 @@ listings (`test/race_trees.test.js`, `test/races.test.js`,
 install, so a break in the script fails `verify`. Run it after a PA, race or
 add-on patch. Also run it after you change `race_trees.treeFilter`,
 `race_trees.raceLayerTest` or `referee_ai.js`'s tree writing.
+
+**Penchant AI's race files.** GWO ships Penchant AI's (`AI-Personalities`) files
+for a race under `pa/ai_penchant/`, at the paths the race's `ai.penchant`
+sources claim. `node scripts/sync-penchant-factions.js <AI-Personalities
+checkout> <race>` copies them from the checkout's `pa/ai/`, minified, and
+removes a claimed file the checkout no longer has. `--check` changes nothing
+and fails on a file that is missing, differs, or is extra. The copy is not
+verbatim. Penchant AI gates its race files on a `PenchantAI` personality tag,
+and only a Penchant brain reads GWO's copies, so the script takes the gates out
+(`scripts/lib/penchant-factions.js`):
+
+- Each entry gated off is replaced, in place and under its own name, by the
+  entry gated on that builds the same `to_build` with the same `builders`.
+- An entry gated off with no such twin is dropped.
+- A file of twins alone is dropped.
+
+It stops on a gate it does not know: one that not every condition group
+carries, that differs between groups, or that a group tests twice, and a twin
+that no entry gated off uses. Run it after Penchant AI changes a race's files,
+then `npm run validate:race-trees`. `test/penchant_factions.test.js` tests the
+transform and runs the script over a fixture checkout.
 
 The validator runs the referee without the races' capability cells (it
 serves an empty unit list), so the race trees it checks keep the stock
@@ -542,7 +615,10 @@ Each file builds its race's cell index from `unit_types.json` with
 `scripts/lib/addon-fixture.js`'s `fixtureIndex`, as `race_cells.js` builds it.
 `withheldCards` and `expectedWithheld` compare the cards the race is not dealt
 with the MLA-only cards plus the race's own list. `unnamedCardUnits` lists each
-tooltip unit that has no name. What each race expects stays in its own file.
+tooltip unit that has no name. `disabledUnderAibfStates` lists the race's
+disabled units under each server-mod set an AI Bugfixes gate tells apart, then
+resets the registry to the shipped races, so call it where no cells or server
+mods are set. What each race expects stays in its own file.
 
 `scripts/lib/fake-lodash-timers.js` captures `_.delay` and `_.debounce`.
 `node:test`'s timer mocks cannot reach them, because lodash 3 binds
@@ -635,7 +711,8 @@ place. Its pure logic is extracted into `define()` modules. The siblings
 `shared/loadouts.js` requires it too. The per-player loadout scene's
 `gwo_loadouts.js` is self-invoking too, and the starting inventory it builds
 lives in `shared/starting_inventory.js`, which `gw_play/cards_coop_ai_tech.js`
-uses for a co-op AI player's.
+uses for a co-op AI player's, and `gw_play/coop_loadout_request.js` for a
+viewer's from PA 124753.
 
 Where a helper inside such a module is not reachable through the returned
 factory, it is re-exported through:
@@ -680,8 +757,8 @@ before its `requireGW` callback, or a callback small enough to stub:
 `test/coop_ai_commanders.test.js`, `test/coop_ai_race_for.test.js`,
 `test/gwo_panel.test.js`, `test/per_player_loadout_gwo_loadouts.test.js`,
 `test/per_player_loadout_race_picker.test.js`,
-`test/race_picker_view.test.js`, and `test/referee_hire_clients.test.js` use
-it. A callback that needs
+`test/race_picker_view.test.js`, `test/referee_hire_clients.test.js`, and
+`test/replicate_tabs.test.js` use it. A callback that needs
 dozens of modules and much of `model`, as the one in `gw_play/cards.js` does,
 gets no such test. Its testable logic is extracted instead.
 

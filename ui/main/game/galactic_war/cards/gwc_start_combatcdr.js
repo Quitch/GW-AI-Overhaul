@@ -14,7 +14,7 @@ define([
       inventory.maxCards(inventory.maxCards() - 3);
       inventory.addMods(
         gwoCard
-          .mods(gwoUnit.commander, "multiply", gwoCard.paths.navigation, 5)
+          .mods(gwoUnit.commander, "multiply", gwoCard.navigationScale(5))
           .concat(
             gwoCard.ammoCost(
               gwoCard.mods(

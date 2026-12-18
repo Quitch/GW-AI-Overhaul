@@ -8,6 +8,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/gwo_streams.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/gwo_biomes.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/gwo_flat_planets.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
 ], function (
   gwoAI,
   gwoCards,
@@ -15,7 +16,8 @@ define([
   configSetup,
   gwoStreams,
   gwoBiomes,
-  gwoFlatPlanets
+  gwoFlatPlanets,
+  replicateStars
 ) {
   var setupAlliedCommanders = configSetup.setupAlliedCommanders;
   var setupPrimaryAiAndMinions = configSetup.setupPrimaryAiAndMinions;
@@ -94,14 +96,23 @@ define([
     served,
     flatMaps
   ) {
-    var canGlassPlanets = gwoCards.anyPlayerHasCard(
-      inventory,
-      "gwaio_enable_orbitalbombardment",
-      game
+    // A Replicate star's moon is fought as generated. See galaxy.md,
+    // "Replicate stars".
+    var asGenerated = replicateStars.isReplicateStar(
+      gwoAI.originSettings(game),
+      game.currentStar()
     );
+    var canGlassPlanets =
+      !asGenerated &&
+      gwoCards.anyPlayerHasCard(
+        inventory,
+        "gwaio_enable_orbitalbombardment",
+        game
+      );
     var canFloodPlanets =
-      gwoCards.anyPlayerHasCard(inventory, "gwaio_enable_tsunami", game) ||
-      gwoCards.anyPlayerHasCard(inventory, "gwaio_start_naval", game);
+      !asGenerated &&
+      (gwoCards.anyPlayerHasCard(inventory, "gwaio_enable_tsunami", game) ||
+        gwoCards.anyPlayerHasCard(inventory, "gwaio_start_naval", game));
 
     planets = loadablePlanets(planets, systemName, served);
     if (!flatMaps) {

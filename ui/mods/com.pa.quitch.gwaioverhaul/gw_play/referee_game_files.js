@@ -10,6 +10,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/race_cells.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_cells.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/ai_tech.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
 ], function (
   GW,
   gwoAI,
@@ -20,7 +21,8 @@ define([
   gwoRaces,
   gwoRaceCells,
   unitCells,
-  gwoTech
+  gwoTech,
+  replicateAlly
 ) {
   var getAIUnitMapDestinationPath = gameFilePaths.getAIUnitMapDestinationPath;
   var resolveAiUnitMapPaths = gameFilePaths.resolveAiUnitMapPaths;
@@ -106,7 +108,8 @@ define([
           currentCount === 0 ? ai : ai.foes[currentCount - 1],
           gwoTech.loadoutFor,
           gwoAI.factionIndex,
-          gwoAI.isCluster
+          gwoAI.isCluster,
+          race
         );
         var guardians = ai.mirrorMode;
         if (guardians) {
@@ -224,7 +227,9 @@ define([
     var isMla = gwoRaces.isMla(race);
     var commanders = [
       _.get(saved, "tags.global.commander") || coopAi.commander,
-    ].concat(_.pluck(saved.minions || [], "commander"));
+    ].concat(
+      _.pluck(_.reject(saved.minions || [], replicateAlly.isAlly), "commander")
+    );
 
     return battle.cellsFor(race).then(function (cells) {
       var plan = gameFilePaths.specPlan({
@@ -260,6 +265,45 @@ define([
                 _.partial(hasTaggedSpec, specFiles, coopAi.tag)
               ),
               extraMods: plan.retagMods,
+              gwoSpecs: gwoSpecs,
+            })
+          );
+        });
+      });
+    });
+  };
+
+  // A holder's Replicate allies' files, on their own tag. See tech-cards.md.
+  var replicateAllyFiles = function (battle, holder, index) {
+    var race = replicateAlly.RACE;
+    var tag = replicateAlly.tagFor(holder.tag);
+
+    return battle.cellsFor(race).then(function (cells) {
+      var maps = battle.armyMaps("subcommander", race, cells);
+
+      return Promise.resolve(maps).then(function (unitMaps) {
+        return genUnitSpecs(battle.aiSpecs, tag).then(function (specFiles) {
+          battle.allyFileGens[index].resolve(
+            gameFilePaths.buildCoopAiFiles({
+              tag: tag,
+              specFiles: specFiles,
+              subcommanderPath: gwoAI.getSubcommanderPathForViewer(
+                holder.inventory,
+                tag,
+                race
+              ),
+              maps: unitMaps,
+              genAIUnitMap: GW.specs.genAIUnitMap,
+              mods: replicateAlly.childFirst(
+                gwoRaces.modsFor(
+                  race,
+                  replicateAlly.modsOf(holder.inventory),
+                  cells,
+                  _.partial(hasTaggedSpec, specFiles, tag)
+                ),
+                specFiles,
+                tag
+              ),
               gwoSpecs: gwoSpecs,
             })
           );
@@ -369,6 +413,16 @@ define([
         filesToProcess = filesToProcess.concat(ownFileGens);
 
         var inventory = game.inventory();
+        var allyHolders = replicateAlly.holders(
+          inventory,
+          self.viewerInventories,
+          coopAis,
+          game.perPlayerTechCards()
+        );
+        var allyFileGens = _.map(allyHolders, function () {
+          return $.Deferred();
+        });
+        filesToProcess = filesToProcess.concat(allyFileGens);
         var playerRace = gwoRaces.raceOf(inventory);
 
         // A race army reads the brain that carries its race (or Titans) from
@@ -417,12 +471,13 @@ define([
             playerRace: playerRace,
             playerFileGen: playerFileGen,
             ownFileGens: ownFileGens,
+            allyFileGens: allyFileGens,
             armyOf: armyOf,
             raceOfArmy: raceOfArmy,
             armyMaps: armyMaps,
             // Identical for every faction - build it once rather than per
             // iteration.
-            aiSpecs: units.concat(model.gwoSpecs),
+            aiSpecs: gwoRaces.withoutDisabled(units.concat(model.gwoSpecs)),
             // A race's capability cells, from the same specs genUnitSpecs
             // will fetch. MLA's are its add-on cells, and undefined while
             // no add-on is mounted. See races.md, "Add-ons".
@@ -434,7 +489,12 @@ define([
               : model.gwoSpecs.concat(ai.ally.commander)
             ).concat(coopAiCommanders),
             playerCommanders: [inventory.getTag("global", "commander")]
-              .concat(_.pluck(inventory.minions(), "commander"))
+              .concat(
+                _.pluck(
+                  _.reject(inventory.minions(), replicateAlly.isAlly),
+                  "commander"
+                )
+              )
               .concat(_.isUndefined(ai.ally) ? [] : [ai.ally.commander])
               .concat(coopAiCommanders),
           };
@@ -457,6 +517,10 @@ define([
 
           _.forEach(ownFileAis, function (coopAi, index) {
             ownAiFiles(battle, coopAi, index).then(null, fail);
+          });
+
+          _.forEach(allyHolders, function (holder, index) {
+            replicateAllyFiles(battle, holder, index).then(null, fail);
           });
 
           playerFiles(battle).then(null, fail);

@@ -5,7 +5,7 @@
 // its table is built from - the listed units the mod ships, and what their
 // base_spec, tools, ammo and death weapons reach - trimmed to the fields the
 // generator reads. Specs come from the table's server mods (each one's zip
-// under download/, the first mod listed winning), then
+// under download/, the mod first in mount order winning, as in game), then
 // the PA install (pa_ex1 over pa) for a table that falls back to it. CI has
 // none of it, so the fixture is committed - re-run after a race or add-on
 // patch, then `npm run generate:race-tables`. See testing.md.
@@ -14,7 +14,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const prettier = require("prettier");
 const { mediaDir } = require("./lib/pa-install.js");
-const { folderRoot, modRoots } = require("./lib/mod-roots.js");
+const { folderRoot, inMountOrder, modRoots } = require("./lib/mod-roots.js");
 const { codeUnitCompare } = require("./lib/loc-keys.js");
 const { TABLES } = require("./lib/race-table-inputs.js");
 const { writeText } = require("./lib/write-text.js");
@@ -28,13 +28,15 @@ const MEDIA = mediaDir();
 
 // Searched first to last. The base game's carry no `mod`.
 function tableRoots(table) {
-  const roots = table.mods.map((mod) => {
-    const [root] = modRoots([mod]);
-    if (!root) {
-      throw new Error(mod + " has no zip under download/");
-    }
-    return root;
-  });
+  const roots = inMountOrder(
+    table.mods.map((mod) => {
+      const [root] = modRoots([mod]);
+      if (!root) {
+        throw new Error(mod + " has no zip under download/");
+      }
+      return root;
+    })
+  );
   if (table.baseGame) {
     roots.push(
       folderRoot(path.join(MEDIA, "pa_ex1")),

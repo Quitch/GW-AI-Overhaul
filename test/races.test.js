@@ -87,16 +87,123 @@ describe("detect", () => {
   });
 });
 
+describe("AI-only races", () => {
+  it("takes aiOnly from the descriptor only when it is true", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, { id: "machines", aiOnly: true })
+    );
+    races.register(
+      Object.assign({}, FIXTURE_RACE, { id: "almost", aiOnly: "true" })
+    );
+
+    assert.equal(races.byId("machines").aiOnly, true);
+    assert.equal(races.byId("almost").aiOnly, false);
+    assert.equal(races.byId("fixture").aiOnly, false);
+    assert.equal(races.isAiOnly("MACHINES"), true);
+    assert.equal(races.isAiOnly(races.byId("machines")), true);
+    assert.equal(races.isAiOnly({ id: "raw", aiOnly: true }), true);
+    for (const race of ["almost", "fixture", "mla", "nope", undefined, null]) {
+      assert.equal(races.isAiOnly(race), false, String(race));
+    }
+  });
+
+  it("leaves AI-only races out of an offer of descriptors or ids, in order", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, { id: "machines", aiOnly: true })
+    );
+    races.register(Object.assign({}, FIXTURE_RACE, { id: "second" }));
+
+    assert.deepEqual(
+      races.offerable(races.all()).map((race) => race.id),
+      ["mla", "fixture", "second"]
+    );
+    assert.deepEqual(races.offerable(["second", "machines", "mla"]), [
+      "second",
+      "mla",
+    ]);
+    assert.deepEqual(races.offerable(undefined), []);
+  });
+
+  it("still detects an AI-only race whose server mod is active", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        id: "machines",
+        aiOnly: true,
+        serverMods: ["com.example.machines-ai"],
+      })
+    );
+
+    assert.deepEqual(
+      races.detect(["com.example.machines-ai"]).map((race) => race.id),
+      ["mla", "machines"]
+    );
+  });
+});
+
 describe("brains", () => {
-  it("supports MLA everywhere, Legion on Queller, and every race on Titans", () => {
+  it("supports MLA everywhere, Legion, Bugs and Exiles on Queller and Penchant, and every race on Titans", () => {
     assert.equal(races.supportedBy("Penchant", "mla"), true);
     assert.equal(races.supportedBy("Penchant", "fixture"), false);
     races.register({ id: "legion" });
+    races.register({ id: "bugs" });
+    races.register({ id: "exiles" });
     assert.equal(races.supportedBy("Queller", "legion"), true);
-    assert.equal(races.supportedBy("Penchant", "legion"), false);
+    assert.equal(races.supportedBy("Penchant", "legion"), true);
+    assert.equal(races.supportedBy("Penchant", "bugs"), true);
+    assert.equal(races.supportedBy("Queller", "bugs"), true);
+    assert.equal(races.supportedBy("Penchant", "exiles"), true);
+    assert.equal(races.supportedBy("Queller", "exiles"), true);
     assert.equal(races.supportedBy("Queller", "fixture"), false);
     assert.equal(races.supportedBy("Titans", "fixture"), true);
     assert.equal(races.supportedBy("Unknown", "fixture"), false);
+  });
+
+  it("runs a race whose layer names server mods while one is active as a zip, or before the first read", () => {
+    races.register({
+      id: "bugs",
+      ai: { queller: { serverMods: ["com.example.brain"] } },
+    });
+
+    assert.equal(races.supportedBy("Queller", "bugs"), true);
+    races.setActiveServerMods([]);
+    assert.equal(races.supportedBy("Queller", "bugs"), false);
+    assert.equal(races.brainFor("Queller", "bugs"), "Titans");
+    assert.deepEqual(races.brainsFor(["bugs"]), ["Titans", "Penchant"]);
+    assert.equal(races.supportedBy("Penchant", "bugs"), true);
+    assert.equal(races.supportedBy("Queller", "mla"), true);
+    races.setActiveServerMods([
+      { identifier: "com.example.brain", fileSystem: true },
+    ]);
+    assert.equal(races.supportedBy("Queller", "bugs"), false);
+    races.setActiveServerMods([{ identifier: "COM.Example.Brain" }]);
+    assert.equal(races.supportedBy("Queller", "bugs"), true);
+    assert.equal(races.brainFor("Queller", "bugs"), "Queller");
+  });
+
+  it("runs the shipped Bugs and Exiles on Queller only while a zip copy of Queller AI is active", () => {
+    const RELEASE = "com.pa.quitch.qQuellerAI";
+    races.registerShipped();
+
+    for (const race of ["bugs", "exiles"]) {
+      const brainWith = (mods) => {
+        races.setActiveServerMods(mods);
+        return races.brainFor("Queller", race);
+      };
+
+      assert.equal(brainWith([]), "Titans", race);
+      assert.equal(brainWith([{ identifier: RELEASE }]), "Queller", race);
+      assert.equal(
+        brainWith([{ identifier: RELEASE + "-dev" }]),
+        "Queller",
+        race
+      );
+      assert.equal(
+        brainWith([{ identifier: RELEASE, fileSystem: true }]),
+        "Titans",
+        race
+      );
+      assert.equal(races.brainFor("Penchant", race), "Penchant", race);
+    }
   });
 
   it("falls back to Titans for an unsupported pair", () => {
@@ -104,7 +211,7 @@ describe("brains", () => {
     assert.equal(races.brainFor("Penchant", "mla"), "Penchant");
     races.register({ id: "legion" });
     assert.equal(races.brainFor("Queller", "legion"), "Queller");
-    assert.equal(races.brainFor("Penchant", "legion"), "Titans");
+    assert.equal(races.brainFor("Penchant", "legion"), "Penchant");
   });
 
   it("lists the brains that support every race in play", () => {
@@ -116,7 +223,12 @@ describe("brains", () => {
       "Queller",
       "Penchant",
     ]);
-    assert.deepEqual(races.brainsFor(["mla", "legion"]), ["Titans", "Queller"]);
+    assert.deepEqual(races.brainsFor(["mla", "legion"]), [
+      "Titans",
+      "Queller",
+      "Penchant",
+    ]);
+    assert.deepEqual(races.brainsFor(["legion", "fixture"]), ["Titans"]);
     assert.deepEqual(races.brainsFor(["fixture"]), ["Titans"]);
   });
 });
@@ -383,6 +495,23 @@ describe("what a race player fields, and the mods that reach it", () => {
     ]);
   });
 
+  it("keeps a raceOnly mod for an army of the race it names, and for no other", () => {
+    const own = Object.assign(mod(gwoUnit.dox), { raceOnly: "fixture" });
+    const mla = Object.assign(mod(gwoUnit.dox), { raceOnly: "mla" });
+    const index = fixtureIndex();
+
+    assert.deepEqual(races.modsFor("fixture", [own, mla]), [own]);
+    assert.deepEqual(
+      races
+        .modsFor("fixture", [own, mla], index, () => true)
+        .filter((kept) => kept.file === gwoUnit.dox),
+      [own]
+    );
+    for (const army of ["mla", undefined, "not-registered"]) {
+      assert.deepEqual(races.modsFor(army, [own, mla]), [mla], String(army));
+    }
+  });
+
   it("changes a race file as named once the cells are built, never re-aimed by cell", () => {
     const index = bitlessIndex();
     races.setCells("fixture", index);
@@ -419,6 +548,79 @@ describe("what a race player fields, and the mods that reach it", () => {
       gwoUnit.ant,
     ]);
   });
+
+  describe("a card whose every mod is stockOnly", () => {
+    const kept = (file) => Object.assign({ stockOnly: true }, mod(file));
+
+    it("lists a race player the units its entry and its mods name, with no stand-ins", () => {
+      const index = fixtureIndex();
+      races.setCells("fixture", index);
+
+      assert.deepEqual(
+        races.cardUnitsFor("fixture", [gwoUnit.ant, gwoUnit.commander], index, [
+          kept(FX_TANK),
+          kept(FIXTURE_RACE.units.fxTankAmmo),
+          kept(gwoUnit.ant),
+          kept(gwoUnit.antAmmo),
+          kept(OTHER_TANK),
+        ]),
+        [gwoUnit.commander, FX_TANK]
+      );
+    });
+
+    it("lists a race player the Colonel its mod names, as it lists the commander", () => {
+      const index = fixtureIndex();
+      races.setCells("fixture", index);
+      const of = (entry) =>
+        races.cardUnitsFor("fixture", entry, index, [
+          kept(gwoUnit.colonel),
+          kept(FX_TANK),
+        ]);
+
+      assert.deepEqual(of([gwoUnit.colonel, gwoUnit.ant]), [
+        gwoUnit.colonel,
+        FX_TANK,
+      ]);
+      index.vanilla.cellOf[gwoUnit.colonel] = "Bot/Advanced/Commander";
+      assert.deepEqual(of([gwoUnit.colonel, gwoUnit.ant]), [
+        gwoUnit.colonel,
+        FX_TANK,
+      ]);
+      assert.deepEqual(of([gwoUnit.ant]), [gwoUnit.colonel, FX_TANK]);
+    });
+
+    it("lists an MLA player with an add-on no stand-in, unless a mod travels", () => {
+      const {
+        FIXTURE_ADDON,
+        fixtureAddonIndex,
+      } = require("../scripts/lib/race-fixture.js");
+      races.registerAddon(FIXTURE_ADDON);
+      const index = fixtureAddonIndex();
+      const addonTank = FIXTURE_ADDON.units.fxAddonTank;
+      const of = (mods) =>
+        races.cardUnitsFor("mla", [gwoUnit.ant], index, mods);
+
+      assert.deepEqual(of(undefined), [gwoUnit.ant, addonTank]);
+      assert.deepEqual(of([]), [gwoUnit.ant, addonTank]);
+      assert.deepEqual(of([kept(gwoUnit.ant), mod(gwoUnit.antAmmo)]), [
+        gwoUnit.ant,
+        addonTank,
+      ]);
+      assert.deepEqual(of([kept(gwoUnit.ant), kept(gwoUnit.antWeapon)]), [
+        gwoUnit.ant,
+      ]);
+      assert.deepEqual(of([kept(gwoUnit.antAmmo)]), [gwoUnit.ant]);
+    });
+
+    it("lists the entry alone before the cells are built", () => {
+      assert.deepEqual(
+        races.cardUnitsFor("mla", [gwoUnit.ant], undefined, [
+          kept(gwoUnit.dox),
+        ]),
+        [gwoUnit.ant]
+      );
+    });
+  });
 });
 
 describe("raceOf", () => {
@@ -449,6 +651,16 @@ describe("raceOf", () => {
     };
 
     assert.equal(races.raceOf(saved), "fixture");
+  });
+});
+
+describe("liveRootOf", () => {
+  it("gives Penchant the root its race trees read the race mod from, and no other brain one", () => {
+    assert.equal(races.liveRootOf("Penchant"), "/pa/ai/");
+    assert.equal(races.liveRootOf("penchant"), "/pa/ai/");
+    for (const brain of ["Titans", "Queller", "constructor", undefined]) {
+      assert.equal(races.liveRootOf(brain), undefined, String(brain));
+    }
   });
 });
 
@@ -569,17 +781,18 @@ describe("raceBadge", () => {
     );
   });
 
-  it("reads each shipped race's player icon and faction colour", () => {
+  it("reads each shipped player race's player icon and faction colour", () => {
     const colours = {
       legion: "rgb(236,34,35)",
       bugs: "rgb(126,226,101)",
       exiles: "rgb(145,87,199)",
     };
+    const playerRaces = races.offerable(shipped);
     assert.deepEqual(
-      shipped.map((descriptor) => descriptor.id).sort(),
+      playerRaces.map((descriptor) => descriptor.id).sort(),
       Object.keys(colours).sort()
     );
-    for (const descriptor of shipped) {
+    for (const descriptor of playerRaces) {
       const badge = races.raceBadge(descriptor, factions);
       assert.equal(badge.colour, colours[descriptor.id], descriptor.id);
       assert.equal(badge.fill, descriptor.playerIcon.fill, descriptor.id);
@@ -737,14 +950,145 @@ describe("stockUnitsFor", () => {
   });
 });
 
-describe("every unit a shipped descriptor's engineKeys and stockUnits name", () => {
+describe("disabled units", () => {
+  const FX_TANK = FIXTURE_RACE.units.fxTank;
+  const FX_FACTORY = FIXTURE_RACE.units.fxVehicleFactory;
+  const FIX = "com.example.Fix";
+  const disable = (unlessServerMods) =>
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        disabledUnits: [{ units: [FX_TANK], unlessServerMods }],
+      })
+    );
+
+  it("disables nothing until the active server mods are read", () => {
+    disable([FIX]);
+
+    assert.deepEqual(races.disabledUnits(), {});
+    assert.deepEqual(races.withoutDisabled([FX_TANK]), [FX_TANK]);
+  });
+
+  it("disables an entry's units while none of its server mods is active", () => {
+    disable([FIX, "com.example.other-fix"]);
+
+    races.setActiveServerMods([{ identifier: "com.example.unrelated" }]);
+    assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+    assert.deepEqual(races.withoutDisabled([FX_TANK, FX_FACTORY]), [
+      FX_FACTORY,
+    ]);
+
+    races.setActiveServerMods([{ identifier: " com.example.fix " }]);
+    assert.deepEqual(races.disabledUnits(), {});
+
+    races.setActiveServerMods([]);
+    assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+  });
+
+  it("does not count a server mod installed as a folder", () => {
+    disable([FIX]);
+
+    races.setActiveServerMods([{ identifier: FIX, fileSystem: true }]);
+    assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+
+    races.setActiveServerMods([{ identifier: FIX, fileSystem: false }]);
+    assert.deepEqual(races.disabledUnits(), {});
+  });
+
+  it("refuses a descriptor whose entries are not units of its own table and server mod identifiers", () => {
+    const refused = (disabledUnits) =>
+      assert.throws(
+        () =>
+          races.register(
+            Object.assign({}, FIXTURE_RACE, { id: "refused", disabledUnits })
+          ),
+        /disabledUnits takes/
+      );
+
+    refused({ units: [FX_TANK], unlessServerMods: [FIX] });
+    refused([null]);
+    refused([{ units: FX_TANK, unlessServerMods: [FIX] }]);
+    refused([{ units: [FX_TANK], unlessServerMods: FIX }]);
+    refused([{ units: [FX_TANK], unlessServerMods: [7] }]);
+    refused([{ units: [FX_TANK] }]);
+    refused([{ units: [gwoUnit.ant], unlessServerMods: [FIX] }]);
+    refused([{ units: ["constructor"], unlessServerMods: [FIX] }]);
+    assert.throws(
+      () =>
+        races.register(
+          Object.assign({}, FIXTURE_RACE, {
+            id: "refused",
+            units: Object.assign({ ant: gwoUnit.ant }, FIXTURE_RACE.units),
+            disabledUnits: [{ units: [gwoUnit.ant], unlessServerMods: [FIX] }],
+          })
+        ),
+      /disabledUnits takes/
+    );
+
+    assert.ok(!races.all().some((race) => race.id === "refused"));
+    races.setActiveServerMods([]);
+    assert.deepEqual(races.disabledUnits(), {});
+  });
+
+  it("reads a descriptor registered after the server mods", () => {
+    races.setActiveServerMods([]);
+    assert.deepEqual(races.disabledUnits(), {});
+
+    disable([FIX]);
+    assert.deepEqual(races.disabledUnits(), { [FX_TANK]: true });
+  });
+
+  it("never fields a disabled unit, held or brought by a cell", () => {
+    disable([FIX]);
+    const cells = fixtureIndex();
+    const fielded = () => ({
+      byCell: races.fieldedFor("fixture", [gwoUnit.ant], cells),
+      held: races.fieldedFor("fixture", [FX_TANK, FX_FACTORY], cells),
+      cellLess: races.fieldedFor("fixture", [FX_TANK, FX_FACTORY]),
+      owned: races.ownedPaths("fixture", [FX_TANK, FX_FACTORY], cells),
+      fields: races.fieldsUnit("fixture", FX_TANK, cells),
+    });
+
+    assert.deepEqual(fielded(), {
+      byCell: [FX_TANK],
+      held: [FX_TANK, FX_FACTORY],
+      cellLess: [FX_TANK, FX_FACTORY],
+      owned: [FX_TANK, FX_FACTORY],
+      fields: true,
+    });
+
+    races.setActiveServerMods([]);
+
+    assert.deepEqual(fielded(), {
+      byCell: [],
+      held: [FX_FACTORY],
+      cellLess: [FX_FACTORY],
+      owned: [FX_FACTORY],
+      fields: false,
+    });
+  });
+});
+
+describe("every unit a shipped descriptor's engineKeys, stockUnits and disabledUnits name", () => {
+  const ENGINE_KEYS = [
+    "AntiNukeSilo",
+    "BasicAirFactory",
+    "BasicBotFactory",
+    "BasicNavalFactory",
+    "BasicVehicleFactory",
+    "ControlModule",
+    "OrbitalLauncher",
+  ];
+
   for (const descriptor of shipped) {
     it(descriptor.id + ": is in the harvested unit list", () => {
       const named = Object.values(descriptor.engineKeys)
         .filter((unit) => unit !== null)
-        .concat(descriptor.stockUnits || []);
+        .concat(descriptor.stockUnits || [])
+        .concat(
+          (descriptor.disabledUnits || []).flatMap((entry) => entry.units)
+        );
 
-      assert.ok(named.length);
+      assert.deepEqual(Object.keys(descriptor.engineKeys).sort(), ENGINE_KEYS);
       assert.deepEqual(
         named.filter((unit) => !Object.hasOwn(harvested, unit)),
         []

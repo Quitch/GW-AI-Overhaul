@@ -41,7 +41,9 @@ describe("cardsOfferedCount", () => {
   function inventory(opts) {
     return {
       handIsFull: () => !!opts.full,
-      hasCard: (id) => id === "gwaio_start_lucky" && !!opts.lucky,
+      hasCard: (id) =>
+        (id === "gwaio_start_lucky" && !!opts.lucky) ||
+        (id === "gwaio_replicate_offers" && !!opts.offers),
     };
   }
 
@@ -64,8 +66,36 @@ describe("cardsOfferedCount", () => {
     );
   });
 
+  it("adds one when Replicated Offers is held", () => {
+    assert.equal(helpers.cardsOfferedCount(3, inventory({ offers: true })), 4);
+  });
+
+  it("adds one for each of a full hand, Lucky and Replicated Offers", () => {
+    assert.equal(
+      helpers.cardsOfferedCount(
+        3,
+        inventory({ full: true, lucky: true, offers: true })
+      ),
+      6
+    );
+  });
+
   it("returns the base count when given no inventory", () => {
     assert.equal(helpers.cardsOfferedCount(3, undefined), 3);
+  });
+});
+
+describe("rerollsOffered", () => {
+  const gwaio = { replicateStars: [2, 7] };
+
+  it("offers no reroll at a Replicate star", () => {
+    assert.equal(helpers.rerollsOffered(gwaio, 7), false);
+  });
+
+  it("offers rerolls at any other star, and in a war without Replicate stars", () => {
+    assert.equal(helpers.rerollsOffered(gwaio, 3), true);
+    assert.equal(helpers.rerollsOffered({}, 7), true);
+    assert.equal(helpers.rerollsOffered(undefined, 7), true);
   });
 });
 
@@ -522,19 +552,48 @@ describe("applyPenchantToSubcommander", () => {
     assert.deepEqual(sub.personality.personality_tags, ["base"]);
   });
 
-  // Penchant is MLA-only, so a race the war-wide Penchant ally cannot run
-  // gets no penchant - its ally brain coerces to Titans.
+  // A race the war-wide Penchant ally cannot run gets no penchant - its ally
+  // brain coerces to Titans.
   it("withholds the penchant from a race Penchant does not know", () => {
+    const races = loadCouiModule(
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"
+    );
+    races.register({ id: "rival" });
+    try {
+      const sub = subcommander();
+      helpers.applyPenchantToSubcommander(
+        sub,
+        { aiAlly: "Penchant" },
+        gwoAI,
+        undefined,
+        "rival"
+      );
+      assert.ok(!("penchantName" in sub));
+      assert.deepEqual(sub.personality.personality_tags, ["base"]);
+    } finally {
+      races.reset();
+      races.registerShipped();
+    }
+  });
+
+  it("draws a race's penchant for that race", () => {
+    const seen = [];
+    const spy = {
+      penchants: (rng, race) => {
+        seen.push(race);
+        return { penchantName: "!LOC:Artillery", penchants: [] };
+      },
+    };
     const sub = subcommander();
     helpers.applyPenchantToSubcommander(
       sub,
       { aiAlly: "Penchant" },
-      gwoAI,
+      spy,
       undefined,
       "legion"
     );
-    assert.ok(!("penchantName" in sub));
-    assert.deepEqual(sub.personality.personality_tags, ["base"]);
+    assert.equal(sub.penchantName, "!LOC:Artillery");
+    assert.deepEqual(seen, ["legion"]);
   });
 
   it("reads the MLA subcommander from the war-wide strings, not the table", () => {
@@ -935,6 +994,94 @@ describe("races", () => {
       ),
       true
     );
+  });
+
+  describe("upgradeMods", () => {
+    const mods = [
+      { file: gwoUnit.ant, path: "max_health", op: "multiply", value: 2 },
+      null,
+    ];
+    const kept = [Object.assign({ stockOnly: true }, mods[0]), null];
+
+    it("marks an MLA player's upgrade card's mods stockOnly, as copies", () => {
+      const marked = helpers.upgradeMods(
+        races,
+        inventoryOf(undefined),
+        "gwaio_upgrade_ant",
+        cardsToUnits,
+        mods
+      );
+      assert.deepEqual(marked, kept);
+      assert.equal(mods[0].stockOnly, undefined);
+    });
+
+    it("leaves a race player's, a commander upgrade's, and any other card's", () => {
+      const of = (race, id) =>
+        helpers.upgradeMods(races, inventoryOf(race), id, cardsToUnits, mods);
+      assert.equal(of("fixture", "gwaio_upgrade_ant"), mods);
+      assert.equal(of("mla", "gwaio_upgrade_subcommander_1"), mods);
+      assert.equal(of("mla", "gwaio_upgrade_ubercannon_structure"), mods);
+      assert.equal(of("mla", "gwc_combat_vehicles"), mods);
+      assert.equal(of("mla", undefined), mods);
+    });
+
+    it("keeps the deal rule's exceptions: an entry's races, or a foreign unit", () => {
+      const of = (entry) =>
+        helpers.upgradeMods(
+          races,
+          inventoryOf("mla"),
+          "gwaio_upgrade_ant",
+          [entry],
+          mods
+        );
+      const id = "gwaio_upgrade_ant";
+      assert.equal(of({ id, units: [gwoUnit.ant], races: ["mla"] }), mods);
+      assert.equal(of({ id, units: [FIXTURE_RACE.units.fxTank] }), mods);
+      assert.deepEqual(of({ id, units: [gwoUnit.ant] }), kept);
+      assert.deepEqual(
+        helpers.upgradeMods(races, inventoryOf("mla"), id, undefined, mods),
+        kept
+      );
+    });
+
+    it("keeps an exception in the card's tags for an apply with no entry", () => {
+      const tags = { global: { playerRace: "mla" } };
+      const inventory = {
+        getTag: (context, name) => (tags[context] || {})[name],
+        setTag: (context, name, value) => {
+          tags[context] = Object.assign({}, tags[context], { [name]: value });
+        },
+      };
+      const id = "gwaio_upgrade_ant";
+      const of = (table) =>
+        helpers.upgradeMods(races, inventory, id, table, mods);
+
+      assert.deepEqual(of([{ id, units: [gwoUnit.ant] }]), kept);
+      assert.equal(tags[id], undefined);
+      assert.equal(of([{ id, units: [gwoUnit.ant], races: ["mla"] }]), mods);
+      assert.equal(tags[id].gwoUpgradeExcepted, true);
+      assert.equal(of(undefined), mods);
+      assert.equal(of([{ id: "tank_card", units: [gwoUnit.ant] }]), mods);
+      assert.deepEqual(of([{ id, units: [gwoUnit.ant] }]), kept);
+      assert.equal(tags[id].gwoUpgradeExcepted, false);
+      assert.deepEqual(of(undefined), kept);
+    });
+
+    it("carries the exception into the tags a copy's apply restores", () => {
+      const id = "gwaio_upgrade_ant";
+      const saved = { [id]: { level: 2 } };
+      helpers.carryUpgradeTag(
+        { [id]: { gwoUpgradeExcepted: true } },
+        saved,
+        id
+      );
+      assert.deepEqual(saved, { [id]: { level: 2, gwoUpgradeExcepted: true } });
+
+      const none = {};
+      helpers.carryUpgradeTag({ [id]: { level: 3 } }, none, id);
+      helpers.carryUpgradeTag({}, none, id);
+      assert.deepEqual(none, {});
+    });
   });
 
   it("withholds the shipped MLA-only tech cards from a race through their entries", () => {

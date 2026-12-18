@@ -23,8 +23,7 @@ define([
       var mobileMods = gwoCard.flatMapMods(
         gwoGroup.combatMobile,
         "multiply",
-        gwoCard.paths.navigation,
-        percentageIncrease
+        gwoCard.navigationScale(percentageIncrease)
       );
       var healthMods = gwoCard.flatMapMods(gwoGroup.combat, "multiply", {
         max_health: percentageReduction,

@@ -55,7 +55,15 @@ registerModuleStub(
       seen.effectsOptions = options;
       return { name: "effects" };
     },
-    { plain, plainSave }
+    {
+      plain,
+      plainSave,
+      dealInventory: (GWInventory, applied) => {
+        const inventory = new GWInventory();
+        inventory.load(plain(applied));
+        return inventory;
+      },
+    }
   )
 );
 registerModuleStub(MOD + "/shared/coop_ai_cards.js", {
@@ -377,11 +385,15 @@ function setup(overrides = {}) {
     galaxy: { stars: () => stars },
     inventory: hostInventory,
     cards: options.cards,
+    poolCards: options.poolCards,
+    gwoSettings: { replicateStars: [6] },
     loaded,
     races: { raceOf: (saved) => saved.race, isMla: (race) => race === "mla" },
     helpers: {
       isStartLoadoutCardId: (id) => /_start_/.test(id),
       rerollsRemain: () => true,
+      rerollsOffered: (gwaio, starIndex) =>
+        !gwaio.replicateStars.includes(starIndex),
       raceCanDeal: (races, inventory, id) => id !== "gwc_enable_bots_t1",
       raceLocksLoadout: (race, id, entries) => [race, id, entries],
       loadoutEntries: () => "entries",
@@ -640,6 +652,18 @@ describe("what a co-op AI player's cards are judged with", () => {
     assert.equal(dealt[0].context.galaxy, run.params.galaxy);
   });
 
+  it("weighs a Replicate pool card, which is in no deck", () => {
+    const run = build({
+      cards: [{ id: "deck_card", deal: () => ({ chance: 1 }) }],
+      poolCards: [{ id: "pool_card", deal: () => ({ chance: 100 }) }],
+    });
+
+    assert.equal(
+      run.pings.judge.chanceOf({ id: "pool_card" }, {}, run.stars[0]),
+      100
+    );
+  });
+
   it("gives no chance to a card it cannot weigh", () => {
     const run = build({
       cards: [
@@ -840,6 +864,8 @@ describe("the co-op AI driver's wiring", () => {
       assert.equal(run.driver[name], judge[name], name);
     }
     assert.equal(run.driver.rerollsRemain, run.params.helpers.rerollsRemain);
+    assert.equal(run.driver.rerollsOffered(6), false);
+    assert.equal(run.driver.rerollsOffered(5), true);
     assert.equal(run.driver.armyGap, run.params.gwoAI.armyGap);
     assert.equal(run.driver.armyGapClosable, run.params.gwoAI.armyGapClosable);
   });
@@ -1119,6 +1145,16 @@ describe("the co-op AI driver's wiring", () => {
     assert.deepEqual(run.logs, [
       ["error", "[GW COOP AI] thrower visible() threw: bad card"],
     ]);
+  });
+
+  it("deletes a Replicate pool card the inventory shows", () => {
+    const run = build({
+      cards: [],
+      poolCards: [{ id: "pool_shown", visible: true }, { id: "pool_hidden" }],
+    });
+
+    assert.equal(run.driver.canDelete({ id: "pool_shown" }), true);
+    assert.equal(run.driver.canDelete({ id: "pool_hidden" }), false);
   });
 
   it("tells coop_ai.js whether an AI owes a prune", () => {

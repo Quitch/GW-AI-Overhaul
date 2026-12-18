@@ -134,9 +134,10 @@ asks of them.
 
 ## Referee-time cards
 
-The three `gwaio_upgrade_subcommander_*` cards carry an empty `buff`/`dull`. They
-are markers. `shared/referee_subcommander_tech.js` reads the live card list while
-the battle config is being built. Nothing is written at acquisition time.
+The three `gwaio_upgrade_subcommander_*` cards and the Replicate pool's
+Replicated Sub Commanders carry an empty `buff`/`dull`. They are markers.
+`shared/referee_subcommander_tech.js` reads the live card list while the battle
+config is being built. Nothing is written at acquisition time.
 
 That is deliberate, and the reason is `gwc_minion.js`. Its `buff` pushes
 `params.minion` into `inventory.minions()`. `params.minion` is the card's **own
@@ -409,6 +410,272 @@ switch in `shared/cards.js`, and `gw_war_over/stats.js`. `stats.js` reads tiers 
 the difficulty data rather than restating them. A renamed or inserted tier therefore
 cannot silently shift everyone's badge history.
 
+## The Replicate pool
+
+A Replicate star ([`galaxy.md`](galaxy.md), "Replicate stars") pays out from a
+pool of its own. `shared/replicate_pool.js` lists GWO's pool cards, and a card
+mod can add its own ([below](#cards-a-mod-adds-to-the-pool)). No deck holds
+GWO's: they are not in `deck_ids.js`, `decks.js` or `deck_mods.js`, so the
+war's deck never deals them and the TECHS picker never lists them.
+`gw_play/cards.js` loads the pool with `setupGwoDeck`, as it loads the deck, into
+a deck of its own, and hands both to `cards_dealer.js`. `chooseCards` deals from
+the pool when its request carries `pool: true`, and from the deck otherwise. Two
+callers set it, each for a star in `gwaio.replicateStars`: `model.explore`
+(`cards_explore.js`), for the host's own offer, and `pendingHandFor`
+(`cards_coop_deal.js`), for each co-op viewer's and co-op AI player's.
+
+A Replicate star carries no pre-dealt card, as the treasure planet carries
+none. The AI stars' deal (`cards_ai_star_deal.js`) and the viewers' star cards
+(`cards_coop_star_cards.js`, `starNeedsViewerCard`) skip it, so the whole offer
+comes from the pool.
+
+The offer has the size it has at any star, from `cardsOfferedCount`: 3, plus one
+each for a full hand, the Lucky Commander, and the pool's Replicated Offers card.
+Replicated Offers adds its card at every star, not only at Replicate stars. Each
+of GWO's pool cards deals at the one weight, `replicatePool.CHANCE`. The dealer
+never offers one card twice in a hand, so a pool with fewer dealable cards than
+the offer deals a short hand. Empty Slots carries `unique`, as Additional Data
+Bank does, so it is dealt again at the next Replicate star. Replicated Card
+carries `unique` too. Each other GWO pool card is dealt only while it is not
+held.
+
+A Replicate star's offer is never rerolled. `cards_deal_helpers.rerollsOffered`
+is false there, and every reroll reads it:
+
+- `model.explore` closes the rerolls as the deal starts.
+- In `cards.js`, `model.rerollTech` refuses, `restoreExploreSaveRerolls` keeps
+  the rerolls closed after a reload, and a viewer's offer opens no reroll.
+- `rerolledHandFor` (`cards_coop_reroll.js`) refuses. It deals both a viewer's
+  reroll and a co-op AI player's.
+- The co-op AI driver's `rerollsOffered(starIndex)` gives the AI no reroll to
+  decide on ([`coop.md`](coop.md), "AI players' tech").
+
+Replicated Sub Commanders is dealt only to a player with a Sub Commander, as Sub
+Commander Duplication Tech is, at the same weight (`replicatePool.chanceIf`).
+`applySubcommanderDuplicationTech` counts one Commander for each Sub Commander
+army, plus one for each of the two cards, so both together give three. The
+host's battle config gives the army that many commander slots, and the
+per-player referee fields that many armies for a viewer's or a co-op AI player's
+Sub Commander. The war panel shows the count, as "x2" or "x3".
+
+Replicate Sub Commander adds a Sub Commander that fights as Replicate
+(`shared/replicate_ally.js`). Its record is a copy of the player's faction's
+Absurd Sub Commander, named Replicate, with `race: "replicate"` and Replicate's
+commander. Its `buff` pushes the record into `inventory.minions()`, as
+`gwc_minion.js` does, but adds no unit: the player cannot build Replicate's
+commander.
+
+- It fights on a spec tag of its own: `.ai_replicate` and the holder's tag
+  without its dot, so `.ai_replicate_player` for the host and
+  `.ai_replicate_player0` for the first viewer. The tag starts with `.ai`, so
+  `referee.js` adds its unit list to the battle's. `referee_game_files.js`
+  writes every unit on that tag, then the holder's spec mods, which
+  `races.modsFor` carries onto Replicate's units by cell, as it does for a race
+  army. `replicateAlly.modsOf` first leaves out each mod on a file in the
+  folder of the factory or the Grug that Replicate Technology lends (see
+  below): the two units, the factory's build arm, and the Grug's weapons,
+  ammo, and build arm. Those files are in MLA's groups, so without that a
+  card would change them twice: once by name and once by cell.
+  `replicateAlly.childFirst` then puts each spec's mods before its base's.
+  The Combat Grug's base is the Grug, and `specs.mod` flattens a spec from
+  its base as it stands at the spec's first mod ([`specs.md`](specs.md), "A
+  modded spec is flattened").
+- It reads Replicate's tree at a path of its own,
+  `getSubcommanderPathForViewer` with that tag, written with the holder's AI
+  mods. Only Titans carries Replicate, so it runs Titans whatever the war's
+  brain.
+- The Sub Commander cards apply to it as to any other Sub Commander, on the
+  host's path and on the per-player path.
+- Its commanders land on the player's planet (`on_player_planet`), because
+  Replicate cannot leave its planet.
+- The host's referee, the per-player referee, and a co-op AI player's set-up
+  each field the Replicate Sub Commanders their player holds. Each player's
+  spec plan and the Cluster check leave it out, because it has its own tag and
+  tree.
+- It is not dealt in a war whose planets flood: when the player, the host, or
+  a connected player holds Naval Start or Tsunami. Replicate has no naval
+  units. A flooding card taken after it is not refused.
+
+Replicated Card is a copy of one card the player holds, picked at random when
+it is dealt. Its record is `{ id: "gwaio_replicate_copy", copy, unique }`, with
+the copied card's name and icon (`copyName`, `copyIcon`) read when it is dealt,
+so the view loads no other card to show it.
+
+- `shared/replicate_copy.js` decides what stacks: a `multiply` mod by a number
+  other than 1, an `add` mod of a number other than 0, a rise in `maxCards` of
+  more than the one slot a card makes for itself, and a Sub Commander. Other
+  ops, a string `add`, unlocks, and AI mods do not.
+- Every apply records what each card's `buff` added in the inventory's
+  `gwoCardEffects`. It is not enumerable, so no save or copy carries it. A card
+  whose `buff` throws records nothing. `getContext` offers each held card that
+  added a stacking part, never the hand's first card, the loadout. It never
+  offers Add Card Slot or Empty Slots, or any other hidden card that adds more
+  than its own slot. Those cards are hidden so that they cannot be discarded,
+  and a copy can be discarded, which would leave the hand over its slots. A
+  card is hidden as `gw_play/cards.js` shows it: unless its `visible` is `true`
+  or returns true for its params. A card with no `visible` is hidden, and so is
+  one whose `visible`, `describe`, `summarize`, `icon`, or `audio` throws for
+  its params. A copy of a copy copies the original, and each
+  distinct card is offered once, however many copies of it are held.
+- `gw_inventory.js` applies a copy as the card it names, with that card's params
+  and tag context, in `buff` and in `dull`. It then takes back all but the
+  stacking parts: the units, the AI mods, the other mods, the tags, and any fall
+  in `maxCards`. A copy outlives its original. `hasCard` skips a copy, as it skips
+  any `unique` record, so the copied card still counts as held once.
+- A co-op AI player's deal and `chanceOf` load the applied save with
+  `coopAiEffects.dealInventory`, which carries what each card added.
+
+Self-Replicating Fabricators and Replicate Technology write build lists, which
+`shared/replicate_build_lists.js` holds. A list names units by their unit types,
+so each list serves one race, and each card names the races it has a list for
+(`races` on its `card_units.js` entry). Each card has MLA's list, and one each
+for Legion, Bugs, and Exiles (`RACE_OWN_KIND` and `FABBER_RACES`,
+`RACE_STRUCTURES` and `TECH_RACES`). A player of any other race is dealt
+neither card. Each card's `buff` reads the race from the inventory
+(`races.raceOf`). Every change they make is `stockOnly`, and a `stockOnly`
+change is kept only where the army holds the file.
+
+- Self-Replicating Fabricators adds to each fabricator's `buildable_types` an
+  expression that matches that unit and no unit of a race or add-on. It covers
+  each unit of `gwoGroup.fabbers` that has a build list: the ten plain
+  fabricators, the Stitch, the Mend, the Barnacle, the Colonel, and the Grug.
+  The Angel has no build list. A Cluster player's Colonel is a Sub Commander,
+  which nothing may build, so the card skips it for that player. Rapid
+  Deployment's fabricators already build fabricators, so the card is not dealt
+  to a player who holds that loadout (`gwaio_start_rapid`).
+- A race's list covers every mobile builder the race fields that has a build
+  list: its fabricators, its combat fabricators that build (Legion's Guardian
+  and Remora, Exiles' Hyena), and the Colonel, which a race army keeps under its
+  own unit-type bit. Exiles' list also has MLA's orbital fabricator, which
+  Exiles' launcher builds. Bugs' Foragers have no build list. Bugs' landed
+  orbital fabricator is left out: it is a form of the orbital fabricator, and no
+  factory builds it. Exiles' two vehicle fabricators are left out: they carry
+  `NoBuild`, so no build bar offers one, and the Hover Fabricators took their
+  place. An entry for a unit the player has not unlocked is dropped. Every
+  change is `stockOnly`, so the card's tooltip lists the units the card changes
+  and no stand-in ([`races.md`](races.md), "Capability cells"). For an Exiles
+  player it leaves out MLA's orbital fabricator, which the card also changes.
+- A race's Colonel entry is a `replace`, not an `add`: the Colonel's own kind,
+  then its stock build list (`COLONEL_BUILDS`, which a test holds to the
+  fixture's copy). The order matters. In game (build 124755), a unit had no
+  build list at all when its expression began with a clause that ended on a
+  unit type no unit of the army carried. The PA dev team confirmed the cause
+  from the engine's code, in the release and in development (their issue
+  2237): at such a type in the first clause, outside parentheses, the engine
+  stops and never reads the clauses after it. A Legion army holds no `Custom58`
+  unit, so a clause added after the stock list, which ends on `Custom58`, left
+  a Legion Colonel able to build nothing. With the own kind first, it builds a
+  Colonel. The entry is `raceOnly`
+  (["Which races a card reaches"](#which-races-a-card-reaches)): every race's
+  Colonel is the one stock file, and The Guardians take every player's mods
+  ([`coop.md`](coop.md), "Before The Guardians"). Without the flag, a Legion
+  player's `replace` also landed on the Guardians' Colonel in a war of another
+  race, over that race's entry or over Rapid Deployment's list, which is the
+  one other card that replaces this list. No race player holds Rapid
+  Deployment, so the two never meet in one hand.
+- Replicate Technology unlocks Replicate's factory (`factory_1`) and Grug
+  (`r_grug`). The factory gains the unit types that the basic factories carry,
+  except `Basic`: `Custom58`, `CmdBuild`, and `FabAdvBuild`. A unit that can
+  build a basic factory can therefore build this one too, on a metal spot
+  (Replicate's `feature_requirements`), and a loadout or card that changes who
+  builds the basic factories changes who builds this one. Rapid Deployment's
+  advanced fabricators build it and its basic ones do not, and the orbital
+  fabricator builds it with the Orbital Fabrication Bot upgrade or Deep Space
+  Commander. `test/replicate_build_lists.test.js` checks the rule for those
+  three, for Cluster, and with no loadout. The factory builds Grugs alone. The
+  card pushes `Custom48`, a unit-type bit that no other unit carries, onto MLA's
+  versions of Replicate's eight structures, and the Grug builds
+  `Custom48 & Custom58`. An expression without the marker also matches other
+  units: the Unit Cannon, Second Wave's Pounder, and Section 17's Energy Coil.
+  The Grug builds only the structures the player holds, because the battle's
+  unit list holds only those.
+- For a race player the factory gains the race's unit-type bit in place of
+  `Custom58`, and the Grug builds `Custom48` and that bit. The race's basic
+  factories carry the same three types, so the rule for who builds the factory
+  holds: the race's Commander and fabricators do, and its combat fabricators and
+  the Colonel, whose build list still names `Custom58`, do not. The marker goes
+  onto one unit of the race for each of the eight that the race has one for
+  (`RACE_STRUCTURES`), picked by hand. The cells cannot pick them: several race
+  units stand for the Single Laser Defense Tower, among them forms that nothing
+  builds and add-on units, and Exiles' long artillery, the Lamya, is typed
+  `Factory`, so the Holkins stands for the Anti-Ballistics instead. Legion:
+  Shredder, Gustav, Spoiler, Radar, Jackal, Sky Bridge, Tola, Clot. Bugs: Light
+  AA Turret, Holkins, Boomer Egg, Radar, Needle Turret, Teleporter, Umbrella,
+  Urchin. Exiles: Harper Turret, Lamya, Radar, Ambush Turret, Teleporter,
+  Umbrella, Wall. Exiles have none for the Land Mine: the Hail lays theirs, and
+  the build bar has no place for it, so a player could not order one. A race
+  player fields each when they hold the MLA structure it stands for, except the
+  Lamya, which the Unit Cannon stands for. While the Ambush Turret is disabled
+  ([`races.md`](races.md), "Exiles"), the player has no file for it, and the
+  Grug builds one fewer. The tooltip lists the factory, the Grug, and the units
+  the card marks, because every change is `stockOnly`.
+- `races.js` lends the factory and the Grug to the same races
+  (`borrowsReplicate`; [`races.md`](races.md), "Replicate").
+  `test/replicate_build_lists.test.js` checks that the two lists of races
+  agree. Exiles ships its own radar, teleporter, and Umbrella at Replicate's
+  paths, so an Exiles player's marker also lands on those three specs of a
+  Replicate Sub Commander. Nothing in that army builds `Custom48`.
+- Replicate puts the factory and the Grug on tabs of their own, `grug` and
+  `gruglike`. Build Bar Tabs shows one race's tabs at a time, picked by the
+  tab's prefix (`L_`, `bug_`, `t_`, or none for MLA), so a race player's bar
+  opened on a page that held only the factory.
+  `live_game_build_bar/replicate_tabs.js` adds the race's prefix to both tabs
+  when the player's Grug builds that race's structures, before the build bar
+  reads the tabs. Exiles' own radar, teleporter, and Umbrella sit on
+  Replicate's `build` tab or on Exiles' tabs, whichever mod's `shared_build`
+  script runs last, so an Exiles player can still page between two races.
+  The script's `RACE_PREFIXES` copies Build Bar Tabs' race prefixes, so a new
+  race prefix needs adding there too. A Build Bar Tabs page for Replicate
+  needs the script rethought instead: a tab that already carries a listed
+  prefix is never renamed, so adding Replicate's prefix to the list would
+  leave the factory on Replicate's page. A Build Bar Tabs release that opens
+  the bar on the page that holds most of the selection
+  ([Ferret-Master/build-bar-tabs#1](https://github.com/Ferret-Master/build-bar-tabs/issues/1))
+  does not make the script redundant: without it, that page would be the
+  race's, and the factory would still sit alone on the MLA page.
+- Replicate Technology replaces the two build lists, and Self-Replicating
+  Fabricators adds to them. `specs.mod` runs every `replace` before every `add`
+  ([`specs.md`](specs.md), "The op ordering"), so a player who holds both cards
+  gets a Grug that builds Grugs, in either order of the hand.
+
+The pool has no card that adds metal to a planet, because raising a planet's
+`metalDensity` and `metalClusters` does not scale its metal spots. At 1.5 times
+both values, the system editor's full preview gave 84% more spots on one planet,
+186% more on another, and 47% fewer on a small lava planet.
+
+The other pool cards reach races as any card does. Protocol: Replication's
+`card_units.js` entry is `gwoGroup.mobile`, which holds no commander, and the
+card mods the same group. The rest change no unit, so they are in
+`gwoCardsWithoutTooltip`. A co-op AI player judges a pool card through
+`cards_coop_ai_tech.js`, which looks a card up in the deck and then in the pool.
+
+### Cards a mod adds to the pool
+
+A card mod adds a card to the pool by pushing its id onto
+`model.gwoReplicateCards` in `gw_play`. `setupReplicateCards` (`shared/deal.js`)
+reads the global when `gw_play/cards.js` builds the pool, at the same time as
+`setupGwoCards` reads `model.gwoCards`. It puts the mod's ids after GWO's, and
+keeps only the first of a repeated id, because `setupGwoDeck` indexes by
+position. A module that fails to load, or that returns nothing, costs one card
+and is logged by id, as in the deck.
+
+- The card deals at the chance its own `deal` returns. `CHANCE` in
+  `shared/replicate_pool.js` is published for it: a card that requires the
+  module and returns `{ chance: replicatePool.CHANCE }` deals at the weight of
+  each of GWO's pool cards, and follows that weight if GWO changes it. Each mod
+  card with a chance lowers the chance of drawing each of GWO's.
+- It is offered only at a Replicate star, and that offer is never rerolled.
+- Replicated Card can copy it once it is held, when its `buff` adds a part that
+  stacks (above).
+- `pendingHandFor` deals it to co-op viewers and co-op AI players, as it deals
+  GWO's pool cards.
+- No deck holds it, so no other star deals it and the TECHS picker does not
+  list it, unless the mod also pushes it onto `model.gwoCards`. Both then deal
+  it, at the one chance its `deal` returns.
+- It needs an entry in `model.gwoCardsToUnits`, or a place in
+  `model.gwoCardsWithoutTooltip`, as any card does. The pool's deal applies the
+  same race gate (["Which races a card reaches"](#which-races-a-card-reaches)).
+
 ## Third-party card mods
 
 Part of this mod is a public API. The sibling
@@ -430,6 +697,7 @@ silently discards everything the mod registered.
 | Global                         | Scene                     | Read by                                                                                                                                    |
 | ------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `gwoCards`                     | play                      | `shared/deal.js` `setupGwoCards`                                                                                                           |
+| `gwoReplicateCards`            | play                      | `shared/deal.js` `setupReplicateCards`                                                                                                     |
 | `gwoCardsToUnits`              | play                      | `gw_play/card_tooltips.js`, the deal gate                                                                                                  |
 | `gwoCardsWithoutTooltip`       | play                      | `gw_play/card_tooltips.js`                                                                                                                 |
 | `gwoCardsGrantingAdvancedTech` | play                      | `shared/cards.js` `hasT2Access`                                                                                                            |
@@ -447,7 +715,9 @@ The public API goes beyond the globals. The helper names that `shared/cards.js`
 returns are equally published. So are the **key** names in `shared/units.js` and
 `shared/unit_groups.js`, and the signature of
 `deal(system, context, inventory, rng)`. The values behind those keys are not
-published. Re-point a unit path whenever the base game moves a file.
+published. Re-point a unit path whenever the base game moves a file. The name
+`CHANCE` in `shared/replicate_pool.js` is published too, so that a mod's pool
+card can deal at the weight of GWO's; its value is not.
 
 `shared/units.js` also publishes each shipped race's and add-on's `units` table
 under a key of its own: `gwoUnit.legion.shank`, `gwoUnit.osmech.aegis`. A table
@@ -465,6 +735,10 @@ ties the card to the races that field it when the race or add-on registers a
 `units` table that lists it; without one the path counts as stock. In `deal` it checks
 `gwoCard.fieldedUnits(inventory)`, the held paths the race owns plus the race
 or add-on units they bring, rather than `inventory.units()`.
+
+Replicated Card reads a card's effect from what its `buff` adds through
+`addMods`, `maxCards` and `minions`. A card whose effect is read some other way,
+by a scene script or at battle set-up, is never offered as a copy.
 
 **Register in every scene the data is read in.** `model` is a fresh page per scene.
 A mod that pushes its loadouts only in `gw_start` is therefore missing from the
@@ -507,6 +781,26 @@ army.
   with the flag set:
   `gwoCard.stockOnly(gwoCard.mods(gwoUnit.dox, "multiply", { max_health: 1.5 }))`.
   An army with no race cells (MLA with no add-on) applies the change as usual.
+- **`raceOnly: "<race id>"` on a mod.** `races.modsFor` keeps that change for
+  an army of the race it names, and drops it for every other army with no
+  warning. It is for a change to a stock file that only one race's army should
+  take, where another player's mods reach the army: The Guardians take every
+  player's ([`coop.md`](coop.md), "Before The Guardians"). `"mla"` names an MLA
+  army. Self-Replicating Fabricators sets it on a race's Colonel entry ("The
+  Replicate pool"). No helper sets it: the card writes the field.
+
+An MLA player's `_upgrade_` card, other than the commander's
+(`_upgrade_subcommander`, `_upgrade_ubercannon`), has every mod it adds marked
+`stockOnly` where it is applied (`gw_inventory.js`,
+`cards_deal_helpers.upgradeMods`). An upgrade is tuned to the MLA unit it
+names, so no add-on unit takes its changes. A card whose entry has `races`, or
+names a race or add-on unit, keeps its mods as written, as the deal makes the
+same exceptions. A war's load applies the cards before `model.gwoCardsToUnits`
+is built, so an apply that finds the card's entry keeps the exception in the
+card's tags (`gwoUpgradeExcepted`), and an apply that finds none reads it
+there. A race player's cards are never marked, since the deal gives a
+race no other `_upgrade_` card. A card whose every mod is `stockOnly` lists no
+stand-in in its tooltip ([`races.md`](races.md), "Capability cells").
 
 A third flag is not about reach, but a race army is where it most often acts.
 A mod that cuts a weapon's ammo cost carries `ammoCost: true`, and `specs.mod`

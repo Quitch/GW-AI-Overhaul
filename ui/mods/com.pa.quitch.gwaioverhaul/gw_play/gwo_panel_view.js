@@ -94,25 +94,40 @@ define([
     };
   };
 
-  // The panel's option entries for a war that restricts races: one per
-  // restricted side, naming the races it may field. labels: enemy, coopAi,
-  // and none, already localised.
-  var raceRestrictionOptions = function (gwoSettings, labels) {
+  // gw_start's race picker rule when the war was made: the war recorded a brain
+  // row for each race it offered beside MLA, and for no AI-only race.
+  var racesOfferedAtCreation = function (aiByRace) {
+    return (
+      _.isPlainObject(aiByRace) &&
+      _.some(_.keys(aiByRace), function (id) {
+        var raceId = gwoRaces.normalizeId(id);
+        return raceId.length > 0 && raceId !== gwoRaces.MLA_ID;
+      })
+    );
+  };
+
+  // The races each side may field, undefined where the war restricts none or
+  // was made with no race beside MLA on offer. none is the localised text for
+  // a side left no race.
+  var raceRestrictions = function (gwoSettings, none) {
     var recorded = gwoSettings.races || {};
-    var entry = function (label, allowed) {
-      if (!_.isArray(allowed)) {
+    var offered = racesOfferedAtCreation(gwoSettings.aiByRace);
+    var names = function (allowed) {
+      if (!offered || !_.isArray(allowed)) {
         return undefined;
       }
-      var names = _.map(allowed, function (id) {
+      if (!allowed.length) {
+        return none;
+      }
+      return _.map(allowed, function (id) {
         var descriptor = gwoRaces.byId(id);
         return descriptor ? loc(descriptor.name) : id;
-      });
-      return label + " " + (names.length ? names.join(", ") : labels.none);
+      }).join(", ");
     };
-    return _.compact([
-      entry(labels.enemy, recorded.enemyAllowed),
-      entry(labels.coopAi, recorded.coopAiAllowed),
-    ]);
+    return {
+      enemy: names(recorded.enemyAllowed),
+      coopAi: names(recorded.coopAiAllowed),
+    };
   };
 
   // The host's race and each co-op AI's, as the panel's AI lines name them.
@@ -189,10 +204,11 @@ define([
       var subcommander = subcommanderData.subcommander;
       // avoid modifying the original name to prevent duplication of addendum
       var subcommanderName = subcommander.name;
-      if (
-        gwoSubcommanderTech.hasDuplicatedSubcommanders(subcommanderData.cards)
-      ) {
-        subcommanderName += " x2";
+      var commanders = gwoSubcommanderTech.applySubcommanderDuplicationTech(
+        subcommanderData.cards
+      );
+      if (commanders > 1) {
+        subcommanderName += " x" + commanders;
       }
       var icon = raceIcon(
         _.isUndefined(subcommander.race) ? playerRace : subcommander.race
@@ -328,7 +344,7 @@ define([
     cardName: cardName,
     registeredDeckName: registeredDeckName,
     brainSummaryFor: brainSummaryFor,
-    raceRestrictionOptions: raceRestrictionOptions,
+    raceRestrictions: raceRestrictions,
     coopRaceIds: coopRaceIds,
     incompatibleModNames: incompatibleModNames,
     commanderList: commanderList,

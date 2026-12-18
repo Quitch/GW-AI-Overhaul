@@ -4,7 +4,8 @@
 // stand-ins in the same role. Pure: no engine globals, no model. See races.md.
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/build_types.js",
-], function (buildTypes) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js",
+], function (buildTypes, gwoUnit) {
   var PREFIX = "UNITTYPE_";
   // Faction bits, build permissions and flavour say nothing about what a unit
   // is for.
@@ -115,6 +116,18 @@ define([
     Superweapon: STRUCTURE_JOBS,
     Intel: INTEL_JOBS,
   };
+  // Jobs a unit's types give that its cell ignores: PA 124751 also types the
+  // Icarus a Fighter. See races.md, "Jobs".
+  var DROPPED_JOBS = {};
+  DROPPED_JOBS[gwoUnit.icarus] = ["Fighter"];
+
+  var keptJobs = function (path, jobs) {
+    return Object.prototype.hasOwnProperty.call(DROPPED_JOBS, path)
+      ? _.difference(jobs, DROPPED_JOBS[path])
+      : jobs;
+  };
+
+  var GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
 
   var firstMatch = function (table, has, fallback) {
     var found = _.find(table, function (row) {
@@ -198,6 +211,62 @@ define([
   var effectiveTypes = function (path, specs) {
     var types = chainValue(path, specs, "unit_types");
     return _.isArray(types) ? types : [];
+  };
+
+  // Whether `base` is `path` or a spec up its base_spec chain.
+  var inheritsFrom = function (path, specs, base) {
+    var seen = {};
+    var current = path;
+
+    for (var depth = 0; depth < MAX_CHAIN && _.isString(current); depth++) {
+      if (current === base) {
+        return true;
+      }
+      if (seen[current]) {
+        break;
+      }
+      seen[current] = true;
+      var spec = specOf(specs, current);
+      current = spec && spec.base_spec;
+    }
+
+    return false;
+  };
+
+  // The number of base_spec links above `path`.
+  var chainDepth = function (path, specs) {
+    var seen = {};
+    var current = path;
+    var depth = 0;
+
+    while (depth < MAX_CHAIN) {
+      seen[current] = true;
+      var spec = specOf(specs, current);
+      var base = spec && spec.base_spec;
+      if (!_.isString(base) || seen[base]) {
+        break;
+      }
+      current = base;
+      depth++;
+    }
+
+    return depth;
+  };
+
+  // PA 124751's Geothermal Plant makes metal and energy, and is an energy
+  // structure: while the types of a unit that is or inherits it give both,
+  // its cell reads the energy alone. Its tags keep both for the build rule.
+  // See races.md, "Capability cells".
+  var cellTypes = function (path, specs, types) {
+    if (
+      !inheritsFrom(path, specs, GEOTHERMAL) ||
+      !_.includes(_.map(types, bare), "EnergyProduction")
+    ) {
+      return types;
+    }
+    return _.reject(types, function (type) {
+      return bare(type) === "MetalProduction";
+    });
   };
 
   var ammoIds = function (ammoId) {
@@ -332,6 +401,8 @@ define([
       // What a commander can build: only these define jobs. See races.md,
       // "Jobs".
       fieldable: {},
+      // base_spec links above each unit and part, for expandMods.
+      depthOf: {},
     };
 
     _.forEach(_.uniq(unitPaths || []), function (path) {
@@ -343,10 +414,11 @@ define([
       if (!isExclusive && !member(types, path)) {
         return;
       }
-      var classified = classify(types);
+      var classified = classify(cellTypes(path, specs, types));
       var cell = classified.key;
       index.cellOf[path] = cell;
-      index.jobsOf[path] = classified.jobs;
+      index.depthOf[path] = chainDepth(path, specs);
+      index.jobsOf[path] = keptJobs(path, classified.jobs);
       index.tagsOf[path] = _.map(types, bare);
       var buildable = chainValue(path, specs, "buildable_types");
       if (_.isString(buildable) && buildable.length) {
@@ -363,6 +435,7 @@ define([
       var dir = path.slice(0, path.lastIndexOf("/") + 1);
       index.partsByUnit[path] = parts;
       _.forEach(parts, function (part) {
+        index.depthOf[part.path] = chainDepth(part.path, specs);
         index.partIndex[part.path] = index.partIndex[part.path] || {
           role: part.role,
           units: [],
@@ -741,14 +814,29 @@ define([
   // The files a mod list remakes: once one mod changes a unit's identity,
   // every mod on that unit in the list is part of the same conversion (the
   // Angel's commander cost, health and storage go with its new type bits).
+  // A stockOnly mod changes its own file alone, so it remakes nothing.
   var remadeFiles = function (mods) {
     var files = {};
     _.forEach(mods, function (mod) {
-      if (mod && _.isString(mod.file) && isIdentityMod(mod)) {
+      if (
+        mod &&
+        _.isString(mod.file) &&
+        mod.stockOnly !== true &&
+        isIdentityMod(mod)
+      ) {
         files[mod.file] = true;
       }
     });
     return files;
+  };
+
+  // specs.mod flattens a spec at its first mod from its bases as they stand
+  // then, so one change lands on a spec before any of its bases. See
+  // specs.md, "A modded spec is flattened".
+  var childFirst = function (landings, vanilla, race) {
+    return _.sortBy(landings, function (landed) {
+      return -(race.depthOf[landed.file] || vanilla.depthOf[landed.file] || 0);
+    });
   };
 
   // `passThrough` ({ path: true }) names files changed as named, never
@@ -785,6 +873,7 @@ define([
       }
 
       var change = [mod.path, mod.op, JSON.stringify(mod.value)].join("|");
+      var landings = [];
       // A kept original joins the passes too: a race can mount the vanilla
       // file itself (Legion's commanders fire the stock AA ammo), and that
       // file must take the change once, not once as itself and again as a
@@ -794,7 +883,7 @@ define([
         var pass = passes[key];
         if (!pass || pass[mod.file]) {
           pass = passes[key] = {};
-          out.push(landed);
+          landings.push(landed);
         }
         pass[mod.file] = true;
       };
@@ -808,6 +897,9 @@ define([
         if (target !== mod.file) {
           land(target, _.assign({}, mod, { file: target }));
         }
+      });
+      _.forEach(childFirst(landings, vanilla, race), function (landed) {
+        out.push(landed);
       });
     });
 
@@ -868,6 +960,36 @@ define([
     return _.uniq(
       unitList(cardUnits).concat(cardUnitsFor(cardUnits, vanilla, addon))
     );
+  };
+
+  var allStockOnly = function (mods) {
+    return (
+      !_.isEmpty(mods) &&
+      _.every(mods, function (mod) {
+        return !!mod && mod.stockOnly === true;
+      })
+    );
+  };
+
+  // The units a card whose every mod is stockOnly reaches: its own units and
+  // the units its mods name, with no stand-ins. A race keeps a vanilla unit
+  // only where cardUnitsFor keeps it as itself. `files` are the mods' files,
+  // whose weapons and ammo name no unit and are left out.
+  var stockOnlyCardUnitsFor = function (cardUnits, files, vanilla, mla) {
+    var asItself = function (unit) {
+      return mla || isCommanderCell(vanilla.cellOf[unit]);
+    };
+    var hasCell = function (path) {
+      return Object.prototype.hasOwnProperty.call(vanilla.cellOf, path);
+    };
+    var named = _.filter(unitList(cardUnits), function (unit) {
+      return !hasCell(unit) || asItself(unit);
+    });
+    var changed = _.filter(unitList(files), function (file) {
+      return hasCell(file) && asItself(file);
+    });
+
+    return _.uniq(named.concat(changed));
   };
 
   // A copy of a merged unit map, its spec_ids the race maps did not set
@@ -934,6 +1056,8 @@ define([
     cardUsable: cardUsable,
     cardUnitsFor: cardUnitsFor,
     addonCardUnitsFor: addonCardUnitsFor,
+    allStockOnly: allStockOnly,
+    stockOnlyCardUnitsFor: stockOnlyCardUnitsFor,
     unitMapFallback: unitMapFallback,
   };
 });

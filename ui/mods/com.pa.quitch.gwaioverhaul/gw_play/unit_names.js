@@ -17,6 +17,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
       { name: "Icarus", path: gwoUnit.icarus },
       { name: "Horsefly", path: gwoUnit.horsefly },
       { name: "Angel", path: gwoUnit.angel },
+      { name: "!LOC:Grug", path: gwoUnit.replicate.grug },
+      { name: "!LOC:Replicate Factory", path: gwoUnit.replicate.factory },
       { name: "Zeus", path: gwoUnit.zeus },
       { name: "Pelican", path: gwoUnit.pelican },
       { name: "!LOC:Commander", path: gwoUnit.commander },
@@ -44,6 +46,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
       { name: "!LOC:Advanced Energy Plant", path: gwoUnit.energyPlantAdvanced },
       { name: "!LOC:Energy Plant", path: gwoUnit.energyPlant },
       { name: "!LOC:Energy Storage", path: gwoUnit.energyStorage },
+      { name: "!LOC:Geothermal Plant", path: gwoUnit.geothermalPlant },
       {
         name: "!LOC:Advanced Fabrication Bot",
         path: gwoUnit.botFabberAdvanced,

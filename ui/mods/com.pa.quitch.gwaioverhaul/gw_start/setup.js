@@ -177,6 +177,8 @@
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_start/war_generation.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/war_store.js",
         "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/gwo_flat_planets.js",
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+        "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_start/replicate_systems.js",
       ],
       function (
         GW,
@@ -205,7 +207,9 @@
         gwoGenerationFailure,
         gwoWarGeneration,
         gwoWarStore,
-        gwoFlatPlanets
+        gwoFlatPlanets,
+        gwoReplicateStars,
+        gwoReplicateSystems
       ) {
         // Replaces GWGalaxy.prototype.build, which war generation calls.
         gwoGalaxyBuild.install();
@@ -340,6 +344,8 @@
             gwoWarStore: gwoWarStore,
             generationFailure: gwoGenerationFailure,
             gwoFlatPlanets: gwoFlatPlanets,
+            gwoReplicateStars: gwoReplicateStars,
+            gwoReplicateSystems: gwoReplicateSystems,
           },
           {
             generatingWar: generatingWar,

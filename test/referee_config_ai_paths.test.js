@@ -15,6 +15,9 @@ const {
 const refereeConfig = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/referee_config_setup.js"
 );
+const gwoAI = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js"
+);
 
 const installModel = useModel();
 
@@ -71,6 +74,33 @@ describe("setupAlliedCommanders", () => {
     assert.equal(paths[0], "/pa/ai_subcommander/");
     assert.equal(paths[1], paths[0]);
     assert.equal(paths[2], paths[0]);
+  });
+
+  it("gives each Sub Commander's army a Commander per duplicating card", () => {
+    const fixture = buildGame({ aiInUse: "Titans" });
+    installModel(fixture.game);
+
+    const slotsWith = (cards) => {
+      const armies = [];
+      refereeConfig.setupAlliedCommanders(
+        [makeAiDescriptor()],
+        cards,
+        armies,
+        fixture.inventory,
+        ".player"
+      );
+      return armies[0].slots.length;
+    };
+
+    assert.equal(slotsWith([]), 1);
+    assert.equal(slotsWith([{ id: "gwaio_replicate_subcommanders" }]), 2);
+    assert.equal(
+      slotsWith([
+        { id: "gwaio_upgrade_subcommander_duplication" },
+        { id: "gwaio_replicate_subcommanders" },
+      ]),
+      3
+    );
   });
 
   it("routes a Cluster player's allies to the cluster path", () => {
@@ -139,6 +169,47 @@ describe("setupAlliedCommanders", () => {
     );
 
     assert.deepEqual(fromTwo[0].color, fromZero[2].color);
+  });
+
+  it("fields a Replicate Sub Commander as Replicate, on a tag and tree of its own", () => {
+    const fixture = buildGame({ aiInUse: "Titans", aiMods: [{ op: "load" }] });
+    installModel(fixture.game);
+
+    const armies = [];
+    refereeConfig.setupAlliedCommanders(
+      [
+        makeAiDescriptor(),
+        makeAiDescriptor({
+          name: "Replicate",
+          race: "replicate",
+          commander: "replicate_commander",
+        }),
+      ],
+      [{ id: "gwaio_replicate_subcommanders" }],
+      armies,
+      fixture.inventory,
+      ".player"
+    );
+    const [own, replicate] = armies;
+
+    assert.equal(own.spec_tag, ".player");
+    assert.equal(own.personality.ai_path, "/pa/ai_subcommander/");
+    assert.equal(replicate.spec_tag, ".ai_replicate_player");
+    assert.equal(
+      replicate.personality.ai_path,
+      gwoAI.getSubcommanderPathForViewer(
+        fixture.inventory,
+        ".ai_replicate_player",
+        "replicate"
+      )
+    );
+    assert.notEqual(replicate.personality.ai_path, own.personality.ai_path);
+    assert.equal(replicate.slots.length, own.slots.length);
+    assert.equal(replicate.slots.length, 2);
+    for (const slot of replicate.slots) {
+      assert.equal(slot.commander, "replicate_commander");
+      assert.equal(slot.landing_policy, "on_player_planet");
+    }
   });
 });
 

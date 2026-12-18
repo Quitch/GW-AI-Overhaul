@@ -56,7 +56,9 @@ describe("the Legion descriptor", () => {
       ControlModule: "/pa/units/land/l_control_module/l_control_module.json",
     });
     assert.ok(race.ai.titans.sources.length >= 4);
-    assert.deepEqual(race.ai.queller.exclude, ["/mla/", "/unit_maps/mla.json"]);
+    assert.deepEqual(race.ai.queller.exclude, ["/mla/", "/bugs/", "/exiles/"]);
+    assert.deepEqual(race.ai.queller.strip, ["/subpersonalities/"]);
+    assert.equal(race.ai.queller.serverMods, undefined);
     assert.ok(race.playerIcon.fill && race.playerIcon.outline);
   });
 

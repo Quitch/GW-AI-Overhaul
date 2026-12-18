@@ -40,6 +40,7 @@ This mod works with Planetary Annihilation: TITANS only. It changes the followin
   - Queller: a greater challenge at the cost of performance
   - Penchant: increased personality
 - Play as, and against, the unit factions other mods add (see Races below)
+- Optional Replicate stars with cards found nowhere else, when the Replicate AI mod is enabled (see Races below)
 
 ## Installation
 
@@ -93,6 +94,8 @@ Chosen when you create a war, from the Game Options panel, and applied for its d
 ## Races
 
 With [GW Server Mods](https://github.com/Quitch/GW-Server-Mods) active, a war can be fought as a unit faction from a server mod, and every enemy faction fields one too. Legion Expansion, Bug Faction and Exiles are supported. Choose your race in the war setup. Every installed race is in play for the enemy; to keep one out of a war, switch it off in the Opponent column behind the AI button. The Co-op column's switches do the same for the AI players a co-op host adds under **Separate races**. Your tech cards apply to your race's units, your Sub Commanders follow your race, and each race is fought by the AI brains that know it (see the AI button in the war setup).
+
+With Replicate AI also active, a war larger than Small has one to four Replicate stars, by galaxy size. Each is a moon held by a Replicate swarm at boss strength. A Replicate star never blocks the only route to a boss or the treasure planet, and it fights on when its faction is defeated. Winning there offers three cards from a pool of eight that no other system deals. Replicate is never a player race.
 
 In co-op, **Separate races** lets every player pick their own race and commander when they choose their loadout. It needs Separate loadout & tech, and offers the races the war was created with that the host still runs.
 
@@ -168,7 +171,7 @@ The game also writes these details to its logs, which every bug report attaches.
 
 ### Known issues
 
-- The player and planet lists will show MLA commanders icons regardless of race - this is a PA bug.
+- The planet list shows MLA commander icons regardless of race
 - Some loadouts are disabled for races other than MLA due to unit dependencies
 - Bugs and Exiles are not dealt the upgrade tech cards for the MLA units they field
 - Section 17's Solar Cell cannot be built by MLA commanders or fabbers. With Second Wave also active, MLA AIs keep trying to build it and can stall - this is a Section 17 bug, fixed upstream but not yet released
@@ -178,13 +181,16 @@ The game also writes these details to its logs, which every bug report attaches.
 - Shared Systems for galactic war
 - AI Chat
 - Show AI Personality Names
-- Galactic War Server Mods
+- Queller AI
 
 ## Supported unit mods
+
+Requires Galactic War Server Mods. It is strongly recommended that you use the AI Bugfixes and Enhancements mod as well.
 
 - Legion Expansion
 - Bugs Faction
 - Exiles Faction
+- Replicate (with Replicate AI)
 - Second Wave Expansion
 - Section 17 - Endgame Units
 - Osmech

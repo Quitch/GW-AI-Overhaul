@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "Die Barracuda-Upgrade-Technologie erhöht die Feuerrate des U-Boots um 200 %."
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Einfache Wirtschaft - Produziert Energie und Metall. Deutlich effizienter als normale Energieanlagen. Kann nur auf Metallablagerungen platziert werden."
+  },
   "Beginner": {
     "message": "Anfänger"
   },
@@ -218,7 +221,7 @@
   "Co-op": {
     "message": "Koop"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "Koop-KI-Rassen:"
   },
   "Co-op host setup": {
@@ -308,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "Triff viel früher auf große Planeten und Systeme."
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "Feindliche Rassen:"
   },
   "Eradicate": {
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-ANFÄNGER"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Geothermal-Plant-Upgrade-Technologie"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Die Geothermal-Plant-Upgrade-Technologie ermöglicht es, diese einfache Wirtschaftsstruktur auf Metallablagerungen statt auf Energievorkommen zu errichten."
   },
   "HEALTHY": {
     "message": "GESUND"
@@ -808,6 +817,12 @@
   },
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "Die Galaxie ist zu klein, als dass jede feindliche Fraktion ein Heimatsystem haben könnte. Wähle eine größere Galaxie oder aktiviere „Fraktionsskalierung“, damit kleinere Galaxien weniger Fraktionen haben."
+  },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "Der Host kann die gewählte Rasse nicht einsetzen. Wähle eine andere Rasse."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "Der Host konnte diese Waffenladung nicht einrichten. Wähle eine andere Waffenladung oder versuche es erneut."
   },
   "The host does not have this mod.": {
     "message": "Der Host hat diese Modifizierung nicht."

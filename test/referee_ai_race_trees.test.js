@@ -37,6 +37,9 @@ const gwoUnit = loadCouiModule(
 const raceCells = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/race_cells.js"
 );
+const gwoAI = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js"
+);
 
 const installModel = useModel();
 
@@ -164,6 +167,147 @@ describe("writeRaceTree", () => {
   });
 });
 
+describe("writeRaceTree, live root", () => {
+  const SOURCE = "/pa/ai_penchant/";
+  const DEST = "/pa/ai_penchant_race_fixture/";
+  const SHIPPED = SOURCE + "factory_builds/fixture_land.json";
+  const BASE = SOURCE + "fabber_builds/fabber_land_builds.json";
+  const LIVE_SHADOWED = "/pa/ai/factory_builds/fixture_land.json";
+  const LIVE_OWN = "/pa/ai/fabber_builds/fixture/fabber_land.json";
+  const LIVE_STOCK = "/pa/ai/fabber_builds/fabber_land_builds.json";
+  const isLive = (path) => path === LIVE_SHADOWED || path === LIVE_OWN;
+
+  function listedTree(files) {
+    return {
+      list: (dir) =>
+        Promise.resolve(Object.keys(files).filter((p) => p.startsWith(dir))),
+      getJSON: (path) => Promise.resolve(files[path]),
+    };
+  }
+
+  function liveJob() {
+    return {
+      source: SOURCE,
+      destination: DEST,
+      live: "/pa/ai/",
+      keep: () => true,
+      keepLive: isLive,
+      overridesBrain: () => false,
+      raceOwned: isLive,
+      stockBuild: () => false,
+      aiMods: [],
+      remade: {},
+      keys: () => Promise.resolve(null),
+    };
+  }
+
+  const shipped = {
+    [SHIPPED]: { build_list: [{ name: "Brain's copy" }] },
+    [BASE]: { build_list: [{ name: "Base" }] },
+  };
+
+  it("adds the race mod's own files at paths the brain's tree leaves free", async () => {
+    const files = Object.assign({}, shipped, {
+      [LIVE_SHADOWED]: { build_list: [{ name: "Race mod's copy" }] },
+      [LIVE_OWN]: { build_list: [{ name: "Race mod's own" }] },
+      [LIVE_STOCK]: { build_list: [{ name: "Stock" }] },
+    });
+    const out = {};
+    const warn = mock.method(console, "warn", () => {});
+    try {
+      await writeRaceTree(liveJob(), listedTree(files), out);
+      assert.equal(warn.mock.callCount(), 0);
+    } finally {
+      warn.mock.restore();
+    }
+
+    assert.deepEqual(Object.keys(out).sort(), [
+      DEST + "fabber_builds/fabber_land_builds.json",
+      DEST + "fabber_builds/fixture/fabber_land.json",
+      DEST + "factory_builds/fixture_land.json",
+    ]);
+    assert.equal(
+      out[DEST + "factory_builds/fixture_land.json"],
+      files[SHIPPED]
+    );
+    assert.equal(
+      out[DEST + "fabber_builds/fixture/fabber_land.json"],
+      files[LIVE_OWN]
+    );
+    assert.equal(
+      out[DEST + "fabber_builds/fabber_land_builds.json"],
+      files[BASE]
+    );
+  });
+
+  describe("a race mod's file at the brain's own path", () => {
+    const OVERRIDE = "/pa/ai/platoon_builds/platoon_orbital_builds.json";
+    const BRAIN_COPY = SOURCE + "platoon_builds/platoon_orbital_builds.json";
+    const WRITTEN = DEST + "platoon_builds/platoon_orbital_builds.json";
+    const overrideJob = () =>
+      Object.assign(liveJob(), {
+        keepLive: (path) => isLive(path) || path === OVERRIDE,
+        overridesBrain: (path) => path === OVERRIDE,
+      });
+    const withBrainCopy = Object.assign({}, shipped, {
+      [BRAIN_COPY]: { build_list: [{ name: "Brain's orbital" }] },
+      [LIVE_OWN]: { build_list: [{ name: "Race mod's own" }] },
+    });
+
+    it("takes the race mod's copy in place of the brain's", async () => {
+      const files = Object.assign({}, withBrainCopy, {
+        [OVERRIDE]: { build_list: [{ name: "Race mod's orbital" }] },
+      });
+      const out = {};
+
+      await writeRaceTree(overrideJob(), listedTree(files), out);
+
+      assert.equal(out[WRITTEN], files[OVERRIDE]);
+      assert.equal(
+        out[DEST + "factory_builds/fixture_land.json"],
+        files[SHIPPED]
+      );
+    });
+
+    it("keeps the brain's copy when the race mod ships none", async () => {
+      const out = {};
+
+      await writeRaceTree(overrideJob(), listedTree(withBrainCopy), out);
+
+      assert.equal(out[WRITTEN], withBrainCopy[BRAIN_COPY]);
+    });
+
+    it("keeps the brain's copy over the install's when the race mod is not mounted", async () => {
+      const files = Object.assign({}, shipped, {
+        [BRAIN_COPY]: withBrainCopy[BRAIN_COPY],
+        [OVERRIDE]: { build_list: [{ name: "Install's orbital" }] },
+      });
+      const out = {};
+      const warn = mock.method(console, "warn", () => {});
+      try {
+        await writeRaceTree(overrideJob(), listedTree(files), out);
+        assert.equal(warn.mock.callCount(), 1);
+      } finally {
+        warn.mock.restore();
+      }
+
+      assert.equal(out[WRITTEN], files[BRAIN_COPY]);
+    });
+  });
+
+  it("warns when the live root holds none of the race mod's files, whatever the brain ships", async () => {
+    const warn = mock.method(console, "warn", () => {});
+    try {
+      await writeRaceTree(liveJob(), listedTree(shipped), {});
+      assert.deepEqual(warn.mock.calls[0].arguments, [
+        "gwoRefereeAi: no race build orders under /pa/ai/",
+      ]);
+    } finally {
+      warn.mock.restore();
+    }
+  });
+});
+
 describe("writeRaceTree, AI mods", () => {
   const LOAD = "/pa/ai_tech/fabber_builds/card.json";
   const FACTORY_LIST = "/pa/ai/factory_builds/factory_builds.json";
@@ -219,6 +363,44 @@ describe("writeRaceTree, AI mods", () => {
     assert.deepEqual(
       out["/pa/ai_race_fixture/factory_builds/factory_builds.json"],
       { build_list: [item("FixtureTank", ["FixtureFactory"], 1)] }
+    );
+  });
+
+  it("zeroes every build of a disabled unit after the mods, in the tree's and a load's unit lists alone", async () => {
+    const out = {};
+    const tree = Object.assign(files(), {
+      [PLATOONS]: { build_list: [{ to_build: "FixtureTank", priority: 3 }] },
+      [LOAD]: { build_list: [item("Tank", ["BasicVehicleFactory"], 4)] },
+    });
+
+    await writeRaceTree(
+      jobFor(
+        Object.assign(fixtureRaceKeys(), { disabled: { FixtureTank: true } }),
+        [
+          { type: "fabber", op: "load", value: "card.json" },
+          priority("fabber", "Tank", 9),
+        ]
+      ),
+      treeOf(tree),
+      out
+    );
+
+    assert.deepEqual(
+      out["/pa/ai_race_fixture/fabber_builds/fixture/fabber_land.json"],
+      { build_list: [item("FixtureTank", ["FixtureFactory"], 0)] }
+    );
+    assert.deepEqual(
+      out["/pa/ai_race_fixture/factory_builds/factory_builds.json"],
+      { build_list: [item("FixtureTank", ["FixtureFactory"], 0)] }
+    );
+    assert.deepEqual(out["/pa/ai_race_fixture/fabber_builds/card.json"], {
+      build_list: [
+        item("FixtureTank", ["FixtureFactory", "AnyFixtureFactory"], 0),
+      ],
+    });
+    assert.deepEqual(
+      out["/pa/ai_race_fixture/platoon_builds/platoon_land_builds.json"],
+      tree[PLATOONS]
     );
   });
 
@@ -396,6 +578,89 @@ describe("raceTreeJobs", () => {
     } finally {
       indexFor.mock.restore();
     }
+  });
+  it("gives a Penchant race tree the live root, reading the race mod's own files beside the brain's", () => {
+    races.register(
+      Object.assign({}, FIXTURE_RACE, {
+        id: "legion",
+        ai: {
+          titans: FIXTURE_RACE.ai.titans,
+          penchant: {
+            sources: [
+              { dir: "/pa/ai_penchant/factory_builds/", match: "fixture_" },
+            ],
+            live: [{ dir: "/pa/ai/platoon_builds/", match: "platoon_land" }],
+          },
+        },
+      })
+    );
+    const fixture = buildGame({ aiInUse: "Penchant", enemyRace: "legion" });
+    installModel(fixture.game, []);
+
+    const job = raceTreeJobs(fixture.game, [], []).find(
+      (entry) => entry.destination === "/pa/ai_penchant_race_legion/"
+    );
+
+    assert.ok(job);
+    assert.equal(job.source, "/pa/ai_penchant/");
+    assert.equal(job.live, "/pa/ai/");
+    assert.equal(job.keepLive(OWN), true);
+    assert.equal(job.keepLive(STOCK), false);
+    assert.equal(job.raceOwned(OWN), true);
+    assert.equal(job.overridesBrain(PLATOONS), true);
+    assert.equal(job.keepLive(PLATOONS), true);
+    assert.equal(job.overridesBrain(OWN), false);
+  });
+  it("gives each player's Replicate Sub Commanders Replicate's tree at a path of their own, with that player's AI mods", () => {
+    races.registerShipped();
+    const ally = { name: "Replicate", race: "replicate" };
+    const hostMod = { op: "append", type: "fabber", value: "host" };
+    const viewerMod = { op: "append", type: "fabber", value: "viewer" };
+    const fixture = buildGame({
+      aiInUse: "Titans",
+      perPlayerTech: true,
+      minions: [ally],
+      aiMods: [hostMod],
+    });
+    installModel(fixture.game, []);
+    const viewers = [
+      { inventory: { minions: [{ name: "Sub" }], aiMods: [], mods: [] } },
+      { inventory: { minions: [ally], aiMods: [viewerMod], mods: [] } },
+    ];
+    const pathOf = (inventory, tag) =>
+      gwoAI.getSubcommanderPathForViewer(inventory, tag, "replicate");
+
+    const jobs = raceTreeJobs(fixture.game, viewers, []);
+    const replicate = jobs.filter((job) =>
+      job.destination.includes(".ai_replicate_")
+    );
+
+    assert.deepEqual(
+      replicate.map((job) => job.destination),
+      [
+        pathOf(fixture.inventory, ".ai_replicate_player"),
+        pathOf(viewers[1].inventory, ".ai_replicate_player1"),
+      ]
+    );
+    assert.deepEqual(replicate[0].aiMods, [hostMod]);
+    assert.deepEqual(replicate[1].aiMods, [viewerMod]);
+    for (const job of replicate) {
+      assert.equal(
+        job.source,
+        gwoAI.getAIPathSource("subcommander", "replicate")
+      );
+    }
+  });
+  it("gives a Titans race tree no live root", () => {
+    races.register(FIXTURE_RACE);
+    const fixture = buildGame({ aiInUse: "Titans", enemyRace: "fixture" });
+    installModel(fixture.game, []);
+
+    const [job] = raceTreeJobs(fixture.game, [], []);
+
+    assert.equal(job.live, undefined);
+    assert.equal(job.keepLive(OWN), false);
+    assert.equal(job.overridesBrain(PLATOONS), false);
   });
   it("reads each job's layers once, for all three of its filters", () => {
     races.register(FIXTURE_RACE);

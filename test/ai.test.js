@@ -3,7 +3,7 @@
 // shared/ai.js, which derives the ai_path settings from model.game() and hands them
 // to referee_ai_paths.js. That layer is covered on its own.
 
-const { describe, it } = require("node:test");
+const { describe, it, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { loadCouiModule } = require("../scripts/lib/amd-loader.js");
 const {
@@ -531,6 +531,127 @@ describe("penchants", () => {
     const result = gwoAI.penchants();
     assert.ok(Array.isArray(result.penchants));
     assert.equal(typeof result.penchantName, "string");
+  });
+
+  const drawn = (race) => {
+    const names = new Set();
+    for (let i = 0; i < 200; i++) {
+      names.add(
+        gwoAI.penchants(gwoRng.create("penchant-" + i), race).penchantName
+      );
+    }
+    return names;
+  };
+
+  // A seeded war keeps its MLA picks: MLA's pool is the whole table, in order.
+  it("draws an MLA AI's penchant from the whole table, as with no race", () => {
+    for (let i = 0; i < 40; i++) {
+      const seed = "penchant-" + i;
+      const before = gwoAI.penchants(gwoRng.create(seed));
+      for (const race of ["mla", "MLA"]) {
+        assert.deepEqual(
+          gwoAI.penchants(gwoRng.create(seed), race),
+          before,
+          seed
+        );
+      }
+    }
+    assert.equal(drawn("mla").size, 14);
+  });
+
+  describe("for a race", () => {
+    const races = loadCouiModule(
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js"
+    );
+
+    beforeEach(() => {
+      races.register({ id: "legion" });
+      races.register({ id: "bugs" });
+      races.register({ id: "exiles" });
+      races.register({ id: "rival" });
+    });
+
+    afterEach(() => {
+      races.reset();
+    });
+
+    it("draws every flavour for Legion, whatever the id's case", () => {
+      assert.deepEqual(drawn("Legion"), drawn("mla"));
+    });
+
+    it("draws every flavour but Minelayer for Bugs", () => {
+      const all = drawn("mla");
+      assert.deepEqual(
+        [...drawn("bugs")].sort(),
+        [...all].filter((name) => name !== "!LOC:Minelayer").sort()
+      );
+    });
+
+    it("draws every flavour but Artillery, Boomer, Minelayer, and Tactical for Exiles", () => {
+      const left = [
+        "!LOC:Artillery",
+        "!LOC:Boomer",
+        "!LOC:Minelayer",
+        "!LOC:Tactical",
+      ];
+      assert.deepEqual(
+        [...drawn("exiles")].sort(),
+        [...drawn("mla")].filter((name) => !left.includes(name)).sort()
+      );
+    });
+
+    it("draws only the flavours that play any race for a race Penchant AI has no build orders for", () => {
+      assert.deepEqual([...drawn("rival")].sort(), ["", "!LOC:Platoon"]);
+    });
+
+    // A seeded draw picks by position, so a race's pool must keep its order.
+    it("offers each race its flavours in table order", () => {
+      const pool = (race) => {
+        let offered = [];
+        gwoAI.penchants(
+          {
+            pick: (list) => {
+              offered = list;
+              return list[0];
+            },
+          },
+          race
+        );
+        return offered.map((penchant) => penchant.name);
+      };
+      const all = [
+        "",
+        "!LOC:Artillery",
+        "!LOC:Fortress",
+        "!LOC:All-terrain",
+        "!LOC:Assault",
+        "!LOC:Boomer",
+        "!LOC:Heavy",
+        "!LOC:Infernodier",
+        "!LOC:Raider",
+        "!LOC:Sniper",
+        "!LOC:Nuker",
+        "!LOC:Tactical",
+        "!LOC:Platoon",
+        "!LOC:Minelayer",
+      ];
+      const without = (left) => all.filter((name) => !left.includes(name));
+
+      assert.deepEqual(pool(undefined), all);
+      assert.deepEqual(pool("mla"), all);
+      assert.deepEqual(pool("legion"), all);
+      assert.deepEqual(pool("bugs"), without(["!LOC:Minelayer"]));
+      assert.deepEqual(
+        pool("exiles"),
+        without([
+          "!LOC:Artillery",
+          "!LOC:Boomer",
+          "!LOC:Minelayer",
+          "!LOC:Tactical",
+        ])
+      );
+      assert.deepEqual(pool("rival"), ["", "!LOC:Platoon"]);
+    });
   });
 });
 

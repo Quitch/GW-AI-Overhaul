@@ -130,6 +130,7 @@ describe("build", () => {
       "races",
       "uniqueAiLoadouts",
       "biomeMods",
+      "sharedSystems",
     ]);
     assert.equal(record.treasurePlanetFixed, true);
     assert.equal(record.treasureLoadoutDerived, true);
@@ -157,6 +158,22 @@ describe("build", () => {
       addons: [],
       perPlayerRace: false,
     });
+  });
+
+  it("records whether Shared Systems was in use, and any Replicate stars", () => {
+    const plain = warRecord.build(war({ replicateStars: [] }));
+    assert.equal(plain.sharedSystems, false);
+    assert.equal(Object.hasOwn(plain, "replicateStars"), false);
+
+    const record = warRecord.build(
+      war({ sharedSystems: true, replicateStars: [4, 9] })
+    );
+    assert.equal(record.sharedSystems, true);
+    assert.deepEqual(record.replicateStars, [4, 9]);
+    assert.deepEqual(Object.keys(record).slice(-2), [
+      "sharedSystems",
+      "replicateStars",
+    ]);
   });
 
   // Only an AI under per-player tech draws a loadout.

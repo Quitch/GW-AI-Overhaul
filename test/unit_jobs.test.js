@@ -348,6 +348,7 @@ describe("jobs over the harvested fixture", () => {
       legion: [["l_radar_adv", "system_radar"], ["l_jammer_station"]],
       bugs: [["bug_radar_advanced", "system_radar"], []],
       exiles: [["seizmic"], ["seizmic"]],
+      replicate: [[], []],
     };
     for (const { id, index } of INDEXES) {
       if (!index.race.units.length) {
@@ -358,6 +359,41 @@ describe("jobs over the harvested fixture", () => {
       const of = (unit) => standIns(unit).map(short).sort();
       assert.deepEqual(
         [of(gwoUnit.radarAdvanced), of(gwoUnit.radarJammingStation)],
+        expected[id],
+        id
+      );
+    }
+  });
+
+  it("points the Geothermal Plant's key at a race's energy plant, and leaves the Jig with the extractors", (t) => {
+    const geothermal = "/pa/units/land/geothermal/geothermal.json";
+    const expected = {
+      legion: "l_energy_plant",
+      bugs: "bug_basic_energy",
+      exiles: "pylon_overcharged",
+      replicate: "geothermal",
+    };
+    const map = { unit_map: { GeothermalPlant: { spec_id: geothermal } } };
+
+    assert.equal(VANILLA.cellOf[geothermal], "Land/Basic/Energy");
+    assert.equal(VANILLA.cellOf[gwoUnit.jig], "Orbital/Basic/Metal");
+    for (const { id, index } of INDEXES) {
+      if (id === "mla") {
+        continue;
+      }
+      if (!index.race.units.length) {
+        t.diagnostic("fixture harvested without " + id);
+        continue;
+      }
+      const translated = cells.unitMapFallback(
+        map,
+        [],
+        index.vanilla,
+        index.race,
+        races.addonUnitPaths()
+      );
+      assert.equal(
+        short(translated.unit_map.GeothermalPlant.spec_id),
         expected[id],
         id
       );
@@ -481,6 +517,7 @@ const SELF_STANDING = {
     "/pa/units/orbital/solar_array/solar_array.json",
     "/pa/units/orbital/titan_orbital/titan_orbital.json",
   ],
+  replicate: [],
 };
 
 // The stock units each race fields beside the race units they stand for,
@@ -493,6 +530,7 @@ const STOCK_BUILT = {
     "/pa/units/land/metal_extractor/metal_extractor.json",
     "/pa/units/land/teleporter/teleporter.json",
   ],
+  replicate: [],
 };
 
 describe("units a race builds itself, over the harvested fixture", () => {

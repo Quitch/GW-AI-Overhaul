@@ -1,5 +1,63 @@
 # CHANGELOG
 
+## v7.14.0 - 2026-12-18
+
+It is now recommended that the AI Bugfixes and Enhancements mod be used where you are playing with Bugs or Exiles
+
+### Added
+
+- The AI settings can give Legion, Bugs, and Exiles the Penchant AI brain, and a war that chose Penchant before brains were set per race uses it for them too
+- With the Queller AI mod 5.28.0 or later enabled, the AI settings can give Bugs and Exiles the Queller AI brain
+- Every war starts with the Geothermal Plant, except with Space Excavation Commander and Tourist Commander
+- Geothermal Plant Upgrade Tech lets the Geothermal Plant be built on metal deposits instead of energy spots
+- With the Replicate AI mod enabled, wars larger than Small have optional Replicate stars, held at boss strength, that offer eight new cards found nowhere else
+
+### API
+
+- AI mods that `replace` a condition's field reach it when its value is `false`, `0`, or an empty string, and AI mods that `append` or `prepend` reach it when it is `0` or an empty string
+- AI mods that `append` or `prepend` do nothing without a value or with a number that is not finite; otherwise they extend a list with the value, a string only with a string, and a number only with a finite number, and leave any other field as it is
+- AI mods can `widen` a unit type in the unit type expressions of every build condition and placement rule, so they also count the units of a second type
+- Cards can make units faster or slower with `gwoCard.navigationScale`, which changes braking, acceleration, and turning acceleration by the square of the speed change so units keep their handling
+- Card mods that `multiply` a unit's braking or acceleration leave it unchanged when it is 0 or less
+- A card's unit type change kept on the stock unit no longer stops other cards' changes to that unit from reaching race and add-on units
+- Card mods that `prepend` a string to a string, such as a unit's `buildable_types`, put it in front of the string instead of turning the field into a list
+- Card mods can add cards to the Replicate stars' offer with `model.gwoReplicateCards`, and deal them at the weight of GWO's own Replicate cards with `CHANCE` from `shared/replicate_pool.js`
+
+### Changed
+
+- Penchant AIs stop sending land raid and land attack platoons after targets on the seabed just because one of their units can hit them
+- Penchant Commanders build one when they need metal and have no advanced fabber on their planet
+- With Planetary Annihilation's new lobby colours, Sub Commander and enemy army colours stay distinct from the colours of co-op players 7 to 12
+- Add-on units no longer take unit upgrades
+
+### Bugfix
+
+- TITANS AIs attack with Hornets and Wyrms
+- Queller AIs no longer wait for extra metal income before teching up when alone on a planet
+- AIs with Phoenix Upgrade Tech use the Phoenix as a gunship
+- AIs correctly count defences when using Single Laser Defense Tower Upgrade Tech
+- TITANS and Penchant Sub Commanders keep to their own Unit Cannon limit with Paratrooper Commander, and build Levelers from a Unit Cannon only when they can afford them
+- TITANS and Penchant AIs build anti-nuke missiles beside a full Nuclear Missile Launcher
+- TITANS and Penchant AIs correctly count targets for their artillery
+- With Paratrooper Commander, the AIs that use your tech no longer put Levelers behind their other advanced tanks and bots in the Unit Cannon
+- Penchant AIs correctly form their air, scout, and orbital platoons
+- With Nomad Commander, the AIs that use your tech correctly count their structures
+- With Nomad Commander, TITANS and Penchant AIs that use your tech send their mobile defences and artillery with their land attacks
+- The Ward shoots down the Bugs nuke and the Exiles missiles
+- TITANS AIs' Helios and Legion's Tyr attack the surface even when the enemy has no orbital units
+- Penchant AIs no longer count a Unit Cannon, Hydra research structure, or Legion Starcannon as artillery when they limit their artillery, tactical missile launchers, and Lilu Nests
+- TITANS and Penchant AIs, and with Rapid Deployment Commander the AIs that use your tech, no longer count orbital fabbers among the fabbers they need to rush an Orbital Launcher
+- MLA Queller and Penchant AIs build Geothermal Plants on energy spots
+- AIs no longer keep their armies at home for the rest of a battle against Exiles when AI Bugfixes and Enhancements is not enabled: the Ambush Turret cannot be built without it
+- Legion Queller AIs no longer also build their air factories by MLA's orders
+- Battles no longer freeze when a Bugs or Exiles AI loads its nuke and AI Bugfixes and Enhancements is not enabled: the Scourge Toxin Launcher and the Strategic Missile Launcher cannot be built without it
+- Tech and AI tech that make units faster raise their braking, acceleration, and turning acceleration enough to keep their handling, so faster air and orbital units no longer cause braking distance warnings in the server log
+- With Planetary Annihilation 124753, co-op players picking their own loadout can pick GWO's loadouts, start with the war's faction and their own race, and are told why a loadout is refused
+- The war information panel shows the races a war allows on their own rows, correctly capitalised
+- Legion and Bugs commanders, and some Legion and Exiles units, no longer take a tech's change more than once, for players and AIs alike: Commander Armor Tech gave Legion commanders eight times their health, not twice
+- Ammo tech and the Terminal, Swarm, and Buff Commander loadouts change the explosion of a commander that dies in the air once, not twice
+- Bosses and The Guardians show their race's icon in the battle player list instead of MLA's
+
 ## v7.13.0 - 2026-11-29
 
 ### Added

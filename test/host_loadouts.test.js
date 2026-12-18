@@ -90,6 +90,20 @@ describe("offers", () => {
   });
 });
 
+describe("candidates", () => {
+  it("is GWO's loadouts and the scene's mod loadouts, each once", () => {
+    stubs.setGlobal("model", {
+      gwoStartingCards: [{ id: "gwc_start_vehicle" }, { id: "mym_start_a" }],
+      gwoNewStartCards: [{ id: "mym_start_b" }, {}],
+    });
+
+    assert.deepEqual(
+      hostLoadouts.candidates(),
+      loadoutIds.all.concat("mym_start_a", "mym_start_b")
+    );
+  });
+});
+
 describe("publish", () => {
   it("writes GWO's loadouts and the scene's mod loadouts that load", () => {
     installFakeJQuery(stubs, { sync: true });

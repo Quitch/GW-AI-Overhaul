@@ -283,9 +283,12 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           }
           return attribute.split(value[0]).join(value[1]);
         },
-        // GWO addition, the counterpart to the base game's append. Order matters for
-        // buildable_types and build lists, where the engine takes the first match.
+        // GWO addition, the counterpart to push. A string value goes in front of
+        // a string target, so a buildable_types expression stays a string.
         prepend: function (attribute, value) {
+          if (_.isString(attribute) && _.isString(value)) {
+            return value + attribute;
+          }
           if (!_.isArray(attribute)) {
             attribute = isNullish(attribute) ? [] : [attribute];
           }
@@ -305,6 +308,28 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           }
           return _.isNumber(attribute) ? attribute * value : value;
         },
+      };
+
+      // A brake of -1 stops a unit at once. Scaling a value that is not
+      // positive cannot make it faster, so it is left. See specs.md, "Scaling
+      // movement".
+      var instantPaths = {
+        "navigation.brake": true,
+        "navigation.acceleration": true,
+      };
+      var keepsInstant = function (mod, attribute) {
+        return (
+          mod.op === "multiply" &&
+          instantPaths[mod.path] === true &&
+          _.isNumber(attribute) &&
+          attribute <= 0
+        );
+      };
+      var applyOp = function (mod, attribute) {
+        if (keepsInstant(mod, attribute)) {
+          return attribute;
+        }
+        return ops[mod.op](attribute, _.cloneDeep(mod.value));
       };
 
       // clone writes to `specs`. Every other op only returns a value, so a
@@ -519,7 +544,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           var leaf = cookStep(path[0], mod.op);
           // A card's descriptor is shared by every spec set built from the
           // inventory, so no op may store its value. See specs.md.
-          spec[leaf] = ops[mod.op](spec[leaf], _.cloneDeep(mod.value));
+          spec[leaf] = applyOp(mod, spec[leaf]);
         } else if (opsWithoutPath[mod.op]) {
           ops[mod.op](spec, mod.value);
         } else {

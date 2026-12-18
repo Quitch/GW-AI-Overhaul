@@ -9,6 +9,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_trees.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_ai_mods.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/race_cells.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
 ], function (
   gwoAI,
   gwoCard,
@@ -19,7 +20,8 @@ define([
   unitCells,
   raceTrees,
   raceAiMods,
-  raceCells
+  raceCells,
+  replicateAlly
 ) {
   // The walk append, prepend and replace share. A build entry for toBuild that
   // carries idToMod (and refId/refValue, when given) is the target; otherwise
@@ -61,6 +63,65 @@ define([
     });
   };
 
+  // A non-finite number counts as no value: JSON writes it as null.
+  var hasValue = function (value) {
+    return (
+      value !== null &&
+      !_.isUndefined(value) &&
+      !(_.isNumber(value) && !_.isFinite(value))
+    );
+  };
+
+  // `+` extends a string with a string and a number with a finite number. Any
+  // other pair would be coerced, so the field is left as it is.
+  var canExtend = function (target, idToMod, value) {
+    var current = target[idToMod];
+    return (
+      typeof current === typeof value &&
+      (_.isString(value) || _.isFinite(value))
+    );
+  };
+
+  var TEST_TYPE_FIELDS = ["unit_type_string0", "unit_type_string1"];
+  var TYPE_NAME = /^\w+$/;
+
+  // Build expressions name a type bare: Structure, not UNITTYPE_Structure.
+  var isTypeName = function (name) {
+    return (
+      _.isString(name) &&
+      TYPE_NAME.test(name) &&
+      !_.startsWith(name, "UNITTYPE_")
+    );
+  };
+
+  var rewriteField = function (holder, field, rewrite) {
+    if (holder && _.isString(holder[field])) {
+      holder[field] = rewrite(holder[field]);
+    }
+  };
+
+  var rewriteTests = function (testArray, rewrite) {
+    _.forEach(testArray, function (test) {
+      _.forEach(TEST_TYPE_FIELDS, function (field) {
+        rewriteField(test, field, rewrite);
+      });
+    });
+  };
+
+  // Every unit type expression of every build: its tests' and its placement
+  // rules' unit counts.
+  var rewriteUnitTypes = function (json, rewrite) {
+    _.forEach(json.build_list, function (build) {
+      _.forEach(build.build_conditions, function (testArray) {
+        rewriteTests(testArray, rewrite);
+      });
+      var placement = build.placement_rules;
+      _.forEach(placement && placement.unit_count_rules, function (rule) {
+        rewriteField(rule, "unit_type_string", rewrite);
+      });
+    });
+  };
+
   // `json` is a parameter, not a closure capture, so this table is built once
   // at module load rather than per applyAiMods call.
   var aiModOps = {
@@ -73,6 +134,9 @@ define([
       refValue,
       matchAll
     ) {
+      if (!hasValue(value)) {
+        return;
+      }
       forEachMatchingTarget(
         json,
         toBuild,
@@ -82,15 +146,15 @@ define([
         matchAll,
         function (build) {
           if (_.isArray(build[idToMod])) {
-            build[idToMod] = build[idToMod].concat(value);
-          } else {
+            build[idToMod] = build[idToMod].concat(_.cloneDeep(value));
+          } else if (canExtend(build, idToMod, value)) {
             build[idToMod] += value;
           }
         },
         function (test) {
           if (_.isArray(test[idToMod])) {
-            test[idToMod] = test[idToMod].concat(value);
-          } else if (test[idToMod]) {
+            test[idToMod] = test[idToMod].concat(_.cloneDeep(value));
+          } else if (canExtend(test, idToMod, value)) {
             test[idToMod] += value;
           }
         }
@@ -105,6 +169,9 @@ define([
       refValue,
       matchAll
     ) {
+      if (!hasValue(value)) {
+        return;
+      }
       // Separate from `value`: one descriptor can match both array and string
       // targets, so coercing the parameter in place corrupts the later ones.
       var arrayValue = _.isArray(value) ? value : [value];
@@ -118,15 +185,15 @@ define([
         matchAll,
         function (build) {
           if (_.isArray(build[idToMod])) {
-            build[idToMod] = arrayValue.concat(build[idToMod]);
-          } else {
+            build[idToMod] = _.cloneDeep(arrayValue).concat(build[idToMod]);
+          } else if (canExtend(build, idToMod, value)) {
             build[idToMod] = value + build[idToMod];
           }
         },
         function (test) {
           if (_.isArray(test[idToMod])) {
-            test[idToMod] = arrayValue.concat(test[idToMod]);
-          } else if (test[idToMod]) {
+            test[idToMod] = _.cloneDeep(arrayValue).concat(test[idToMod]);
+          } else if (canExtend(test, idToMod, value)) {
             test[idToMod] = value + test[idToMod];
           }
         }
@@ -149,11 +216,11 @@ define([
         refValue,
         matchAll,
         function (build) {
-          build[idToMod] = value;
+          build[idToMod] = _.cloneDeep(value);
         },
         function (test) {
-          if (test[idToMod]) {
-            test[idToMod] = value;
+          if (Object.prototype.hasOwnProperty.call(test, idToMod)) {
+            test[idToMod] = _.cloneDeep(value);
           }
         }
       );
@@ -196,10 +263,10 @@ define([
 
         if (idToMod) {
           _.forEach(build.build_conditions, function (testArray) {
-            testArray.push(value);
+            testArray.push(_.cloneDeep(value));
           });
         } else if (_.isArray(build.build_conditions)) {
-          build.build_conditions.push(value);
+          build.build_conditions.push(_.cloneDeep(value));
         }
       });
     },
@@ -218,11 +285,26 @@ define([
         }
       });
     },
+    // value: { type, also }. Every whole-word type in a build's unit type
+    // expressions becomes "(type | also)". A group already written is kept,
+    // so a repeat counts the same units.
+    widen: function (json, value) {
+      if (!value || !isTypeName(value.type) || !isTypeName(value.also)) {
+        return;
+      }
+      var group = "(" + value.type + " | " + value.also + ")";
+      var word = new RegExp("\\b" + value.type + "\\b", "g");
+      rewriteUnitTypes(json, function (expression) {
+        return _.map(expression.split(group), function (part) {
+          return part.replace(word, group);
+        }).join(group);
+      });
+    },
     // template only
     squad: function (json, value, toBuild) {
       var template = json.platoon_templates && json.platoon_templates[toBuild];
       if (template && _.isArray(template.units)) {
-        template.units.push(value);
+        template.units.push(_.cloneDeep(value));
       }
     },
   };
@@ -231,11 +313,12 @@ define([
   var REF_OPS = ["append", "prepend", "unset"];
 
   var orderOfOperations = function (mods) {
-    var replaces = _.partition(mods, { op: "replace" });
+    var widens = _.partition(mods, { op: "widen" });
+    var replaces = _.partition(widens[1], { op: "replace" });
     var qualified = _.partition(replaces[1], function (mod) {
       return _.includes(REF_OPS, mod.op) && !_.isUndefined(mod.refId);
     });
-    return replaces[0].concat(qualified[0], qualified[1]);
+    return replaces[0].concat(qualified[0], qualified[1], widens[0]);
   };
 
   var applyAiMods = function (json, mods) {
@@ -377,6 +460,14 @@ define([
 
   var isLoadFile = function (filePath) {
     return _.startsWith(filePath, aiTechPath);
+  };
+
+  // A platoon build's to_build names a template, not a unit.
+  var isUnitBuildList = function (filePath) {
+    return (
+      _.includes(filePath, "/fabber_builds/") ||
+      _.includes(filePath, "/factory_builds/")
+    );
   };
 
   var fileOwner = function (filePath, aiPaths) {
@@ -768,6 +859,9 @@ define([
       jobs[source + "|" + target] = {
         source: source,
         destination: target,
+        live: tree.liveRoot,
+        keepLive: raceTrees.liveFilter(tree),
+        overridesBrain: raceTrees.liveOverrideFilter(tree),
         keep: raceTrees.treeFilter(tree),
         raceOwned: raceTrees.raceLayerFilter(tree),
         stockBuild: raceTrees.stockBuildFilter(tree),
@@ -821,6 +915,27 @@ define([
         [viewer.inventory]
       );
     });
+    _.forEach(
+      replicateAlly.holders(
+        inventory,
+        viewers,
+        coopAis,
+        game.perPlayerTechCards()
+      ),
+      function (holder) {
+        add(
+          "subcommander",
+          replicateAlly.RACE,
+          gwoAI.getSubcommanderPathForViewer(
+            holder.inventory,
+            replicateAlly.tagFor(holder.tag),
+            replicateAlly.RACE
+          ),
+          holder.inventory,
+          [holder.inventory]
+        );
+      }
+    );
     // A race co-op AI player's own tree, on its co-op brain, and under
     // per-player tech its Sub Commanders' as a viewer's. See coop.md.
     _.forEach(coopAis, function (coopAi) {
@@ -903,16 +1018,43 @@ define([
     return _.values(requests);
   };
 
+  // { relative path: true } for each file under root.
+  var relativePaths = function (filePaths, root) {
+    var rels = {};
+    _.forEach(filePaths, function (filePath) {
+      rels[filePath.slice(root.length)] = true;
+    });
+    return rels;
+  };
+
   // The stock factory and fabber lists lose MLA's orders to the race's
   // builders, by the keys the race's army maps re-point, and the job's AI
   // mods are aimed at the race's keys. Without the race's cells neither is
-  // done. See races.md, "Race trees".
+  // done. A job with a live root also takes the race mod's own files, but
+  // not those the brain ships at the same path, unless the race's `live`
+  // list names them and the race mod is mounted. See races.md, "Race trees".
   var writeRaceTree = function (job, treeCache, configFiles) {
-    return Promise.all([treeCache.list(job.source), job.keys()]).then(
+    var listed = job.live ? treeCache.list(job.live) : [];
+    return Promise.all([treeCache.list(job.source), job.keys(), listed]).then(
       function (loaded) {
         var fileList = loaded[0];
         var keys = loaded[1];
-        var kept = _.filter(fileList, job.keep);
+        var liveList = loaded[2];
+        var raceMounted = _.some(job.live ? liveList : fileList, job.raceOwned);
+        var overridden = raceMounted
+          ? relativePaths(_.filter(liveList, job.overridesBrain), job.live)
+          : {};
+        var kept = _.filter(fileList, function (filePath) {
+          return (
+            job.keep(filePath) && !overridden[filePath.slice(job.source.length)]
+          );
+        });
+        var shipped = relativePaths(kept, job.source);
+        var live = _.filter(liveList, function (filePath) {
+          return (
+            job.keepLive(filePath) && !shipped[filePath.slice(job.live.length)]
+          );
+        });
         var aimer =
           keys && !_.isEmpty(job.aiMods)
             ? raceAiMods.aim(raceAiMods.table(keys), job.remade)
@@ -922,6 +1064,7 @@ define([
             ? aimer.mods(_.reject(job.aiMods, { op: "load" }))
             : [],
         };
+        var disabled = (keys && keys.disabled) || {};
         var write = function (filePath, json, destinationPath) {
           applyAiMods(
             json,
@@ -930,12 +1073,17 @@ define([
               context
             )
           );
+          // After the mods: a card's `replace` must not bring the build back.
+          if (!_.isEmpty(disabled) && isUnitBuildList(filePath)) {
+            gameFilePaths.silenceBuilds(json, disabled);
+          }
           configFiles[destinationPath] = json;
         };
 
-        if (!_.some(fileList, job.raceOwned)) {
+        if (!raceMounted) {
           console.warn(
-            "gwoRefereeAi: no race build orders under " + job.source
+            "gwoRefereeAi: no race build orders under " +
+              (job.live || job.source)
           );
         }
 
@@ -947,6 +1095,15 @@ define([
                 ? gameFilePaths.stripStockBuilds(json, keys.repointed)
                 : json,
               job.destination + filePath.slice(job.source.length)
+            );
+          });
+        });
+        var liveFiles = _.map(live, function (filePath) {
+          return treeCache.getJSON(filePath).then(function (json) {
+            write(
+              filePath,
+              json,
+              job.destination + filePath.slice(job.live.length)
             );
           });
         });
@@ -971,7 +1128,7 @@ define([
             })
           : [];
 
-        return Promise.all(treeFiles.concat(loadFiles));
+        return Promise.all(treeFiles.concat(liveFiles, loadFiles));
       }
     );
   };
@@ -980,9 +1137,11 @@ define([
     var game = model.game();
     var inventory = game.inventory();
     var ai = gwoAI.currentStarAi(game);
+    // A Replicate Sub Commander reads Replicate's tree, never Cluster's.
+    var ownAllies = _.reject(inventory.minions(), replicateAlly.isAlly);
     var alliedCommanders = _.isUndefined(ai.ally)
-      ? inventory.minions()
-      : inventory.minions().concat(ai.ally);
+      ? ownAllies
+      : ownAllies.concat(ai.ally);
     var numberOfAllies = alliedCommanders.length;
     var playerIsCluster = gwoCard.playerIsCluster(inventory);
     var enemyIsCluster =

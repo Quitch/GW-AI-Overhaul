@@ -4,6 +4,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/race/legion.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/race/bugs.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/race/exiles.js",
-], function (legion, bugs, exiles) {
-  return [legion, bugs, exiles];
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/race/replicate.js",
+], function (legion, bugs, exiles, replicate) {
+  return [legion, bugs, exiles, replicate];
 });

@@ -135,6 +135,7 @@
     "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv.json",
     "/pa/units/land/fabrication_vehicle/fabrication_vehicle.json",
     "/pa/units/land/fabrication_vehicle_adv/fabrication_vehicle_adv.json",
+    "/pa/units/land/geothermal/geothermal.json",
     "/pa/units/land/land_barrier/land_barrier.json",
     "/pa/units/land/land_mine/land_mine.json",
     "/pa/units/land/land_scout/land_scout.json",
@@ -3469,6 +3470,7 @@
           "/pa/tools/base_bot_weapon/base_bot_weapon.json": {
             "ammo_id": "/pa/ammo/base_bullet/base_bullet.json"
           },
+          "/pa/tools/base_capture_arm/base_capture_arm.json": {},
           "/pa/tools/base_fighter_turret/base_fighter_turret.json": {
             "base_spec": "/pa/tools/base_turret/base_turret.json",
             "ammo_id": "/pa/ammo/base_missiles/base_missile_aa_seeking.json"
@@ -3530,7 +3532,8 @@
               "/pa/units/commanders/base_commander/base_commander_tool_bullet_weapon.json",
               "/pa/tools/uber_cannon/uber_cannon.json",
               "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_capture.json"
             ],
             "death_weapon": {
               "ground_ammo_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe.json",
@@ -3559,6 +3562,9 @@
             "ammo_id": [
               "/pa/units/commanders/base_commander/base_commander_ammo_bullet.json"
             ]
+          },
+          "/pa/units/commanders/base_commander/base_commander_tool_capture.json": {
+            "base_spec": "/pa/tools/base_capture_arm/base_capture_arm.json"
           },
           "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json": {
             "base_spec": "/pa/tools/base_bot_weapon/base_bot_weapon.json",
@@ -4017,37 +4023,12 @@
             ],
             "base_spec": "/pa/units/air/base_flyer/base_flyer.json"
           },
-          "/pa/units/commanders/base_bug_commander/base_commander.json": {
-            "display_name": "Base Commander",
-            "unit_types": [
-              "UNITTYPE_Commander",
-              "UNITTYPE_Construction",
-              "UNITTYPE_Mobile",
-              "UNITTYPE_Offense",
-              "UNITTYPE_Land",
-              "UNITTYPE_Amphibious",
-              "UNITTYPE_NoBuild",
-              "UNITTYPE_Custom2"
-            ],
-            "tools": [
-              "/pa/tools/commander_build_arm/commander_build_arm.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_bullet_weapon.json",
-              "/pa/tools/uber_cannon/uber_cannon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
-            ],
-            "death_weapon": {
-              "ground_ammo_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe.json",
-              "air_ammo_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe_air.json"
-            }
-          },
           "/pa/units/commanders/base_bug_commander/base_commander_ammo.json": {
             "base_spec": "/pa/ammo/base_bullet/base_bullet.json"
           },
           "/pa/units/commanders/base_bug_commander/base_commander_ammo_laser.json": {
             "base_spec": "/pa/units/commanders/base_bug_commander/base_commander_ammo.json"
           },
-          "/pa/units/commanders/base_bug_commander/base_commander_build_arm.json": {},
           "/pa/units/commanders/base_bug_commander/base_commander_tool_laser_weapon.json": {
             "base_spec": "/pa/units/commanders/base_bug_commander/base_commander_tool_weapon.json",
             "ammo_id": "/pa/units/commanders/base_bug_commander/base_commander_ammo_laser.json"
@@ -4060,17 +4041,6 @@
             "ammo_id": "/pa/units/commanders/base_bug_commander/base_commander_uber_cannon_ammo.json"
           },
           "/pa/units/commanders/base_bug_commander/base_commander_uber_cannon_ammo.json": {},
-          "/pa/units/commanders/bug_commander/bug_commander.json": {
-            "display_name": "Bug Alpha Commander",
-            "base_spec": "/pa/units/commanders/base_bug_commander/base_commander.json",
-            "tools": [
-              "/pa/units/commanders/base_bug_commander/base_commander_build_arm.json",
-              "/pa/units/commanders/base_bug_commander/base_commander_tool_laser_weapon.json",
-              "/pa/units/commanders/base_bug_commander/base_commander_uber_cannon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
-            ]
-          },
           "/pa/units/land/bug_aa/bug_aa.json": {
             "display_name": "!LOC:Zapper",
             "unit_types": [
@@ -6248,6 +6218,41 @@
           }
         },
         "com.pa.ferretmaster.commander-merge": {
+          "/pa/units/commanders/base_bug_commander/base_commander.json": {
+            "display_name": "Base Commander",
+            "unit_types": [
+              "UNITTYPE_Commander",
+              "UNITTYPE_Construction",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Offense",
+              "UNITTYPE_Land",
+              "UNITTYPE_Amphibious",
+              "UNITTYPE_NoBuild",
+              "UNITTYPE_Custom2"
+            ],
+            "tools": [
+              "/pa/tools/commander_build_arm/commander_build_arm.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_bullet_weapon.json",
+              "/pa/tools/uber_cannon/uber_cannon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+            ],
+            "death_weapon": {
+              "ground_ammo_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe.json",
+              "air_ammo_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe_air.json"
+            }
+          },
+          "/pa/units/commanders/bug_commander/bug_commander.json": {
+            "display_name": "Bug Alpha Commander",
+            "base_spec": "/pa/units/commanders/base_bug_commander/base_commander.json",
+            "tools": [
+              "/pa/tools/commander_build_arm/commander_build_arm.json",
+              "/pa/units/commanders/base_bug_commander/base_commander_tool_laser_weapon.json",
+              "/pa/units/commanders/base_bug_commander/base_commander_uber_cannon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+            ]
+          },
           "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher_tool_weapon.json": {
             "base_spec": "/pa/tools/base_missile_tactical_turret/base_missile_tactical_turret.json",
             "ammo_id": "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher_ammo.json"
@@ -6868,26 +6873,6 @@
             "base_spec": "/pa/tools/base_artillery_turret/base_artillery_turret.json",
             "ammo_id": "/pa/units/base/stun_small/stun_small_ammo.json"
           },
-          "/pa/units/commanders/exiles_blueberry/exiles_blueberry.json": {
-            "display_name": "Blueberry Commander",
-            "unit_types": [
-              "UNITTYPE_Commander",
-              "UNITTYPE_Construction",
-              "UNITTYPE_Mobile",
-              "UNITTYPE_Offense",
-              "UNITTYPE_Land",
-              "UNITTYPE_NoBuild",
-              "UNITTYPE_Custom6"
-            ],
-            "base_spec": "/pa/units/exiles_base/base_exiles_commander.json",
-            "tools": [
-              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_build_arm.json",
-              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_tool_weapon.json",
-              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_uber_cannon.json",
-              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_tool_aa_weapon.json",
-              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_tool_torpedo_weapon.json"
-            ]
-          },
           "/pa/units/commanders/exiles_blueberry/exiles_blueberry_ammo.json": {
             "base_spec": "/pa/units/commanders/base_commander/base_commander_ammo.json"
           },
@@ -6914,25 +6899,6 @@
             "base_spec": "/pa/tools/base_shell_turret/base_shell_turret.json",
             "ammo_id": "/pa/units/commanders/exiles_blueberry/exiles_blueberry_ammo_uber.json"
           },
-          "/pa/units/commanders/exiles_brainiac/exiles_brainiac.json": {
-            "display_name": "Brainiac Commander",
-            "unit_types": [
-              "UNITTYPE_Commander",
-              "UNITTYPE_Hover",
-              "UNITTYPE_Construction",
-              "UNITTYPE_Mobile",
-              "UNITTYPE_Offense",
-              "UNITTYPE_Land",
-              "UNITTYPE_NoBuild",
-              "UNITTYPE_Custom6"
-            ],
-            "base_spec": "/pa/units/exiles_base/base_exiles_commander.json",
-            "tools": [
-              "/pa/units/commanders/exiles_brainiac/exiles_brainiac_build_arm.json",
-              "/pa/units/commanders/exiles_brainiac/exiles_brainiac_tool_weapon.json",
-              "/pa/units/commanders/exiles_brainiac/tool_tracer.json"
-            ]
-          },
           "/pa/units/commanders/exiles_brainiac/exiles_brainiac_ammo2.json": {},
           "/pa/units/commanders/exiles_brainiac/exiles_brainiac_build_arm.json": {},
           "/pa/units/commanders/exiles_brainiac/exiles_brainiac_tool_weapon.json": {
@@ -6945,27 +6911,6 @@
           },
           "/pa/units/commanders/exiles_brainiac/tracer_ammo.json": {
             "base_spec": "/pa/ammo/base_beam/base_beam.json"
-          },
-          "/pa/units/commanders/exiles_maxim/exiles_maxim.json": {
-            "display_name": "Maxim Commander",
-            "unit_types": [
-              "UNITTYPE_Commander",
-              "UNITTYPE_Construction",
-              "UNITTYPE_Mobile",
-              "UNITTYPE_Offense",
-              "UNITTYPE_Land",
-              "UNITTYPE_NoBuild",
-              "UNITTYPE_Custom6"
-            ],
-            "base_spec": "/pa/units/exiles_base/base_exiles_commander.json",
-            "tools": [
-              "/pa/units/commanders/exiles_maxim/exiles_maxim_build_arm.json",
-              "/pa/units/commanders/exiles_maxim/exiles_maxim_tool_weapon.json",
-              "/pa/units/commanders/exiles_maxim/uber_cannon.json",
-              "/pa/units/commanders/exiles_maxim/exiles_maxim_tool_aa_weapon.json",
-              "/pa/units/commanders/exiles_maxim/exiles_maxim_tool_intercept.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
-            ]
           },
           "/pa/units/commanders/exiles_maxim/exiles_maxim_ammo.json": {
             "base_spec": "/pa/units/commanders/base_commander/base_commander_ammo.json"
@@ -6989,26 +6934,6 @@
             "ammo_id": "/pa/units/commanders/exiles_maxim/uber_shot.json"
           },
           "/pa/units/commanders/exiles_maxim/uber_shot.json": {},
-          "/pa/units/commanders/exiles_taurus/exiles_taurus.json": {
-            "display_name": "Taurus Commander",
-            "unit_types": [
-              "UNITTYPE_Commander",
-              "UNITTYPE_Construction",
-              "UNITTYPE_Mobile",
-              "UNITTYPE_Offense",
-              "UNITTYPE_Land",
-              "UNITTYPE_NoBuild",
-              "UNITTYPE_Custom6"
-            ],
-            "base_spec": "/pa/units/exiles_base/base_exiles_commander.json",
-            "tools": [
-              "/pa/units/commanders/exiles_taurus/exiles_taurus_build_arm.json",
-              "/pa/units/commanders/exiles_taurus/exiles_taurus_tool_weapon.json",
-              "/pa/units/commanders/exiles_taurus/uber_cannon.json",
-              "/pa/units/commanders/exiles_taurus/exiles_taurus_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
-            ]
-          },
           "/pa/units/commanders/exiles_taurus/exiles_taurus_ammo.json": {},
           "/pa/units/commanders/exiles_taurus/exiles_taurus_build_arm.json": {},
           "/pa/units/commanders/exiles_taurus/exiles_taurus_tool_aa_weapon.json": {
@@ -7119,9 +7044,6 @@
           },
           "/pa/units/exiles_base/base_exiles_bot.json": {
             "base_spec": "/pa/units/land/base_bot/base_bot.json"
-          },
-          "/pa/units/exiles_base/base_exiles_commander.json": {
-            "base_spec": "/pa/units/commanders/base_commander/base_commander.json"
           },
           "/pa/units/exiles_base/base_exiles_flyer.json": {
             "base_spec": "/pa/units/air/base_flyer/base_flyer.json"
@@ -7269,7 +7191,8 @@
               "UNITTYPE_Land",
               "UNITTYPE_Defense",
               "UNITTYPE_FabAdvBuild",
-              "UNITTYPE_CombatFabAdvBuild"
+              "UNITTYPE_CombatFabAdvBuild",
+              "UNITTYPE_Shield"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_structure.json",
             "tools": [
@@ -7280,10 +7203,6 @@
           "/pa/units/land/anti_ballistics/anti_ballistics_tool_weapon.json": {
             "base_spec": "/pa/tools/base_shell_turret/base_shell_turret.json",
             "ammo_id": "/pa/units/land/anti_ballistics/anti_ballistics_ammo.json"
-          },
-          "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher_tool_weapon.json": {
-            "base_spec": "/pa/tools/base_missile_tactical_turret/base_missile_tactical_turret.json",
-            "ammo_id": "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher_ammo.json"
           },
           "/pa/units/land/base_bot/base_bot.json": {
             "display_name": "Base Bot",
@@ -7485,6 +7404,7 @@
               "UNITTYPE_Mobile",
               "UNITTYPE_Land",
               "UNITTYPE_Basic",
+              "UNITTYPE_Artillery",
               "UNITTYPE_FactoryBuild"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_vehicle.json",
@@ -7756,6 +7676,7 @@
               "UNITTYPE_Offense",
               "UNITTYPE_Land",
               "UNITTYPE_Advanced",
+              "UNITTYPE_OrbitalDefense",
               "UNITTYPE_FactoryBuild"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_vehicle.json",
@@ -7935,6 +7856,7 @@
               "UNITTYPE_Land",
               "UNITTYPE_Advanced",
               "UNITTYPE_FactoryBuild",
+              "UNITTYPE_AirDefense",
               "UNITTYPE_CannonBuildable"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_bot.json",
@@ -8430,6 +8352,7 @@
               "UNITTYPE_FactoryBuild",
               "UNITTYPE_CannonBuildable",
               "UNITTYPE_Offense",
+              "UNITTYPE_Artillery",
               "UNITTYPE_Custom6"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_vehicle.json",
@@ -8454,6 +8377,7 @@
               "UNITTYPE_Land",
               "UNITTYPE_Important",
               "UNITTYPE_Advanced",
+              "UNITTYPE_Artillery",
               "UNITTYPE_Amphibious"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_bot.json",
@@ -8514,6 +8438,7 @@
               "UNITTYPE_Mobile",
               "UNITTYPE_Offense",
               "UNITTYPE_Basic",
+              "UNITTYPE_Artillery",
               "UNITTYPE_FactoryBuild"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_ship.json",
@@ -8851,7 +8776,526 @@
             "base_spec": "/pa/tools/engineer_build_arm_adv/engineer_build_arm_adv.json"
           }
         },
-        "com.pa.ferretmaster.commander-merge": {}
+        "com.pa.ferretmaster.commander-merge": {
+          "/pa/units/commanders/exiles_blueberry/exiles_blueberry.json": {
+            "display_name": "Blueberry Commander",
+            "unit_types": [
+              "UNITTYPE_Commander",
+              "UNITTYPE_Construction",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Offense",
+              "UNITTYPE_Land",
+              "UNITTYPE_NoBuild",
+              "UNITTYPE_Custom6"
+            ],
+            "base_spec": "/pa/units/commanders/base_commander/base_commander.json",
+            "tools": [
+              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_build_arm.json",
+              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_tool_weapon.json",
+              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_uber_cannon.json",
+              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_tool_aa_weapon.json",
+              "/pa/units/commanders/exiles_blueberry/exiles_blueberry_tool_torpedo_weapon.json"
+            ]
+          },
+          "/pa/units/commanders/exiles_brainiac/exiles_brainiac.json": {
+            "display_name": "Brainiac Commander",
+            "unit_types": [
+              "UNITTYPE_Commander",
+              "UNITTYPE_Hover",
+              "UNITTYPE_Construction",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Offense",
+              "UNITTYPE_Land",
+              "UNITTYPE_NoBuild",
+              "UNITTYPE_Custom6"
+            ],
+            "base_spec": "/pa/units/commanders/base_commander/base_commander.json",
+            "tools": [
+              "/pa/units/commanders/exiles_brainiac/exiles_brainiac_build_arm.json",
+              "/pa/units/commanders/exiles_brainiac/exiles_brainiac_tool_weapon.json",
+              "/pa/units/commanders/exiles_brainiac/tool_tracer.json"
+            ]
+          },
+          "/pa/units/commanders/exiles_maxim/exiles_maxim.json": {
+            "display_name": "Maxim Commander",
+            "unit_types": [
+              "UNITTYPE_Commander",
+              "UNITTYPE_Construction",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Offense",
+              "UNITTYPE_Land",
+              "UNITTYPE_NoBuild",
+              "UNITTYPE_Custom6"
+            ],
+            "base_spec": "/pa/units/commanders/base_commander/base_commander.json",
+            "tools": [
+              "/pa/units/commanders/exiles_maxim/exiles_maxim_build_arm.json",
+              "/pa/units/commanders/exiles_maxim/exiles_maxim_tool_weapon.json",
+              "/pa/units/commanders/exiles_maxim/uber_cannon.json",
+              "/pa/units/commanders/exiles_maxim/exiles_maxim_tool_aa_weapon.json",
+              "/pa/units/commanders/exiles_maxim/exiles_maxim_tool_intercept.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+            ]
+          },
+          "/pa/units/commanders/exiles_taurus/exiles_taurus.json": {
+            "display_name": "Taurus Commander",
+            "unit_types": [
+              "UNITTYPE_Commander",
+              "UNITTYPE_Construction",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Offense",
+              "UNITTYPE_Land",
+              "UNITTYPE_NoBuild",
+              "UNITTYPE_Custom6"
+            ],
+            "base_spec": "/pa/units/commanders/base_commander/base_commander.json",
+            "tools": [
+              "/pa/units/commanders/exiles_taurus/exiles_taurus_build_arm.json",
+              "/pa/units/commanders/exiles_taurus/exiles_taurus_tool_weapon.json",
+              "/pa/units/commanders/exiles_taurus/uber_cannon.json",
+              "/pa/units/commanders/exiles_taurus/exiles_taurus_tool_aa_weapon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+            ]
+          },
+          "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher_tool_weapon.json": {
+            "base_spec": "/pa/tools/base_missile_tactical_turret/base_missile_tactical_turret.json",
+            "ammo_id": "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher_ammo.json"
+          }
+        }
+      }
+    },
+    "replicate": {
+      "mods": ["pa.mla.unit.replicate", "com.pa.quitch.replicate-ai"],
+      "unitList": [
+        "/pa/units/commanders/replicate_commander_1/replicate_commander_1.json",
+        "/pa/units/addon/factory_1/factory_1.json",
+        "/pa/units/addon/r_grug/r_grug.json",
+        "/pa/units/addon/r_mine/r_mine.json",
+        "/pa/units/addon/r_radar/r_radar.json",
+        "/pa/units/addon/r_teleporter/r_teleporter.json",
+        "/pa/units/addon/r_turret_1/r_turret_1.json",
+        "/pa/units/addon/r_umbrella/r_umbrella.json",
+        "/pa/units/addon/r_wall/r_wall.json",
+        "/pa/units/addon/r_air_defense/r_air_defense.json",
+        "/pa/units/addon/r_artillery/r_artillery.json"
+      ],
+      "specs": {
+        "pa.mla.unit.replicate": {
+          "/pa/units/addon/extra/replicate_commander_1_ammo.json": {
+            "base_spec": "/pa/ammo/base_missiles/base_missile_aa_seeking.json"
+          },
+          "/pa/units/addon/extra/replicate_commander_1_build_arm.json": {},
+          "/pa/units/addon/extra/replicate_commander_1_tool_weapon.json": {
+            "base_spec": "/pa/tools/base_bot_weapon/base_bot_weapon.json",
+            "ammo_id": "/pa/units/addon/extra/replicate_commander_1_ammo.json"
+          },
+          "/pa/units/addon/factory_1/factory_1.json": {
+            "display_name": "!LOC:factory",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Land",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Factory",
+              "UNITTYPE_FabBuild"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json",
+            "tools": ["/pa/units/addon/factory_1/factory_1_build_arm.json"]
+          },
+          "/pa/units/addon/factory_1/factory_1_build_arm.json": {
+            "base_spec": "/pa/tools/factory_build_arm/factory_build_arm.json"
+          },
+          "/pa/units/addon/r_air_defense/r_air_defense.json": {
+            "display_name": "Galata Turret",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Basic",
+              "UNITTYPE_Land",
+              "UNITTYPE_AirDefense",
+              "UNITTYPE_Defense",
+              "UNITTYPE_CmdBuild",
+              "UNITTYPE_FabBuild",
+              "UNITTYPE_FabAdvBuild",
+              "UNITTYPE_CombatFabAdvBuild"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json",
+            "tools": ["/pa/units/land/air_defense/air_defense_tool_weapon.json"]
+          },
+          "/pa/units/addon/r_artillery/r_artillery.json": {
+            "display_name": "Holkins",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Land",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Defense",
+              "UNITTYPE_Artillery",
+              "UNITTYPE_Advanced",
+              "UNITTYPE_FabAdvBuild",
+              "UNITTYPE_Important"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json",
+            "tools": [
+              "/pa/units/land/artillery_long/artillery_long_tool_weapon.json"
+            ]
+          },
+          "/pa/units/addon/r_grug/r_grug.json": {
+            "display_name": "Grug",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Bot",
+              "UNITTYPE_Fabber",
+              "UNITTYPE_Construction",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Land",
+              "UNITTYPE_Advanced",
+              "UNITTYPE_FactoryBuild",
+              "UNITTYPE_Amphibious"
+            ],
+            "base_spec": "/pa/units/land/base_bot/base_bot.json",
+            "tools": [
+              "/pa/units/addon/r_grug/r_grug_tool_weapon.json",
+              "/pa/units/addon/r_grug/r_grug_aa_tool_weapon.json",
+              "/pa/units/addon/r_grug/r_grug_tool_build_arm.json"
+            ]
+          },
+          "/pa/units/addon/r_grug/r_grug_aa_ammo.json": {
+            "display_name": "!LOC:Stinger Anti-Air Missile",
+            "base_spec": "/pa/ammo/base_missiles/base_missile_aa_seeking.json"
+          },
+          "/pa/units/addon/r_grug/r_grug_aa_tool_weapon.json": {
+            "base_spec": "/pa/tools/base_missile_turret/base_missile_turret.json",
+            "ammo_id": "/pa/units/addon/r_grug/r_grug_aa_ammo.json"
+          },
+          "/pa/units/addon/r_grug/r_grug_ammo.json": {
+            "base_spec": "/pa/ammo/base_bullet/base_bullet.json"
+          },
+          "/pa/units/addon/r_grug/r_grug_tool_build_arm.json": {
+            "base_spec": "/pa/tools/factory_build_arm/factory_build_arm.json"
+          },
+          "/pa/units/addon/r_grug/r_grug_tool_weapon.json": {
+            "base_spec": "/pa/tools/base_shell_turret/base_shell_turret.json",
+            "ammo_id": "/pa/units/addon/r_grug/r_grug_ammo.json"
+          },
+          "/pa/units/addon/r_mine/r_mine.json": {
+            "display_name": "!LOC:Land Mine",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Land",
+              "UNITTYPE_Naval",
+              "UNITTYPE_Defense",
+              "UNITTYPE_CombatFabBuild",
+              "UNITTYPE_CombatFabAdvBuild"
+            ],
+            "tools": ["/pa/units/land/land_mine/land_mine_tool_weapon.json"]
+          },
+          "/pa/units/addon/r_radar/r_radar.json": {
+            "display_name": "!LOC:Radar",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Land",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Basic",
+              "UNITTYPE_FabBuild",
+              "UNITTYPE_Recon",
+              "UNITTYPE_CombatFabAdvBuild",
+              "UNITTYPE_Radar"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json"
+          },
+          "/pa/units/addon/r_teleporter/r_teleporter.json": {
+            "display_name": "!LOC:Teleporter",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Teleporter",
+              "UNITTYPE_CmdBuild",
+              "UNITTYPE_FabBuild",
+              "UNITTYPE_FabAdvBuild",
+              "UNITTYPE_CombatFabAdvBuild",
+              "UNITTYPE_CombatFabBuild",
+              "UNITTYPE_FabOrbBuild"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json"
+          },
+          "/pa/units/addon/r_turret_1/r_turret_1.json": {
+            "display_name": "!LOC:Single Laser Defense Tower",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Basic",
+              "UNITTYPE_Land",
+              "UNITTYPE_SurfaceDefense",
+              "UNITTYPE_Defense",
+              "UNITTYPE_FabBuild",
+              "UNITTYPE_CmdBuild",
+              "UNITTYPE_CombatFabAdvBuild"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json",
+            "tools": [
+              "/pa/units/land/laser_defense_single/laser_defense_single_tool_weapon.json"
+            ]
+          },
+          "/pa/units/addon/r_umbrella/r_umbrella.json": {
+            "display_name": "Umbrella",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Basic",
+              "UNITTYPE_Defense",
+              "UNITTYPE_OrbitalDefense",
+              "UNITTYPE_FabBuild",
+              "UNITTYPE_FabAdvBuild",
+              "UNITTYPE_CombatFabAdvBuild",
+              "UNITTYPE_CmdBuild"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json",
+            "tools": [
+              "/pa/units/orbital/ion_defense/ion_defense_tool_weapon.json",
+              "/pa/units/orbital/ion_defense/ion_defense_tool_antidrop.json"
+            ]
+          },
+          "/pa/units/addon/r_wall/r_wall.json": {
+            "display_name": "!LOC:Wall",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Basic",
+              "UNITTYPE_Wall",
+              "UNITTYPE_FabBuild",
+              "UNITTYPE_FabAdvBuild",
+              "UNITTYPE_CmdBuild",
+              "UNITTYPE_CombatFabAdvBuild"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json"
+          },
+          "/pa/units/commanders/replicate_commander_1/replicate_commander_1.json": {
+            "display_name": "Replicate Commander",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Commander",
+              "UNITTYPE_Construction",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Land",
+              "UNITTYPE_Amphibious",
+              "UNITTYPE_NoBuild"
+            ],
+            "base_spec": "/pa/units/commanders/quad_base/quad_base.json",
+            "tools": [
+              "/pa/units/addon/extra/replicate_commander_1_build_arm.json",
+              "/pa/units/addon/extra/replicate_commander_1_tool_weapon.json",
+              "/pa/tools/uber_cannon/uber_cannon.json"
+            ]
+          }
+        },
+        "com.pa.quitch.replicate-ai": {
+          "/pa/units/addon/factory_1_ai/factory_1_ai.json": {
+            "display_name": "!LOC:factory",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Land",
+              "UNITTYPE_Structure",
+              "UNITTYPE_Factory",
+              "UNITTYPE_FabBuild"
+            ],
+            "base_spec": "/pa/units/land/base_structure/base_structure.json",
+            "tools": ["/pa/units/addon/factory_1/factory_1_build_arm.json"]
+          },
+          "/pa/units/addon/r_grug_combat/r_grug_combat.json": {
+            "display_name": "Grug",
+            "unit_types": [
+              "UNITTYPE_Custom5",
+              "UNITTYPE_Bot",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Land",
+              "UNITTYPE_Advanced",
+              "UNITTYPE_FactoryBuild",
+              "UNITTYPE_Amphibious"
+            ],
+            "base_spec": "/pa/units/addon/r_grug/r_grug.json"
+          }
+        },
+        "baseGame": {
+          "/pa/ammo/base_ammo/base_ammo.json": {},
+          "/pa/ammo/base_artillery/base_artillery.json": {},
+          "/pa/ammo/base_bullet/base_bullet.json": {
+            "base_spec": "/pa/ammo/base_ammo/base_ammo.json"
+          },
+          "/pa/ammo/base_laser_blast/base_laser_blast.json": {
+            "base_spec": "/pa/ammo/base_ammo/base_ammo.json"
+          },
+          "/pa/ammo/base_missiles/base_missile.json": {
+            "base_spec": "/pa/ammo/base_ammo/base_ammo.json"
+          },
+          "/pa/ammo/base_missiles/base_missile_aa_seeking.json": {
+            "base_spec": "/pa/ammo/base_missiles/base_missile_seeking.json"
+          },
+          "/pa/ammo/base_missiles/base_missile_seeking.json": {
+            "base_spec": "/pa/ammo/base_missiles/base_missile.json"
+          },
+          "/pa/ammo/cannon_uber/cannon_uber.json": {},
+          "/pa/ammo/laser_blast/laser_blast.json": {},
+          "/pa/ammo/mine_pbaoe/mine_pbaoe.json": {},
+          "/pa/ammo/missile_seeking/missile_seeking.json": {},
+          "/pa/ammo/missile_tactical/missile_tactical.json": {},
+          "/pa/ammo/nuke_pbaoe/nuke_pbaoe.json": {},
+          "/pa/ammo/nuke_pbaoe/nuke_pbaoe_air.json": {
+            "base_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe.json"
+          },
+          "/pa/ammo/shell_tank/shell_tank.json": {},
+          "/pa/ammo/torpedo/torpedo.json": {},
+          "/pa/tools/base_artillery_turret/base_artillery_turret.json": {
+            "ammo_id": "/pa/ammo/base_artillery/base_artillery.json"
+          },
+          "/pa/tools/base_bot_weapon/base_bot_weapon.json": {
+            "ammo_id": "/pa/ammo/base_bullet/base_bullet.json"
+          },
+          "/pa/tools/base_capture_arm/base_capture_arm.json": {},
+          "/pa/tools/base_laser_turret/base_laser_turret.json": {
+            "base_spec": "/pa/tools/base_turret/base_turret.json",
+            "ammo_id": "/pa/ammo/laser_blast/laser_blast.json"
+          },
+          "/pa/tools/base_missile_tactical_turret/base_missile_tactical_turret.json": {
+            "base_spec": "/pa/tools/base_turret/base_turret.json",
+            "ammo_id": "/pa/ammo/missile_tactical/missile_tactical.json"
+          },
+          "/pa/tools/base_missile_turret/base_missile_turret.json": {
+            "base_spec": "/pa/tools/base_turret/base_turret.json",
+            "ammo_id": "/pa/ammo/missile_seeking/missile_seeking.json"
+          },
+          "/pa/tools/base_shell_turret/base_shell_turret.json": {
+            "base_spec": "/pa/tools/base_turret/base_turret.json",
+            "ammo_id": "/pa/ammo/shell_tank/shell_tank.json"
+          },
+          "/pa/tools/base_turret/base_turret.json": {
+            "ammo_id": "/pa/ammo/base_ammo/base_ammo.json"
+          },
+          "/pa/tools/commander_build_arm/commander_build_arm.json": {},
+          "/pa/tools/factory_build_arm/factory_build_arm.json": {},
+          "/pa/tools/uber_cannon/uber_cannon.json": {
+            "ammo_id": "/pa/ammo/cannon_uber/cannon_uber.json"
+          },
+          "/pa/units/commanders/base_commander/base_commander.json": {
+            "display_name": "Base Commander",
+            "unit_types": [
+              "UNITTYPE_Custom58",
+              "UNITTYPE_Commander",
+              "UNITTYPE_Construction",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Offense",
+              "UNITTYPE_Land",
+              "UNITTYPE_Amphibious",
+              "UNITTYPE_NoBuild"
+            ],
+            "tools": [
+              "/pa/tools/commander_build_arm/commander_build_arm.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_bullet_weapon.json",
+              "/pa/tools/uber_cannon/uber_cannon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_capture.json"
+            ],
+            "death_weapon": {
+              "ground_ammo_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe.json",
+              "air_ammo_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe_air.json"
+            }
+          },
+          "/pa/units/commanders/base_commander/base_commander_aa_ammo.json": {
+            "display_name": "!LOC:Commander Anti-Air Missile",
+            "base_spec": "/pa/ammo/base_missiles/base_missile_aa_seeking.json"
+          },
+          "/pa/units/commanders/base_commander/base_commander_ammo.json": {
+            "base_spec": "/pa/ammo/base_bullet/base_bullet.json"
+          },
+          "/pa/units/commanders/base_commander/base_commander_ammo_bullet.json": {
+            "base_spec": "/pa/units/commanders/base_commander/base_commander_ammo.json"
+          },
+          "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json": {
+            "base_spec": "/pa/tools/base_bot_weapon/base_bot_weapon.json",
+            "ammo_id": "/pa/units/commanders/base_commander/base_commander_aa_ammo.json"
+          },
+          "/pa/units/commanders/base_commander/base_commander_tool_bullet_weapon.json": {
+            "base_spec": "/pa/tools/base_bot_weapon/base_bot_weapon.json",
+            "ammo_id": [
+              "/pa/units/commanders/base_commander/base_commander_ammo_bullet.json"
+            ]
+          },
+          "/pa/units/commanders/base_commander/base_commander_tool_capture.json": {
+            "base_spec": "/pa/tools/base_capture_arm/base_capture_arm.json"
+          },
+          "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json": {
+            "base_spec": "/pa/tools/base_bot_weapon/base_bot_weapon.json",
+            "ammo_id": [
+              "/pa/units/commanders/base_commander/base_commander_torpedo_ammo_water.json",
+              "/pa/units/commanders/base_commander/base_commander_torpedo_ammo_land.json"
+            ]
+          },
+          "/pa/units/commanders/base_commander/base_commander_torpedo_ammo_land.json": {
+            "base_spec": "/pa/ammo/torpedo/torpedo.json"
+          },
+          "/pa/units/commanders/base_commander/base_commander_torpedo_ammo_water.json": {
+            "base_spec": "/pa/ammo/torpedo/torpedo.json"
+          },
+          "/pa/units/commanders/quad_base/quad_base.json": {
+            "display_name": "Quadruped Class Commander",
+            "base_spec": "/pa/units/commanders/base_commander/base_commander.json"
+          },
+          "/pa/units/land/air_defense/air_defense_ammo.json": {
+            "display_name": "!LOC:Galata Anti-Air Missile",
+            "base_spec": "/pa/ammo/base_missiles/base_missile_aa_seeking.json"
+          },
+          "/pa/units/land/air_defense/air_defense_tool_weapon.json": {
+            "base_spec": "/pa/tools/base_missile_turret/base_missile_turret.json",
+            "ammo_id": "/pa/units/land/air_defense/air_defense_ammo.json"
+          },
+          "/pa/units/land/artillery_long/artillery_long_ammo.json": {
+            "base_spec": "/pa/ammo/base_artillery/base_artillery.json"
+          },
+          "/pa/units/land/artillery_long/artillery_long_tool_weapon.json": {
+            "base_spec": "/pa/tools/base_artillery_turret/base_artillery_turret.json",
+            "ammo_id": "/pa/units/land/artillery_long/artillery_long_ammo.json"
+          },
+          "/pa/units/land/base_bot/base_bot.json": {
+            "display_name": "Base Bot",
+            "unit_types": [
+              "UNITTYPE_Bot",
+              "UNITTYPE_Mobile",
+              "UNITTYPE_Land",
+              "UNITTYPE_NoBuild"
+            ]
+          },
+          "/pa/units/land/base_structure/base_structure.json": {
+            "display_name": "Base Structure",
+            "unit_types": ["UNITTYPE_Structure", "UNITTYPE_NoBuild"]
+          },
+          "/pa/units/land/land_mine/land_mine_ammo.json": {
+            "base_spec": "/pa/ammo/mine_pbaoe/mine_pbaoe.json"
+          },
+          "/pa/units/land/land_mine/land_mine_tool_weapon.json": {
+            "ammo_id": "/pa/units/land/land_mine/land_mine_ammo.json"
+          },
+          "/pa/units/land/laser_defense_single/laser_defense_single_ammo.json": {
+            "base_spec": "/pa/ammo/base_laser_blast/base_laser_blast.json"
+          },
+          "/pa/units/land/laser_defense_single/laser_defense_single_tool_weapon.json": {
+            "base_spec": "/pa/tools/base_laser_turret/base_laser_turret.json",
+            "ammo_id": "/pa/units/land/laser_defense_single/laser_defense_single_ammo.json"
+          },
+          "/pa/units/orbital/ion_defense/ion_defense_ammo.json": {
+            "base_spec": "/pa/ammo/base_laser_blast/base_laser_blast.json"
+          },
+          "/pa/units/orbital/ion_defense/ion_defense_antidrop_ammo.json": {
+            "base_spec": "/pa/ammo/base_missiles/base_missile_seeking.json"
+          },
+          "/pa/units/orbital/ion_defense/ion_defense_tool_antidrop.json": {
+            "base_spec": "/pa/tools/base_missile_tactical_turret/base_missile_tactical_turret.json",
+            "ammo_id": "/pa/units/orbital/ion_defense/ion_defense_antidrop_ammo.json"
+          },
+          "/pa/units/orbital/ion_defense/ion_defense_tool_weapon.json": {
+            "base_spec": "/pa/tools/base_laser_turret/base_laser_turret.json",
+            "ammo_id": "/pa/units/orbital/ion_defense/ion_defense_ammo.json"
+          }
+        }
       }
     },
     "second_wave": {

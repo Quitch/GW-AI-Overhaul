@@ -18,13 +18,13 @@ running game stay thin.
 
 ## The five trees
 
-| Path                   | Shipped here? | What it is                                                                                                                                                                                 |
-| ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/pa/ai/`              | Partly        | The base game's stock Titans AI build data. This repo ships only the handful of files GWO shadows. The rest is base-game-owned and absent from CI.                                         |
-| `/pa/ai_penchant/`     | In full       | GWO's own personality-driven build trees. `shared/ai.js`'s `penchants()` maps a personality to build-file tags drawn from here.                                                            |
-| `/pa/ai_queller/`      | Partly        | The base game's Queller AI data. This repo shadows the unit map of each tier GWO selects, merged with the tier's `mla.json` entries. The build data is base-game-owned and absent from CI. |
-| `/pa/ai_subcommander/` | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                   |
-| `/pa/ai_cluster/`      | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                   |
+| Path                   | Shipped here? | What it is                                                                                                                                                                                                                             |
+| ---------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/pa/ai/`              | Partly        | The base game's stock Titans AI build data. This repo ships only the handful of files GWO shadows. The rest is base-game-owned and absent from CI.                                                                                     |
+| `/pa/ai_penchant/`     | In full       | GWO's own personality-driven build trees. `shared/ai.js`'s `penchants()` maps a personality to build-file tags drawn from here. A race's files here reach only that race's Penchant tree: the sweep leaves them out of every MLA tree. |
+| `/pa/ai_queller/`      | Partly        | The base game's Queller AI data. This repo shadows the unit map of each tier GWO selects, merged with the tier's `mla.json` entries. The build data is base-game-owned and absent from CI.                                             |
+| `/pa/ai_subcommander/` | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                                                               |
+| `/pa/ai_cluster/`      | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                                                               |
 
 A race adds a sixth kind of root, synthesised per battle. The root is the
 brain's root with `_race_<id>` inserted, for example `/pa/ai_race_legion/`,
@@ -32,7 +32,8 @@ brain's root with `_race_<id>` inserted, for example `/pa/ai_race_legion/`,
 carries the race's build orders layered over the brain's base files.
 `races.aiRoot` applies it inside `getAIPathDestination` when `options.race` is
 set. Sources never change, because the tree is written from the brain's files.
-See [`races.md`](races.md).
+A Penchant race tree also takes the race mod's own files from `/pa/ai/`. See
+[`races.md`](races.md), "Race trees".
 
 An add-on (Second Wave, Section 17, Osmech) adds no root. Its files under
 `/pa/ai/` join the tree of the race each of its layers names: a Legion layer
@@ -192,6 +193,17 @@ The brain is `aiInUse("coop", race)`. It reads the race's `coop` cell, then its
 before the co-op column therefore runs its co-op AIs exactly as it runs its
 enemy.
 
+## Replicate Sub Commanders
+
+A Replicate Sub Commander ([`tech-cards.md`](tech-cards.md), "The Replicate
+pool") reads Replicate's tree at the path
+`getSubcommanderPathForViewer(inventory, tag, "replicate")` gives, where `tag`
+is its holder's Replicate tag, such as `.ai_replicate_player`. That tag is
+never `.player`, so the path is always scoped, apart from the enemy's Replicate
+tree and from every other holder's. A race tree job writes it from Replicate's
+source with the holder's AI mods ([`ai-pipeline.md`](ai-pipeline.md), "Race
+trees").
+
 ## Why scoped trees can nest safely
 
 Scoping nests one `ai_path` inside another. A Guardians fight on the Titans brain
@@ -216,6 +228,13 @@ repo's `pa/ai_penchant/factory_builds/penchants/`. Such content never gets an
 `ai_path` of its own. A tree that wants its own build orders gets its own root
 instead. If you get that backwards, one AI silently inherits another's build
 orders, with no load error to show for it.
+
+Merged content must not reuse a platoon template name. When two files in one
+tree define the same name, which definition the engine uses is not established.
+In a battle on the Penchant tree, the definition in GWO's copy of the base
+game's tutorial template file won over `platoon_templates.json` (#759), so
+GWO's copies of that file in the Penchant and TITANS trees define only
+`Land_Attack_Tutorial` ([`shadowing.md`](shadowing.md), item 12).
 
 The other half of the same rule is that a nested root is only safe because it is
 self-contained. For exactly this reason, `referee_ai.js` copies the whole source

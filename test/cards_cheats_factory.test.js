@@ -91,6 +91,7 @@ function setup(overrides = {}) {
       commanderNames: {},
       missing: [],
       holdApply: false,
+      allyBrain: "Titans",
       clients: [
         { id: "host", name: "host", role: "host" },
         { id: "alice", name: "alice", role: "viewer" },
@@ -105,6 +106,7 @@ function setup(overrides = {}) {
     saves: [],
     aiDeals: [],
     penchants: [],
+    brains: [],
   };
   publishLog = [];
   Object.defineProperty(calls, "snapshots", {
@@ -122,6 +124,12 @@ function setup(overrides = {}) {
   const factions = [
     { minions: [{ name: "Able", commander: "/pa/units/x.json" }] },
     { minions: [{ name: "Baker" }] },
+    {
+      minions: [
+        { name: "Swarm", personality: { works_with_queller: false } },
+        { name: "Uber", personality: { works_with_queller: true } },
+      ],
+    },
   ];
 
   const stubs = createGlobalStubs();
@@ -157,7 +165,15 @@ function setup(overrides = {}) {
         );
       },
     },
-    gwoAI: { name: "ai" },
+    gwoAI: {
+      name: "ai",
+      aiInUse: (alignment, race) => {
+        calls.brains.push([alignment, race]);
+        return options.allyBrain;
+      },
+      quellerCompatibleMinions: (minions) =>
+        minions.filter((minion) => minion.personality.works_with_queller),
+    },
     races: { raceOf: () => "mla" },
     GWFactions: factions,
     gwoSave: (game, flag) => calls.saves.push(flag),
@@ -533,6 +549,49 @@ describe("cheats giveCard", () => {
     await flush();
 
     assert.equal(inventory.cards()[0].minion.name, "Baker");
+  });
+
+  // The Sub Commander card deals only the personalities Queller has orders
+  // for when the Sub Commander brain is Queller. The cheat must draw from the
+  // same pool, or a test starts from a pair that play never produces.
+  it("draws from the Queller pool when the Sub Commander brain is Queller", async () => {
+    const pools = [];
+    mock.method(global._, "sample", (pool) => {
+      pools.push(pool.map((minion) => minion.name));
+      return pool[0];
+    });
+    const { calls, inventory } = build({
+      gwoCards: ["gwc_minion"],
+      giveCardId: "gwc_minion",
+      playerFaction: 2,
+      allyBrain: "Queller",
+    });
+
+    giveCard();
+    await flush();
+
+    assert.deepEqual(pools, [["Uber"]]);
+    assert.equal(inventory.cards()[0].minion.name, "Uber");
+    assert.deepEqual(calls.brains, [["subcommander", "mla"]]);
+  });
+
+  it("draws from the whole pool on any other brain", async () => {
+    const pools = [];
+    mock.method(global._, "sample", (pool) => {
+      pools.push(pool.map((minion) => minion.name));
+      return pool[0];
+    });
+    build({
+      gwoCards: ["gwc_minion"],
+      giveCardId: "gwc_minion",
+      playerFaction: 2,
+      allyBrain: "Penchant",
+    });
+
+    giveCard();
+    await flush();
+
+    assert.deepEqual(pools, [["Swarm", "Uber"]]);
   });
 
   // Cloned, or the cheat would stamp the penchant onto the faction's own minion

@@ -494,7 +494,7 @@ define([
     },
 
     // e.g. mods(gwoUnit.x, "replace", { max_health: 100 })
-    //      mods(gwoUnit.x, "multiply", gwoCard.paths.navigation, 1.25)
+    //      mods(gwoUnit.x, "multiply", gwoCard.navigationScale(1.25))
     mods: mods,
 
     // The same descriptors, each kept on the unit it names: never landed on
@@ -531,6 +531,20 @@ define([
     // keys. Passing the paths straight to mods()/flatMapMods() needs no map.
     eachPath: function (paths, value) {
       return _.zipObject(paths, _.times(paths.length, _.constant(value)));
+    },
+
+    // Movement `value` times faster, as a props map. The accelerations take
+    // the square, so the distance to stop stays the same; scaled by `value`
+    // it would grow, and the engine warns past 150. See specs.md, "Scaling
+    // movement".
+    navigationScale: function (value) {
+      return {
+        "navigation.move_speed": value,
+        "navigation.brake": value * value,
+        "navigation.acceleration": value * value,
+        "navigation.turn_speed": value,
+        "navigation.turn_accel": value * value,
+      };
     },
 
     // The first `count` recon.observer slots' `field`.

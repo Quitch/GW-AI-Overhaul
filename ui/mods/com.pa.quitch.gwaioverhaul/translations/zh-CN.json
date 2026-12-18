@@ -152,6 +152,9 @@
   "Barracuda Upgrade Tech increases the rate of fire of the submarine by 200%.": {
     "message": "梭鱼升级科技可使这种潜艇的射速提高200%。"
   },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "初级经济 - 可生产能源和金属。比普通能源厂效率高得多。只能放置在金属矿床上。"
+  },
   "Beginner": {
     "message": "新手"
   },
@@ -218,7 +221,7 @@
   "Co-op": {
     "message": "合作"
   },
-  "Co-op AI races:": {
+  "Co-op AI Races:": {
     "message": "合作电脑种族："
   },
   "Co-op host setup": {
@@ -308,7 +311,7 @@
   "Encounter large planets and systems much sooner.": {
     "message": "更早遭遇大型星球和星系。"
   },
-  "Enemy races:": {
+  "Enemy Races:": {
     "message": "敌方种族："
   },
   "Eradicate": {
@@ -361,6 +364,12 @@
   },
   "GW-BEGINNER": {
     "message": "GW-新手"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Geothermal Plant 升级科技"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Geothermal Plant 升级科技可使这种初级经济建筑物建造在金属矿床上，而不是能源点上。"
   },
   "HEALTHY": {
     "message": "健康"
@@ -808,6 +817,12 @@
   },
   "The galaxy is too small for every enemy faction to have a home system. Choose a larger galaxy, or turn on Faction Scaling so that smaller galaxies have fewer factions.": {
     "message": "银河太小，无法让每个敌对派系都拥有母星系。请选择更大的银河，或启用“按比例调整派系数量”，让较小的银河拥有较少的派系。"
+  },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "主机无法使用您选择的种族。请选择其他种族。"
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "主机无法设置此配装。请选择其他配装，或重试。"
   },
   "The host does not have this mod.": {
     "message": "主机没有此模组。"

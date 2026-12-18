@@ -6,7 +6,19 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/bank.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/defeat_team.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_cells.js",
-], function (stockBank, gwoGamePatches, gwoBank, gwoDefeatTeam, unitCells) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_copy.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards_deal_helpers.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/races.js",
+], function (
+  stockBank,
+  gwoGamePatches,
+  gwoBank,
+  gwoDefeatTeam,
+  unitCells,
+  replicateCopy,
+  dealHelpers,
+  gwoRaces
+) {
   var loadingAnotherPlayersCards = false;
   var holdCarried = false;
 
@@ -28,6 +40,23 @@ define([
     );
     gwoDefeatTeam.install(game);
     return stockPatch.apply(this, arguments);
+  };
+
+  // GWO - an `_upgrade_` card's mods stay on the files they name. See
+  // tech-cards.md, "Which races a card reaches".
+  var markUpgradeMods = function (inventory, cardId, from) {
+    var mods = inventory.mods();
+    var added = mods.slice(from);
+    var kept = dealHelpers.upgradeMods(
+      gwoRaces,
+      inventory,
+      cardId,
+      typeof model === "undefined" ? undefined : model.gwoCardsToUnits,
+      added
+    );
+    if (kept !== added) {
+      inventory.mods(mods.slice(0, from).concat(kept));
+    }
   };
 
   var GWInventory = function () {
@@ -109,15 +138,25 @@ define([
       var foreignCards = loadingAnotherPlayersCards || holdCarried;
       loadingAnotherPlayersCards = false;
       holdCarried = false;
+      // GWO - a Replicated Card record applies the card it copies.
+      var appliedRecord = function (card) {
+        var copy = replicateCopy.copied(card);
+        return copy === undefined ? card : copy;
+      };
+      // GWO - an entry that is not a card fails to load and finishes, rather
+      // than throwing where the caller's catch cannot reach.
+      var cardIdOf = function (cardParams) {
+        return _.isString(cardParams)
+          ? cardParams
+          : cardParams && cardParams.id;
+      };
       // GWO - an inventory with gwoFinish runs a pass whose card modules are
       // all loaded at once, and hands done to gwoFinish. See tech-cards.md,
       // "Applying the card".
       var atOnce =
         _.isFunction(self.gwoFinish) &&
         _.every(cards, function (card) {
-          return requireGW.defined(
-            "cards/" + (_.isString(card) ? card : card.id)
-          );
+          return requireGW.defined("cards/" + cardIdOf(appliedRecord(card)));
         });
 
       self.isApplyingCards = _.constant(true);
@@ -174,14 +213,10 @@ define([
         }
       };
 
-      // GWO - an entry that is not a card fails to load and finishes, rather
-      // than throwing where the caller's catch cannot reach.
-      var cardIdOf = function (cardParams) {
-        return _.isString(cardParams)
-          ? cardParams
-          : cardParams && cardParams.id;
-      };
-      var loadCardOp = function (op, cardParams, index, loaded) {
+      var cardEffects = [];
+      var loadCardOp = function (op, record, index, loaded) {
+        var cardParams = appliedRecord(record);
+        var replicated = cardParams !== record;
         var cardId = cardIdOf(cardParams);
         if (_.isString(cardParams)) {
           cardParams = undefined;
@@ -191,14 +226,38 @@ define([
         var useCard = function (card) {
           settle(function () {
             curCard = cardId;
+            // GWO - what each card adds, for Replicated Card
+            var before =
+              (op === "buff" || replicated) && replicateCopy.snapshot(self);
+            var threw = false;
             // GWO - a card that throws still finishes, or done and the unlock
             // resume never run. The loader does not catch a throw here.
             try {
               card[op](self, cardParams);
             } catch (e) {
+              threw = true;
               console.error(
                 "GWO card " + cardId + " threw in " + op + ": " + e
               );
+            }
+            if (!before) {
+              return;
+            }
+            // GWO - before a copy keeps its stacking parts, so they carry it
+            if (op === "buff") {
+              markUpgradeMods(self, cardId, before.mods);
+              if (replicated) {
+                dealHelpers.carryUpgradeTag(self.tags(), before.tags, cardId);
+              }
+            }
+            var parts = replicated
+              ? replicateCopy.keepStacking(self, before)
+              : replicateCopy.stackingParts(self, before);
+            if (op === "buff" && !threw) {
+              if (replicateCopy.hiddenCard(card, appliedRecord(record))) {
+                parts.hidden = true;
+              }
+              cardEffects[index] = { record: record, parts: parts };
             }
           });
         };
@@ -267,6 +326,7 @@ define([
       self.aiMods([]);
       self.maxCards(0);
       self.minions([]);
+      replicateCopy.setTable(self, cardEffects); // GWO
 
       applyCardOps("buff", applyDulls);
     },

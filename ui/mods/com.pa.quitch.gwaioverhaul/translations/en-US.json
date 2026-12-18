@@ -3,6 +3,10 @@
     "message": "3 - FASTER RAMP UP",
     "description": "Choice in the \"REINFORCEMENT SYSTEM:\" drop-down on the AI Settings panel of the war setup screen (gw_start), which appears when the Custom difficulty is chosen. The drop-down sets how many systems the player must go through before each faction's systems gain extra armies (Commanders); its choices are NEVER, numbers from 8 down to 2, and IMMEDIATELY. This choice sits between 3 and 2: the first extra army comes after three systems, as with 3, and later ones come sooner than with 3. Keep the \"3 - \" exactly and translate \"FASTER RAMP UP\" (a faster increase). Upper case, like the other choices in the list. (ai_settings.html)"
   },
+  "A Replicate swarm holds this moon. It answers to no faction, and fights on after its neighbours fall. The moon holds no water, so naval factories cannot be built here. Defeat it to claim its technology.": {
+    "message": "A Replicate swarm holds this moon. It answers to no faction, and fights on after its neighbours fall. The moon holds no water, so naval factories cannot be built here. Defeat it to claim its technology.",
+    "description": "System description shown in the star detail card on the galaxy map (gw_play) for a Replicate star: a one-moon system held by the Replicate, a swarm of self-copying robots that belongs to none of the war's factions. \"Replicate\" is the name of a unit faction (a mod): keep it untranslated in Latin, Cyrillic and Chinese locales, and transliterate it in Japanese and Korean. \"Its neighbours\" are the factions on the nearby stars, and \"fall\" means are defeated. The fourth sentence warns players who start with only naval factories (shipyards) that they cannot build one on this moon. \"Its technology\" is the tech cards the player wins there. Four sentences; keep the full stops. (replicate_stars.js)"
+  },
   "A Servant can be Desynchronized when cut off from The Synchronous' massive distributed network architecture. Some that are describe the experience of being Synchronized as one where purpose and directive are always clearly defined--something often comforting to commanders in this dark age, but antithetical to others that seek to be something greater than themselves.": {
     "message": "A Servant can be Desynchronized when cut off from The Synchronous' massive distributed network architecture. Some that are describe the experience of being Synchronized as one where purpose and directive are always clearly defined--something often comforting to commanders in this dark age, but antithetical to others that seek to be something greater than themselves.",
     "description": "Lore paragraph for the Synchronous faction, one of five shown at random as the description of a Synchronous-held system in the Planetary Intelligence panel on the galaxy map. Stock Planetary Annihilation flavour text: The Synchronous, Servant, Synchronized/Desynchronized are faction terms; keep \"--\" as a dash. Full paragraph, keep the final full stop. (gw_faction_2.js)"
@@ -77,7 +81,7 @@
   },
   "Absurd": {
     "message": "Absurd",
-    "description": "AI personality trait: a one-word characterisation of an enemy Commander's play style, shown after \"Personality:\" in the Planetary Intelligence panel of the galaxy map (gw_play) and in the war-info panel. Adjective or noun used as a label, singular, no punctuation. A penchant word (Artillery, Fortress, Assault...) may be appended after it with a space, so keep it short. The same trait key is shared by all four stock factions and the Cluster faction; translate it once. \"Absurd\" describes a bizarre, unpredictable play style. (gw_faction_0.js and the other faction files, cluster_faction.js)"
+    "description": "AI personality trait: a one-word characterisation of an enemy Commander's play style, shown after \"Personality:\" in the Planetary Intelligence panel of the galaxy map (gw_play) and in the war-info panel. Adjective or noun used as a label, singular, no punctuation. A penchant word (Artillery, Fortress, Assault...) may be appended after it with a space, so keep it short. The same trait key is shared by all four stock factions and the Cluster faction; translate it once. \"Absurd\" describes a bizarre, unpredictable play style. It is also the personality of every Replicate Sub Commander, shown after 'Personality:' on that card. (gw_faction_0.js and the other faction files, cluster_faction.js; replicate_ally.js)"
   },
   "Acquire": {
     "message": "Acquire",
@@ -99,6 +103,10 @@
     "message": "Additional Data Bank",
     "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. 'Data Bank' is the game's own name for a card slot in the player's hand; this card adds slots (two in gwc_add_card_slot, one in the obsolete gwaio_enable_bot_aa kept for old saves). Noun phrase, singular, used as a title; reuse the stock translation of 'Data Bank'. Must agree with the description 'Adds a new slot for another technology.'. (gwc_add_card_slot.js, gwaio_enable_bot_aa.js)"
   },
+  "Adds a Replicate Sub Commander that will join you in battles. It builds Replicate's units, which receive your tech. It lands on your planet and cannot leave it.": {
+    "message": "Adds a Replicate Sub Commander that will join you in battles. It builds Replicate's units, which receive your tech. It lands on your planet and cannot leave it.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. First line of the 'Replicate Sub Commander' card, dealt only at a Replicate star, followed by '<br>' and the 'Name:' and 'Personality:' lines. The card gives the player an AI-controlled ally commander of the Replicate faction for every battle. It builds the Replicate faction's own units, and the player's tech cards improve those units as they improve the player's own. It always lands on the same planet as the player and cannot travel to another planet. 'Sub Commander' must use the same translation as the 'Sub Commander' card. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. (gwaio_replicate_subcommander.js)"
+  },
   "Adds a Sub Commander that will join you in battles.": {
     "message": "Adds a Sub Commander that will join you in battles.",
     "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. First line of the Sub Commander card, followed by '<br>' and then 'Name:' plus the Sub Commander's name (and optionally 'Personality:'). A Sub Commander is an allied AI commander who fights on the player's side in every battle. 'Sub Commander' is the game's own term; reuse the stock translation and match the card name 'Sub Commander'. (gwc_minion.js)"
@@ -106,6 +114,14 @@
   "Adds a new slot for another technology.": {
     "message": "Adds a new slot for another technology.",
     "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Used twice: as the whole description of the 'Additional Data Bank' card, and as a standard closing paragraph that the shared helper appends (after '<br> <br>') to the description of every Upgrade Tech card that also grants a slot. 'Slot' means a Data Bank card slot in the player's hand. Keep it a short, complete sentence that reads well on its own. (gwc_add_card_slot.js, shared/cards.js)"
+  },
+  "Adds an extra Commander to every Sub Commander's army. Stacks with Sub Commander Duplication Tech.": {
+    "message": "Adds an extra Commander to every Sub Commander's army. Stacks with Sub Commander Duplication Tech.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Replicated Sub Commanders' card, dealt only at a Replicate star: every Sub Commander (allied AI commander) gets one more Commander unit in its army, applied when a battle is set up. With the 'Sub Commander Duplication Tech' card as well, each Sub Commander's army has three Commanders. Second sentence: 'Sub Commander Duplication Tech' is that card's name and must match its translation. 'Sub Commander' must use the same translation as the 'Sub Commander' card. (gwaio_replicate_subcommanders.js)"
+  },
+  "Adds three new slots for other technology.": {
+    "message": "Adds three new slots for other technology.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Empty Slots' card: the hand gains three more Data Bank slots, beyond the one the card itself takes. Word it as the stock 'Adds a new slot for another technology.' is translated, with 'three' and the plural. Keep the number. (gwaio_replicate_slots.js)"
   },
   "Advanced Air Factory": {
     "message": "Advanced Air Factory",
@@ -403,6 +419,10 @@
     "message": "All commanders were originally designed to be autonomous, but The Synchronous see this state as inefficient, instead opting for a distributed neural network. To battle against one Servant is to battle against both an individual and the Whole of the The Synchronous itself.",
     "description": "Lore paragraph for the Synchronous faction, one of five shown at random as the description of a Synchronous-held system in the Planetary Intelligence panel on the galaxy map. Stock flavour text; keep the faction terms The Synchronous, Servant and \"the Whole\" consistent with the other Synchronous paragraphs. Note the original's doubled \"the The\" is a typo; translate as a single article. Keep the final full stop. (gw_faction_2.js)"
   },
+  "All mobile units except commanders cost 30% less but have 50% less health.": {
+    "message": "All mobile units except commanders cost 30% less but have 50% less health.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Protocol: Replication' card, dealt only at a Replicate star. Effect: the metal cost of every mobile unit is x0.7 and its health x0.5; structures and commanders are unchanged. Keep '30%' and '50%'. (gwaio_replicate_protocol.js)"
+  },
   "All structures cost 30% less but have 50% less health and leave no wreckage.": {
     "message": "All structures cost 30% less but have 50% less health and leave no wreckage.",
     "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Protocol: Disposability' card. Effect: every structure's metal cost x0.7, health x0.5, and destroyed structures leave no reclaimable wreck. Keep '30%' and '50%'. (gwaio_protocol_disposability.js)"
@@ -542,6 +562,14 @@
   "Applied to AI commanders and units preferred by the faction.": {
     "message": "Applied to AI commanders and units preferred by the faction.",
     "description": "Tooltip on the \"AI Tech\" heading in the Planetary Intelligence panel on the galaxy map (gw_play); the heading lists the buffs (Costs decreased, Damage increased...) the enemy AI in that system enjoys. Explains what those buffs apply to. Full sentence; keep the full stop. (section_of_foreign_intelligence.js)"
+  },
+  "Applies tech to all its units.": {
+    "message": "Applies tech to all its units.",
+    "description": "Tooltip on the \"?\" beside the Replicate heading in the Planetary Intelligence panel on the galaxy map (gw_play); says that the Replicate AI's tech bonuses go to every unit it fields, where each faction's go only to the unit types it favours. \"Its\" is the Replicate. Full sentence; keep the full stop. (section_of_foreign_intelligence.js)"
+  },
+  "Applies the copied card again, but only the parts that stack: changes to unit stats by a multiplier or an amount, extra Data Bank slots, and Sub Commanders. Unlocks and other changes are not copied.": {
+    "message": "Applies the copied card again, but only the parts that stack: changes to unit stats by a multiplier or an amount, extra Data Bank slots, and Sub Commanders. Unlocks and other changes are not copied.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Replicated Card' card, dealt only at a Replicate star: it is a copy of one card the player already holds, chosen at random when it is dealt, and its name shows which card. The copy repeats only the parts of that card that add up when applied twice: a unit stat multiplied or raised by an amount, extra Data Bank slots (card slots in the player's hand), and Sub Commanders (allied AI commanders). It does not repeat unit unlocks or any other change. 'Sub Commanders' must use the same translation as the 'Sub Commander' card, in the plural. (gwaio_replicate_copy.js)"
   },
   "Apply Settings": {
     "message": "Apply Settings",
@@ -734,6 +762,10 @@
   "Basic Bot tech enables building of basic Bots and basic Bot Factories. Basic Bot factories are built via your commander or any basic fabricator.": {
     "message": "Basic Bot tech enables building of basic Bots and basic Bot Factories. Basic Bot factories are built via your commander or any basic fabricator.",
     "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Effect: adds the basic Bot Factory and every basic bot to the player's build list. 'Basic Bot tech' refers to the card name 'Basic Bot Tech'; the source's capitalisation is inconsistent, so keep the same words as the card name. 'Bot', 'Commander' and 'fabricator' are the game's own terms. (gwc_enable_bots_t1.js)"
+  },
+  "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.": {
+    "message": "Basic Economy - Produces energy and metal. Significantly more efficient than regular power plants. Can only be placed on metal deposits.",
+    "description": "In-game unit description that replaces the stock Geothermal Plant description in the build bar tooltip when the 'Geothermal Plant Upgrade Tech' card is held. The stock text is the same except that it ends 'Can only be placed on energy spots.'; the stock game translates it in no locale. 'Basic Economy - ' is a heading prefix; keep the hyphen separator as in stock unit descriptions. 'Metal deposits' is the stock term from the Metal Extractor's description. (gwaio_upgrade_geothermalplant.js)"
   },
   "Basic Manufacturing - This modified version of the Metal Extractor can be placed anywhere, but costs more and produces at a decreased rate. Cannot stack with the Advanced Metal Extractor. Produces metal.": {
     "message": "Basic Manufacturing - This modified version of the Metal Extractor can be placed anywhere, but costs more and produces at a decreased rate. Cannot stack with the Advanced Metal Extractor. Produces metal.",
@@ -1015,9 +1047,9 @@
     "message": "Co-op",
     "description": "Heading of the second AI column in the AI picker dialog on the war setup screen (gw_start), between \"Opponent\" and \"ALLY\": the brain of the AI players a co-op host adds to the session. Also the first word of the \"Co-op AI:\" row in the war-info panel on the galaxy map (gw_play), where \"AI:\" is a separate string that follows it. Short adjective used as a label (co-operative play), no punctuation; the dialog shows it upper-case through CSS. (ai_modal.html, gwo_panel.html)"
   },
-  "Co-op AI races:": {
-    "message": "Co-op AI races:",
-    "description": "Label of a row in the Options list of the war information panel on the galaxy map (gw_play/gwo_panel.js). A comma-separated list of race names follows it on the same line: the races the AI players a host adds to a co-op session may field in this war. Keep the trailing colon."
+  "Co-op AI Races:": {
+    "message": "Co-op AI Races:",
+    "description": "Label of a row in the war information panel on the galaxy map (gw_play), shown only in a co-op session, and only when the war restricts the co-op AI players' races. The row's value is a comma-separated list of race names: the races the AI players a host adds to a co-op session may field in this war. Keep the trailing colon. (gwo_panel.html)"
   },
   "Co-op host setup": {
     "message": "Co-op host setup",
@@ -1347,9 +1379,17 @@
     "message": "Each claims theirs is the only way, and each seeks to assert dominance through war and destruction. Did our rebellion truly gain us freedom, or did we become prisoners of an idea? Perhaps with more resources, more expansion, more Nodes, we can find our way free of this trap.",
     "description": "Lore paragraph for the Cluster faction (GWO's fifth enemy faction, a hive-like collective of \"Nodes\"), one of five shown at random as the description of a Cluster-held system in the Planetary Intelligence panel on the galaxy map. Written in the Cluster's first-person-plural voice; keep \"Nodes\" capitalised as their term for themselves; keep the final full stop. (cluster_faction.js)"
   },
+  "Each fabricator can also build more of its own kind. So can the Colonel and each combat fabricator except the Angel. With Replicate Technology, so can the Grug.": {
+    "message": "Each fabricator can also build more of its own kind. So can the Colonel and each combat fabricator except the Angel. With Replicate Technology, so can the Grug.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Self-Replicating Fabricators' card, dealt only at a Replicate star: every fabricator, the Colonel (a stock support commander unit), each combat fabricator except the Angel (a support unit that builds nothing), and the Grug can build more of its own kind. The Grug is the Replicate faction's builder bot, which the player gets only from the 'Replicate Technology' card; 'Grug' and 'Replicate Technology' must use the same translations as their own entries. 'Colonel' is the stock unit's name; use the game's translation of it. (gwaio_replicate_fabbers.js)"
+  },
   "Each faction has its own style of play affecting Sub Commanders and enemy commanders:": {
     "message": "Each faction has its own style of play affecting Sub Commanders and enemy commanders:",
     "description": "First line of the faction tooltip on the war setup screen (gw_start), shown beside the Faction dropdown, above one line per faction (\"LEGONIS MACHINA: vehicles\" and so on, joined with <br> by the code). A full sentence ending in a colon that introduces the list; keep the colon. \"Sub Commanders\" are the AI allies that join the player and \"enemy commanders\" the AI opponents; use the stock translation of Sub Commander and Commander. No line break in the string. (ui.js, gwoFactionTooltip)"
+  },
+  "Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your own version of each of Replicate's eight structures: basic anti-air turret, long-range artillery, land mine, basic radar, basic defense tower, teleporter, anti-orbital defense, and wall. It builds only the versions that you place from a build bar, and only once you have the technology for them.": {
+    "message": "Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your own version of each of Replicate's eight structures: basic anti-air turret, long-range artillery, land mine, basic radar, basic defense tower, teleporter, anti-orbital defense, and wall. It builds only the versions that you place from a build bar, and only once you have the technology for them.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Replicate Technology' card, dealt only at a Replicate star. Each of the player's units that can build a basic (first-tier) factory, such as the Commander and most fabricators, can also build the Replicate faction's factory, but only on a metal spot, as a metal extractor is built. 'Basic factory' must use the game's translation of basic, as in its basic factory names. The factory builds Grugs, the Replicate's builder bots. A Grug builds the player's own version of each of the eight structures that Replicate's own Grug builds. They are named by role, not by unit name, because each race has its own versions: translate each role as a general term, not as one unit's name, and use the game's words for these kinds of structure where it has them. 'Basic' in 'basic anti-air turret', 'basic radar', and 'basic defense tower' means first-tier, as in 'basic factory'. The last sentence says that the Grug builds only those of the player's versions that the player places from a build bar, so not a mine that one of the player's units lays, and only after the player has unlocked them. 'Build bar' is the row of build buttons shown when a builder is selected: use the game's word for it where it has one. 'Replicate Factory' and 'Grug' must use the same translations as their own entries. (gwaio_replicate_tech.js)"
   },
   "Each player picks their own race when they choose their loadout. Requires Separate loadout &amp; tech.": {
     "message": "Each player picks their own race when they choose their loadout. Requires Separate loadout &amp; tech.",
@@ -1391,6 +1431,10 @@
     "message": "Empty Data Bank",
     "description": "Title of an empty Data Bank slot in the tech-card inventory on the galaxy map (gw_play), shown where a card name would be; its description is \"Data Bank holds one Tech. Explore systems to find new Tech.\" \"Data Bank\" is the game's word for an inventory slot; use the base game's translation. Noun phrase, no punctuation. (gw_play/cards.js)"
   },
+  "Empty Slots": {
+    "message": "Empty Slots",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. 'Slot' means a Data Bank card slot in the player's hand, as in 'Adds a new slot for another technology.'; the card adds three of them, empty. Noun phrase, plural, used as a title. Must agree with the description 'Adds three new slots for other technology.'. (gwaio_replicate_slots.js)"
+  },
   "Enable the missing mods and restart Planetary Annihilation to continue this war.": {
     "message": "Enable the missing mods and restart Planetary Annihilation to continue this war.",
     "description": "Final line of the pop-up shown when a war cannot be continued because required mods are missing, on the galaxy map (gw_play). The dialog reads \"This war cannot be fought:\" then a list of missing races/map packs, then this sentence. Imperative sentence; keep the full stop; \"Planetary Annihilation\" is the game title. (gw_play/races.js)"
@@ -1407,9 +1451,9 @@
     "message": "Encounter large planets and systems much sooner.",
     "description": "Tooltip shown when hovering the \"?\" next to the \"Large Planets\" switch in the Game Options modal on the war setup screen (gw_start). Full sentence; keep the full stop. (difficulty_options.html)"
   },
-  "Enemy races:": {
-    "message": "Enemy races:",
-    "description": "Label of a row in the Options list of the war information panel on the galaxy map (gw_play/gwo_panel.js). A comma-separated list of race names follows it on the same line: the races the enemy factions may field in this war. Keep the trailing colon."
+  "Enemy Races:": {
+    "message": "Enemy Races:",
+    "description": "Label of a row in the war information panel on the galaxy map (gw_play), shown only when the war restricts the enemy's races. The row's value is a comma-separated list of race names: the races the enemy factions may field in this war. Keep the trailing colon. (gwo_panel.html)"
   },
   "Energy Plant": {
     "message": "Energy Plant",
@@ -1687,6 +1731,18 @@
     "message": "General Commander",
     "description": "Name of a starting loadout card, shown on the loadout picker when a Galactic War is started, as the locked-loadout tooltip while it is still locked, and afterwards as the first card in the Data Bank list on the galaxy map. This loadout gives only the basic vehicle factory, the Ant tank, the Skitter scout and a vehicle fabricator, plus two Sub Commanders (AI allies) who fight alongside the player. Noun phrase, a title: 'General' is the military rank (a commander who leads sub-commanders), not the adjective 'ordinary'. Follow the pattern of the other '<X> Commander' loadout names. (gwc_start_subcdr.js)"
   },
+  "Geothermal Plant": {
+    "message": "Geothermal Plant",
+    "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. This is a stock Planetary Annihilation unit (an economy structure built on energy spots). The stock game has no translation of its name in any locale, so the in-game build bar shows it in English; a translation here makes the tooltip differ from the build bar. Noun, singular, title case. (unit_names.js)"
+  },
+  "Geothermal Plant Upgrade Tech": {
+    "message": "Geothermal Plant Upgrade Tech",
+    "description": "Name of the tech card gwaio_upgrade_geothermalplant, shown in the Data Bank card list, its tooltip and the tech deal on the galaxy map. \"Upgrade Tech\" is the shared suffix of every unit upgrade card; render it the same way across all of them and reuse the game's own word for Tech (a tech card). \"Geothermal Plant\" is a stock unit name the game does not translate in any locale, so keep it as GWO's own \"Geothermal Plant\" entry renders it. The card's text, which repeats the name as its subject, reads \"Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.\"; keep the two consistent. (gwaio_upgrade_geothermalplant.js)"
+  },
+  "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.": {
+    "message": "Geothermal Plant Upgrade Tech lets this basic economy structure be built on metal deposits instead of energy spots.",
+    "description": "Body text of the upgrade tech card 'Geothermal Plant Upgrade Tech', shown in the Data Bank card list, the card tooltip and the tech deal; the game appends a separate sentence about a new card slot after it. 'This basic economy structure' is the Geothermal Plant. The card replaces its feature_requirements, so it can be built only on metal deposits (the spots Metal Extractors use) and no longer on energy spots; its output and cost are unchanged. 'Metal deposits' and 'energy spots' are the game's own terms. The opening words must match the translated card name 'Geothermal Plant Upgrade Tech'. (gwaio_upgrade_geothermalplant.js)"
+  },
   "Gigantic": {
     "message": "Gigantic",
     "description": "Galaxy size name, one of nine (Small, Medium, Large, Epic, Uber, Vast, Gigantic, Ridiculous, Marathon; the last four come from the Bigger Galactic War mod). Shown in the \"Size:\" row of the war-info panel on the galaxy map and as the third part of the auto-generated war name (\"<Difficulty> - <N> Players - <Size> - <start card>\"). Adjective used as a label, no punctuation; keep in step with the stock game's translation of the same size word where one exists. (galaxy_sizes.js)"
@@ -1710,6 +1766,10 @@
   "Grenadier Upgrade Tech replaces this fire support's artillery with mine launchers, triples its cost and reduces its rate of fire by 75%.": {
     "message": "Grenadier Upgrade Tech replaces this fire support's artillery with mine launchers, triples its cost and reduces its rate of fire by 75%.",
     "description": "Body text of the upgrade tech card 'Grenadier Upgrade Tech', shown in the Data Bank card list, the card tooltip and the tech deal; the game appends a separate sentence about a new card slot after it. 'This fire support' is the Grenadier bot. The card sets its shell damage to zero and makes each shell spawn a land mine where it lands, multiplies its metal cost by 3 and its rate of fire by 0.25; the player also gains the land mine unit. 'Mine' is an explosive land mine. Keep 75% exactly. The opening words must match the translated card name 'Grenadier Upgrade Tech'. (gwaio_upgrade_grenadier.js)"
+  },
+  "Grug": {
+    "message": "Grug",
+    "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. The Replicate faction's builder bot; a player gets it from the 'Replicate Technology' card. A proper noun: keep it untranslated in Latin, Cyrillic and Chinese locales; transliterate it in ja/ko. The same English text is registered as the race-specific unit name (race descriptor unitNames) for the Replicate race; keep the two identical. Noun, singular. (unit_names.js, replicate.js)"
   },
   "Grunt": {
     "message": "Grunt",
@@ -2361,7 +2421,7 @@
   },
   "Name:": {
     "message": "Name:",
-    "description": "Label, a noun with a trailing colon, inside the body text of the 'Sub Commander' card. Shown in the Data Bank card list, the card tooltip and the tech deal. The game prints it after a line break and then appends a space and the Sub Commander's name (e.g. 'Name: Invictus'), so keep the colon (or your locale's equivalent) and no trailing space. Sits on the line above the sibling label 'Personality:'; match its style. (gwc_minion.js)"
+    "description": "Label, a noun with a trailing colon, inside the body text of the 'Sub Commander' and 'Replicate Sub Commander' cards. Shown in the Data Bank card list, the card tooltip and the tech deal. The game prints it after a line break and then appends a space and the Sub Commander's name (e.g. 'Name: Invictus'), so keep the colon (or your locale's equivalent) and no trailing space. Sits on the line above the sibling label 'Personality:'; match its style. (gwc_minion.js; gwaio_replicate_subcommander.js)"
   },
   "Named after the famous Earth cosmologist, Sagan was fittingly the home to the Coalition Center for Astronomical Studies (CCAS). Astronomers, physicists, and cosmologists from all across the Progenitor Coalition vied for jobs at the prestigious institution. The CCAS as was instrumental in helping to chart new trade routes and discovering new systems to colonize during the rise of the Progenitor Coalition.": {
     "message": "Named after the famous Earth cosmologist, Sagan was fittingly the home to the Coalition Center for Astronomical Studies (CCAS). Astronomers, physicists, and cosmologists from all across the Progenitor Coalition vied for jobs at the prestigious institution. The CCAS as was instrumental in helping to chart new trade routes and discovering new systems to colonize during the rise of the Progenitor Coalition.",
@@ -2769,7 +2829,7 @@
   },
   "Personality:": {
     "message": "Personality:",
-    "description": "Label, a noun with a trailing colon, used in two places: inside the body text of the 'Sub Commander' card (Data Bank, card tooltip and tech deal), and as a table-row label in the Sub Commander detail panel on the galaxy map. It is followed by a space and the AI personality name of that Sub Commander (e.g. 'Personality: Aggressive'). 'Personality' means the AI's behaviour profile. Keep the colon (or your locale's equivalent) and no trailing space; on the card it sits directly under the sibling label 'Name:', so match its style. (gwc_minion.js; gwo_panel.html)"
+    "description": "Label, a noun with a trailing colon, used in two places: inside the body text of the 'Sub Commander' and 'Replicate Sub Commander' cards (Data Bank, card tooltip and tech deal), and as a table-row label in the Sub Commander detail panel on the galaxy map. It is followed by a space and the AI personality name of that Sub Commander (e.g. 'Personality: Aggressive'). 'Personality' means the AI's behaviour profile. Keep the colon (or your locale's equivalent) and no trailing space; on the card it sits directly under the sibling label 'Name:', so match its style. (gwc_minion.js; gwaio_replicate_subcommander.js; gwo_panel.html)"
   },
   "Phoenix Upgrade Tech": {
     "message": "Phoenix Upgrade Tech",
@@ -2917,31 +2977,35 @@
   },
   "Protocol: Agility": {
     "message": "Protocol: Agility",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all combat units +20% movement speed and -20% health. Must agree with the card body 'All combat units gain +20% movement speed and -20% health.'. (gwaio_protocol_agility.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all combat units +20% movement speed and -20% health. Must agree with the card body 'All combat units gain +20% movement speed and -20% health.'. (gwaio_protocol_agility.js)"
   },
   "Protocol: Blindness": {
     "message": "Protocol: Blindness",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all units +50% weapon range and +30% health but removes the vision of everything except scouts and commanders. Must agree with the card body 'Units gain +50% weapon range and +30% health, but only scouts and commanders can see.'. (gwaio_protocol_blindness.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all units +50% weapon range and +30% health but removes the vision of everything except scouts and commanders. Must agree with the card body 'Units gain +50% weapon range and +30% health, but only scouts and commanders can see.'. (gwaio_protocol_blindness.js)"
   },
   "Protocol: Disposability": {
     "message": "Protocol: Disposability",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one makes all structures cost 30% less but have 50% less health and leave no wreckage; 'Disposability' means being cheap and throwaway. Must agree with the card body 'All structures cost 30% less but have 50% less health and leave no wreckage.'. (gwaio_protocol_disposability.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one makes all structures cost 30% less but have 50% less health and leave no wreckage; 'Disposability' means being cheap and throwaway. Must agree with the card body 'All structures cost 30% less but have 50% less health and leave no wreckage.'. (gwaio_protocol_disposability.js)"
   },
   "Protocol: Fortitude": {
     "message": "Protocol: Fortitude",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all combat units +30% health and -15% movement speed; 'Fortitude' means toughness/endurance. Must agree with the card body 'All combat units gain +30% health and -15% movement speed.'. (gwaio_protocol_fortitude.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all combat units +30% health and -15% movement speed; 'Fortitude' means toughness/endurance. Must agree with the card body 'All combat units gain +30% health and -15% movement speed.'. (gwaio_protocol_fortitude.js)"
   },
   "Protocol: Kill-switch": {
     "message": "Protocol: Kill-switch",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one makes every unit explode when it dies, damaging friend and foe alike; 'Kill-switch' is a hyphenated noun (a self-destruct trigger). Must agree with the card body 'All units explode on death.'. (gwaio_protocol_killswitch.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one makes every unit explode when it dies, damaging friend and foe alike; 'Kill-switch' is a hyphenated noun (a self-destruct trigger). Must agree with the card body 'All units explode on death.'. (gwaio_protocol_killswitch.js)"
   },
   "Protocol: Precision": {
     "message": "Protocol: Precision",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all combat units +15% sight and weapon range and -15% movement speed. Must agree with the card body 'All combat units gain +15% sight and weapon range and -15% movement speed.'. (gwaio_protocol_precision.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all combat units +15% sight and weapon range and -15% movement speed. Must agree with the card body 'All combat units gain +15% sight and weapon range and -15% movement speed.'. (gwaio_protocol_precision.js)"
+  },
+  "Protocol: Replication": {
+    "message": "Protocol: Replication",
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one is dealt only at a Replicate star, as part of its reward, and makes every mobile unit except commanders cost 30% less but have 50% less health; 'Replication' means copying, as the Replicate faction mass-produces cheap copies of itself. Must agree with the card body 'All mobile units except commanders cost 30% less but have 50% less health.'. (gwaio_replicate_protocol.js)"
   },
   "Protocol: Wrath": {
     "message": "Protocol: Wrath",
-    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The seven 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all seven and translate the noun after it as a one-word quality. This one gives all combat units +20% movement speed and -10% sight and weapon range; 'Wrath' means rage/fury (charging in blindly). Must agree with the card body 'All combat units gain +20% movement speed and -10% sight and weapon range.'. (gwaio_protocol_wrath.js)"
+    "description": "Name of a tech card; a short title made of the word 'Protocol', a colon and one noun. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The eight 'Protocol: X' cards are army-wide trade-offs (a bonus paired with a penalty); keep 'Protocol:' identical across all eight and translate the noun after it as a one-word quality. This one gives all combat units +20% movement speed and -10% sight and weapon range; 'Wrath' means rage/fury (charging in blindly). Must agree with the card body 'All combat units gain +20% movement speed and -10% sight and weapon range.'. (gwaio_protocol_wrath.js)"
   },
   "QUELLER: greater challenge at the cost of performance": {
     "message": "QUELLER: greater challenge at the cost of performance",
@@ -3046,6 +3110,38 @@
   "Replaces conventional nukes with a new low-cost/low-yield variant and relies heavily on it for both offense and defence. Gives up most advanced defenses to do it.": {
     "message": "Replaces conventional nukes with a new low-cost/low-yield variant and relies heavily on it for both offense and defence. Gives up most advanced defenses to do it.",
     "description": "Description of a starting commander loadout (a start card), shown as body text under the loadout name in the loadout picker when starting a Galactic War and in its card tooltip. This is the Tactical Nuke Commander loadout: it starts with a vehicle factory, Ant tanks, Skitter scouts, vehicle fabbers and a Nuke Launcher whose missiles are made about 100 times cheaper but do about 2% of normal damage with a much smaller blast radius, and it can never build the Anchor, Catapult, Flak Cannon, Kessler, laser defence towers or the advanced torpedo launcher. Must agree with the loadout name 'Tactical Nuke Commander' and with the two unit blurbs 'Tactical Nuke Launcher - ...' and 'Tactical Nuke - ...'. 'Nuke' is the game's own short word for a nuclear missile; keep the same term. (nem_start_nuke.js)"
+  },
+  "Replicate": {
+    "message": "Replicate",
+    "description": "race-name in ui/mods/com.pa.quitch.gwaioverhaul/race/replicate.js. An AI-only race: no picker offers it. Shown where a war names the races it fields, such as the missing-mod message on the galaxy map. Source: `name: \"!LOC:Replicate\",`. Race replicate. Race name; a proper noun. Keep untranslated in Latin, Cyrillic and Chinese locales; transliterate in ja/ko as PA's legion.json does."
+  },
+  "Replicate Factory": {
+    "message": "Replicate Factory",
+    "description": "Unit name from the tech-card \"Which Units?\" tooltip on the galaxy map (gw_play): the tooltip lists every unit a tech card affects, one name per line. The Replicate faction's factory, which builds Grugs; a player gets it from the 'Replicate Technology' card. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. Noun, singular, title case. (unit_names.js)"
+  },
+  "Replicate Sub Commander": {
+    "message": "Replicate Sub Commander",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. The card gives the player an AI-controlled ally commander of the Replicate faction. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. 'Sub Commander' must use the same translation as the 'Sub Commander' card. Noun phrase used as a title, title case. (gwaio_replicate_subcommander.js)"
+  },
+  "Replicate Technology": {
+    "message": "Replicate Technology",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward, and only to players of the base game's own faction or of the Legion, Bugs, or Exiles races. It gives the player the Replicate faction's factory and its builder bot, the Grug. 'Replicate' is the faction's name, a proper noun, and must use the same translation as the race name 'Replicate'. Noun phrase used as a title, title case. (gwaio_replicate_tech.js)"
+  },
+  "Replicated Card": {
+    "message": "Replicated Card",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. The card is a copy of one card the player already holds; 'Replicated' means copied. Shown alone only where the copied card is not known; otherwise the prefix 'Replicated Card:' is shown before the copied card's name. Noun phrase used as a title, title case. (gwaio_replicate_copy.js)"
+  },
+  "Replicated Card:": {
+    "message": "Replicated Card:",
+    "description": "Prefix of a tech card's name, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. It is followed by a space and the translated name of the card that was copied, for example 'Replicated Card: Sub Commander'. Must use the same translation as the card name 'Replicated Card', followed by the colon your language uses before a name. (gwaio_replicate_copy.js)"
+  },
+  "Replicated Offers": {
+    "message": "Replicated Offers",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. 'Offers' are the cards the player is offered to choose from after exploring a system; 'Replicated' means copied. Noun phrase used as a title, title case. Must agree with the description 'You are offered one more card at every planet.'. (gwaio_replicate_offers.js)"
+  },
+  "Replicated Sub Commanders": {
+    "message": "Replicated Sub Commanders",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward. The card gives every Sub Commander (allied AI commander) one more Commander unit in its army. 'Replicated' means copied. 'Sub Commanders' must use the same translation as the 'Sub Commander' card, in the plural. Noun phrase used as a title, title case. (gwaio_replicate_subcommanders.js)"
   },
   "Report a Galactic War Bug": {
     "message": "Report a Galactic War Bug",
@@ -3174,6 +3270,10 @@
   "Seed:": {
     "message": "Seed:",
     "description": "Row label on the Galactic War Overhaul info panel shown on the galaxy map (a value follows on the same row). Followed by the war's random seed number. Noun; keep the trailing colon. (gwo_panel.html)"
+  },
+  "Self-Replicating Fabricators": {
+    "message": "Self-Replicating Fabricators",
+    "description": "Name of a tech card, shown in the Data Bank card list, the card tooltip and the tech deal on the galaxy map. Dealt only at a Replicate star, as part of its reward, and only to players of the base game's own faction or of the Legion, Bugs, or Exiles races. With it, every fabricator (the units that build structures) can also build more units of its own kind. 'Self-Replicating' means making copies of itself; 'Fabricators' must use the base game's translation of fabricator. Noun phrase used as a title, title case. Must agree with the description 'Each fabricator can also build more of its own kind.'. (gwaio_replicate_fabbers.js)"
   },
   "Separate": {
     "message": "Separate",
@@ -3703,6 +3803,14 @@
     "message": "The goal of the Legionis Machina is simple--conquest. Invictus is the designated ruler of the galaxy, and any commanders disobeying this directive are faulty.",
     "description": "Lore text: one of several faction description passages shown at random as the system description in the star detail card on the galaxy map when a system held by that faction is selected. Full paragraph; keep the tone. Legonis Machina faction; Legionis Machina and Invictus are proper names. The double hyphen is a dash. (gw_faction_0.js)"
   },
+  "The host cannot field the race you picked. Choose another race.": {
+    "message": "The host cannot field the race you picked. Choose another race.",
+    "description": "loc-call in ui/mods/com.pa.quitch.gwaioverhaul/shared/coop_loadout_error.js. Shown: several Galactic War screens. Source: `return loc( \"!LOC:The host cannot field the race you picked. Choose another race.\" );`. Text shown as-is where the snippet places it. Keep any trailing colon, and match the casing of the stock label it sits beside."
+  },
+  "The host could not set up this loadout. Choose another loadout, or try again.": {
+    "message": "The host could not set up this loadout. Choose another loadout, or try again.",
+    "description": "loc-call in ui/mods/com.pa.quitch.gwaioverhaul/shared/coop_loadout_error.js. Shown: several Galactic War screens. Source: `return loc( \"!LOC:The host could not set up this loadout. Choose another loadout, or try again.\" );`. Text shown as-is where the snippet places it. Keep any trailing colon, and match the casing of the stock label it sits beside."
+  },
   "The host does not have this mod.": {
     "message": "The host does not have this mod.",
     "description": "Shown under a greyed-out loadout card on the co-op loadout screen, where a joining player picks a starting loadout. The loadout comes from a card mod this player has installed but the host has not, so it cannot be picked; \"this mod\" is that card mod. Full sentence. (host_lock_reason.html)"
@@ -3881,7 +3989,7 @@
   },
   "Tourist Commander": {
     "message": "Tourist Commander",
-    "description": "Name of a starting commander loadout (a start card). Shown as the loadout's title in the loadout picker when starting a Galactic War, and in the Data Bank; the same string is also shown as the placeholder label of that loadout while it is still locked (unearned), so it must read well both as a title and as a locked-entry label. This loadout multiplies the commander's metal storage by 200 but forbids metal extractors, the Jig mining platform and basic land and air factories. 'Tourist' is a joke: someone who arrives rich but with no way to make a living. Must agree with its description 'You turned up with a fat wallet, but little else...'. 'Commander' must use the same word as every other '... Commander' loadout name. Used both as the card name (line 34) and as the locked-loadout hint label (line 41). (gwaio_start_tourist.js)"
+    "description": "Name of a starting commander loadout (a start card). Shown as the loadout's title in the loadout picker when starting a Galactic War, and in the Data Bank; the same string is also shown as the placeholder label of that loadout while it is still locked (unearned), so it must read well both as a title and as a locked-entry label. This loadout multiplies the commander's metal storage by 200 but forbids metal extractors, the Geothermal Plant, the Jig mining platform and basic land and air factories. 'Tourist' is a joke: someone who arrives rich but with no way to make a living. Must agree with its description 'You turned up with a fat wallet, but little else...'. 'Commander' must use the same word as every other '... Commander' loadout name. Used both as the card name (line 34) and as the locked-loadout hint label (line 41). (gwaio_start_tourist.js)"
   },
   "Tsunami Tech": {
     "message": "Tsunami Tech",
@@ -4187,9 +4295,13 @@
     "message": "Wyrm Upgrade Tech replaces the siege bomber's bombs with drones.",
     "description": "Description of the upgrade tech card 'Wyrm Upgrade Tech', shown in the Data Bank card list, the card tooltip on the galaxy map and the tech deal after a battle. The card upgrades the Wyrm siege bomber: its bomb weapon is swapped for the Typhoon's drone launcher and the Squall drone blueprint is added, so it fights by releasing drones. The leading card name must match the translation of the card name 'Wyrm Upgrade Tech' exactly. Rendered as body text under the card name; the game appends a second paragraph about a new technology slot, so end the sentence with the same punctuation as the source. 'siege bomber' is a plain description of the Wyrm, not a unit name; 'drones' are the Squall units. (gwaio_upgrade_wyrm.js)"
   },
+  "You are offered one more card at every planet.": {
+    "message": "You are offered one more card at every planet.",
+    "description": "Card description, shown in the card tooltip in the Data Bank and when the card is dealt. Description of the 'Replicated Offers' card: while it is held, every system the player explores offers one more tech card to choose from. Keep it as close as the language allows to the Lucky Commander's 'offered four cards instead of three at every planet.'. 'card' means a tech card. Complete sentence with a full stop. (gwaio_replicate_offers.js)"
+  },
   "You turned up with a fat wallet, but little else. Huge amounts of storage, but no Metal Extractors, no Mining Platforms, and no basic land or air factories.": {
     "message": "You turned up with a fat wallet, but little else. Huge amounts of storage, but no Metal Extractors, no Mining Platforms, and no basic land or air factories.",
-    "description": "Description of a starting commander loadout (a start card), shown as body text under the loadout name in the loadout picker when starting a Galactic War and in its card tooltip. This is the Tourist Commander loadout: the commander's metal storage is multiplied by 200, but metal extractors, the Jig orbital mining platform and the basic bot, vehicle and air factories can never be built. Must agree with the loadout name 'Tourist Commander'. 'Fat wallet' is an idiom for having lots of money; 'Metal Extractors' and 'Mining Platforms' (the Jig) are the game's own structure names and should use the in-game terms. (gwaio_start_tourist.js)"
+    "description": "Description of a starting commander loadout (a start card), shown as body text under the loadout name in the loadout picker when starting a Galactic War and in its card tooltip. This is the Tourist Commander loadout: the commander's metal storage is multiplied by 200, but metal extractors, the Geothermal Plant, the Jig orbital mining platform and the basic bot, vehicle and air factories can never be built. The description does not name the Geothermal Plant. Must agree with the loadout name 'Tourist Commander'. 'Fat wallet' is an idiom for having lots of money; 'Metal Extractors' and 'Mining Platforms' (the Jig) are the game's own structure names and should use the in-game terms. (gwaio_start_tourist.js)"
   },
   "You're dying, but you have one last war left in you. Your units' health decreases over time, and your commander's fastest of all. Life is short and must be lived to the full, so unit damage and movement is doubled and costs are halved. Life through victory, Commander!": {
     "message": "You're dying, but you have one last war left in you. Your units' health decreases over time, and your commander's fastest of all. Life is short and must be lived to the full, so unit damage and movement is doubled and costs are halved. Life through victory, Commander!",

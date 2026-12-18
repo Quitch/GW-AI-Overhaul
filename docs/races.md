@@ -1,9 +1,10 @@
 # Races
 
 A **race** is a unit faction. It is MLA, or a faction that a server mod adds:
-Legion, Bugs or Exiles. A race is orthogonal to the Galactic War **faction**
-(Legonis Machina, Foundation, …). Any faction can field any race, and so can
-the player.
+Legion, Bugs, Exiles or Replicate. A race is orthogonal to the Galactic War
+**faction** (Legonis Machina, Foundation, …). Any faction can field any race,
+and so can the player, except an AI-only race such as Replicate (see "AI-only
+races").
 
 Races exist only when [GW Server Mods](https://github.com/Quitch/GW-Server-Mods)
 is active alongside a race's server mod. Without both, nothing here injects any
@@ -28,6 +29,7 @@ A descriptor:
 {
   id: "legion",
   name: "!LOC:Legion",
+  aiOnly: false, // optional: true for a race only GWO's own AI armies field; see "AI-only races"
   serverMods: ["com.pa.legion-expansion-server"], // any one active
   unitTypeBit: "Custom1",
   commanderTypes: {
@@ -37,6 +39,7 @@ A descriptor:
   },
   engineKeys: { BasicVehicleFactory: "/pa/units/land/l_vehicle_factory/l_vehicle_factory.json", … }, // stock key the engine reads -> the race's unit, or null
   stockUnits: [paths], // optional: stock units the race builds with an MLA builder
+  disabledUnits: [{ units: [paths], unlessServerMods: [identifiers] }], // optional: see "Disabled units"
   commanders: [{ spec: "/pa/units/commanders/l_raptor/l_raptor.json" }, …],
   commanderArtHue: 0, // the paint the preview art ships in; MLA's is 210 (blue)
   colourFaction: 3, // the GW faction whose colour the race's loadout icons take
@@ -44,7 +47,7 @@ A descriptor:
   playerIcon: { fill: "coui://…/icon_player_fill_l.png", outline: "…" },
   ai: {
     titans: { unitMaps: [paths], sources: [{ dir, match }] },
-    queller: { unitMaps: [relative], exclude: [fragments] },
+    queller: { serverMods: [identifiers], unitMaps: [relative], exclude: [fragments], strip: [fragments] },
   },
   units: { shank: "/pa/units/land/l_tank_shank/l_tank_shank.json", … }, // race key -> race path
   unitNames: { shank: "!LOC:Shank", … }, // race key -> display name
@@ -73,12 +76,12 @@ suite.
 The rules are in `scripts/lib/race-tables.js`, and the mods each table reads
 are in `scripts/lib/race-table-inputs.js`:
 
-- A race keys each unit that its own mod lists and ships and that carries its
-  bit. The key is the display name, less the race's prefix, with "Advanced"
-  moved last. A name two units share adds the unit's directory
-  (`boomerBugBoomer`). A part is keyed by its owner's key plus the role its
-  file name gives (`shankAmmo`, `crusherWeapon`). Bugs keys a research
-  factory `<x>Research` and its token `<x>Unlock`.
+- A race keys each unit that its own mod lists, that one of its mods ships,
+  and that carries its bit. The key is the display name, less the race's
+  prefix, with "Advanced" moved last. A name two units share adds the unit's
+  directory (`boomerBugBoomer`). A part is keyed by its owner's key plus the
+  role its file name gives (`shankAmmo`, `crusherWeapon`). Bugs keys a
+  research factory `<x>Research` and its token `<x>Unlock`.
 - An add-on keys each unit its list has and the base game's lists do not. A
   name two units share takes the race word of each one's bit, then the unit's
   directory. Each unit is followed by its tools, ammo and death weapons. A
@@ -87,12 +90,16 @@ are in `scripts/lib/race-table-inputs.js`:
   (`tool`, `weapon`, `ammo`, `build_arm`, and `death` on a death weapon) are
   left out wherever they sit, so `orbital_anti_nuke_weapon_land.json` is
   `orbitalAntiNukeCannonLandWeapon`.
-- A table holds only the files the race's or add-on's own mod ships. A
-  base-game file its units reuse (the Havoc fires the Gil-E's beam ammo) is
-  left out: a card reaches it by its stock key where `shared/units.js` has one,
-  otherwise by its path, and changes it as a stock file. A part that no mod
-  ships is left out too. The generator refuses an input that pins a base-game
-  file the harvest read (a `baseGame` table's).
+- A table holds only the files the race's or add-on's mods ship. Where two of
+  them ship a file, the harvest reads the copy the game loads, from the mod
+  first in Community Mods' mount order: commander-merge, at priority 90,
+  supplies the Bugs and Exiles commanders. Mods at one priority mount in each
+  player's install order, so there the harvest takes the mod the input lists
+  first. A base-game file its units reuse (the Havoc fires the Gil-E's beam
+  ammo) is left out: a card reaches it by its stock key where
+  `shared/units.js` has one, otherwise by its path, and changes it as a stock
+  file. A part that no mod ships is left out too. The generator refuses an
+  input that pins a base-game file the harvest read (a `baseGame` table's).
 - A file the race's mod ships over a base-game path stays in the table, but it
   is a stock path to everything else: `shared/units.js` leaves it out of the
   published table, and it is never foreign. Keep base-game paths out of a
@@ -116,7 +123,9 @@ Every card, `gw_play/ai_tech.js`, `shared/ai_inventory.js` and
 `gw_play/card_units.js` name vanilla units. None of them changes. A race
 player's inventory holds vanilla paths, and whatever race or add-on paths a
 third-party card adds. The referee converts the vanilla ones once, at battle
-launch, by a rule rather than a table.
+launch, by a rule rather than a table. The one exception is Replicate's own AI
+tech, which names Replicate's units and the stock tools they carry, and is
+never converted (see [`galaxy.md`](galaxy.md), "Replicate stars").
 
 `shared/unit_cells.js` (pure, measured) derives a unit's **cell** from its
 effective `unit_types`. The effective `unit_types` is the resolved `base_spec`
@@ -135,6 +144,18 @@ outranks `Land`, so the launcher stays orbital. `Land` outranks `Naval`, so the
 vanilla mine, tagged both, shares a cell with a race's land-only mine. `Metal`
 and `Energy` are separate because a loadout that changes extractors must not
 reach power plants.
+
+`Metal` outranks `Energy`, with one exception. PA 124751's Geothermal Plant is
+typed both, and most of what it makes is energy. While its types give
+`EnergyProduction`, `buildIndex` reads its cell without `MetalProduction`, so
+it sits in `Land/Basic/Energy`, and its `GeothermalPlant` unit-map key falls
+back to a race's basic energy plant. A unit whose `base_spec` chain reaches it
+is read the same way. Its tags keep both bits for the build rule. The Jigs,
+also typed both, stay in `Orbital/Basic/Metal` (#842). A race or add-on land
+unit typed both that does not inherit the Geothermal Plant, and is not an
+exclusive unit ("Add-ons"), still sits with the extractors, where a loadout or
+card that changes extractors reaches it. A land cell for units typed both, with
+a fallback to `Energy` for a race that has none, would fix that.
 
 `test/unit_groups_cells.test.js` checks the classifier against every
 domain/tier/class-named group in `shared/unit_groups.js`. It runs over the
@@ -198,6 +219,16 @@ the Ant alone marks it `stockOnly`, which keeps it off the race tank
 `stockOnly` change sits outside the passes. A mod whose `path` a race file
 lacks is the no-op it always was in `specs.mod`.
 
+`expandMods` emits one change's landings, the kept original and the race
+targets, deepest `base_spec` chain first, and in the order it reached them
+otherwise. `buildIndex` records each unit's and part's chain depth in
+`depthOf`. `specs.mod` flattens a spec at its first mod from its bases as they
+stand, so a child landed after its base would take the change from the base and
+again as its own ([`specs.md`](specs.md), "A modded spec is flattened"). The
+order between changes stays as the list gives it. So a card that reaches a base
+and its child through two vanilla files, the base's first, still changes the
+child twice (#899).
+
 A race can mount a vanilla part itself. Legion's commanders mount the stock
 commander main gun, AA, and torpedo weapons, so they fire the stock ammo. Such a
 file is both a file the army holds and one of the race's parts. A mod on it that
@@ -215,9 +246,15 @@ the Maul, or Second Wave's Lynx. What no job can carry is a hand-picked list.
 A card built on one names MLA alone, `races: ["mla"]`, with a comment that says
 why: a tech card on its `gw_play/card_units.js` entry, and a loadout on its
 entry in `shared/loadout_ids.js` ("Which races a loadout reaches" below).
+Self-Replicating Fabricators and Replicate Technology carry a hand-picked list
+for each shipped race instead ([`tech-cards.md`](tech-cards.md), "The
+Replicate pool").
 `cards_deal_helpers.mlaOnlyCard` also withholds every `_upgrade_` card but the
 commander's (`ubercannon`, `subcommander`), since those are tuned to the MLA
-unit they name. A race gets its own.
+unit they name. A race gets its own. For the same reason, an MLA player's
+`_upgrade_` card reaches no add-on unit: `gw_inventory.js` marks the mods it
+adds `stockOnly` (`cards_deal_helpers.upgradeMods`), with the deal rule's
+exceptions ([`tech-cards.md`](tech-cards.md), "Which races a card reaches").
 
 The two loadout-picking scenes (`gw_start` and the co-op per-player loadout)
 still show those loadouts, in their usual place. `shared/loadouts.js` marks
@@ -332,8 +369,9 @@ it. So do the unit lists a card hands `inventory.addUnits`,
 `inventory.removeUnits`, `gwoCard.flatMapMods`, and the has/missing helpers.
 
 One boundary serves the referees, the tooltips, and the deal.
-`races.ownedPaths` keeps the held paths a player owns: every stock path, and a
-race or add-on path its race fields. `races.fieldedFor` applies the cell rule
+`races.ownedPaths` keeps the held paths a player owns: every stock path, a
+race or add-on path its race fields, and the two units Replicate Technology
+lends (see "Replicate"). `races.fieldedFor` applies the cell rule
 above to those, with the war's `model.gwoSpecs` and the ally commander added
 unfiltered. `races.modsFor` drops a spec mod on a race or add-on path the
 player neither owns nor holds a spec for, so a Bugs unit a mixed card adds
@@ -372,6 +410,14 @@ units each stock unit in it stands for (`unit_cells.cardUnitsFor`).
 That lookup has no build reach, so a factory card lists Bugs' research factories but not their
 unlock tokens. A Commander-cell path is kept.
 
+A card whose every mod is `stockOnly` reaches no stand-in, so its tooltip lists
+none. `shared/card_mods.js` reads the mods by running the card's `buff` on a
+scratch copy of the inventory, marked as an apply marks them. For such a card,
+`races.cardUnitsFor` lists the entry's units and the units the mods name, each
+as itself (`unit_cells.stockOnlyCardUnitsFor`): a race keeps the race units, the
+lent units, and the Commander-cell paths among them, and a weapon or ammo names
+no unit. A card with any other mod, or none, lists as above.
+
 The tooltip names the units from the descriptor's `unitNames`, and otherwise
 from `gw_play/unit_names.js`. It highlights whatever `races.fieldedFor` would
 not field for the paths the inventory owns. The tooltip lists each name once
@@ -409,6 +455,14 @@ them has no job. `Heavy` comes first, what a unit is for next, and how it
 moves last: the Ward, typed `Heavy`, `NukeDefense`, and `Hover`, lists
 `Heavy` first, and the Locusts, typed `Deconstruction` and `Hover`, list
 `Deconstruction` first.
+
+`buildIndex` drops the Icarus's `Fighter` job (`DROPPED_JOBS`) and keeps
+every other job its types give. PA 124751 also types it `Fighter`, so its
+jobs there are still `EnergyProduction` and `Economy`. As a fighter, it would
+share the Hummingbird's job, and the basic air cell would have no leftover
+unit (rule 4 below). Every basic air unit would then stand for the race air
+units that match no job: Legion's air bombs, for example, would take the
+Firefly's intel cost card (#839).
 
 A defence or superweapon structure reads its jobs from a second table,
 `STRUCTURE_JOBS`, in this order: `Wall`, `Nuke`, `ControlModule`,
@@ -474,6 +528,9 @@ build stands for nothing in any shipped race, so the split adds no dead
 unit-map keys.
 `test/unit_jobs.test.js` checks that for every shipped race and the add-on
 index, and that a card can grant a vanilla unit that stands for each one.
+Disabled units are the exception: while Exiles' Ambush Turret is disabled,
+the two laser towers stand for nothing, and while its Strategic Missile
+Launcher is, the Nuclear Missile Launcher does too ("Disabled units").
 
 In the advanced intel cell, the Advanced Radar stands for each race's radars
 and the Radar Jamming Station for its jammers. Legion's Overseer has no job,
@@ -561,6 +618,61 @@ stock items that build it stay in the race's tree (see "Race trees").
 `standInsFor` does not change, so the deal and the tooltips do not either:
 the teleporter card's tooltip lists the Exiles teleporter alone.
 
+### Disabled units
+
+A descriptor's `disabledUnits` names units that no army may build while a
+fault in them is not fixed. Each entry is `{ units, unlessServerMods }`.
+`units` lists the unit specs, each a unit that the race's own server mod
+adds. Only a race tree has the builds of a disabled unit silenced, so an entry
+must not name a unit that an MLA army builds: a stock unit, or an add-on's.
+`unlessServerMods` lists the identifiers of the server mods that fix the
+fault. The entry's units are disabled while none of those mods is active. The
+check reads the identifier alone, not the version. A server mod installed as a
+folder does not count: GW Server Mods lists it (`fileSystem: true`), but its
+files reach neither the referee nor the battle's server.
+
+`register` refuses a descriptor whose `disabledUnits` has another shape, or
+names a path that is not in the race's own `units` table, or names a stock
+path that `shared/units.js` keys. It cannot tell any other stock path (the
+Geothermal Plant, a stock commander) or an add-on's path from a race unit, so
+keeping those out of an entry is the descriptor's job.
+
+`race_mods.installedRaces` hands the registry the active server mods from the
+GW Server Mods manifest (`races.setActiveServerMods`), at each scene load and
+at each hire. `races.disabledUnits` gives the disabled paths. Nothing is
+disabled before the first read, and the Node harness never makes one. Without
+GW Server Mods every entry is disabled, and no race unit is mounted.
+
+A disabled unit is taken out in four places:
+
+- `race_cells.buildIndex` leaves it out of the unit list, so it is in no
+  cell. No vanilla unit stands for it, no tooltip lists it, and no stock
+  unit-map key falls back to it. A vanilla unit that stood for it alone stands
+  for nothing, so a card that names only that unit is not dealt.
+- `races.fieldedFor` drops it from what a player fields, and
+  `races.fieldsUnit` is false for it, so a card that names it directly does
+  not bring it.
+- `referee_game_files.js` drops it from the unit list every enemy army's
+  specs are made from.
+- `writeRaceTree` sets `priority` to 0 on every fabber and factory build
+  whose `to_build` key names it in the army's map
+  (`referee_game_file_paths.silenceBuilds`, with the keys from `raceKeysFor`).
+  This runs after the tree's AI mods, a `load` file included, so a card cannot
+  bring the build back. Without it the AI would order a unit that no builder
+  has. The race's own unit-map key keeps naming the unit, so the server logs
+  one `Error opening struct UnitSpec` line for it at load
+  ([`live-testing.md`](live-testing.md) lists that line as noise).
+
+The unit's parts (its tools and ammo) stay in the race's table. No army holds
+them once the unit is gone, so a card mod that names one is skipped with the
+`File not found in mod` warning.
+
+Bugs disables the Scourge Toxin Launcher this way (see "Bug Faction"), and
+Exiles the Ambush Turret and the Strategic Missile Launcher (see "Exiles").
+
+A co-op viewer reads its own active server mods, not the host's, for its
+tooltips. The battle follows the host's.
+
 ## Race trees
 
 An AI's build orders come from its `ai_path`. A race AI never reads the brain's
@@ -632,17 +744,62 @@ each tree's files, from one read of the race's layers per tree
   reads those untagged copies; their keys reach the army through its merged
   map ("Add-ons").
 
-- **A brain that carries the race** (Queller carries Legion): the tree is the
-  tier minus the descriptor's `exclude` fragments, which are the MLA side,
-  templates aside. The race's own unit maps and `neural_networks/` are dropped
-  too.
+- **Penchant**: the tree is read from two roots. From the brain's own
+  `/pa/ai_penchant/` it takes what a Titans tree takes from `/pa/ai/`: the
+  race's `penchant` layer over the brain's base files, stock lists stripped
+  the same way. The race's layer here is GWO's copy of Penchant AI's files
+  for the race: its versions of the race's own build lists, and the
+  `penchants/<race>/` lists that give each flavour the race's units. From the
+  live root `/pa/ai/` (`races.liveRootOf`) it takes the rest of the race
+  mod's own AI, the files the race's `titans` sources name
+  (`race_trees.liveFilter`). An add-on's files for the race are not among
+  them. Where an add-on ships them in the race mod's own folder, which the
+  live listing cannot tell apart, `ai.penchant.liveExclude` names a fragment
+  of their file names: Second Wave's Bugs builds end in `_2wa.json`. Where
+  GWO ships a file at the same relative path, GWO's copy wins, except for the
+  files `ai.penchant.live` names (`race_trees.liveOverrideFilter`): the live
+  root's copy of such a file replaces GWO's while the race mod is mounted.
+  Without the race mod the live root holds only the install's copy, so
+  GWO's stays. Bugs'
+  `platoon_orbital_builds.json` and `platoon_misc_builds.json` are these:
+  they point the orbital and unit cannon platoons at Bugs' own templates.
+  The race's unit map is the race mod's live map, which
+  `ai.penchant.unitMaps` names by its absolute path. No add-on ships a
+  Penchant layer, so a Penchant race army builds no add-on unit, as an MLA
+  Penchant army builds none.
+
+  Penchant AI gates its race files on a `PenchantAI` personality tag, so
+  that in a skirmish only its own personalities run them. Only a Penchant
+  brain reads this tree, so GWO's copies carry no gate: each entry gated off
+  is replaced in place by its gated-on twin, under the race file's name
+  ([`testing.md`](testing.md), "Penchant AI's race files"). The flavours a
+  race army draws are the ones Penchant AI has build orders for
+  ([`galaxy.md`](galaxy.md)).
+
+- **A brain that carries the race** (Queller carries every race): the tree is
+  the tier minus the descriptor's `exclude` fragments, which are the other
+  races' sides, templates aside. Every map but the brain's own two is dropped,
+  as is `neural_networks/`. The army reads the race's map through its merged
+  map, and the engine never reads another race's untagged one.
+
+  A file the descriptor's `strip` names stays, but goes through the strip a
+  stock list does (`race_trees.stockBuildFilter`): an item loses each builder
+  the race re-points, and goes when none is left or when its `to_build` is
+  re-pointed. Queller's `subpersonalities/` files hold every race's entries
+  side by side, so every carried race strips them. Without the strip, MLA's
+  air factory entries there run for Legion beside Legion's own. An Exiles
+  army builds MLA's orbital fabber and orbital factory, as in a skirmish, so
+  Exiles keeps the `mla/` side and strips it. The MLA items left there are the
+  orbital ones and some whose builders no Exiles unit fills, such as the
+  Commander's.
 
 The referee's "no race build orders" warning fires when the race mod itself
 contributed nothing to the tree (`race_trees.raceLayerFilter`). The base layer is
 always present, so an empty tree can no longer show that. Where the race's
 `ai` block names `sources`, the filter matches those alone, not the race's
 whole layer, because the warning is about the race mod: an active add-on's
-files for the race do not silence it.
+files for the race do not silence it. Under Penchant the filter tests the live
+root's listing, where the race mod's files are.
 
 The engine lists `unit_maps/` and loads each file it finds with the army's tag
 appended. The referee therefore never copies the race's map as a file. It
@@ -676,11 +833,11 @@ mods do, and so do the Guardians' borrowed player mods.
 
 ## Brains
 
-| Brain    | Races                                                         |
-| -------- | ------------------------------------------------------------- |
-| Titans   | every race, its `/pa/ai/` files layered over the base game's  |
-| Queller  | MLA and Legion - both ship in every tier, stock copy included |
-| Penchant | MLA                                                           |
+| Brain    | Races                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------- |
+| Titans   | every race, its `/pa/ai/` files layered over the base game's                                |
+| Queller  | MLA and Legion in every tier, stock copy included; Bugs and Exiles too, from its server mod |
+| Penchant | MLA, Legion, Bugs, and Exiles - each race's AI with Penchant AI's copies over it            |
 
 The player picks the brain **per race and per side** in `gw_start`'s AI modal
 (`ai_picker.js` + `shared/brain_table.js`). The modal has one row per
@@ -705,14 +862,26 @@ no brain of its own:
 - A disabled row with no stored co-op brain.
 
 `shared/ai.js`'s `warBrain(alignment, race)` reads the race's row, and
-otherwise uses the strings. So a war saved before the table behaves exactly as
-it always did.
+otherwise uses the strings. So a war saved before the table behaves as it
+always did, except where a brain has since learned a race: a war-wide Penchant
+brain now also runs that war's Legion armies, which it once left to Titans.
 
 `races.brainFor(brain, race)` stays the safety net inside
 `aiInUse`/`brain_table.resolve`. The modal only offers supported brains, so the
 coercion fires only for a save or hand-edit that bypassed it. It also fires for
 an old save whose war-wide brain never supported a race. There it reproduces
 the pre-table fallback.
+
+A race whose layer for a brain names `serverMods` gets that brain's build
+orders from those mods alone. Queller's Bugs and Exiles sides ship in the
+Queller AI server mod, not in the base game's copy. `supportedBy` counts such
+a race only while one of the mods is active as a zip, read as for "Disabled
+units": the identifier alone, not the version. So the modal offers Queller for
+Bugs and Exiles only then, and a stored Queller row falls back to Titans while
+the mod is off. A copy from before Queller AI v5.28.0 passes the check and has
+no Bugs or Exiles orders. Before the first read the race counts as supported,
+so a stored row stands. A co-op viewer reads its own active server mods for
+its own deals; the battle follows the host's.
 
 Each row leads with the race's icon, the badge its loadout cards carry
 (`model.gwoRaceBadge`; see "Loadout card race icons"). It is decoration beside
@@ -746,6 +915,18 @@ retag for anything else. So a player who somehow fields a vanilla commander as
 a race gets the same treatment. Commander cells receive mods like any other, so
 a card on the commander's weapon reaches the race's.
 
+The race mods pick each army's icon in the battle player list from its
+commander, so a retagged army would show the MLA icon. `live_game/army_icons.js`
+reads the current star from the save, gives each AI army's spec tag its race and
+commanders as the referee does (`shared/army_icons.js`), and sends the race's
+`playerIcon` for every army with a vanilla commander to the players panel. An
+army whose commanders the save does not list for its tag gets none, so a save
+that is not this battle's cannot misname a race.
+`live_game_players/army_icons.js` binds it to the icon's outline and fill after
+the race mods' scripts have changed them. A co-op viewer whose save is stale gets
+no icons, and keeps the race mods' choice. The planet list is not covered: stock
+sends it only each army's colour.
+
 Sub Commanders follow the player's race. `gwc_minion` and the General
 Commander's two draw a race commander. `referee_config_setup.js` gives every
 ally, the star's included, the player's race, whatever its record holds.
@@ -772,8 +953,9 @@ does not know reads as MLA. So a Cluster record of a race whose mod is gone defa
 
 ## Assignment and persistence
 
-`gw_start/race_picker.js` offers the races GW Server Mods lists as active. The
-player picks one. The enemy pool is MLA plus every installed race, less the
+`gw_start/race_picker.js` offers the races GW Server Mods lists as active,
+less any AI-only race. The player picks one. The enemy pool is MLA plus every
+installed race that is not AI-only, less the
 races the AI modal's Opponent switches leave off.
 
 The switches store what they exclude, not what they allow:
@@ -798,6 +980,22 @@ reads an empty pool as MLA, so `war_generation.js` stops before it draws. Go To
 War shows a message that says to switch a race on, and no war is created
 ([`galaxy.md`](galaxy.md), "Retries"). It never falls back to MLA or to the
 whole pool.
+
+Go To War also waits for the installed races, and that wait shows no message.
+`gw_start/setup.js` keeps `model.ready` false until `model.gwoRaceInfo` lists at
+least one race. `race_picker.js` fills it last, once `raceMods.installedRaces()`
+has resolved and the picker is set, so a throw on the way leaves the war blocked
+rather than started on a half-applied race. If the race modules fail to load, or
+`race_picker.js` does not run, `gwoRaceInfo` is never filled, and Go To War stays
+disabled with no message. A failed load or a throw writes the reason to the log.
+A read of the installed races that never settles, such as a GW Server Mods
+manifest load that hangs, writes nothing.
+
+The block was added in #274. The owner ruled on 2026-09-23 that it stays silent.
+A race that fails to load stops the war. Never fall back to an MLA-only war: it
+would differ from the war the player set up, and it would hide the broken race.
+Never add a timeout that unlocks the button. A visible message for this block
+was planned and shelved, so a review should not raise its absence as a finding.
 
 `races.assign` draws one race per faction from the `teams` stream. By default
 each draw is independent. Under **Unique Races** it draws without replacement
@@ -834,6 +1032,13 @@ nothing on that side, as on every save from before the switches. `byFaction` sta
 enemy fields; `enemyAllowed` is there for the war panel and the bug report.
 `coopAiAllowed` is read when an AI player picks its race
 ([`coop.md`](coop.md), "AI players' tech").
+
+The war panel names a restricted side's races only for a war made with a race
+beside MLA on offer, as the race picker shows only then. It reads that from
+`gwaio.aiByRace`, not from `mods`: `brain_table.recordFor` writes a row for
+each race the picker offered beside MLA and none for an AI-only race, while a
+recorded mod that no loaded race claims cannot say whether its race was
+AI-only.
 
 On resume `gw_play/races.js` asks `race_check.warRaces` what the war actually
 fields. That is `player`, the values of `byFaction`, every star's `ai().race`
@@ -902,6 +1107,33 @@ nobody fields. Either way the referee reads the race from each inventory
 So nothing downstream has to know which mode it is in. See
 [`coop.md`](coop.md).
 
+## AI-only races
+
+A descriptor with `aiOnly: true` is a race that only GWO's own AI armies
+field. It is registered and detected like any race, so `race_mods.installedRaces`
+lists it, the war records its server mod in `gwaio.races.mods`, and the
+resume check can block a war that fields it. Nothing offers it:
+`races.isAiOnly` is the one predicate, and `races.offerable` drops such races
+from a list.
+
+- `gw_start/race_picker.js` filters `installedRaces` once, before the list
+  fans out. So the player's picker, the loadout race badges, the brain table's
+  rows (`ai_picker.js` reads `gwoRaceOptions`), and `gwoRaceInfo.races` all
+  lack it. `war_generation.js` reads `gwoRaceInfo.races`, so the enemy pool,
+  `restrictionRecord`, the player's race and `gwaio.aiByRace` lack it too, as
+  does the bug report's copy of those settings. `gwoRaceInfo.mods` keeps every
+  installed race's mod.
+- `race_check.activeRaces` drops it before anything else, whether or not the
+  installed list can be read. So the co-op viewer's picker
+  (`host_war.offeredRaces`), `coop_loadout_request`'s check of a viewer's
+  race, an AI player's race (`coop_ai.js`), and the cells `gw_play/races.js`
+  primes for a viewer never see it.
+
+No offer site therefore changes because an AI-only race's mod is active. The
+war gains that mod's line in `gwaio.races.mods`, and a race only reaches a war
+through a feature written for it. Replicate is the only one GWO ships, and its
+feature is the Replicate stars: see [`galaxy.md`](galaxy.md), "Replicate stars".
+
 ## Legion Expansion
 
 The descriptor is `race/legion.js`. The server mod is
@@ -914,7 +1146,11 @@ commanders are Overwatch, Cyclopes, Cataphract, Scion, Core, and Reclaimer
 
 Under Titans its build orders are the flat `legion_*` files beside the stock
 ones, plus `unit_maps/legion.json`. Under Queller every tier already carries a
-`legion/` side, so the tree is the tier minus `mla/` and `unit_maps/mla.json`.
+`legion/` side, so the tree is the tier minus the `mla/`, `bugs/`, and
+`exiles/` sides, and its `subpersonalities/` files go through the stock strip.
+Under Penchant GWO ships Penchant AI's copies of `legion_fabber_defense_builds`
+and the four `legion_factory_*_builds`, and its `penchants/legion/` lists, and
+the rest is the mod's own ("Race trees").
 
 The table keys 367 Legion specs by their Legion names (Shank, Peacekeeper,
 Dauntless, …) for cards written for Legion alone. Under the cells Legion fills
@@ -938,9 +1174,22 @@ whose art ships in green paint (hue 120). The player icon comes from the client
 mod's own `bug_icon_{fill,outline}.png`. On loadout cards it takes Synchronous
 green (faction 2).
 
-Bugs is Titans only. Its build orders are the `bugs/` sub-directories under
-each build directory, plus `unit_maps/bugs.json` and
-`platoon_templates/bugs.json`. Queller and Penchant default to Titans for it.
+Under Titans its build orders are the `bugs/` sub-directories under each
+build directory, plus `unit_maps/bugs.json` and `platoon_templates/bugs.json`.
+Under Penchant GWO ships Penchant AI's copies of the two
+`fabber_builds/bugs/fabber_defense_builds*` lists, the five
+`factory_builds/bugs/` lists, and `platoon_builds/bugs/platoon_land_builds.json`,
+and its `penchants/bugs/` lists. The rest is the mod's own, its copies of
+`platoon_orbital_builds.json` and `platoon_misc_builds.json` included, without
+Second Wave's Bugs builds ("Race trees"). Queller defaults to Titans for it.
+
+The land platoon copy keeps Penchant AI's `PenchantPlatoon` gates, as GWO's
+other Penchant platoon files do, so a Platoon army runs the twins in
+`platoon_builds/penchants/bugs/platoon_land.json` in their place. Its land
+attack builds and those twins name the `Bugs_Land_Attack_*` templates from
+[Bug Faction PR #105](https://github.com/Ferret-Master/Bug-Faction/pull/105),
+which Bug Faction 1.40 does not ship. AI Bugfixes and Enhancements ships them
+in the versions after 3.0.0. Without them, those builds never form a platoon.
 
 Research is data. A research factory (`research_crusher`, typed like the
 factory it stands beside) builds an unlock token (`bug_crusher_unlock`). GW
@@ -954,6 +1203,23 @@ The table keys 252 Bugs specs (`crusher`, `crusherResearch`, `crusherUnlock`,
 (`test/race_bugs.test.js`). See [`race-conventions.md`](race-conventions.md)
 for the checklist a race follows.
 
+The Scourge Toxin Launcher (`bug_nuke`) is a disabled unit (see "Disabled
+units"). Its missile, the Scourge Toxin Impactor, has a direct `damage` of 0.
+An AI counts the missiles it needs as a commander's health divided by that
+damage, so with 0 it waits for ever on a loaded launcher, and the battle
+server stops with it (PA bug 1854). The launcher loads itself, so a build
+priority of 0 on the missile would not stop it. AI Bugfixes and Enhancements
+gives the missile a `damage` of 1 in the versions after 2.14.0, so the
+launcher is enabled while `com.pa.quitch.AIBugfixEnhancement` or its `-dev`
+copy is active as a zip. As with the Ambush Turret ("Exiles"), the check does
+not read the version, and a folder copy does not count. While neither is
+active as a zip, no army builds the launcher, and the Nuclear Missile Launcher
+stands only for the Pariah Control Node. No card is lost. Every `BugNuke`
+build has priority 0, `fabber_builds/penchants/bugs/nuker.json` under
+Penchant included, so a Bugs army drawn with the Nuker flavour has no build of
+its flavour left. If a Bug Faction release gives the missile damage, remove
+the entry.
+
 ## Exiles
 
 The descriptor is `race/exiles.js`. The server mod is `com.pa.nik.exiles`, with
@@ -963,8 +1229,8 @@ whose art is in blue paint (hue 200). The player icon comes from the server
 mod's own `ui/mods/com.pa.nik.exiles/img/exiles_icon_{fill,outline}.png`. On
 loadout cards it takes Foundation purple (faction 1).
 
-Exiles is Titans only. Its build orders are the `exiles/` sub-directories under
-each build directory, plus `unit_maps/exiles.json`. Exiles has no orbital
+Under Titans its build orders are the `exiles/` sub-directories under each
+build directory, plus `unit_maps/exiles.json`. Exiles has no orbital
 unit beyond its launcher, which builds MLA's orbital units, so those stand for
 themselves (see "Units a race builds itself"), and so do the units MLA's
 orbital fabber builds, the Zeus, Ares, and Helios titans among them. Its
@@ -973,6 +1239,55 @@ build orders have that fabber build. An MLA teleporter links with an Exiles
 one of the same army, so Exiles fabbers can use it. The deal withholds nothing
 beyond the MLA-only set (`test/race_exiles.test.js` pins the orbital cards).
 The table keys 290 Exiles specs.
+
+The Ambush Turret is a disabled unit (see "Disabled units"): its hidden form
+`ambush_twr_hid` and its deployed form `ambush_twr`. The deployed form's
+recover tool is a zero-damage self-destruct weapon with a range of 5000, and
+the engine counts that range as the turret's threat reach. Every AI that has
+seen a deployed turret then reads all its bases as under threat, and keeps its
+army at home for the rest of the battle. AI Bugfixes and Enhancements carries
+a fix in the versions after 2.14.0, so the turret is enabled while
+`com.pa.quitch.AIBugfixEnhancement` or its `-dev` copy is active as a zip. The
+check does not read the version: with 2.14.0 active the turret is enabled and
+the fault remains. While neither is active as a zip, no army builds the
+turret, and the Laser Defense Tower and the Single Laser Defense Tower stand
+for no Exiles unit. A folder copy does not count: in a battle with the `-dev`
+folder enabled, the server received the turret without the fix. No card is
+lost: the cards that name one of those towers alone are `_upgrade_` cards,
+which no race is dealt. The `ExilesBasicLandDefense` builds have priority 0.
+Under Titans those are the three in the mod's
+`fabber_builds/exiles/fabber_defense_builds_land.json`. Under Penchant they
+are the three in GWO's copy of that file and the three in
+`fabber_builds/penchants/exiles/fortress.json`. Nothing tells the player why
+the turret is missing. If an Exiles release fixes the turret, remove the
+entry.
+
+The Strategic Missile Launcher (`missile_facility`) is disabled the same way,
+for the fault described under "Bug Faction": its NI-1 Taser and NI-2
+Chokehold missiles have a direct `damage` of 0, and the mod's own lists build
+the NI-2. AI Bugfixes and Enhancements gives both a `damage` of 1 in the
+versions after 2.14.0. While it is not active as a zip, no army builds the
+launcher, so the NI-3 Scalpel goes with it, and the Nuclear Missile Launcher
+stands for no Exiles unit. No card is lost: the one card that names that
+launcher alone, `gwaio_upgrade_nukes`, is an `_upgrade_` card. Every
+`ExilesNukeSilo` build has priority 0, `fabber_builds/penchants/exiles/nuker.json`
+under Penchant included, so the Nuker flavour has no build left here either.
+The army's map still names the launcher and its three missiles, so the server
+logs an `Error opening struct UnitSpec` line for each of the four. If an Exiles release gives both missiles damage, remove the
+entry.
+
+Under Penchant GWO ships Penchant AI's copies of the five
+`fabber_builds/exiles/fabber_defense_builds_*` and the three
+`factory_builds/exiles/` lists, and its `penchants/exiles/` lists. The rest is
+the mod's own, but for its vanilla-path `platoon_templates.json` and
+`platoon_land_builds.json`: the Penchant brain ships both, and its copies win
+("Race trees"). So a Penchant Exiles army's raid and attack platoons lack the
+exclusions that Exiles' own copies add (below), and its Boom counts take
+`tin_ded` ([`shadowing.md`](shadowing.md) item 13). AI-Personalities' copies
+also win in its own skirmishes, because AI-Personalities (priority 90) mounts
+before Exiles (99). In those skirmishes the Boom templates take `tin_ded` too,
+because AI-Personalities' templates do not test for `Mobile`. Queller defaults
+to Titans for Exiles.
 
 The mod also ships `platoon_templates.json` and `platoon_land_builds.json` at
 the **vanilla** paths. They are copies of the TITANS files, with the raid and
@@ -989,6 +1304,53 @@ has that row without `Mobile`
 while Exiles is active the MLA Titans AI's land attack templates still match
 the immobile anti-nuke launchers. This is accepted for this pass, because
 Exiles' change is a tightening, not a break. See [`race-conventions.md`](race-conventions.md).
+
+## Replicate
+
+The descriptor is `race/replicate.js`, and it is AI-only. Its server mod is
+Replicate AI (`com.pa.quitch.replicate-ai`), which depends on Replicate
+(`pa.mla.unit.replicate`). Replicate AI ships the build orders, the unit map,
+and two AI-only units: the AI's factory (`factory_1_ai`, a copy of
+`factory_1` without its repeating Grug order) and the Combat Grug
+(`r_grug_combat`, a Grug without `Fabber` or `Construction`). Replicate ships
+every other unit. The unit-type bit is `Custom5`. There is one commander,
+`replicate_commander_1`, which builds `Custom5 - Bot - NoBuild`, as the Grug
+does. GWO's AI fields it on Replicate stars, and as the player's Replicate
+Sub Commander ([`tech-cards.md`](tech-cards.md), "The Replicate pool").
+
+Replicate AI's `unit_list.json` lists only the stock units and its two own.
+Community Mods and GW Server Mods merge the server mods' lists, so the game
+sees both. The table's input therefore names Replicate first, for its list,
+and keys the two AI units itself (`factoryAi`, `combatGrug`), since each shares
+a display name with the unit it copies. `COMPANIONS` pairs Replicate with
+Replicate AI for the unit-type harvest.
+
+Under Titans its build orders are the `replicate/` sub-directories of
+`fabber_builds/` and `factory_builds/`, plus `unit_maps/replicate.json`.
+Queller and Penchant ship nothing for it, so `brainFor` gives it Titans. Every
+engine key keeps the stock unit (`engineKeys` all `null`), as in a skirmish
+against Replicate AI.
+
+Exiles 0.8.5.4 ships its own units at three of Replicate's paths
+(`r_radar`, `r_teleporter`, `r_umbrella`) and mounts first, so with both mods
+active those three are Exiles units
+([Exiles-Faction#51](https://github.com/NikolaMX/Exiles-Faction/issues/51)).
+`test/fixtures/unit_types.json` holds the Exiles copies for that reason.
+
+Replicate Technology, a card from the Replicate pool, lends its player
+Replicate's factory (`factory_1`) and Grug (`r_grug`)
+([`tech-cards.md`](tech-cards.md), "The Replicate pool"). They are foreign
+units that no army fields by cell, so `races.js` keeps them in a list of its
+own (`lent`), for `ownedPaths` and `cardUnitsFor`, for an army of MLA or of a
+race the card has a list for: Legion, Bugs, and Exiles (`borrowsReplicate`). No
+other race fields them. `gw_play/races.js` calls `races.lendReplicate` with
+whether the war has a Replicate star, so a card's tooltip names the two units
+only in a war that can deal the card. The Grug is in `gwoGroup.fabbers`,
+`mobile`, and `combat`, its build arm is in `fabberBuildArms`, its weapons are
+in `weaponsMobile`, and its ammo is in `ammoMobile`. The factory is in
+`factories`, and its build arm is in `factoryBuildArms`. Neither is in a domain,
+tier, or class group, so a card that unlocks such a group never grants them,
+and a card that changes every structure does not reach the factory.
 
 ## Add-ons
 
@@ -1069,7 +1431,9 @@ on the add-on units it stands for too, and the original stays because the army
 still holds its file. No commander is retagged and no unit
 map falls back for MLA. An MLA AI army and a co-op viewer get the same
 treatment. For the tooltips, `unit_cells.addonCardUnitsFor` lists a card's
-own units and the add-on units they stand for.
+own units and the add-on units they stand for, unless every mod the card adds
+is `stockOnly` ("Capability cells" above). An `_upgrade_` card's mods are, so
+its changes stay on the MLA unit it names.
 
 **Exclusive units** carry a `Custom` bit nothing registered owns and none
 that is: Section 17's Big Bill, Pineapple, Floater and Horntail are

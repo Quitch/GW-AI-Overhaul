@@ -328,7 +328,8 @@ define([
 
     if (brain === "Penchant") {
       gwaioAi.penchantName = gwoAI.penchants(
-        rng && rng.stream("penchant")
+        rng && rng.stream("penchant"),
+        race
       ).penchantName;
     }
 

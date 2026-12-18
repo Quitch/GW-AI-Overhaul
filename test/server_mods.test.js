@@ -1,6 +1,6 @@
 "use strict";
 
-// scripts/lib/server-mods.js: the server mods harvest-unit-types.js mounts,
+// scripts/lib/server-mods.js: the server mods harvest-unit-types.js reads,
 // derived from the shipped race and add-on descriptors.
 
 const { describe, it } = require("node:test");
@@ -18,7 +18,7 @@ const companionIds = new Set(Object.values(COMPANIONS).flat());
 describe("shippedServerMods", () => {
   const mods = shippedServerMods();
 
-  it("mounts every race's mods, then every add-on's, in registry order", () => {
+  it("lists every race's mods, then every add-on's, in registry order", () => {
     const own = races.concat(addons).flatMap((d) => d.serverMods);
     assert.ok(own.length > 0);
     assert.deepEqual(
@@ -28,7 +28,7 @@ describe("shippedServerMods", () => {
   });
 
   // Bugs' commander-merge named, so an emptied COMPANIONS cannot pass the loop.
-  it("mounts each companion, Bugs' commander-merge among them, just before the mod that needs it", () => {
+  it("lists each companion, Bugs' commander-merge among them, just before the mod that needs it", () => {
     assert.ok(
       (COMPANIONS["com.pa.ferretmaster.bugs"] || []).includes(
         "com.pa.ferretmaster.commander-merge"
@@ -39,6 +39,12 @@ describe("shippedServerMods", () => {
       assert.ok(at >= 0, id + " is no longer a shipped descriptor's mod");
       assert.deepEqual(mods.slice(at - companions.length, at), companions);
     }
+  });
+
+  it("reads Replicate just before Replicate AI, which ships only its two units", () => {
+    const at = mods.indexOf("com.pa.quitch.replicate-ai");
+
+    assert.equal(mods[at - 1], "pa.mla.unit.replicate");
   });
 
   it("names no mod twice", () => {

@@ -99,6 +99,13 @@ define([
         return star.system().gwoBiomeMods;
       })
     );
+    // Absent in an older war: Shared Systems unknown.
+    gwaio.sharedSystems = !!war.sharedSystems;
+    // By index, as treasureStar is: a won star's ai() is cleared. Absent
+    // means none.
+    if (!_.isEmpty(war.replicateStars)) {
+      gwaio.replicateStars = war.replicateStars;
+    }
     return gwaio;
   };
 

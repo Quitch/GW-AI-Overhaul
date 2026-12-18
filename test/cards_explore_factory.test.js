@@ -31,6 +31,7 @@ const realHelpers = loadCouiModule(
 );
 
 const TREASURE_STAR = 6;
+const REPLICATE_STAR = 8;
 const LOADOUT = { id: "gwc_start_orbital" };
 
 function setup(overrides = {}) {
@@ -159,7 +160,10 @@ function setup(overrides = {}) {
         return options.treasureLoadout;
       },
     },
-    gwoSettings: { treasureStar: TREASURE_STAR },
+    gwoSettings: {
+      treasureStar: TREASURE_STAR,
+      replicateStars: [REPLICATE_STAR],
+    },
     gwoRaces: { raceOf: (of) => (of === inventory ? "legion" : "unknown") },
     gwoStreams: {
       exploreDealRng: (warRng, starIndex, turns, rerolls) => ({
@@ -262,6 +266,7 @@ describe("model.explore", () => {
     const request = run.calls.deals[0];
     assert.equal(request.count, 2);
     assert.equal(request.star, run.star);
+    assert.equal(request.pool, false);
     assert.deepEqual(request.systemCards, [{ id: "pre_dealt" }]);
     assert.deepEqual(request.rng, {
       warRng: "war",
@@ -424,6 +429,34 @@ describe("model.explore", () => {
     assert.deepEqual(run.calls.logs, [
       ["log", "[GW COOP] discarded a stale explore deal star=2 turnState=end"],
     ]);
+  });
+
+  it("deals a Replicate star's offer from its pool, and closes the rerolls at once", async () => {
+    const holdDeal = makeDeferred();
+    const run = build({
+      currentStar: REPLICATE_STAR,
+      preDealt: [],
+      cardsOffered: 5,
+      holdDeal,
+    });
+
+    const explored = run.model.explore();
+    assert.equal(run.offerRerolls(), false);
+
+    holdDeal.resolve([{ id: "pool_a" }]);
+    await explored;
+    const request = run.calls.deals[0];
+    assert.equal(request.pool, true);
+    assert.equal(request.count, 5);
+    assert.deepEqual(run.star.cardList(), [{ id: "pool_a" }]);
+  });
+
+  it("leaves the rerolls open at any other star", async () => {
+    const run = build();
+
+    await run.model.explore();
+
+    assert.equal(run.offerRerolls(), true);
   });
 
   it("closes the rerolls when the offer shown is a loadout", async () => {
