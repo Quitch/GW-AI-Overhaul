@@ -619,10 +619,12 @@ change is kept only where the army holds the file.
   reads the tabs. Exiles' own radar, teleporter, and Umbrella sit on
   Replicate's `build` tab or on Exiles' tabs, whichever mod's `shared_build`
   script runs last, so an Exiles player can still page between two races.
-  The script's `RACE_PREFIXES` copies Build Bar Tabs' list, so a change to
-  that list, such as a new prefix or a page for Replicate, needs the same
-  change in the script. A Build Bar Tabs release that opens the bar on the
-  page that holds most of the selection
+  The script's `RACE_PREFIXES` copies Build Bar Tabs' race prefixes, so a new
+  race prefix needs adding there too. A Build Bar Tabs page for Replicate
+  needs the script rethought instead: a tab that already carries a listed
+  prefix is never renamed, so adding Replicate's prefix to the list would
+  leave the factory on Replicate's page. A Build Bar Tabs release that opens
+  the bar on the page that holds most of the selection
   ([Ferret-Master/build-bar-tabs#1](https://github.com/Ferret-Master/build-bar-tabs/issues/1))
   does not make the script redundant: without it, that page would be the
   race's, and the factory would still sit alone on the MLA page.
