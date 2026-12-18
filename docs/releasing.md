@@ -47,6 +47,13 @@ special-cases the `-dev` identifier.
    git diff origin/develop HEAD
    ```
 
+   If the merge stops with a conflict in `modinfo.json`, `develop` changed a
+   line next to `identifier`, `display_name`, or `icon`, such as
+   `description`. Until the merge is committed, `git diff origin/develop HEAD`
+   compares `develop` with the old `master`. Keep `master`'s versions of those
+   three lines and `develop`'s version of every other line, run
+   `git add modinfo.json` and `git commit --no-edit`, and diff again.
+
    The diff must show exactly three changed lines, all in `modinfo.json`:
    `identifier`, `display_name`, and `icon`, whose URL names the branch. The
    merge keeps `master`'s versions of them, because `develop` never changes
