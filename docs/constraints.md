@@ -1,6 +1,6 @@
 # Runtime constraints
 
-PA renders its UI with Coherent UI, which embeds **Chrome 40**. Shipped code must
+PA renders its UI with CEF, which embeds **Chromium 150**. Shipped code must
 run there, unbundled and untranspiled. This page is the answer to "may I use
 X?".
 
@@ -9,68 +9,42 @@ are exempt. `eslint.config.mjs` has a separate override block for them.
 
 The same `ui/**` scope carries the `eslint-plugin-lodash` `v3` rules, because `_`
 is a PA runtime global the Node tooling does not have. Every non-`prefer-*` rule is
-on. Of the `prefer-*` rules only `prefer-get`, `prefer-includes`, and
-`prefer-startswith` are kept, since there the lodash method stands in for a post-ES5
-feature Chrome 40 lacks (optional chaining, `includes`, and `startsWith`); the other
-fourteen are off as style preferences over ES5 equivalents. ESLint is held at 9.x
-because the plugin calls `context.getSourceCode`, which ESLint 10 removed, and
-`eslint-plugin-es-x` is held at 9.x for the same reason (its 10.x needs ESLint >= 10.6).
+on. Every `prefer-*` rule is off, as a style preference over a native equivalent.
+ESLint is held at 9.x because the plugin calls `context.getSourceCode`, which
+ESLint 10 removed, and `eslint-plugin-es-x` is held at 9.x for the same reason
+(its 10.x needs ESLint >= 10.6).
 
-## The whitelist, not a denylist
+## ES2026, and nothing later
 
-`eslint.config.mjs` applies `flat/restrict-to-es5` from `eslint-plugin-es-x` to
-`ui/**`. That preset forbids **all** post-ES5 syntax and builtins. The config
-then disables the individual rules for what Chrome 40 actually supports.
+`eslint.config.mjs` applies `eslint-plugin-es-x`'s `no-new-in-esnext` and
+`no-new-in-esnext-intl-api` rules to `ui/**`. They ban every feature newer than
+ES2026, the newest edition that Chromium 150 runs in full. es-x has no
+`restrict-to-es2026` preset. es-x 9.x also still files the ES2026 additions
+under esnext, so the config turns those rules off again one at a time.
 
-That list is **exhaustive rather than as-needed**. It covers every post-ES5
-feature Chrome 40 has, whether this repo uses it or not. So it doubles as the
-reference: **no entry means no.**
+The level was measured in a running PA (CEF, build 124755): a sample of ES2015
+to ES2021 features, and every ES2022 to ES2026 feature and Intl addition that
+es-x has a rule for. All of them work. Chromium 150 also has some ESNext
+features (`using` and `DisposableStack`, `Atomics.pause`, and `Temporal`), but
+not `Iterator.zip`. ESNext stays banned until an ES edition includes it.
 
-Each entry carries the Chrome release that shipped the feature. That release
-comes from `@mdn/browser-compat-data`. Each was then verified feature-by-feature
-against a running PA (Chrome/40.0.2214.28) over the DevTools protocol. A rule
-qualifies only if that version is ≤ 40 _and_ the engine really has it.
+`ecmaVersion` is 2026, so syntax newer than ES2026 fails to parse even where
+es-x has no rule for it.
 
-These are broadly available:
+`ui/main/shared/js/helpers.js` installs one-argument `String.prototype.startsWith`
+and `endsWith` polyfills only where the built-ins are missing. Chromium 150 has
+them, so the built-ins apply.
 
-- `for...of`, generators, `Promise`
-- `Map`, `Set`, `WeakMap`, `WeakSet`, `Symbol`, typed arrays
-- All ES2015 `Math.*` and `Number.*` additions
-- `Object.is`, `Object.setPrototypeOf`, `Object.getOwnPropertySymbols`
-- `String.prototype.normalize`
-- `Array.prototype.entries` and `keys`, but **not** `values`, which is Chrome 66
+A parse error disables the **whole script**, not just the offending line.
 
-These are not available, and they are the ones people use by reflex:
+## Top-level declarations
 
-- `let` and `const`
-- Arrow functions
-- Template literals
-- `class`
-- Destructuring, spread, default parameters
-
-A parse error disables the **whole script**, not just the offending line. So one
-arrow function silently disables an entire scene's worth of mod code.
-
-## Four rules restated as explicit errors
-
-The preset would already catch these. They are listed here with reasons because
-the reasoning is not obvious:
-
-- **`no-block-scoped-variables`** (`let`/`const`). These arrived in Chrome 41,
-  and they are strict-mode only even there. `const` stays out regardless,
-  because Chrome 40 lacks ES2015 per-iteration loop bindings.
-- **`no-block-scoped-functions`**. Block scoping for function declarations is
-  Chrome 49. Chrome 40 hoists them out of the block under legacy rules.
-- **`no-string-prototype-startswith`** and **`-endswith`**. PA's engine _does_
-  have these, but only in **one-argument** form. It ignores the position
-  argument and returns a wrong answer rather than throwing. So a feature detect
-  is actively misleading. (PA installs its own polyfill in
-  `ui/main/shared/js/helpers.js`. That polyfill is where the one-argument
-  behaviour comes from.) Use `_.startsWith` / `_.endsWith`.
-
-`ecmaVersion` is held at **6** as a backstop, so anything past ES2015 also
-parse-errors. It cannot be lowered to 5. `for...of` would then be an
-unsuppressible parse error that silently skips every other rule in the file.
+Every script in a scene shares one global scope with stock code and every other
+mod. A top-level `let`, `const` or `class` whose name another script also
+declares is a SyntaxError, and the script that declares it second does not run
+at all. `no-restricted-syntax` fails any top-level `let`, `const` or `class` in
+`ui/**`. GWO declares nothing at file top level anyway (see "Function scoping,
+and Sonar S7721" below).
 
 ## Available libraries
 
@@ -209,82 +183,32 @@ Both are fixed, not accepted:
   Anchor the overlapping quantifier, as in `\s+(\S.*)$`, `\b(\w+)`, or
   `[^<>]*`.
 
-## Log one string
-
-PA's log file keeps only the **first** argument of a `console` call.
-`console.error("failed:", path, error)` reaches the log as `failed:`, with no
-path. Build one string, with `JSON.stringify` for a descriptor or spec and
-`+ error` for an error. ESLint's `no-restricted-syntax` rule fails any `ui/**`
-call with more than one argument.
-
-Do not add a logging wrapper instead. PA prefixes each log line with the file
-and line of the `console` call, so every line would name the wrapper.
-
 ## CSS
 
-CSS has the same problem as the ES5 whitelist, and it is worse in one way. An
-unsupported CSS declaration is not a parse error. The engine **silently drops**
-it. There is no console message and no failed rule. The page just renders wrong.
+An unsupported CSS declaration is not a parse error. The engine **silently
+drops** it. There is no console message and no failed rule. The page just
+renders wrong.
 
-`stylelint.config.mjs` is the reference, with one commented entry per rule,
-exactly as `eslint.config.mjs` is for JS. It works through two nets:
+`stylelint.config.mjs` works through two nets:
 
 - **`.browserslistrc` + `stylelint-no-unsupported-browser-features`** checks
-  every declaration against caniuse for `chrome 40`. This is the automatic half.
-- **Hand-written rules** cover what the plugin structurally cannot see:
-  at-rules, selectors, layout-level behaviour, and the rules that
-  `stylelint-config-standard` otherwise _forces_ into syntax the engine rejects.
+  every declaration against caniuse for `chrome 150`.
+- **Hand-written lists** ban what Chromium 150 drops and caniuse does not
+  track: at-rules, properties, functions and selectors that never shipped in
+  Blink, and `position: -webkit-sticky`. Each entry was checked in PA's CEF on
+  build 124755, with `CSS.supports()` or, for an at-rule, by parsing a style
+  sheet.
 
-Be honest about the difference from the JS side. **The CSS denylists are
-curated, not exhaustive.** ES5-vs-Chrome-40 is a finite gap that can be
-enumerated. CSS-since-2015 is not. The plugin is the automatic half, but not an
-exhaustive one: it counts prefixed-only support as support, and it checks only
-the caniuse features it has a matcher for. The hand-written rules are the
-high-traffic set plus the plugin's known misses. "No entry means no" is a
-promise the JS config keeps and this one cannot.
-
-Every Chrome number in that file was verified against a running PA
-(Chrome/40.0.2214.28) over the Coherent inspector. The method was
-`PA.exe --coherent_port=9999`, then `CSS.supports()` and a layout round-trip per
-feature. Several results contradicted caniuse, so do not "correct" an entry from
-MDN alone.
-
-### The four that catch people
-
-- **`filter` is Chrome 53.** Only `-webkit-filter` does anything.
-- **`animation` and `@keyframes` are Chrome 43.** Only `-webkit-animation` and
-  `@-webkit-keyframes` work. The base game ships 46 prefixed and zero unprefixed.
-- **`mask-*` is Chrome 120**, `user-select` is 54, and `appearance` is 84. All
-  three are `-webkit-` only. The exception is `mask-type`, unprefixed since
-  Chrome 24.
-- **`justify-content: space-evenly` parses, computes, and does nothing.**
-  `CSS.supports()` returns `true` and `getComputedStyle` echoes the value back.
-  But flex layout behaves as `flex-start`. Measured, it lays out identically to
-  a bogus value. The same is true for `start`/`end`/`left`/`right` and the
-  `align-*` box-alignment keywords. `space-around` and `space-between` are
-  genuinely implemented.
-
-### What is fine, despite feeling modern
-
-These all work in Chrome 40: `calc()` (Chrome 26, and the base game uses it 46
-times), `vw`/`vh`/`vmin`/`vmax` (26), `rem` (4), `ch` (27), `object-fit` (32),
-`will-change` (36), `touch-action` (36), `all` (37), `shape-outside` (37),
-`border-image` (16, and PA's panel frames are built on it), `@supports` (28),
-`::before`/`::after`/`::first-letter`, `::backdrop`, `::selection`, `:not()`
-with one simple argument, and flexbox in full (29).
-
-### Which prefixes are actually required
-
-A prefix is required only where the unprefixed form postdates 40. `transition`
-(Chrome 26), `transform` (36), `box-shadow` (10), `border-radius` (4) and every
-flex property (29) need **no** prefix. The config rejects prefixes on them as
-legacy cruft, even though the base game ships 92 `-webkit-transition` and 21
-`-webkit-box-shadow`.
-
-Four properties are dropped in **both** spellings, so there is no working form
-and the property is banned outright. They are `hyphens`,
-`text-decoration-color`, `text-size-adjust`, and `-webkit-overflow-scrolling`.
-The base game uses the last of these three times, inertly.
+The shipped CSS was written for Chrome 40. It uses `-webkit-` prefixes, legacy
+colour notation and longhands where Chromium 150 has the modern form. The config
+relaxes the `stylelint-config-standard` rules that would rewrite it
+(`alpha-value-notation`, `color-function-notation`,
+`color-function-alias-notation`, `property-no-vendor-prefix` and
+`declaration-block-no-redundant-longhand-properties`), so `format:css` leaves
+the shipped CSS as it is. `value-no-vendor-prefix` runs without `--fix`: the fix
+unprefixes `-webkit-linear-gradient(0deg, …)` without converting the angle,
+which turns the gradient. `test/stylelint_config.test.js` pins the lists and the
+relaxations.
 
 ### Where this repo diverges from stock deliberately
 
@@ -293,19 +217,6 @@ uses `selector-class-pattern` lower-case-only (stock has camelCase classes and
 ids). It uses `function-url-quotes: "always"` (stock is split three ways). Stock
 is not linted, so a stock violation of a rule is not a reason to loosen the
 rule.
-
-The config is calibrated, not over-tuned. Run over the base game's own 77
-unmodified CSS files under `ui/main` (`thirdparty` aside), it reports no false
-positives. Everything it flags there is either a genuinely inert declaration or
-a redundant prefix. The inert declarations are unprefixed `filter` ×12,
-`user-select` ×19, `mask` ×2, `text-wrap` ×3, `-webkit-overflow-scrolling` ×1,
-`word-break: keep-all` ×1, `clamp()` ×65 (all in `start.css`), flex `gap` ×2,
-and `attr()` outside `content` ×1.
-
-Do not remove an exclusion or "fix" the usage it covers as a drive-by. The
-`format:css` pass runs `stylelint --fix` repo-wide, and several of these rules
-are fixable. So a mis-set rule rewrites working CSS into dropped CSS.
-`test/stylelint_config.test.js` is what stops that.
 
 CSS load order is also not what it looks like. Mod CSS is injected at runtime
 via `head.appendChild` in `loadCSS`, when the scene loads its mods (in

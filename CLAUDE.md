@@ -5,8 +5,8 @@
 GW-AI-Overhaul (GWO/GWAIO) is a client mod for Planetary Annihilation: TITANS that
 overhauls the single-player Galactic War campaign (AI personalities, difficulty
 tiers, tech cards, factions, planetary intel, etc). It ships as plain JS/CSS/JSON
-loaded by the game's embedded Chrome 40, not a bundled/transpiled app - there is no
-build step, only lint/validate/test.
+loaded by the game's embedded Chromium 150 (CEF), not a bundled/transpiled app -
+there is no build step, only lint/validate/test.
 
 The base game install (a `media` folder under Steam's `.../Planetary Annihilation
 Titans/`) is not part of this repo and lives at a different path on every
@@ -25,7 +25,7 @@ the traps that have actually caused bugs here.
 
 | Topic                                                                       | Doc                                                    |
 | --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Chrome 40 / ES5 limits, available libraries, CSS and localisation rules     | [`docs/constraints.md`](docs/constraints.md)           |
+| Chromium 150 limits, available libraries, CSS and localisation rules        | [`docs/constraints.md`](docs/constraints.md)           |
 | Tree layout, scenes, entry points, battle launch sequence                   | [`docs/architecture.md`](docs/architecture.md)         |
 | File shadowing, function hijacking, the full shadowed-file inventory        | [`docs/shadowing.md`](docs/shadowing.md)               |
 | Tech cards, the card mod API, and what breaks downstream if it changes      | [`docs/tech-cards.md`](docs/tech-cards.md)             |
@@ -45,22 +45,20 @@ the traps that have actually caused bugs here.
 These are worth knowing before you touch anything, each covered in full by the doc
 named:
 
-- **Shipped `ui/**` code must be ES5 / Chrome 40 safe.** No `let`, arrow functions,
-  template literals or `class`. A parse error takes out the whole script, not just
-  the line. The `eslint.config.mjs` whitelist is exhaustive, so it doubles as the
-  answer to "may I use X?" - no entry means no.
+- **Shipped `ui/**` code may use ES2026, and nothing later.** That is what PA's
+  CEF (Chromium 150) runs in full. A top-level `let`, `const` or `class` is
+  banned: every script in a scene shares one global scope, so a name clash with
+  another mod is a SyntaxError that takes out the whole script.
   ([`constraints.md`](docs/constraints.md))
-- **Shipped CSS is bound by the same engine, and fails more quietly.** An
-  unsupported declaration is dropped silently rather than erroring.
-  `stylelint.config.mjs` is the CSS counterpart, but a curated denylist rather
-  than a whitelist: a lint failure means no, and a lint pass is necessary, not
-  sufficient. ([`constraints.md`](docs/constraints.md))
+- **Shipped CSS fails quietly.** An unsupported declaration is dropped silently
+  rather than erroring. `stylelint.config.mjs` checks it against caniuse for
+  Chromium 150, plus a short list of features that never shipped in Blink.
+  ([`constraints.md`](docs/constraints.md))
 - **The lodash `v3` lint rules cover `ui/**` only, and ESLint is held at 9.x.**
-  Every non-`prefer-*` rule is on; of the `prefer-*` rules only `prefer-get`,
-  `prefer-includes`, and `prefer-startswith` are kept, where the lodash method
-  stands in for a post-ES5 feature Chrome 40 lacks. `eslint-plugin-lodash` calls
-  `context.getSourceCode`, which ESLint 10 removed, so `eslint`, `@eslint/js`,
-  and `eslint-plugin-es-x` stay on 9.x and Dependabot ignores their major bumps.
+  Every non-`prefer-*` rule is on, and every `prefer-*` rule is off.
+  `eslint-plugin-lodash` calls `context.getSourceCode`, which ESLint 10 removed,
+  so `eslint`, `@eslint/js`, and `eslint-plugin-es-x` stay on 9.x and Dependabot
+  ignores their major bumps.
 - **A shadowed file is a full copy, not a diff.** Prefer injecting into a scene or
   hijacking a function; shadow only when neither works.
   ([`shadowing.md`](docs/shadowing.md))
