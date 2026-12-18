@@ -778,7 +778,9 @@ in the table is `stockOnly`, so `races.modsFor` keeps each on the file it names
 and re-aims none by cell.
 
 The intelligence panel heads the AI "Replicate", with the tooltip "Applies tech
-to all its units.", where another AI shows its faction.
+to all its units.", where another AI shows its faction. Its threat,
+`shared/star_threat.js`, counts a Replicate army's econ as 1 at most, although
+the battle gives the army its boss econ. Co-op AI pings read the same threat.
 
 ### The moon
 
