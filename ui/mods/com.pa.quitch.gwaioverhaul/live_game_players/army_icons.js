@@ -9,8 +9,23 @@
     ko.bindingHandlers.gwoArmyOutline = {
       update: function (element, valueAccessor) {
         var icon = iconOf(ko.unwrap(valueAccessor()));
+        var replaced = ko.utils.domData.get(element, "gwoReplacedSrc");
         if (icon) {
+          if (_.isUndefined(replaced)) {
+            ko.utils.domData.set(
+              element,
+              "gwoReplacedSrc",
+              element.getAttribute("src")
+            );
+          }
           element.setAttribute("src", icon.outline);
+        } else if (!_.isUndefined(replaced)) {
+          if (replaced === null) {
+            element.removeAttribute("src");
+          } else {
+            element.setAttribute("src", replaced);
+          }
+          ko.utils.domData.set(element, "gwoReplacedSrc", undefined);
         }
       },
     };

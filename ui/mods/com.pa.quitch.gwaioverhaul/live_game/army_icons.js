@@ -19,31 +19,38 @@
       function (GW, armyIcons) {
         var activeGameId = ko.observable().extend({ local: "gw_active_game" });
         GW.manifest.loadGame(activeGameId()).then(function (game) {
-          var stale =
-            !game ||
-            (model.gwCampaignRole() === "viewer" &&
-              String(game.id) !==
-                window.sessionStorage.getItem(
-                  "gw_campaign_authoritative_game_id"
-                ));
-          if (stale) {
+          if (!game) {
             return;
           }
           var raceByTag = armyIcons.racesForGame(game);
+          // After a client restart the role reads "solo" until a
+          // server_state sets it.
+          var stale = function () {
+            return (
+              model.gwCampaignRole() === "viewer" &&
+              String(game.id) !==
+                window.sessionStorage.getItem(
+                  "gw_campaign_authoritative_game_id"
+                )
+            );
+          };
           // Kept for the battle: after a surrender the player list keeps
           // emptying for a moment.
-          var refresh = function (armies) {
-            var icons = _.assign(
-              {},
-              model.gwoArmyIcons(),
-              armyIcons.iconsByArmy(armies, raceByTag)
-            );
+          var refresh = function () {
+            var icons = stale()
+              ? {}
+              : _.assign(
+                  {},
+                  model.gwoArmyIcons(),
+                  armyIcons.iconsByArmy(model.players(), raceByTag)
+                );
             if (!_.isEqual(icons, model.gwoArmyIcons())) {
               model.gwoArmyIcons(icons);
             }
           };
           model.players.subscribe(refresh);
-          refresh(model.players());
+          model.gwCampaignRole.subscribe(refresh);
+          refresh();
         });
       }
     );
