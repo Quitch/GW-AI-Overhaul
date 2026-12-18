@@ -135,6 +135,15 @@ describe("the Replicate tabs", () => {
     assert.deepEqual(panel.grid, grid());
   });
 
+  it("looks up an id with no spec file as it is", () => {
+    const panel = installPanel(".player");
+    panel.grid["bug_unit"] = ["bug_combat", 0, { row: 0, column: 0 }];
+    const payload = payloadWithGrugBuilding([LEGION_RADAR], ".player");
+    payload[GRUG + ".player"].build.push("bug_unit");
+    model.processUnitSpecs(payload);
+    assert.equal(panel.grid[FACTORY][0], "grug");
+  });
+
   it("leaves a tab alone that already names a race, or that Replicate does not map", () => {
     const panel = installPanel(".player");
     panel.grid[FACTORY] = ["bug_factory", 0, { row: 0, column: 0 }];

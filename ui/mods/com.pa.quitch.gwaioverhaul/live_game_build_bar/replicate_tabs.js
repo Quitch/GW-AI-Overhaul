@@ -9,8 +9,8 @@
     var RACE_PREFIXES = ["L_", "bug_", "t_"];
 
     var untagged = function (id) {
-      var match = /(.*\.json)[^/]*$/.exec(id);
-      return match ? match[1] : id;
+      var end = id.lastIndexOf(".json");
+      return end === -1 ? id : id.slice(0, end + ".json".length);
     };
 
     var prefixOf = function (group) {
