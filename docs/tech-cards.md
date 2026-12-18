@@ -413,11 +413,12 @@ cannot silently shift everyone's badge history.
 ## The Replicate pool
 
 A Replicate star ([`galaxy.md`](galaxy.md), "Replicate stars") pays out from a
-pool of its own. `shared/replicate_pool.js` lists the pool's cards. No deck
-holds them: they are not in `deck_ids.js`, `decks.js` or `deck_mods.js`, so the
+pool of its own. `shared/replicate_pool.js` lists GWO's pool cards, and a card
+mod can add its own ([below](#cards-a-mod-adds-to-the-pool)). No deck holds
+GWO's: they are not in `deck_ids.js`, `decks.js` or `deck_mods.js`, so the
 war's deck never deals them and the TECHS picker never lists them.
-`gw_play/cards.js` loads them with `setupGwoDeck`, as it loads the deck, into a
-deck of their own, and hands both to `cards_dealer.js`. `chooseCards` deals from
+`gw_play/cards.js` loads the pool with `setupGwoDeck`, as it loads the deck, into
+a deck of its own, and hands both to `cards_dealer.js`. `chooseCards` deals from
 the pool when its request carries `pool: true`, and from the deck otherwise. Two
 callers set it, each for a star in `gwaio.replicateStars`: `model.explore`
 (`cards_explore.js`), for the host's own offer, and `pendingHandFor`
@@ -430,12 +431,13 @@ comes from the pool.
 
 The offer has the size it has at any star, from `cardsOfferedCount`: 3, plus one
 each for a full hand, the Lucky Commander, and the pool's Replicated Offers card.
-Replicated Offers adds its card at every star, not only at Replicate stars. Every
-pool card deals at the one weight, `replicatePool.CHANCE`. The dealer never
-offers one card twice in a hand, so a pool with fewer dealable cards than the
-offer deals a short hand. Empty Slots carries `unique`, as Additional Data Bank
-does, so it is dealt again at the next Replicate star. Replicated Card carries
-`unique` too. Each other pool card is dealt only while it is not held.
+Replicated Offers adds its card at every star, not only at Replicate stars. Each
+of GWO's pool cards deals at the one weight, `replicatePool.CHANCE`. The dealer
+never offers one card twice in a hand, so a pool with fewer dealable cards than
+the offer deals a short hand. Empty Slots carries `unique`, as Additional Data
+Bank does, so it is dealt again at the next Replicate star. Replicated Card
+carries `unique` too. Each other GWO pool card is dealt only while it is not
+held.
 
 A Replicate star's offer is never rerolled. `cards_deal_helpers.rerollsOffered`
 is false there, and every reroll reads it:
@@ -647,6 +649,33 @@ card mods the same group. The rest change no unit, so they are in
 `gwoCardsWithoutTooltip`. A co-op AI player judges a pool card through
 `cards_coop_ai_tech.js`, which looks a card up in the deck and then in the pool.
 
+### Cards a mod adds to the pool
+
+A card mod adds a card to the pool by pushing its id onto
+`model.gwoReplicateCards` in `gw_play`. `setupReplicateCards` (`shared/deal.js`)
+reads the global when `gw_play/cards.js` builds the pool, at the same time as
+`setupGwoCards` reads `model.gwoCards`. It puts the mod's ids after GWO's, and
+keeps only the first of a repeated id, because `setupGwoDeck` indexes by
+position. A module that fails to load, or that returns nothing, costs one card
+and is logged by id, as in the deck.
+
+- The card deals at the chance its own `deal` returns. `CHANCE` in
+  `shared/replicate_pool.js` is published for it: a card that requires the
+  module and returns `{ chance: replicatePool.CHANCE }` deals at the weight of
+  each of GWO's pool cards, and follows that weight if GWO changes it. Each mod
+  card with a chance lowers the chance of drawing each of GWO's.
+- It is offered only at a Replicate star, and that offer is never rerolled.
+- Replicated Card can copy it once it is held, when its `buff` adds a part that
+  stacks (above).
+- `pendingHandFor` deals it to co-op viewers and co-op AI players, as it deals
+  GWO's pool cards.
+- No deck holds it, so no other star deals it and the TECHS picker does not
+  list it, unless the mod also pushes it onto `model.gwoCards`. Both then deal
+  it, at the one chance its `deal` returns.
+- It needs an entry in `model.gwoCardsToUnits`, or a place in
+  `model.gwoCardsWithoutTooltip`, as any card does. The pool's deal applies the
+  same race gate (["Which races a card reaches"](#which-races-a-card-reaches)).
+
 ## Third-party card mods
 
 Part of this mod is a public API. The sibling
@@ -668,6 +697,7 @@ silently discards everything the mod registered.
 | Global                         | Scene                     | Read by                                                                                                                                    |
 | ------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `gwoCards`                     | play                      | `shared/deal.js` `setupGwoCards`                                                                                                           |
+| `gwoReplicateCards`            | play                      | `shared/deal.js` `setupReplicateCards`                                                                                                     |
 | `gwoCardsToUnits`              | play                      | `gw_play/card_tooltips.js`, the deal gate                                                                                                  |
 | `gwoCardsWithoutTooltip`       | play                      | `gw_play/card_tooltips.js`                                                                                                                 |
 | `gwoCardsGrantingAdvancedTech` | play                      | `shared/cards.js` `hasT2Access`                                                                                                            |
@@ -685,7 +715,9 @@ The public API goes beyond the globals. The helper names that `shared/cards.js`
 returns are equally published. So are the **key** names in `shared/units.js` and
 `shared/unit_groups.js`, and the signature of
 `deal(system, context, inventory, rng)`. The values behind those keys are not
-published. Re-point a unit path whenever the base game moves a file.
+published. Re-point a unit path whenever the base game moves a file. The name
+`CHANCE` in `shared/replicate_pool.js` is published too, so that a mod's pool
+card can deal at the weight of GWO's; its value is not.
 
 `shared/units.js` also publishes each shipped race's and add-on's `units` table
 under a key of its own: `gwoUnit.legion.shank`, `gwoUnit.osmech.aegis`. A table
