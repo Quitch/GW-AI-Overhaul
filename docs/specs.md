@@ -99,25 +99,30 @@ gwoCard.mods(
 
 ## The op table
 
-| Op                 | Behaviour                                                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| `multiply`         | Numeric multiply. Skips a missing target. Warns and leaves unchanged if it is not a number.      |
-| `add`              | Numeric add or string concat. A nullish target becomes the value.                                |
-| `replace`          | Overwrites outright.                                                                             |
-| `merge`            | `_.assign` into a plain object. Warns if the target is not one.                                  |
-| `push`             | Appends to an array, wrapping a non-array target first.                                          |
-| `pull`             | `_.pull`: removes values from an array.                                                          |
-| `prepend`          | **GWO addition.** The counterpart to `push`, value-first.                                        |
-| `wipe`             | **GWO addition.** String substitution: `[from, to]`, or a bare value to delete every occurrence. |
-| `multiplyOrCreate` | **GWO addition.** Multiplies if numeric, creates the value if absent.                            |
-| `clone`            | Deep-copies a spec to a new tagged id. Runs first, so other ops can target the copy.             |
-| `tag`              | Rewrites a `.json` reference to carry the current `specTag`.                                     |
+| Op                 | Behaviour                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `multiply`         | Numeric multiply. Skips a missing target. Warns and leaves unchanged if it is not a number.                      |
+| `add`              | Numeric add or string concat. A nullish target becomes the value.                                                |
+| `replace`          | Overwrites outright.                                                                                             |
+| `merge`            | `_.assign` into a plain object. Warns if the target is not one.                                                  |
+| `push`             | Appends to an array, wrapping a non-array target first.                                                          |
+| `pull`             | `_.pull`: removes values from an array.                                                                          |
+| `prepend`          | **GWO addition.** The counterpart to `push`, value-first. A string value on a string target goes in front of it. |
+| `wipe`             | **GWO addition.** String substitution: `[from, to]`, or a bare value to delete every occurrence.                 |
+| `multiplyOrCreate` | **GWO addition.** Multiplies if numeric, creates the value if absent.                                            |
+| `clone`            | Deep-copies a spec to a new tagged id. Runs first, so other ops can target the copy.                             |
+| `tag`              | Rewrites a `.json` reference to carry the current `specTag`.                                                     |
 
-`prepend` and `wipe` exist because the base ops cannot do those jobs. Order matters
-for `buildable_types` and build lists, where the engine takes the **first** match.
-To append an alternative and to prepend one are therefore genuinely different
-operations. `wipe` substitutes _within_ a string value. Every base op replaces the
-whole thing.
+`prepend` and `wipe` exist because the base ops cannot do those jobs. `prepend`
+puts a string value in front of a string target, so a card can put a clause at
+the front of a `buildable_types` expression, where `add` puts it at the end. Any
+other target becomes a list, as with `push`. The order of an expression's clauses
+matters on build 124755: a unit gets no build list at all when the first clause
+ends on a unit type that no unit of the army carries
+([`tech-cards.md`](tech-cards.md), "The Replicate pool"). `prepend` runs after
+every `add` and `replace` (see the op ordering), so it puts its value in front of
+what those left. `wipe` substitutes _within_ a string value. Every base op
+replaces the whole thing.
 
 `multiplyOrCreate` is a GWO addition, but the behaviour it provides is not new. It
 is what the base game's `multiply` did: `attribute !== undefined ? attribute * value : value`.

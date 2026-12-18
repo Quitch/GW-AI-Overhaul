@@ -1036,10 +1036,44 @@ describe("specs.mod - ops that coerce what they are given", () => {
     );
   });
 
-  it("prepend wraps a bare value before pushing onto the front", () => {
+  it("prepend puts a string value in front of a string target", () => {
     assert.deepEqual(
-      apply({ types: "bot" }, { path: "types", op: "prepend", value: "tank" }),
-      { types: ["tank", "bot"] }
+      apply(
+        { buildable_types: "Bot & Basic" },
+        { path: "buildable_types", op: "prepend", value: "Tank | " }
+      ),
+      { buildable_types: "Tank | Bot & Basic" }
+    );
+  });
+
+  it("prepend wraps a string target when the value is a list", () => {
+    assert.deepEqual(
+      apply(
+        { types: "bot" },
+        { path: "types", op: "prepend", value: ["tank", "air"] }
+      ),
+      { types: ["tank", "air", "bot"] }
+    );
+  });
+
+  it("prepend wraps a string target when the value is not a string", () => {
+    assert.deepEqual(
+      apply({ types: "bot" }, { path: "types", op: "prepend", value: 5 }),
+      { types: [5, "bot"] }
+    );
+  });
+
+  it("prepend wraps a target that is not a string or a list", () => {
+    assert.deepEqual(
+      apply({ types: 5 }, { path: "types", op: "prepend", value: "tank" }),
+      { types: ["tank", 5] }
+    );
+  });
+
+  it("prepend creates a list on a missing target", () => {
+    assert.deepEqual(
+      apply({}, { path: "types", op: "prepend", value: "tank" }),
+      { types: ["tank"] }
     );
   });
 
@@ -1050,8 +1084,6 @@ describe("specs.mod - ops that coerce what they are given", () => {
     );
   });
 
-  // Order matters for buildable_types and build lists, where the engine takes
-  // the first match - so a prepended list keeps its own order ahead of the rest.
   it("prepend puts a whole list in front, in its own order", () => {
     assert.deepEqual(
       apply(
