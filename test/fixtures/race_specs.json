@@ -3470,6 +3470,7 @@
           "/pa/tools/base_bot_weapon/base_bot_weapon.json": {
             "ammo_id": "/pa/ammo/base_bullet/base_bullet.json"
           },
+          "/pa/tools/base_capture_arm/base_capture_arm.json": {},
           "/pa/tools/base_fighter_turret/base_fighter_turret.json": {
             "base_spec": "/pa/tools/base_turret/base_turret.json",
             "ammo_id": "/pa/ammo/base_missiles/base_missile_aa_seeking.json"
@@ -3531,7 +3532,8 @@
               "/pa/units/commanders/base_commander/base_commander_tool_bullet_weapon.json",
               "/pa/tools/uber_cannon/uber_cannon.json",
               "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/base_commander/base_commander_tool_capture.json"
             ],
             "death_weapon": {
               "ground_ammo_spec": "/pa/ammo/nuke_pbaoe/nuke_pbaoe.json",
@@ -3560,6 +3562,9 @@
             "ammo_id": [
               "/pa/units/commanders/base_commander/base_commander_ammo_bullet.json"
             ]
+          },
+          "/pa/units/commanders/base_commander/base_commander_tool_capture.json": {
+            "base_spec": "/pa/tools/base_capture_arm/base_capture_arm.json"
           },
           "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json": {
             "base_spec": "/pa/tools/base_bot_weapon/base_bot_weapon.json",

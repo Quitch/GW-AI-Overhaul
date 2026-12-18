@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v7.14.0 - 2026-12-18
 
 It is now recommended that the AI Bugfixes and Enhancements mod be used where you are playing with Bugs or Exiles
 
