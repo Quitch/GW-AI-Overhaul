@@ -181,7 +181,6 @@ The game also writes these details to its logs, which every bug report attaches.
 - Shared Systems for galactic war
 - AI Chat
 - Show AI Personality Names
-- Galactic War Server Mods
 - Queller AI
 
 ## Supported unit mods
