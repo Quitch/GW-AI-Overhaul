@@ -72,7 +72,11 @@
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/win_conditions.js",
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/report_bug.js",
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/menu.css",
-      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/menu.js"
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/menu.js",
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/army_icons.js"
+    ],
+    "live_game_players": [
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_players/army_icons.js"
     ],
     "live_game_build_bar": [
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_build_bar/replicate_tabs.js"
