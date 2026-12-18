@@ -522,9 +522,14 @@ so the view loads no other card to show it.
   `coopAiEffects.dealInventory`, which carries what each card added.
 
 Self-Replicating Fabricators and Replicate Technology write build lists, which
-`shared/replicate_build_lists.js` holds. The lists name MLA's units by their unit
-types, so both cards name MLA alone (`races: ["mla"]` on their `card_units.js`
-entries). Every change they make is `stockOnly`.
+`shared/replicate_build_lists.js` holds. A list names units by their unit types,
+so each list serves one race, and each card names the races it has a list for
+(`races` on its `card_units.js` entry). Replicate Technology has MLA's list
+alone. Self-Replicating Fabricators has MLA's list, and one each for Legion,
+Bugs, and Exiles (`RACE_OWN_KIND`, `FABBER_RACES`). A player of any other race
+is dealt neither card. Self-Replicating Fabricators' `buff` reads the race from
+the inventory (`races.raceOf`). Every change they make is `stockOnly`, and a
+`stockOnly` change is kept only where the army holds the file.
 
 - Self-Replicating Fabricators adds to each fabricator's `buildable_types` an
   expression that matches that unit and no unit of a race or add-on. It covers
@@ -534,6 +539,33 @@ entries). Every change they make is `stockOnly`.
   which nothing may build, so the card skips it for that player. Rapid
   Deployment's fabricators already build fabricators, so the card is not dealt
   to a player who holds that loadout (`gwaio_start_rapid`).
+- A race's list covers every mobile builder the race fields that has a build
+  list: its fabricators, its combat fabricators that build (Legion's Guardian
+  and Remora, Exiles' Hyena), and the Colonel, which a race army keeps under its
+  own unit-type bit. Exiles' list also has MLA's orbital fabricator, which
+  Exiles' launcher builds. Bugs' Foragers have no build list. Bugs' landed
+  orbital fabricator is left out: it is a form of the orbital fabricator, and no
+  factory builds it. Exiles' two vehicle fabricators are left out: they carry
+  `NoBuild`, so no build bar offers one, and the Hover Fabricators took their
+  place. An entry for a unit the player has not unlocked is dropped. Every
+  change is `stockOnly`, so the card's tooltip lists the units the card changes
+  and no stand-in ([`races.md`](races.md), "Capability cells"). For an Exiles
+  player it leaves out MLA's orbital fabricator, which the card also changes.
+- A race's Colonel entry is a `replace`, not an `add`: the Colonel's own kind,
+  then its stock build list (`COLONEL_BUILDS`, which a test holds to the
+  fixture's copy). The order matters. In game (build 124755), a unit had no
+  build list at all when its expression began with a clause that ended on a
+  unit type no unit of the army carried. A Legion army holds no `Custom58`
+  unit, so a clause added after the stock list, which ends on `Custom58`, left
+  a Legion Colonel able to build nothing. With the own kind first, it builds a
+  Colonel. The entry is `raceOnly`
+  (["Which races a card reaches"](#which-races-a-card-reaches)): every race's
+  Colonel is the one stock file, and The Guardians take every player's mods
+  ([`coop.md`](coop.md), "Before The Guardians"). Without the flag, a Legion
+  player's `replace` also landed on the Guardians' Colonel in a war of another
+  race, over that race's entry or over Rapid Deployment's list, which is the
+  one other card that replaces this list. No race player holds Rapid
+  Deployment, so the two never meet in one hand.
 - Replicate Technology unlocks Replicate's factory (`factory_1`) and Grug
   (`r_grug`). The factory gains the unit types that the basic factories carry,
   except `Basic`: `Custom58`, `CmdBuild`, and `FabAdvBuild`. A unit that can
@@ -668,6 +700,13 @@ army.
   with the flag set:
   `gwoCard.stockOnly(gwoCard.mods(gwoUnit.dox, "multiply", { max_health: 1.5 }))`.
   An army with no race cells (MLA with no add-on) applies the change as usual.
+- **`raceOnly: "<race id>"` on a mod.** `races.modsFor` keeps that change for
+  an army of the race it names, and drops it for every other army with no
+  warning. It is for a change to a stock file that only one race's army should
+  take, where another player's mods reach the army: The Guardians take every
+  player's ([`coop.md`](coop.md), "Before The Guardians"). `"mla"` names an MLA
+  army. Self-Replicating Fabricators sets it on a race's Colonel entry ("The
+  Replicate pool"). No helper sets it: the card writes the field.
 
 An MLA player's `_upgrade_` card, other than the commander's
 (`_upgrade_subcommander`, `_upgrade_ubercannon`), has every mod it adds marked

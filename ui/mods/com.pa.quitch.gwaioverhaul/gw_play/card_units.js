@@ -537,10 +537,10 @@ define([
       },
       { id: "gwaio_replicate_protocol", units: gwoGroup.mobile },
       {
-        // Hand-picked build lists for MLA's fabricators.
+        // Hand-picked build lists: MLA's, and one for each race listed.
         id: "gwaio_replicate_fabbers",
         units: replicateBuilds.fabbers,
-        races: ["mla"],
+        races: replicateBuilds.FABBER_RACES,
       },
       {
         // Its Grug builds MLA's own structures, marked by a spare unit type.
