@@ -6,7 +6,7 @@ define([
   return {
     visible: _.constant(true),
     describe: _.constant(
-      "!LOC:Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your own version of each of Replicate's eight structures: basic anti-air turret, long-range artillery, land mine, basic radar, basic defense tower, teleporter, anti-orbital defense, and wall. It builds only those you have a version of and the technology for."
+      "!LOC:Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your own version of each of Replicate's eight structures: basic anti-air turret, long-range artillery, land mine, basic radar, basic defense tower, teleporter, anti-orbital defense, and wall. It builds only the versions that you place from a build bar, and only once you have the technology for them."
     ),
     summarize: _.constant("!LOC:Replicate Technology"),
     icon: _.constant(
