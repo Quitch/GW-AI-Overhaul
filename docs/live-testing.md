@@ -5,7 +5,7 @@ This page is how to check a change in a running game: how to launch a client you
 can script, what the logs prove, and the calls that reach each part of a war
 without playing it by hand.
 
-Everything below was done on the shipping Coherent UI build. Paths under
+PA renders its UI with CEF (Chromium 150). Paths under
 `%LOCALAPPDATA%` are `%LOCALAPPDATA%\Uber Entertainment\Planetary Annihilation\`.
 
 ## A test client
@@ -14,7 +14,7 @@ Launch `bin_x64\PA.exe` directly with:
 
 | Flag                       | Why                                                                                       |
 | -------------------------- | ----------------------------------------------------------------------------------------- |
-| `--coherent_port=<port>`   | Opens the UI debugger on that port. This is how you run JavaScript in a scene.            |
+| `--webview-port=<port>`    | Opens the UI debugger on that port. This is how you run JavaScript in a scene.            |
 | `--devmode`                | Shows the `gw_play` cheat panel, and lets `live_game` grant vision. One word, no hyphen.  |
 | `--localstorageurl=<name>` | Picks the profile folder. Use one that is not your own, so a test cannot damage your war. |
 | `--ai-log`                 | Makes the server log what each AI army loads and which orders it was refused.             |
@@ -42,10 +42,9 @@ client restart. This matters when you `git checkout` between two branches under
 a running client: an A/B that only edits files is valid, and one that adds a
 file is not.
 
-**Use the Coherent debugger protocol, not a modern browser's DevTools.** Pointing
-current Chrome or Edge DevTools at the port has killed the Coherent host
-process. `Page.captureScreenshot` is not supported, so check visuals by eye.
-Engine `api.*` calls return a promise, and the debugger's evaluate does not
+**Script the port over the DevTools protocol, or open it from
+`chrome://inspect`.** A DevTools frontend loaded any other way gets a 403 on
+its WebSocket. `Page.captureScreenshot` works on each panel's target. Engine `api.*` calls return a promise, and the debugger's evaluate does not
 wait: store the result on `window` and read it in a second call. A throw inside
 a jQuery `.then` callback is swallowed, so a probe that reads a resolved value
 wrongly looks the same as a promise that never settles. Put a `try`/`catch` in

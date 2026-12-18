@@ -2,7 +2,7 @@
 
 GWO is a client mod for Planetary Annihilation: TITANS. It overhauls the
 single-player Galactic War campaign. The mod ships as plain JS/CSS/JSON that the
-game's embedded Chrome 40 loads. There is no build step, no bundler and no
+game's embedded Chromium 150 (CEF) loads. There is no build step, no bundler and no
 transpiler. What is in the repo is what runs.
 
 ## The two halves of the tree
@@ -480,8 +480,8 @@ written once (coop.md, "One save per win").
 
 CONTRIBUTING.md covers them in full. The load-bearing ones are:
 
-- Shipped `ui/**` code must be ES5 / Chrome 40 safe. See
-  [`constraints.md`](constraints.md).
+- Shipped `ui/**` code may use ES2026 but nothing later, and no top-level
+  `let`, `const` or `class`. See [`constraints.md`](constraints.md).
 - Use camelCase in JS, lower-case kebab-case or snake_case in CSS, and a
   2-space indent. Put HTML in its
   own file (never inline in JS).

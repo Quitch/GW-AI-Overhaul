@@ -389,7 +389,8 @@ this org.
 
 `test/stylelint_config.test.js` is the odd one out. It loads no shipped module.
 Instead it runs stylelint's Node API over CSS fixtures. It asserts that stylelint
-rejects each Chrome 40 limit and accepts each supported feature. It exists
+rejects each feature Chromium 150 drops, and accepts both modern CSS and the
+legacy notation the shipped CSS uses. It exists
 because `stylelint.config.mjs` is the only guard against a class of bug the game
 cannot report. The engine silently drops an unsupported declaration, so nothing
 fails loudly.
@@ -406,9 +407,9 @@ Two details are load-bearing:
 - `require("stylelint")` works even though stylelint 17 is ESM-only. Node's
   `require(ESM)` interop on the pinned Node version makes that possible.
 
-The accept cases matter more than the reject cases. Several of these rules are
-fixable, and `format:css` runs `stylelint --fix` repo-wide. An over-broad
-denylist would therefore rewrite working CSS into CSS the engine drops.
+The accept cases matter as much as the reject cases. Several of these rules are
+fixable, and `format:css` runs `stylelint --fix` repo-wide, so a mis-set rule
+would rewrite the shipped CSS.
 
 ## Test fixtures
 
