@@ -464,15 +464,16 @@
 
         gwoDeal.setupGwoDeck(cards, deck, numberOfCards, deckLoaded);
 
+        var poolIds = gwoDeal.setupReplicateCards(replicatePool.cards);
         var poolCards = [];
         var poolDeck = [];
         var poolLoaded = $.Deferred();
         gwoDeal.setupGwoDeck(
           poolCards,
           poolDeck,
-          replicatePool.cards.length,
+          poolIds.length,
           poolLoaded,
-          replicatePool.cards
+          poolIds
         );
 
         // The race gates read model.gwoCardsToUnits, which card_tooltips.js

@@ -42,6 +42,9 @@ const gwoDeckMods = loadCouiModule(
 const helpers = loadCouiModule(
   "coui://" + MOD_ROOT + "/shared/cards_deal_helpers.js"
 );
+const replicatePool = loadCouiModule(
+  "coui://" + MOD_ROOT + "/shared/replicate_pool.js"
+);
 
 const { setGlobal, restoreGlobals } = createGlobalStubs();
 afterEach(restoreGlobals);
@@ -57,6 +60,7 @@ function source(relativePath) {
 // assigning over it.
 const GLOBALS = [
   ["gwoCards", MOD_ROOT + "/shared/deal.js"],
+  ["gwoReplicateCards", MOD_ROOT + "/shared/deal.js"],
   ["gwoCardsToUnits", MOD_ROOT + "/gw_play/card_units.js"],
   ["gwoCardsWithoutTooltip", MOD_ROOT + "/gw_play/card_tooltips.js"],
   ["gwoCardsGrantingAdvancedTech", MOD_ROOT + "/gw_play/cards.js"],
@@ -156,6 +160,64 @@ describe("a mod's tech cards reach the deck", () => {
     setGlobal("model", {});
 
     assert.ok(gwoDeal.setupGwoCards().length > 0);
+  });
+});
+
+describe("a mod's cards reach the Replicate pool", () => {
+  it("setupReplicateCards puts ids a mod pushed after GWO's", () => {
+    setGlobal("model", { gwoReplicateCards: ["mym_pool_card"] });
+
+    assert.deepEqual(
+      gwoDeal.setupReplicateCards(replicatePool.cards),
+      replicatePool.cards.concat("mym_pool_card")
+    );
+  });
+
+  it("setupReplicateCards adopts the mod's array", () => {
+    const pushed = ["mym_pool_card"];
+    setGlobal("model", { gwoReplicateCards: pushed });
+
+    gwoDeal.setupReplicateCards(replicatePool.cards);
+
+    assert.equal(global.model.gwoReplicateCards, pushed);
+  });
+
+  it("setupReplicateCards keeps one copy of an id, at its first place", () => {
+    setGlobal("model", {
+      gwoReplicateCards: [
+        "mym_pool_card",
+        replicatePool.cards[1],
+        "mym_pool_card",
+      ],
+    });
+
+    assert.deepEqual(
+      gwoDeal.setupReplicateCards(replicatePool.cards),
+      replicatePool.cards.concat("mym_pool_card")
+    );
+  });
+
+  it("setupReplicateCards copes with the global being absent", () => {
+    setGlobal("model", {});
+
+    assert.deepEqual(
+      gwoDeal.setupReplicateCards(replicatePool.cards),
+      replicatePool.cards
+    );
+    assert.deepEqual(global.model.gwoReplicateCards, []);
+  });
+
+  it("cards.js builds the pool from setupReplicateCards", () => {
+    assert.match(
+      source(MOD_ROOT + "/gw_play/cards.js"),
+      /setupReplicateCards\(replicatePool\.cards\)/
+    );
+  });
+
+  it("replicate_pool.js publishes the weight GWO's pool cards deal at", () => {
+    assert.equal(typeof replicatePool.CHANCE, "number");
+    assert.ok(Number.isFinite(replicatePool.CHANCE));
+    assert.ok(replicatePool.CHANCE > 0);
   });
 });
 

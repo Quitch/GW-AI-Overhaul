@@ -71,7 +71,8 @@ named:
   co-op, card code must use the inventory passed to it. ([`coop.md`](docs/coop.md))
 - **Part of this mod is a public API with a downstream consumer.** The `model.gwo*`
   globals, the helper names `shared/cards.js` returns, the key names in
-  `shared/units.js` / `shared/unit_groups.js`, and the `deal()` signature are all
+  `shared/units.js` / `shared/unit_groups.js`, `CHANCE` in
+  `shared/replicate_pool.js`, and the `deal()` signature are all
   built against by the sibling [New-GW-Cards](https://github.com/Quitch/New-GW-Cards)
   template, which documents them in its own README and card templates. Renaming or
   dropping any of them breaks every mod written from it, and breaks it _silently_ -

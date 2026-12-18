@@ -21,6 +21,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - Card mods that `multiply` a unit's braking or acceleration leave it unchanged when it is 0 or less
 - A card's unit type change kept on the stock unit no longer stops other cards' changes to that unit from reaching race and add-on units
 - Card mods that `prepend` a string to a string, such as a unit's `buildable_types`, put it in front of the string instead of turning the field into a list
+- Card mods can add cards to the Replicate stars' offer with `model.gwoReplicateCards`, and deal them at the weight of GWO's own Replicate cards with `CHANCE` from `shared/replicate_pool.js`
 
 ### Changed
 
