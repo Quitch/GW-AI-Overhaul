@@ -4,7 +4,7 @@
 
 ### Changed
 
-- A Replicate star's Threat Level counts its economy as 1 at most
+- A Replicate star's Threat Level is more accurate
 
 ## v7.14.0 - 2026-12-18
 
