@@ -22,6 +22,14 @@ define([
       );
     },
 
+    setupReplicateCards: function (poolIds) {
+      model.gwoReplicateCards = _.isArray(model.gwoReplicateCards)
+        ? model.gwoReplicateCards
+        : [];
+
+      return _.uniq(poolIds.concat(model.gwoReplicateCards));
+    },
+
     // By index, not push: requireGW resolves in load order, and the deal walks the
     // deck in array order, so load order would remap every roll. See galaxy.md.
     setupGwoDeck: function (cards, deck, cardsRemaining, promise, cardIds) {

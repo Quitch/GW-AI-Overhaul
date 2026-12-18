@@ -1,6 +1,7 @@
-// The cards a Replicate star deals, and only a Replicate star: no deck, so
+// GWO's cards for a Replicate star, and only a Replicate star: no deck, so
 // neither the war's deck nor the TECHS picker holds them. Array order feeds the
-// seeded deal, as in deck_ids.js. See tech-cards.md, "The Replicate pool".
+// seeded deal, as in deck_ids.js. CHANCE is public API: card mods deal at it.
+// See tech-cards.md, "The Replicate pool".
 define(function () {
   var CHANCE = 100;
 
