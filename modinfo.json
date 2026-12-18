@@ -74,6 +74,9 @@
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/menu.css",
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/menu.js"
     ],
+    "live_game_build_bar": [
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_build_bar/replicate_tabs.js"
+    ],
     "live_game_options_bar": [
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_options_bar/win_conditions.css",
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_options_bar/win_conditions.js"

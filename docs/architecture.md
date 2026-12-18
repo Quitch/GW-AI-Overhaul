@@ -31,6 +31,7 @@ nothing else. `validate:docs` checks this table against that block:
 | `gw_play`                    | The galaxy map and everything during a war: cards, referees, panels, intel, ping, co-op selection. |
 | `gw_war_over`                | A won war only: records the highest difficulty won with its loadout, for the loadout's badge.      |
 | `live_game`                  | Menu patches (surrender/continue past two teams; Report a Galactic War Bug); win-conditions text.  |
+| `live_game_build_bar`        | A race player's Replicate Factory and Grug tabs, named for the race's page in Build Bar Tabs.      |
 | `live_game_options_bar`      | Win-conditions text on the in-battle options bar.                                                  |
 | `shared_build`               | Moves the Deep Space Radar's build-bar slot off the radar jammer's.                                |
 | `start`                      | Main menu.                                                                                         |
