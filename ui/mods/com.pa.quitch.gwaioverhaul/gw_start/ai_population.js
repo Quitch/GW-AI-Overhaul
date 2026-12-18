@@ -554,6 +554,7 @@ define([
       delete ai["eradicationMode" + mode];
     });
     ai.name = "Replicate";
+    ai.character = "!LOC:Unknown";
     ai.color = [
       [255, 255, 255],
       [255, 192, 203],

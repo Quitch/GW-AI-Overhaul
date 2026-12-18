@@ -748,7 +748,8 @@ fewer stars than its count.
 
 `makeReplicate` converts each pick. It removes the minions, foes, ally, team,
 penchant, and game modes (Land Anywhere, Sudden Death, Bounty, Eradication). It
-names the star's AI Replicate, and gives it a Replicate commander. It draws its
+names the star's AI Replicate, with the personality Unknown that the Guardians
+show, and gives it a Replicate commander. It draws its
 econ and buffs as the boss does, at the galaxy's greatest distance, and fields
 `bossCommanders` commanders, all in one army. It has no `boss` flag, so
 `shared/ai.js` `commanderCount` reads `ai.commanderCount`.
