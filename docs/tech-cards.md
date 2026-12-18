@@ -470,7 +470,7 @@ commander.
   writes every unit on that tag, then the holder's spec mods, which
   `races.modsFor` carries onto Replicate's units by cell, as it does for a race
   army. `replicateAlly.modsOf` first leaves out each mod that names the
-  factory or the Grug lent to MLA (see Replicate Technology below). Those two
+  factory or the Grug that Replicate Technology lends (see below). Those two
   units are in MLA's groups, so without that a card would change them twice:
   once by name and once by cell. `replicateAlly.childFirst` then puts each
   spec's mods before its base's. The Combat Grug's base is the Grug, and
