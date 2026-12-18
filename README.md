@@ -183,9 +183,10 @@ The game also writes these details to its logs, which every bug report attaches.
 - Show AI Personality Names
 - Galactic War Server Mods
 - Queller AI
-- AI Bugfixes and Enhancements
 
 ## Supported unit mods
+
+Requires Galactic War Server Mods. It is strongly recommended that you use the AI Bugfixes and Enhancements mod as well.
 
 - Legion Expansion
 - Bugs Faction
