@@ -915,6 +915,16 @@ retag for anything else. So a player who somehow fields a vanilla commander as
 a race gets the same treatment. Commander cells receive mods like any other, so
 a card on the commander's weapon reaches the race's.
 
+The race mods pick each army's icon in the battle player list from its
+commander, so a retagged army would show the MLA icon. `live_game/army_icons.js`
+reads the current star from the save, gives each AI army's spec tag its race as
+the referee does (`shared/army_icons.js`), and sends the race's `playerIcon` for
+every army with a vanilla commander to the players panel.
+`live_game_players/army_icons.js` binds it to the icon's outline and fill after
+the race mods' scripts have changed them. A co-op viewer whose save is stale gets
+no icons, and keeps the race mods' choice. The planet list is not covered: stock
+sends it only each army's colour.
+
 Sub Commanders follow the player's race. `gwc_minion` and the General
 Commander's two draw a race commander. `referee_config_setup.js` gives every
 ally, the star's included, the player's race, whatever its record holds.
