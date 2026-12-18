@@ -610,6 +610,15 @@ change is kept only where the army holds the file.
   agree. Exiles ships its own radar, teleporter, and Umbrella at Replicate's
   paths, so an Exiles player's marker also lands on those three specs of a
   Replicate Sub Commander. Nothing in that army builds `Custom48`.
+- Replicate puts the factory and the Grug on tabs of their own, `grug` and
+  `gruglike`. Build Bar Tabs shows one race's tabs at a time, picked by the
+  tab's prefix (`L_`, `bug_`, `t_`, or none for MLA), so a race player's bar
+  opened on a page that held only the factory.
+  `live_game_build_bar/replicate_tabs.js` adds the race's prefix to both tabs
+  when the player's Grug builds that race's structures, before the build bar
+  reads the tabs. Exiles' own radar, teleporter, and Umbrella sit on
+  Replicate's `build` tab or on Exiles' tabs, whichever mod's `shared_build`
+  script runs last, so an Exiles player can still page between two races.
 - Replicate Technology replaces the two build lists, and Self-Replicating
   Fabricators adds to them. `specs.mod` runs every `replace` before every `add`
   ([`specs.md`](specs.md), "The op ordering"), so a player who holds both cards
