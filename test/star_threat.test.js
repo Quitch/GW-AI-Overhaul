@@ -85,6 +85,29 @@ describe("measure", () => {
     assert.equal(starThreat.measure({ econ_rate: 0.1 }), 0.5);
   });
 
+  it("counts a Replicate army's economy as 1 at most", () => {
+    const replicate = (fields) =>
+      starThreat.measure(Object.assign({ race: "replicate" }, fields));
+
+    assert.equal(replicate({ econ_rate: 3 }), 1);
+    assert.equal(replicate({ econ_rate: 0.8 }), 0.8);
+    assert.equal(replicate({ econ_rate: 0.1 }), 0.5);
+    // 1 * (3 + 1) / 2 * 1.5.
+    assert.equal(
+      replicate({
+        econ_rate: 3,
+        commanderCount: 3,
+        typeOfBuffs: [BUFF.combat],
+      }),
+      3
+    );
+    assert.equal(
+      starThreat.measure({ econ_rate: 3, race: "legion" }),
+      3,
+      "another race keeps its economy"
+    );
+  });
+
   it("ignores, and reports, a buff type it does not know", () => {
     const warn = mock.method(console, "warn", () => {});
     try {
@@ -109,5 +132,19 @@ describe("commanderEco", () => {
       3
     );
     assert.equal(starThreat.commanderEco({ econ_rate: 0.2 }), 0.5);
+  });
+
+  it("holds a Replicate army to 1 when the tier's floor is higher", () => {
+    // A floor of 1.2 + 0.3 = 1.5.
+    installModel(
+      buildGame({ customDifficulty: { econBase: 1.2, econRatePerDist: 0.3 } })
+        .game
+    );
+
+    assert.equal(
+      starThreat.commanderEco({ econ_rate: 0.1, race: "replicate" }),
+      1
+    );
+    assert.equal(starThreat.commanderEco({ econ_rate: 0.1 }), 1.5);
   });
 });

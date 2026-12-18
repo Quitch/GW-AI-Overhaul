@@ -2,17 +2,21 @@
 // weighs it. Vendored from wondible's Section of Foreign Intelligence for
 // Galactic War (Apache 2.0, see LICENSE.txt); modified by Quitch - changes
 // documented at https://github.com/Quitch/GW-AI-Overhaul
-define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js"], function (
-  gwoAI
-) {
+define([
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_stars.js",
+], function (gwoAI, replicateStars) {
   // shared/ai.js's buff types, plus `commanders`, which only v5.11.0 and
   // earlier saves carry.
   var BUFF_TYPES = _.assign({}, gwoAI.BUFF_TYPES, { commanders: 5 });
 
   // A commander's economy as the panel lists it: a shared army's grows with
-  // its commanders.
+  // its commanders. A Replicate army's rate counts as 1 at most.
   var commanderEco = function (commander) {
     var eco = gwoAI.aiEconRateWithFloor(commander.econ_rate);
+    if (commander.race === replicateStars.RACE) {
+      eco = Math.min(eco, 1);
+    }
     var count = gwoAI.commanderCount(commander);
     return count > 1 ? eco * ((count + 1) / 2) : eco;
   };
