@@ -15,32 +15,44 @@ define([
     return { spec: path.slice(0, end), tag: path.slice(end) };
   };
 
-  var racesByTag = function (ai, playerRace) {
+  var armiesByTag = function (ai, playerRace) {
     var result = {};
     if (!ai) {
       return result;
     }
     var armies = [ai].concat(ai.foes || []);
     _.forEach(gwoAI.aiTags(ai), function (tag, n) {
-      result[tag] = ai.mirrorMode ? playerRace : gwoRaces.raceOf(armies[n]);
+      result[tag] = {
+        race: ai.mirrorMode ? playerRace : gwoRaces.raceOf(armies[n]),
+        commanders: [armies[n].commander].concat(
+          n === 0 ? _.pluck(ai.minions || [], "commander") : []
+        ),
+      };
     });
     return result;
   };
 
-  var racesForGame = function (game) {
+  var armiesForGame = function (game) {
     var star = game.galaxy().stars()[game.currentStar()];
-    return racesByTag(star && star.ai(), gwoRaces.raceOf(game.inventory()));
+    return armiesByTag(star && star.ai(), gwoRaces.raceOf(game.inventory()));
   };
 
-  var iconFor = function (army, raceByTag) {
+  var iconFor = function (army, armyByTag) {
     var commanders = _.map(
       _.filter((army && army.commanders) || [], _.isString),
       splitTag
     );
     var tagged = _.find(commanders, function (commander) {
-      return _.has(raceByTag, commander.tag);
+      return _.has(armyByTag, commander.tag);
     });
-    var race = tagged && gwoRaces.byId(raceByTag[tagged.tag]);
+    var saved = tagged && armyByTag[tagged.tag];
+    // A save that is not this battle's must not name the army's race.
+    var matches =
+      saved &&
+      _.every(commanders, function (commander) {
+        return _.includes(saved.commanders, commander.spec);
+      });
+    var race = matches && gwoRaces.byId(saved.race);
     var icon = race && race.playerIcon;
     if (
       !icon ||
@@ -58,10 +70,10 @@ define([
       : undefined;
   };
 
-  var iconsByArmy = function (armies, raceByTag) {
+  var iconsByArmy = function (armies, armyByTag) {
     var result = {};
     _.forEach(armies, function (army) {
-      var icon = iconFor(army, raceByTag);
+      var icon = iconFor(army, armyByTag);
       if (icon) {
         result[army.id] = icon;
       }
@@ -70,8 +82,8 @@ define([
   };
 
   return {
-    racesByTag: racesByTag,
-    racesForGame: racesForGame,
+    armiesByTag: armiesByTag,
+    armiesForGame: armiesForGame,
     iconsByArmy: iconsByArmy,
   };
 });

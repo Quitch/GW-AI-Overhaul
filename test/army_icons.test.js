@@ -15,6 +15,7 @@ const UNICORN = "/pa/units/commanders/raptor_unicorn/raptor_unicorn.json";
 const INVICTUS =
   "/pa/units/commanders/imperial_invictus/imperial_invictus.json";
 const OVERWATCH = "/pa/units/commanders/l_overwatch/l_overwatch.json";
+const CYCLOPS = "/pa/units/commanders/l_cyclops/l_cyclops.json";
 const BLUEBERRY = "/pa/units/commanders/exiles_blueberry/exiles_blueberry.json";
 const BUG = "/pa/units/commanders/bug_commander/bug_commander.json";
 
@@ -28,34 +29,51 @@ const playerInventory = (raceId) => ({
     context === "global" && name === "playerRace" ? raceId : undefined,
 });
 
-describe("racesByTag", () => {
-  it("gives the star's AI .ai0 and each foe the next tag", () => {
+describe("armiesByTag", () => {
+  it("gives the star's AI and its minions .ai0, and each foe the next tag", () => {
     assert.deepEqual(
-      armyIcons.racesByTag(
-        { race: "exiles", foes: [{ race: "bugs" }, { race: "mla" }] },
+      armyIcons.armiesByTag(
+        {
+          race: "exiles",
+          commander: PUMPKIN,
+          minions: [{ commander: BLUEBERRY }],
+          foes: [
+            { race: "bugs", commander: BUG, minions: [{ commander: BUG }] },
+            { race: "mla", commander: INVICTUS },
+          ],
+        },
         "legion"
       ),
-      { ".ai0": "exiles", ".ai1": "bugs", ".ai2": "mla" }
+      {
+        ".ai0": { race: "exiles", commanders: [PUMPKIN, BLUEBERRY] },
+        ".ai1": { race: "bugs", commanders: [BUG] },
+        ".ai2": { race: "mla", commanders: [INVICTUS] },
+      }
     );
   });
 
   it("gives The Guardians the player's race", () => {
     assert.deepEqual(
-      armyIcons.racesByTag({ race: "bugs", mirrorMode: true }, "legion"),
-      { ".ai0": "legion" }
+      armyIcons.armiesByTag(
+        { race: "bugs", mirrorMode: true, commander: UNICORN },
+        "legion"
+      ),
+      { ".ai0": { race: "legion", commanders: [UNICORN] } }
     );
   });
 
   it("reads an AI with no race as MLA", () => {
-    assert.deepEqual(armyIcons.racesByTag({}, "legion"), { ".ai0": "mla" });
+    assert.deepEqual(armyIcons.armiesByTag({ commander: INVICTUS }, "legion"), {
+      ".ai0": { race: "mla", commanders: [INVICTUS] },
+    });
   });
 
   it("gives nothing without an AI", () => {
-    assert.deepEqual(armyIcons.racesByTag(undefined, "legion"), {});
+    assert.deepEqual(armyIcons.armiesByTag(undefined, "legion"), {});
   });
 });
 
-describe("racesForGame", () => {
+describe("armiesForGame", () => {
   const game = (ai, currentStar) => ({
     galaxy: () => ({
       stars: () => [{ ai: () => undefined }, { ai: () => ai }],
@@ -66,19 +84,26 @@ describe("racesForGame", () => {
 
   it("reads the current star's AI and the player's race", () => {
     assert.deepEqual(
-      armyIcons.racesForGame(game({ race: "bugs", mirrorMode: true }, 1)),
-      { ".ai0": "exiles" }
+      armyIcons.armiesForGame(
+        game({ race: "bugs", mirrorMode: true, commander: UNICORN }, 1)
+      ),
+      { ".ai0": { race: "exiles", commanders: [UNICORN] } }
     );
   });
 
   it("gives nothing for a star without an AI or a star that is missing", () => {
-    assert.deepEqual(armyIcons.racesForGame(game({ race: "bugs" }, 0)), {});
-    assert.deepEqual(armyIcons.racesForGame(game({ race: "bugs" }, 7)), {});
+    const ai = { race: "bugs", commander: PUMPKIN };
+    assert.deepEqual(armyIcons.armiesForGame(game(ai, 0)), {});
+    assert.deepEqual(armyIcons.armiesForGame(game(ai, 7)), {});
   });
 });
 
 describe("iconsByArmy", () => {
-  const raceByTag = { ".ai0": "exiles", ".ai1": "legion", ".ai2": "mla" };
+  const armyByTag = {
+    ".ai0": { race: "exiles", commanders: [PUMPKIN, BLUEBERRY] },
+    ".ai1": { race: "legion", commanders: [UNICORN, OVERWATCH] },
+    ".ai2": { race: "mla", commanders: [INVICTUS, PUMPKIN] },
+  };
 
   it("gives a race army on a vanilla commander its race's icon", () => {
     assert.deepEqual(
@@ -87,7 +112,7 @@ describe("iconsByArmy", () => {
           { id: 3, commanders: [PUMPKIN + ".ai0"] },
           { id: 4, commanders: [UNICORN + ".ai1"] },
         ],
-        raceByTag
+        armyByTag
       ),
       { 3: icon("exiles"), 4: icon("legion") }
     );
@@ -97,7 +122,7 @@ describe("iconsByArmy", () => {
     assert.deepEqual(
       armyIcons.iconsByArmy(
         [{ id: 3, commanders: [BLUEBERRY + ".ai0", PUMPKIN + ".ai0"] }],
-        raceByTag
+        armyByTag
       ),
       { 3: icon("exiles") }
     );
@@ -110,7 +135,21 @@ describe("iconsByArmy", () => {
           { id: 3, commanders: [BLUEBERRY + ".ai0"] },
           { id: 4, commanders: [OVERWATCH + ".ai1"] },
         ],
-        raceByTag
+        armyByTag
+      ),
+      {}
+    );
+  });
+
+  it("leaves an army alone when the save does not list its commanders", () => {
+    assert.deepEqual(
+      armyIcons.iconsByArmy(
+        [
+          { id: 3, commanders: [UNICORN + ".ai0"] },
+          { id: 4, commanders: [PUMPKIN + ".ai1"] },
+          { id: 5, commanders: [UNICORN + ".ai1", CYCLOPS + ".ai1"] },
+        ],
+        armyByTag
       ),
       {}
     );
@@ -121,12 +160,12 @@ describe("iconsByArmy", () => {
       armyIcons.iconsByArmy(
         [
           { id: 1, commanders: [OVERWATCH + ".player"] },
-          { id: 5, commanders: [INVICTUS + ".ai2"] },
+          { id: 5, commanders: [PUMPKIN + ".ai2"] },
           { id: 6, commanders: [PUMPKIN + ".ai9"] },
           { id: 7, commanders: [PUMPKIN] },
           { id: 8, commanders: ["/pa/units/commanders/odd/odd"] },
         ],
-        raceByTag
+        armyByTag
       ),
       {}
     );
@@ -134,14 +173,14 @@ describe("iconsByArmy", () => {
 
   it("leaves a race without a player-list icon alone", () => {
     assert.deepEqual(
-      armyIcons.iconsByArmy([{ id: 3, commanders: [BUG + ".ai0"] }], {
-        ".ai0": "replicate",
+      armyIcons.iconsByArmy([{ id: 3, commanders: [PUMPKIN + ".ai0"] }], {
+        ".ai0": { race: "replicate", commanders: [PUMPKIN] },
       }),
       {}
     );
     assert.deepEqual(
       armyIcons.iconsByArmy([{ id: 3, commanders: [PUMPKIN + ".ai0"] }], {
-        ".ai0": "unregistered",
+        ".ai0": { race: "unregistered", commanders: [PUMPKIN] },
       }),
       {}
     );
@@ -156,7 +195,7 @@ describe("iconsByArmy", () => {
           { id: 3, commanders: [null, PUMPKIN + ".ai0"] },
           undefined,
         ],
-        raceByTag
+        armyByTag
       ),
       { 3: icon("exiles") }
     );

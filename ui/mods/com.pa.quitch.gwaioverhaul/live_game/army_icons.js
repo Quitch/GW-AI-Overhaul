@@ -22,7 +22,7 @@
           if (!game) {
             return;
           }
-          var raceByTag = armyIcons.racesForGame(game);
+          var armyByTag = armyIcons.armiesForGame(game);
           // After a client restart the role reads "solo" until a
           // server_state sets it.
           var stale = function () {
@@ -42,7 +42,7 @@
               : _.assign(
                   {},
                   model.gwoArmyIcons(),
-                  armyIcons.iconsByArmy(model.players(), raceByTag)
+                  armyIcons.iconsByArmy(model.players(), armyByTag)
                 );
             if (!_.isEqual(icons, model.gwoArmyIcons())) {
               model.gwoArmyIcons(icons);
