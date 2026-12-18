@@ -469,13 +469,15 @@ commander.
   `referee.js` adds its unit list to the battle's. `referee_game_files.js`
   writes every unit on that tag, then the holder's spec mods, which
   `races.modsFor` carries onto Replicate's units by cell, as it does for a race
-  army. `replicateAlly.modsOf` first leaves out each mod that names the
-  factory or the Grug that Replicate Technology lends (see below). Those two
-  units are in MLA's groups, so without that a card would change them twice:
-  once by name and once by cell. `replicateAlly.childFirst` then puts each
-  spec's mods before its base's. The Combat Grug's base is the Grug, and
-  `specs.mod` flattens a spec from its base as it stands at the spec's first
-  mod ([`specs.md`](specs.md), "A modded spec is flattened").
+  army. `replicateAlly.modsOf` first leaves out each mod on a file in the
+  folder of the factory or the Grug that Replicate Technology lends (see
+  below): the two units, the factory's build arm, and the Grug's weapons,
+  ammo, and build arm. Those files are in MLA's groups, so without that a
+  card would change them twice: once by name and once by cell.
+  `replicateAlly.childFirst` then puts each spec's mods before its base's.
+  The Combat Grug's base is the Grug, and `specs.mod` flattens a spec from
+  its base as it stands at the spec's first mod ([`specs.md`](specs.md), "A
+  modded spec is flattened").
 - It reads Replicate's tree at a path of its own,
   `getSubcommanderPathForViewer` with that tag, written with the holder's AI
   mods. Only Titans carries Replicate, so it runs Titans whatever the war's
