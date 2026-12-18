@@ -14,6 +14,7 @@ const {
   createCapturingInventory,
   recordInto,
 } = require("../scripts/lib/capturing-inventory.js");
+const { FIXTURE_RACE } = require("../scripts/lib/race-fixture.js");
 const fixture = require("./fixtures/unit_types.json");
 
 const tech = loadCouiModule(MOD_ROOT + "/shared/replicate_build_lists.js");
@@ -26,6 +27,7 @@ const races = loadCouiModule(MOD_ROOT + "/shared/races.js");
 const helpers = loadCouiModule(MOD_ROOT + "/shared/cards_deal_helpers.js");
 const cardUnits = loadCouiModule(MOD_ROOT + "/gw_play/card_units.js");
 const unitNames = loadCouiModule(MOD_ROOT + "/gw_play/unit_names.js");
+const replicateAlly = loadCouiModule(MOD_ROOT + "/shared/replicate_ally.js");
 
 const cards = loadAllCards().byFile;
 const fabbersCard = cards.get("gwaio_replicate_fabbers.js");
@@ -93,6 +95,7 @@ const name = (path) => path.split("/").pop();
 const BEFORE = specsAfter([]);
 
 const RACES = Object.keys(tech.RACE_OWN_KIND);
+const RACE_TECH = Object.keys(tech.RACE_STRUCTURES);
 
 // Every fixture unit as a battle gives it to a `race` player who holds every
 // stock unit, and Replicate Technology's two: `mods` as the referee fits
@@ -236,20 +239,23 @@ describe("Self-Replicating Fabricators for a race", () => {
     const units = table.map(([unit]) => unit);
     const mods = () => buffed(fabbersCard, { race }).mods;
 
-    it(race + ": names every builder the race fields, and the Grug", () => {
-      const { fielded } = raceBattle(race, []);
-      const builders = fielded.filter(isBuilder);
-      assert.deepEqual(
-        [...units].sort(),
-        builders
-          .filter((unit) => !(SKIPPED[race] || []).includes(unit))
-          .concat(replicate.grug)
-          .sort()
-      );
-      for (const skipped of SKIPPED[race] || []) {
-        assert.ok(builders.includes(skipped), name(skipped));
+    it(
+      race + ": names every builder the race fields, the Grug among them",
+      () => {
+        const { fielded } = raceBattle(race, []);
+        const builders = fielded.filter(isBuilder);
+        assert.ok(builders.includes(replicate.grug));
+        assert.deepEqual(
+          [...units].sort(),
+          builders
+            .filter((unit) => !(SKIPPED[race] || []).includes(unit))
+            .sort()
+        );
+        for (const skipped of SKIPPED[race] || []) {
+          assert.ok(builders.includes(skipped), name(skipped));
+        }
       }
-    });
+    );
 
     it(
       race +
@@ -274,11 +280,9 @@ describe("Self-Replicating Fabricators for a race", () => {
         for (const unit of units) {
           const built = builds(before, unit);
           const now = builds(after, unit);
-          // The Grug's spec is the player's only with Replicate Technology.
-          const lands = unit !== replicate.grug;
           assert.deepEqual(
             now.filter((candidate) => !built.includes(candidate)),
-            lands ? [unit] : [],
+            [unit],
             name(unit)
           );
           assert.deepEqual(
@@ -525,6 +529,179 @@ describe("Replicate Technology", () => {
   });
 });
 
+describe("Replicate Technology for a race", () => {
+  before(() => races.registerShipped());
+  after(() => {
+    races.reset();
+    races.registerShipped();
+  });
+
+  const BASIC_FACTORY_KEYS = [
+    "BasicVehicleFactory",
+    "BasicBotFactory",
+    "BasicAirFactory",
+    "BasicNavalFactory",
+    "OrbitalLauncher",
+  ];
+
+  // Exiles' Hail lays their mine, and no build bar has a place for it.
+  const NONE_FOR = { exiles: 1 };
+
+  it("has a list for each race the card names, and for no other", () => {
+    assert.deepEqual(tech.TECH_RACES, ["mla", ...RACE_TECH]);
+    assert.deepEqual(RACE_TECH, ["legion", "bugs", "exiles"]);
+  });
+
+  for (const race of RACE_TECH) {
+    const structures = tech.RACE_STRUCTURES[race];
+    const descriptor = () => races.byId(race);
+    const bit = () => "UNITTYPE_" + descriptor().unitTypeBit;
+    const techMods = () => buffed(techCard, { race }).mods;
+    const basicFactories = () =>
+      BASIC_FACTORY_KEYS.map((key) => descriptor().engineKeys[key]).filter(
+        Boolean
+      );
+
+    it(
+      race + ": unlocks Replicate's factory and Grug, and no other unit",
+      () => {
+        assert.deepEqual(buffed(techCard, { race }).units, [
+          replicate.factory,
+          replicate.grug,
+        ]);
+      }
+    );
+
+    it(
+      race +
+        ": names one unit of the race's own for each of the eight it has one for",
+      () => {
+        const { fielded } = raceBattle(race, []);
+        const addon = races.addonUnitPaths();
+        assert.equal(
+          structures.length,
+          tech.STRUCTURES.length - (NONE_FOR[race] || 0)
+        );
+        assert.equal(new Set(structures).size, structures.length);
+        for (const unit of structures) {
+          assert.ok(fixture.units[unit].includes(bit()), name(unit));
+          assert.ok(fielded.includes(unit), name(unit));
+          assert.ok(!addon[unit], name(unit));
+        }
+      }
+    );
+
+    it(race + ": marks those with the bit, and no other unit", () => {
+      const { specs } = raceBattle(race, techMods());
+      assert.deepEqual(
+        ALL.filter((unit) =>
+          specs[unit].unit_types.includes(tech.MARKER)
+        ).sort(),
+        [...structures].sort()
+      );
+    });
+
+    it(
+      race +
+        ": lets the Grug build exactly those, and the Grug too with Self-Replicating Fabricators",
+      () => {
+        const fabberMods = buffed(fabbersCard, { race }).mods;
+        const alone = raceBattle(race, techMods()).specs;
+        assert.deepEqual(
+          builds(alone, replicate.grug).sort(),
+          [...structures].sort()
+        );
+        const first = raceBattle(race, techMods().concat(fabberMods)).specs;
+        const second = raceBattle(race, fabberMods.concat(techMods())).specs;
+        assert.deepEqual(
+          builds(first, replicate.grug).sort(),
+          [...structures, replicate.grug].sort()
+        );
+        assert.equal(
+          first[replicate.grug].buildable_types,
+          second[replicate.grug].buildable_types
+        );
+      }
+    );
+
+    it(
+      race +
+        ": lets the factory build the Grug alone, and each unit that builds a basic factory build the factory",
+      () => {
+        const before = raceBattle(race, []);
+        const { specs, fielded } = raceBattle(race, techMods());
+        assert.deepEqual(builds(specs, replicate.factory), [replicate.grug]);
+        const basics = basicFactories();
+        assert.ok(basics.length > 0);
+        const builders = fielded.concat(
+          descriptor().commanders.map((commander) => commander.spec)
+        );
+        const mismatched = builders.filter(
+          (builder) =>
+            builds1(specs, builder, replicate.factory) !==
+            basics.some((basic) => builds1(specs, builder, basic))
+        );
+        assert.deepEqual(mismatched.map(name), []);
+        for (const commander of descriptor().commanders) {
+          assert.ok(builds1(specs, commander.spec, replicate.factory));
+          assert.ok(!builds1(before.specs, commander.spec, replicate.factory));
+        }
+      }
+    );
+
+    it(
+      race +
+        ": gives the factory the race's basic factories' build types, less Basic",
+      () => {
+        const pushed = techMods().find(
+          (mod) => mod.file === replicate.factory && mod.op === "push"
+        );
+        assert.deepEqual(pushed.value, [
+          bit(),
+          "UNITTYPE_CmdBuild",
+          "UNITTYPE_FabAdvBuild",
+        ]);
+        for (const basic of basicFactories()) {
+          for (const type of pushed.value) {
+            assert.ok(
+              fixture.units[basic].includes(type),
+              name(basic) + " lacks " + type
+            );
+          }
+        }
+      }
+    );
+
+    it(race + ": keeps each change on the file it names", () => {
+      assert.ok(techMods().every((mod) => mod.stockOnly === true));
+    });
+
+    it(
+      race +
+        ": leaves the build lists of a Replicate Sub Commander's units alone",
+      () => {
+        const held = techMods().concat(buffed(fabbersCard, { race }).mods);
+        const reached = races.modsFor(
+          "replicate",
+          replicateAlly.modsOf({ mods: held }),
+          fixtureIndex("replicate"),
+          (file) => Object.values(replicate).includes(file)
+        );
+        // Exiles ships its own units at three of Replicate's paths, so the
+        // marker reaches those three. Nothing in a Replicate army builds it.
+        assert.deepEqual(
+          reached.filter((mod) => mod.value !== tech.MARKER),
+          []
+        );
+        assert.ok(
+          reached.every((mod) => structures.includes(mod.file)),
+          race
+        );
+      }
+    );
+  }
+});
+
 describe("Who the two cards are dealt to", () => {
   before(() => races.registerShipped());
   after(() => {
@@ -548,14 +725,19 @@ describe("Who the two cards are dealt to", () => {
     assert.equal(dealtTo("replicate", "gwaio_replicate_fabbers"), false);
   });
 
-  it("gwaio_replicate_tech goes to MLA alone", () => {
-    assert.equal(dealtTo("mla", "gwaio_replicate_tech"), true);
-    assert.equal(dealtTo("legion", "gwaio_replicate_tech"), false);
+  it("gwaio_replicate_tech goes to MLA and each race with a list", () => {
+    for (const race of tech.TECH_RACES) {
+      assert.equal(dealtTo(race, "gwaio_replicate_tech"), true, race);
+    }
+    assert.equal(dealtTo("replicate", "gwaio_replicate_tech"), false);
   });
 });
 
-describe("An MLA army that holds Replicate's factory and Grug", () => {
-  before(() => races.registerShipped());
+describe("An army that holds Replicate's factory and Grug", () => {
+  before(() => {
+    races.registerShipped();
+    races.register(FIXTURE_RACE);
+  });
   after(() => {
     races.reset();
     races.registerShipped();
@@ -575,7 +757,26 @@ describe("An MLA army that holds Replicate's factory and Grug", () => {
       replicate.grug,
       gwoUnit.dox,
     ]);
-    assert.deepEqual(races.ownedPaths("legion", held), [gwoUnit.dox]);
+    for (const race of RACE_TECH) {
+      assert.deepEqual(
+        races.ownedPaths(race, held),
+        [replicate.factory, replicate.grug, gwoUnit.dox],
+        race
+      );
+    }
+    assert.deepEqual(races.ownedPaths(FIXTURE_RACE.id, held), [gwoUnit.dox]);
+  });
+
+  it("lends them to MLA and each race the card has a list for, and to no other", () => {
+    assert.deepEqual(
+      races
+        .all()
+        .map((race) => race.id)
+        .filter(races.borrowsReplicate),
+      tech.TECH_RACES
+    );
+    assert.equal(races.borrowsReplicate(FIXTURE_RACE.id), false);
+    assert.equal(races.borrowsReplicate("replicate"), false);
   });
 
   it("names them in a card's tooltip, as no other race's tooltip does", () => {
@@ -583,8 +784,15 @@ describe("An MLA army that holds Replicate's factory and Grug", () => {
     assert.ok(mla.includes(replicate.grug));
     assert.ok(mla.includes(replicate.factory));
     assert.ok(!mla.includes(replicate.combatGrug));
-    const legion = races.cardUnitsFor("legion", held);
-    assert.ok(!legion.includes(replicate.grug));
+    for (const race of RACE_TECH) {
+      const listed = races.cardUnitsFor(race, held);
+      assert.ok(listed.includes(replicate.grug), race);
+      assert.ok(listed.includes(replicate.factory), race);
+      assert.ok(!listed.includes(replicate.combatGrug), race);
+    }
+    const other = races.cardUnitsFor(FIXTURE_RACE.id, held);
+    assert.ok(!other.includes(replicate.grug));
+    assert.ok(!other.includes(replicate.factory));
     const named = unitNames.units.map((entry) => entry.path);
     assert.ok(named.includes(replicate.grug));
     assert.ok(named.includes(replicate.factory));

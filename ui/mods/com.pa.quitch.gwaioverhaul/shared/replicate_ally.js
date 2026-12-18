@@ -69,8 +69,9 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     );
   };
 
-  // The factory and Grug lent to MLA are in MLA's unit groups, so a card mods
-  // them by name and again by cell. A Replicate army takes them by cell alone.
+  // The factory and Grug lent to the player are in MLA's unit groups, so a
+  // card mods them by name and again by cell. A Replicate army takes them by
+  // cell alone.
   var modsOf = function (inventory) {
     return _.reject(listOf(inventory, "mods"), isLentFile);
   };

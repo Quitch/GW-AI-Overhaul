@@ -453,20 +453,26 @@ define([
     );
   };
 
-  // Replicate Technology's units, which an MLA army fields once it holds
-  // them, in a war with Replicate stars. See races.md, "Replicate".
-  var lentToMla = {};
-  lentToMla[gwoUnit.replicate.factory] = true;
-  lentToMla[gwoUnit.replicate.grug] = true;
+  // Replicate Technology's units, which an army of MLA or of a race the card
+  // has a list for fields once it holds them, in a war with Replicate stars.
+  // See races.md, "Replicate".
+  var lent = {};
+  lent[gwoUnit.replicate.factory] = true;
+  lent[gwoUnit.replicate.grug] = true;
+  var BORROWERS = ["legion", "bugs", "exiles"];
   var lending = true;
 
   var lendReplicate = function (on) {
     lending = !!on;
   };
 
+  var borrowsReplicate = function (raceId) {
+    return isMla(raceId) || _.includes(BORROWERS, normalizeId(raceId));
+  };
+
   var fieldsForeign = function (raceId, path, cells) {
     return (
-      (lending && hasOwn(lentToMla, path) && isMla(raceId)) ||
+      (lending && hasOwn(lent, path) && borrowsReplicate(raceId)) ||
       fieldsUnit(raceId, path, cells)
     );
   };
@@ -632,7 +638,7 @@ define([
     };
     // A race's table names its weapons and ammo too.
     var isForeignUnit = function (path) {
-      return hasOwn(cells.race.cellOf, path) || hasOwn(lentToMla, path);
+      return hasOwn(cells.race.cellOf, path) || hasOwn(lent, path);
     };
     var stockOnly = !!cells && unitCells.allStockOnly(mods);
     var named = _.partition(unitCells.unitList(cardUnits), isForeign);
@@ -1046,6 +1052,7 @@ define([
     namesForeignUnit: namesForeignUnit,
     fieldsUnit: fieldsUnit,
     lendReplicate: lendReplicate,
+    borrowsReplicate: borrowsReplicate,
     ownedPaths: ownedPaths,
     fieldedFor: fieldedFor,
     modsFor: modsFor,
