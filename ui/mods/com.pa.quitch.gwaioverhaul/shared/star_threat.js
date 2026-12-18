@@ -10,7 +10,7 @@ define([
   // earlier saves carry.
   var BUFF_TYPES = _.assign({}, gwoAI.BUFF_TYPES, { commanders: 5 });
 
-  // A commander's economy as the panel lists it: a shared army's grows with
+  // A commander's economy as the threat counts it: a shared army's grows with
   // its commanders. A Replicate army's rate counts as 1 at most.
   var commanderEco = function (commander) {
     var eco = gwoAI.aiEconRateWithFloor(commander.econ_rate);
