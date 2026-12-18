@@ -46,6 +46,13 @@ at all. `no-restricted-syntax` fails any top-level `let`, `const` or `class` in
 `ui/**`. GWO declares nothing at file top level anyway (see "Function scoping,
 and Sonar S7721" below).
 
+Scene scripts also run in sloppy mode, where a function declared inside a block
+replaces the enclosing function's variable of the same name once the block runs.
+ESLint parses the scripts as strict, where the block keeps its own function, so
+it cannot see the difference. `es-x/no-block-scoped-functions` stays on: declare
+the function at the top of its function, or assign a function expression to a
+`var`.
+
 ## Available libraries
 
 The globals in every scene are **lodash** (`_`), **jQuery** (`$`), **Knockout**
