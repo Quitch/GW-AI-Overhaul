@@ -557,7 +557,10 @@ change is kept only where the army holds the file.
   then its stock build list (`COLONEL_BUILDS`, which a test holds to the
   fixture's copy). The order matters. In game (build 124755), a unit had no
   build list at all when its expression began with a clause that ended on a
-  unit type no unit of the army carried. A Legion army holds no `Custom58`
+  unit type no unit of the army carried. The PA dev team confirmed the cause
+  from the engine's code, in the release and in development (their issue
+  2237): at such a type in the first clause, outside parentheses, the engine
+  stops and never reads the clauses after it. A Legion army holds no `Custom58`
   unit, so a clause added after the stock list, which ends on `Custom58`, left
   a Legion Colonel able to build nothing. With the own kind first, it builds a
   Colonel. The entry is `raceOnly`
