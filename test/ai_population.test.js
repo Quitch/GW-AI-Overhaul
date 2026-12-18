@@ -539,6 +539,7 @@ describe("Replicate stars", () => {
       "/pa/units/commanders/replicate_commander_1/replicate_commander_1.json"
     );
     assert.equal(worker.name, "Replicate");
+    assert.equal(worker.character, "!LOC:Unknown");
     assert.deepEqual(worker.color, [
       [255, 255, 255],
       [255, 192, 203],
