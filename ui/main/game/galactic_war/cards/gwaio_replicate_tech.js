@@ -6,7 +6,7 @@ define([
   return {
     visible: _.constant(true),
     describe: _.constant(
-      "!LOC:Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your Galata Turrets, Holkins, Land Mines, Radars, Single Laser Defense Towers, Teleporters, Umbrellas, and Walls, once you have the technology for them."
+      "!LOC:Each of your units that can build a basic factory can also build the Replicate Factory on a metal spot. The factory builds Grugs. A Grug builds your own version of each of Replicate's eight structures: basic anti-air turret, long-range artillery, land mine, basic radar, basic defense tower, teleporter, anti-orbital defense, and wall. It builds only those you have a version of and the technology for."
     ),
     summarize: _.constant("!LOC:Replicate Technology"),
     icon: _.constant(
