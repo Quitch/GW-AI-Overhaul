@@ -283,9 +283,12 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           }
           return attribute.split(value[0]).join(value[1]);
         },
-        // GWO addition, the counterpart to the base game's append. Order matters for
-        // buildable_types and build lists, where the engine takes the first match.
+        // GWO addition, the counterpart to push. A string value goes in front of
+        // a string target, so a buildable_types expression stays a string.
         prepend: function (attribute, value) {
+          if (_.isString(attribute) && _.isString(value)) {
+            return value + attribute;
+          }
           if (!_.isArray(attribute)) {
             attribute = isNullish(attribute) ? [] : [attribute];
           }
