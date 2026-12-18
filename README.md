@@ -190,6 +190,7 @@ The game also writes these details to its logs, which every bug report attaches.
 - Legion Expansion
 - Bugs Faction
 - Exiles Faction
+- Replicate
 - Second Wave Expansion
 - Section 17 - Endgame Units
 - Osmech
