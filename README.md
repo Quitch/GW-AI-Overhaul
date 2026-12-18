@@ -146,6 +146,7 @@ These buffs are applied to commanders on a per-faction basis:
 - **Synchronous**: bot units and factories
 - **Revenants**: orbital units, orbital and superweapon structures
 - **Cluster**: all structures
+- **Replicate**: everything
 
 ## Compatible Loadouts & Tech Cards
 
