@@ -609,7 +609,7 @@
             ]
           },
           "/pa/units/air/l_fabrication_aircraft_adv/l_fabrication_aircraft_adv_build_arm.json": {
-            "base_spec": "/pa/tools/engineer_build_arm/engineer_build_arm.json"
+            "base_spec": "/pa/tools/engineer_build_arm_adv/engineer_build_arm_adv.json"
           },
           "/pa/units/air/l_fighter/l_fighter.json": {
             "display_name": "!LOC:Scythe",
@@ -863,10 +863,14 @@
               "UNITTYPE_Mobile",
               "UNITTYPE_Offense",
               "UNITTYPE_Land",
+              "UNITTYPE_Amphibious",
               "UNITTYPE_NoBuild",
               "UNITTYPE_Custom1"
             ],
             "base_spec": "/pa/units/commanders/base_commander/base_commander.json"
+          },
+          "/pa/units/commanders/l_base/l_base_tool_capture.json": {
+            "base_spec": "/pa/units/commanders/base_commander/base_commander_tool_capture.json"
           },
           "/pa/units/commanders/l_cataphract/l_cataphract.json": {
             "display_name": "Cataphract Commander",
@@ -876,7 +880,8 @@
               "/pa/units/commanders/base_commander/base_commander_tool_bullet_weapon.json",
               "/pa/tools/l_uber_cannon/l_uber_cannon.json",
               "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/l_base/l_base_tool_capture.json"
             ]
           },
           "/pa/units/commanders/l_cyclops/l_cyclops.json": {
@@ -887,7 +892,8 @@
               "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json",
               "/pa/tools/l_uber_cannon/l_uber_cannon.json",
               "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/l_base/l_base_tool_capture.json"
             ]
           },
           "/pa/units/commanders/l_overwatch/l_imperial_base.json": {
@@ -902,7 +908,8 @@
               "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json",
               "/pa/tools/l_uber_cannon/l_uber_cannon.json",
               "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/l_base/l_base_tool_capture.json"
             ]
           },
           "/pa/units/commanders/l_quad/l_quad.json": {
@@ -913,7 +920,8 @@
               "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json",
               "/pa/tools/l_uber_cannon/l_uber_cannon.json",
               "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/l_base/l_base_tool_capture.json"
             ]
           },
           "/pa/units/commanders/l_quad/l_quad_base.json": {
@@ -928,7 +936,8 @@
               "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json",
               "/pa/tools/l_uber_cannon/l_uber_cannon.json",
               "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/l_base/l_base_tool_capture.json"
             ]
           },
           "/pa/units/commanders/l_raptor/l_raptor_base.json": {
@@ -943,7 +952,8 @@
               "/pa/units/commanders/base_commander/base_commander_tool_laser_weapon.json",
               "/pa/tools/l_uber_cannon/l_uber_cannon.json",
               "/pa/units/commanders/base_commander/base_commander_tool_aa_weapon.json",
-              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json"
+              "/pa/units/commanders/base_commander/base_commander_tool_torpedo_weapon.json",
+              "/pa/units/commanders/l_base/l_base_tool_capture.json"
             ]
           },
           "/pa/units/commanders/l_tank/l_tank_base.json": {
@@ -976,7 +986,8 @@
             ],
             "base_spec": "/pa/units/land/base_bot/base_bot.json",
             "tools": [
-              "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat_build_arm.json"
+              "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat_build_arm.json",
+              "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat_tool_capture.json"
             ]
           },
           "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv.json": {
@@ -993,7 +1004,8 @@
             ],
             "base_spec": "/pa/units/land/base_bot/base_bot.json",
             "tools": [
-              "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_build_arm.json"
+              "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_build_arm.json",
+              "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_tool_capture.json"
             ]
           },
           "/pa/units/land/l_air_defense/l_air_defense.json": {
@@ -1361,13 +1373,17 @@
             "base_spec": "/pa/units/land/base_bot/base_bot.json",
             "tools": [
               "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_build_arm.json",
-              "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_weapon.json"
+              "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_weapon.json",
+              "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_capture.json"
             ]
           },
           "/pa/units/land/l_bot_support_commander/l_bot_support_commander_ammo.json": {
             "base_spec": "/pa/ammo/base_missiles/base_missile_seeking.json"
           },
           "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_build_arm.json": {},
+          "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_capture.json": {
+            "base_spec": "/pa/units/land/bot_support_commander/bot_support_commander_tool_capture.json"
+          },
           "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_weapon.json": {
             "base_spec": "/pa/tools/base_bot_weapon/base_bot_weapon.json",
             "ammo_id": "/pa/units/land/l_bot_support_commander/l_bot_support_commander_ammo.json"
@@ -1516,11 +1532,15 @@
             ],
             "base_spec": "/pa/units/land/base_vehicle/base_vehicle.json",
             "tools": [
-              "/pa/units/land/l_fabrication_vehicle_combat/l_fabrication_vehicle_combat_build_arm.json"
+              "/pa/units/land/l_fabrication_vehicle_combat/l_fabrication_vehicle_combat_build_arm.json",
+              "/pa/units/land/l_fabrication_vehicle_combat/l_fabrication_vehicle_combat_tool_capture.json"
             ]
           },
           "/pa/units/land/l_fabrication_vehicle_combat/l_fabrication_vehicle_combat_build_arm.json": {
             "base_spec": "/pa/tools/engineer_build_arm_adv/engineer_build_arm_adv.json"
+          },
+          "/pa/units/land/l_fabrication_vehicle_combat/l_fabrication_vehicle_combat_tool_capture.json": {
+            "base_spec": "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat_tool_capture.json"
           },
           "/pa/units/land/l_flame_turret/l_flame_turret.json": {
             "display_name": "!LOC:Arsonist",
@@ -1691,6 +1711,7 @@
               "UNITTYPE_MetalProduction",
               "UNITTYPE_FabAdvBuild",
               "UNITTYPE_Economy",
+              "UNITTYPE_CmdBuild",
               "UNITTYPE_Custom1"
             ],
             "base_spec": "/pa/units/land/base_structure/base_structure.json"
@@ -1701,6 +1722,7 @@
               "UNITTYPE_Tank",
               "UNITTYPE_Mobile",
               "UNITTYPE_Offense",
+              "UNITTYPE_Sub",
               "UNITTYPE_Land",
               "UNITTYPE_Basic",
               "UNITTYPE_CannonBuildable",
@@ -2559,7 +2581,8 @@
               "UNITTYPE_Advanced",
               "UNITTYPE_MetalProduction",
               "UNITTYPE_FabAdvBuild",
-              "UNITTYPE_Economy"
+              "UNITTYPE_Economy",
+              "UNITTYPE_CmdBuild"
             ],
             "base_spec": "/pa/units/land/base_structure/base_structure.json"
           },
@@ -2996,7 +3019,8 @@
             ],
             "base_spec": "/pa/units/sea/base_ship/base_ship.json",
             "tools": [
-              "/pa/units/sea/fabrication_barge/fabrication_barge_build_arm.json"
+              "/pa/units/sea/fabrication_barge/fabrication_barge_build_arm.json",
+              "/pa/units/sea/fabrication_barge/fabrication_barge_tool_capture.json"
             ]
           },
           "/pa/units/sea/l_attack_sub/l_attack_sub.json": {
@@ -3129,11 +3153,15 @@
             ],
             "base_spec": "/pa/units/sea/base_ship/base_ship.json",
             "tools": [
-              "/pa/units/sea/l_fabrication_sub_combat_adv/l_fabrication_sub_combat_adv_build_arm.json"
+              "/pa/units/sea/l_fabrication_sub_combat_adv/l_fabrication_sub_combat_adv_build_arm.json",
+              "/pa/units/sea/l_fabrication_sub_combat_adv/l_fabrication_sub_combat_adv_tool_capture.json"
             ]
           },
           "/pa/units/sea/l_fabrication_sub_combat_adv/l_fabrication_sub_combat_adv_build_arm.json": {
             "base_spec": "/pa/tools/engineer_build_arm_adv/engineer_build_arm_adv.json"
+          },
+          "/pa/units/sea/l_fabrication_sub_combat_adv/l_fabrication_sub_combat_adv_tool_capture.json": {
+            "base_spec": "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_tool_capture.json"
           },
           "/pa/units/sea/l_frigate/l_frigate.json": {
             "display_name": "!LOC:Talos",
@@ -3616,6 +3644,9 @@
           "/pa/units/land/bot_sniper/bot_sniper_beam_ammo.json": {
             "base_spec": "/pa/ammo/base_beam/base_beam.json"
           },
+          "/pa/units/land/bot_support_commander/bot_support_commander_tool_capture.json": {
+            "base_spec": "/pa/tools/base_capture_arm/base_capture_arm.json"
+          },
           "/pa/units/land/control_module/control_module.json": {
             "display_name": "Catalyst",
             "unit_types": [
@@ -3631,8 +3662,14 @@
           "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat_build_arm.json": {
             "base_spec": "/pa/tools/engineer_build_arm/engineer_build_arm.json"
           },
+          "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat_tool_capture.json": {
+            "base_spec": "/pa/tools/base_capture_arm/base_capture_arm.json"
+          },
           "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_build_arm.json": {
             "base_spec": "/pa/tools/engineer_build_arm_adv/engineer_build_arm_adv.json"
+          },
+          "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_tool_capture.json": {
+            "base_spec": "/pa/tools/base_capture_arm/base_capture_arm.json"
           },
           "/pa/units/land/land_scout/land_scout_dummy_ammo.json": {},
           "/pa/units/land/land_scout/land_scout_tool_dummy_weapon.json": {
@@ -3672,6 +3709,9 @@
           },
           "/pa/units/sea/fabrication_barge/fabrication_barge_build_arm.json": {
             "base_spec": "/pa/tools/engineer_build_arm/engineer_build_arm.json"
+          },
+          "/pa/units/sea/fabrication_barge/fabrication_barge_tool_capture.json": {
+            "base_spec": "/pa/tools/base_capture_arm/base_capture_arm.json"
           }
         }
       }
@@ -3684,6 +3724,7 @@
       "unitList": [
         "/pa/units/structure/control_node/portal/portal.json",
         "/pa/units/structure/control_node/portal/portal_charging.json",
+        "/pa/units/structure/advanced_air_hive/advanced_air_hive.json",
         "/pa/units/structure/control_node/control_node.json",
         "/pa/units/structure/control_node/portal/portal_ammo.json",
         "/pa/units/structure/bug_nuke/ammo/bug_nuke_ammo.json",
@@ -3718,7 +3759,6 @@
         "/pa/units/structure/bug_gas_hive/bug_gas_hive.json",
         "/pa/units/structure/bug_anchor/bug_anchor.json",
         "/pa/units/structure/basic_air_hive/basic_air_hive.json",
-        "/pa/units/structure/advanced_air_hive/advanced_air_hive.json",
         "/pa/units/structure/basic_naval_hive/basic_naval_hive.json",
         "/pa/units/structure/advanced_naval_hive/advanced_naval_hive.json",
         "/pa/units/structure/bug_teleporter/bug_teleporter.json",
@@ -3762,6 +3802,8 @@
         "/pa/units/orbital/bug_orbital_battleship/bug_land_drone/bug_land_drone.json",
         "/pa/units/orbital/bug_orbital_chomper/bug_orbital_chomper.json",
         "/pa/units/orbital/bug_orbital_fabricator/bug_orbital_fabricator.json",
+        "/pa/units/air/bug_air_fab_adv/bug_air_fab_adv.json",
+        "/pa/units/land/bug_bot_fab_advanced/bug_bot_fab_advanced.json",
         "/pa/units/orbital/bug_orbital_fabricator/bug_orbital_fabricator_landed.json",
         "/pa/units/orbital/bug_orbital_fighter/bug_orbital_fighter.json",
         "/pa/units/orbital/bug_orbital_fighter/bug_orbital_fighter_vision.json",
@@ -3774,7 +3816,6 @@
         "/pa/units/air/bug_bomber_adv/bug_bomber_adv.json",
         "/pa/units/air/bug_air_scout/bug_air_scout.json",
         "/pa/units/air/bug_air_fab/bug_air_fab.json",
-        "/pa/units/air/bug_air_fab_adv/bug_air_fab_adv.json",
         "/pa/units/air/bug_transport/bug_transport.json",
         "/pa/units/air/bug_harpy/bug_harpy.json",
         "/pa/units/air/bug_basilisk/bug_basilisk.json",
@@ -3789,7 +3830,6 @@
         "/pa/units/land/bug_bot_fab/bug_bot_fab.json",
         "/pa/units/land/bug_aa/bug_aa.json",
         "/pa/units/land/bug_aa_big/bug_aa_big.json",
-        "/pa/units/land/bug_bot_fab_advanced/bug_bot_fab_advanced.json",
         "/pa/units/land/bug_boomer/bug_boomer.json",
         "/pa/units/land/bug_boomer/bug_boomer_r.json",
         "/pa/units/land/bug_boomer_big/bug_boomer_big.json",
@@ -4487,7 +4527,6 @@
               "UNITTYPE_Tank",
               "UNITTYPE_Mobile",
               "UNITTYPE_Offense",
-              "UNITTYPE_Artillery",
               "UNITTYPE_Land",
               "UNITTYPE_Basic",
               "UNITTYPE_FactoryBuild",

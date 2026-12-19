@@ -5,6 +5,7 @@
 ### Changed
 
 - A Replicate star's Threat Level is more accurate
+- Bugs armies build the Scourge Toxin Launcher without AI Bugfixes and Enhancements, now that Bug Faction fixes its missile
 
 ## v7.14.0 - 2026-12-18
 

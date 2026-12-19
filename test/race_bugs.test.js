@@ -74,17 +74,16 @@ describe("the Bugs descriptor", () => {
     assert.equal(bugs.unitNames.crusher, "!LOC:Crusher");
   });
 
-  it("disables the Scourge Toxin Launcher unless a zip copy of AI Bugfixes is active", () => {
-    const DISABLED = [bugs.units.scourgeToxinLauncher];
-
+  it("disables no Bugs unit, with or without AI Bugfixes", () => {
+    assert.equal(bugs.disabledUnits, undefined);
     assert.deepEqual(
       disabledUnderAibfStates(bugs, "com.pa.ferretmaster.bugs"),
       {
-        raceModOnly: DISABLED,
-        none: DISABLED,
+        raceModOnly: [],
+        none: [],
         releaseZip: [],
         devZip: [],
-        devFolder: DISABLED,
+        devFolder: [],
       }
     );
   });
@@ -175,8 +174,9 @@ describe("Bugs under capability cells", () => {
   });
 });
 
-// What every player without AI Bugfixes gets. See races.md, "Disabled units".
-describe("Bugs with the Scourge Toxin Launcher disabled", () => {
+// Bug Faction 1.41 gives the Scourge Toxin Impactor damage, so the launcher no
+// longer waits for AI Bugfixes. See races.md, "Bug Faction".
+describe("Bugs without AI Bugfixes", () => {
   before(() => {
     races.setActiveServerMods([]);
     if (bugsUnits.length) {
@@ -188,7 +188,7 @@ describe("Bugs with the Scourge Toxin Launcher disabled", () => {
     races.registerShipped();
   });
 
-  it("puts the launcher in no cell, so the Nuclear Missile Launcher stands only for the Pariah Control Node (skipped without Bugs in the fixture)", (t) => {
+  it("puts the Scourge Toxin Launcher in the Nuclear Missile Launcher's cell (skipped without Bugs in the fixture)", (t) => {
     if (!bugsUnits.length) {
       t.skip("fixture harvested without Bugs");
       return;
@@ -196,18 +196,13 @@ describe("Bugs with the Scourge Toxin Launcher disabled", () => {
     const index = races.cellsOf("bugs");
     const standIns = cells.standInsFor(index.vanilla, index.race);
 
-    assert.equal(index.race.cellOf[bugs.units.scourgeToxinLauncher], undefined);
+    assert.notEqual(
+      index.race.cellOf[bugs.units.scourgeToxinLauncher],
+      undefined
+    );
     assert.deepEqual(standIns(gwoUnit.nukeLauncher), [
+      bugs.units.scourgeToxinLauncher,
       bugs.units.pariahControlNode,
     ]);
-  });
-
-  it("is dealt every card it is dealt with the launcher (skipped without Bugs in the fixture)", (t) => {
-    if (!bugsUnits.length) {
-      t.skip("fixture harvested without Bugs");
-      return;
-    }
-    assert.deepEqual(withheldCards("bugs"), expectedWithheld([]));
-    assert.deepEqual(unnamedCardUnits("bugs"), []);
   });
 });

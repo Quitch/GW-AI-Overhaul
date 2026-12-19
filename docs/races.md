@@ -667,8 +667,8 @@ The unit's parts (its tools and ammo) stay in the race's table. No army holds
 them once the unit is gone, so a card mod that names one is skipped with the
 `File not found in mod` warning.
 
-Bugs disables the Scourge Toxin Launcher this way (see "Bug Faction"), and
-Exiles the Ambush Turret and the Strategic Missile Launcher (see "Exiles").
+Exiles disables the Ambush Turret and the Strategic Missile Launcher this way
+(see "Exiles").
 
 A co-op viewer reads its own active server mods, not the host's, for its
 tooltips. The battle follows the host's.
@@ -1188,8 +1188,8 @@ other Penchant platoon files do, so a Platoon army runs the twins in
 `platoon_builds/penchants/bugs/platoon_land.json` in their place. Its land
 attack builds and those twins name the `Bugs_Land_Attack_*` templates from
 [Bug Faction PR #105](https://github.com/Ferret-Master/Bug-Faction/pull/105),
-which Bug Faction 1.40 does not ship. AI Bugfixes and Enhancements ships them
-in the versions after 3.0.0. Without them, those builds never form a platoon.
+which Bug Faction ships from 1.41 in its own `bugs.json`. Without them, those
+builds never form a platoon.
 
 Research is data. A research factory (`research_crusher`, typed like the
 factory it stands beside) builds an unlock token (`bug_crusher_unlock`). GW
@@ -1203,22 +1203,14 @@ The table keys 252 Bugs specs (`crusher`, `crusherResearch`, `crusherUnlock`,
 (`test/race_bugs.test.js`). See [`race-conventions.md`](race-conventions.md)
 for the checklist a race follows.
 
-The Scourge Toxin Launcher (`bug_nuke`) is a disabled unit (see "Disabled
-units"). Its missile, the Scourge Toxin Impactor, has a direct `damage` of 0.
-An AI counts the missiles it needs as a commander's health divided by that
-damage, so with 0 it waits for ever on a loaded launcher, and the battle
-server stops with it (PA bug 1854). The launcher loads itself, so a build
-priority of 0 on the missile would not stop it. AI Bugfixes and Enhancements
-gives the missile a `damage` of 1 in the versions after 2.14.0, so the
-launcher is enabled while `com.pa.quitch.AIBugfixEnhancement` or its `-dev`
-copy is active as a zip. As with the Ambush Turret ("Exiles"), the check does
-not read the version, and a folder copy does not count. While neither is
-active as a zip, no army builds the launcher, and the Nuclear Missile Launcher
-stands only for the Pariah Control Node. No card is lost. Every `BugNuke`
-build has priority 0, `fabber_builds/penchants/bugs/nuker.json` under
-Penchant included, so a Bugs army drawn with the Nuker flavour has no build of
-its flavour left. If a Bug Faction release gives the missile damage, remove
-the entry.
+The Scourge Toxin Launcher (`bug_nuke`) is no longer a disabled unit. Up to
+Bug Faction 1.40 its missile, the Scourge Toxin Impactor, had a direct
+`damage` of 0, the fault described under "Exiles" for its missiles, and the
+launcher was enabled only while AI Bugfixes and Enhancements was active as a
+zip. Bug Faction 1.41 gives the missile a `damage` of 1
+([Bug Faction PR #85](https://github.com/Ferret-Master/Bug-Faction/pull/85)),
+so every army builds the launcher, and the Nuclear Missile Launcher stands for
+it and for the Pariah Control Node.
 
 ## Exiles
 
@@ -1262,10 +1254,13 @@ are the three in GWO's copy of that file and the three in
 the turret is missing. If an Exiles release fixes the turret, remove the
 entry.
 
-The Strategic Missile Launcher (`missile_facility`) is disabled the same way,
-for the fault described under "Bug Faction": its NI-1 Taser and NI-2
-Chokehold missiles have a direct `damage` of 0, and the mod's own lists build
-the NI-2. AI Bugfixes and Enhancements gives both a `damage` of 1 in the
+The Strategic Missile Launcher (`missile_facility`) is disabled the same way.
+Its NI-1 Taser and NI-2 Chokehold missiles have a direct `damage` of 0, and
+the mod's own lists build the NI-2. An AI counts the missiles it needs as a
+commander's health divided by that damage, so with 0 it waits for ever on a
+loaded launcher, and the battle server stops with it (PA bug 1854). The
+launcher loads itself, so a build priority of 0 on the missile would not stop
+it. AI Bugfixes and Enhancements gives both missiles a `damage` of 1 in the
 versions after 2.14.0. While it is not active as a zip, no army builds the
 launcher, so the NI-3 Scalpel goes with it, and the Nuclear Missile Launcher
 stands for no Exiles unit. No card is lost: the one card that names that
