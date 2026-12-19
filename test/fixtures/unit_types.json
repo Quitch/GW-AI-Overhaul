@@ -2713,7 +2713,6 @@
       "UNITTYPE_Tank",
       "UNITTYPE_Mobile",
       "UNITTYPE_Offense",
-      "UNITTYPE_Artillery",
       "UNITTYPE_Land",
       "UNITTYPE_Basic",
       "UNITTYPE_FactoryBuild",
@@ -3290,12 +3289,14 @@
       "UNITTYPE_MetalProduction",
       "UNITTYPE_FabAdvBuild",
       "UNITTYPE_Economy",
+      "UNITTYPE_CmdBuild",
       "UNITTYPE_Custom1"
     ],
     "/pa/units/land/l_mortar_tank/l_mortar_tank.json": [
       "UNITTYPE_Tank",
       "UNITTYPE_Mobile",
       "UNITTYPE_Offense",
+      "UNITTYPE_Sub",
       "UNITTYPE_Land",
       "UNITTYPE_Basic",
       "UNITTYPE_CannonBuildable",
@@ -3730,7 +3731,8 @@
       "UNITTYPE_Advanced",
       "UNITTYPE_MetalProduction",
       "UNITTYPE_FabAdvBuild",
-      "UNITTYPE_Economy"
+      "UNITTYPE_Economy",
+      "UNITTYPE_CmdBuild"
     ],
     "/pa/units/land/metal_storage/metal_storage.json": [
       "UNITTYPE_Custom58",
