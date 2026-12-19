@@ -244,6 +244,8 @@ define(function () {
         "/pa/units/land/l_fabrication_vehicle_combat/l_fabrication_vehicle_combat.json",
       guardianBuildArm:
         "/pa/units/land/l_fabrication_vehicle_combat/l_fabrication_vehicle_combat_build_arm.json",
+      guardianToolCapture:
+        "/pa/units/land/l_fabrication_vehicle_combat/l_fabrication_vehicle_combat_tool_capture.json",
       gustav: "/pa/units/land/l_artillery_long/l_artillery_long.json",
       gustavAmmo: "/pa/units/land/l_artillery_long/l_artillery_long_ammo.json",
       gustavWeapon:
@@ -484,6 +486,8 @@ define(function () {
         "/pa/units/land/l_bot_support_commander/l_bot_support_commander_ammo.json",
       praetorianToolBuildArm:
         "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_build_arm.json",
+      praetorianToolCapture:
+        "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_capture.json",
       praetorianWeapon:
         "/pa/units/land/l_bot_support_commander/l_bot_support_commander_tool_weapon.json",
       purger: "/pa/units/land/l_bot_bomb/l_bot_bomb.json",
@@ -512,6 +516,8 @@ define(function () {
         "/pa/units/sea/l_fabrication_sub_combat_adv/l_fabrication_sub_combat_adv.json",
       remoraBuildArm:
         "/pa/units/sea/l_fabrication_sub_combat_adv/l_fabrication_sub_combat_adv_build_arm.json",
+      remoraToolCapture:
+        "/pa/units/sea/l_fabrication_sub_combat_adv/l_fabrication_sub_combat_adv_tool_capture.json",
       rig: "/pa/units/orbital/l_mining_platform/l_mining_platform.json",
       ripple: "/pa/units/sea/l_torpedo_launcher/l_torpedo_launcher.json",
       rippleWaveAmmo:
