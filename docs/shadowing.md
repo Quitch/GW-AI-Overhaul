@@ -367,7 +367,8 @@ and 2 reached no enemy.
     `Orbital Death Laser Attack Platoon` in the same file already tests
     `WL_AnySurface`. The Penchant copy has had this change since 969b015ea
     (2026). While Bug Faction is active, its own copy of the file replaces
-    GWO's (item 15), and that copy still tests `WL_Orbital`. Why: "TITANS AIs'
+    GWO's (item 15); from Bug Faction 1.41 that copy tests `WL_AnySurface` too.
+    Why: "TITANS AIs'
     Helios and Legion's Tyr attack the surface even when the enemy has no
     orbital units" (#827, 2026).
 15. **Every entry in `platoon_orbital_builds.json`**, and **Orbital_Fighter_Attack,
