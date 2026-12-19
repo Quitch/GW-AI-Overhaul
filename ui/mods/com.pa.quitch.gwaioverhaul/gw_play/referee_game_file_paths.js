@@ -3,8 +3,7 @@
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_ai_mods.js",
-  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js",
-], function (gwoCard, raceAiMods, gwoUnit) {
+], function (gwoCard, raceAiMods) {
   var getAIUnitMapPath = function (x1, aiInUse) {
     var append = x1 ? "_x1.json" : ".json";
 
@@ -381,27 +380,6 @@ define([
     return files;
   };
 
-  // Carried from Commander-Merger PR #18 until it ships. See specs.md,
-  // "Carried upstream fixes".
-  var wardTargets = [
-    "/pa/units/land/nuke_launcher/nuke_launcher_ammo.json",
-    "/pa/units/structure/bug_nuke/ammo/bug_nuke_ammo.json",
-    "/pa/units/land/l_nuke_launcher/l_nuke_launcher_ammo.json",
-    "/pa/units/land/missile_facility/large_stun_ammo.json",
-    "/pa/units/land/missile_facility/large_DOT_ammo.json",
-    "/pa/units/land/missile_facility/precision_strike_ammo.json",
-  ];
-
-  var addWardTargets = function (item, data) {
-    if (
-      item === gwoUnit.wardWeapon &&
-      _.isArray(_.get(data, "anti_entity_targets"))
-    ) {
-      data.anti_entity_targets = _.union(data.anti_entity_targets, wardTargets);
-    }
-    return data;
-  };
-
   // Mirrors the fetch, parse and error handling the base game's genUnitSpecs
   // does internally.
   var specFetch = function (item) {
@@ -414,7 +392,7 @@ define([
           } catch (e) {
             // Mirror base behaviour: keep whatever came back if it won't parse.
           }
-          resolve(addWardTargets(item, data));
+          resolve(data);
         },
         error: function (request, status, error) {
           reject(error);
