@@ -214,6 +214,21 @@ describe("Section 17 under capability cells", () => {
     }
   });
 
+  it("brings the Dox Materializer with the Bot Factory, not the storages (skipped without it in the fixture)", (t) => {
+    if (!harvested) {
+      t.skip("fixture harvested without Section 17");
+      return;
+    }
+    const index = fixtureIndex("mla");
+    const brings = (units) =>
+      cells
+        .addonUnitsFor(units, index.vanilla, index.race)
+        .includes(section17.units.doxMaterializer);
+
+    assert.ok(brings([gwoUnit.botFactory]));
+    assert.ok(!brings([gwoUnit.energyStorage, gwoUnit.metalStorage]));
+  });
+
   it("never grants the NoBuild larva, and brings the solar cell with basic energy (skipped without it in the fixture)", (t) => {
     if (!harvested) {
       t.skip("fixture harvested without Section 17");
