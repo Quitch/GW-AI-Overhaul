@@ -6,7 +6,7 @@ In the paths below, `<gwo>` is `ui/mods/com.pa.quitch.gwaioverhaul`, `*` stands 
 
 Names and file paths that GWO uses only to refer to the units of the base game and other mods are not listed. The unit tables in `<gwo>/race/`, `<gwo>/addon/`, and `<gwo>/shared/units.js` are examples.
 
-The files in `<gwo>/translations/` repeat the text of GWO's other files. Text from a file listed here keeps that file's terms there too.
+`<gwo>/translations/en-US.json` repeats the text of GWO's other files, and the other files in that folder translate the text that the base game has no translation for. Text from a file listed here keeps that file's terms there too.
 
 ## Planetary Annihilation
 
