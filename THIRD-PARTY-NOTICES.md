@@ -15,9 +15,9 @@ These files are derived from Planetary Annihilation, created by Uber Entertainme
 AI data:
 
 - Every file in `pa/ai/`.
-- Every file in `pa/ai_queller/`. These are the unit maps of Queller AI, and most of their entries are the base game's. Queller AI, which the base game includes, is otherwise Quitch's own work under CC BY 4.0, so other content from it is not listed.
+- Every file in `pa/ai_queller/`. These are the unit maps of the base game's copy of Queller AI, and nearly all of their entries are in the base game's own unit map.
 - Every file in `pa/ai_penchant/`, apart from two that are GWO's own: `fabber_builds/fabber_factory_builds_gwo.json` and `factory_builds/factory_orbital_builds_additional.json`. The files listed under Legion Expansion, Bug Faction, and Exiles come mainly from those mods, and can also hold base-game content.
-- `gwaio_enable_planetaryradar.json`, `gwaio_start_ceo.json`, and `gwaio_start_rapid.json` in `pa/ai_tech/fabber_builds/`.
+- `gwaio_enable_planetaryradar.json`, `gwaio_start_ceo.json`, and `gwaio_start_rapid.json` in `pa/ai_tech/fabber_builds/`. Two other files there, `gwaio_start_paratrooper.json` and `nem_start_deepspace.json`, are based on Quitch's own entries in Queller AI, so they are not listed.
 
 Files that replace the base game's file at the same path:
 
