@@ -247,6 +247,15 @@ define([
     });
   };
 
+  // A boss counts its minions at the galaxy's greatest distance.
+  var countBossMinions = function (context) {
+    return countMinions(
+      context.mandatoryMinions,
+      context.minionMod,
+      context.maxDist
+    );
+  };
+
   var populateBoss = function (context, minionPool, boss, bossRng) {
     var maxDist = context.maxDist;
     personalise(context, bossRng, boss, boss.faction);
@@ -257,11 +266,7 @@ define([
       context.factionTechHandicap
     );
 
-    var bossMinions = countMinions(
-      context.mandatoryMinions,
-      context.minionMod,
-      maxDist
-    );
+    var bossMinions = countBossMinions(context);
 
     if (bossMinions > 0) {
       if (gwoAI.isCluster(boss)) {
@@ -545,7 +550,16 @@ define([
     "eradicationMode",
   ];
 
-  // Boss strength in one army, and no team, so it outlives its faction.
+  var nameReplicate = function (ai) {
+    ai.name = "Replicate";
+    ai.character = "!LOC:Unknown";
+    ai.color = [
+      [255, 255, 255],
+      [255, 192, 203],
+    ];
+  };
+
+  // A boss's armies, all Replicate, and no team, so it outlives its faction.
   var makeReplicate = function (context, rng, ai) {
     _.forEach(REPLICATE_DROPS, function (key) {
       delete ai[key];
@@ -553,12 +567,7 @@ define([
     _.forEach(gwoAI.ERADICATION_MODES, function (mode) {
       delete ai["eradicationMode" + mode];
     });
-    ai.name = "Replicate";
-    ai.character = "!LOC:Unknown";
-    ai.color = [
-      [255, 255, 255],
-      [255, 192, 203],
-    ];
+    nameReplicate(ai);
     giveRace(rng, ai, replicateStars.RACE, false);
     personalise(context, rng, ai, ai.faction);
     ai.econ_rate = aiEconRate(rng, context.settings, context.maxDist);
@@ -568,6 +577,19 @@ define([
       context.factionTechHandicap
     );
     ai.commanderCount = context.bossCommanders;
+
+    var bossMinions = countBossMinions(context);
+    if (bossMinions > 0) {
+      addMinions(
+        context,
+        context.war.factions[ai.faction].minions,
+        ai,
+        rng,
+        bossMinions,
+        context.maxDist
+      );
+      _.forEach(ai.minions, nameReplicate);
+    }
   };
 
   // Faction workers only, and only where every boss and the Guardians stay
