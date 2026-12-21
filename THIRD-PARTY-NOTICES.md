@@ -4,6 +4,8 @@ The own work of Galactic War Overhaul (GWO) is licensed under the Creative Commo
 
 In the paths below, `<gwo>` is `ui/mods/com.pa.quitch.gwaioverhaul`, `*` stands for any part of a file name, and `**` for any folders. The test files are in the repository, not in the release ZIP.
 
+Names and file paths that GWO uses only to refer to the units of the base game and other mods are not listed. The unit tables in `<gwo>/race/`, `<gwo>/addon/`, and `<gwo>/shared/units.js` are examples.
+
 ## Planetary Annihilation
 
 These files are derived from Planetary Annihilation, created by Uber Entertainment and owned by Planetary Annihilation Inc. since 2018. The base-game content in them remains under its owner's terms, and CC BY 4.0 covers only GWO's changes to it.
@@ -13,7 +15,7 @@ AI data:
 - Every file in `pa/ai/`.
 - Every file in `pa/ai_queller/`, which merge the unit maps of the base game's Queller AI.
 - Every file in `pa/ai_penchant/`, apart from two that are GWO's own: `fabber_builds/fabber_factory_builds_gwo.json` and `factory_builds/factory_orbital_builds_additional.json`. The files listed under Legion Expansion, Bug Faction, and Exiles come mainly from those mods, and can also hold base-game content.
-- `pa/ai_tech/fabber_builds/gwaio_start_rapid.json`.
+- `gwaio_enable_planetaryradar.json`, `gwaio_start_ceo.json`, and `gwaio_start_rapid.json` in `pa/ai_tech/fabber_builds/`.
 
 Files that replace the base game's file at the same path:
 
@@ -37,18 +39,25 @@ Files that copy or are built around base-game code. The base game's files are in
 | `<gwo>/gw_play/cards_system.html`          | `game/galactic_war/gw_play/gw_play.html`                           |
 | `<gwo>/gw_play/per_player_tech.js`         | `game/galactic_war/gw_play/gw_per_player_tech_referee.js`          |
 | `<gwo>/gw_play/per_player_tech_referee.js` | `game/galactic_war/gw_play/gw_per_player_tech_referee.js`          |
+| `<gwo>/gw_play/referee.js`                 | `game/galactic_war/gw_play/gw_referee.js`                          |
 | `<gwo>/gw_play/spec_cache.js`              | `game/galactic_war/shared/js/gw_specs.js`                          |
 | `<gwo>/gw_play/specs.js`                   | `game/galactic_war/shared/js/gw_specs.js`                          |
 | `<gwo>/gw_play/systems.js`                 | `game/galactic_war/gw_play/gw_play.js`                             |
 | `<gwo>/gw_start/galaxy_build.js`           | `game/galactic_war/shared/js/gw_galaxy.js`                         |
 | `<gwo>/gw_start/gwo_breeder.js`            | `game/galactic_war/gw_start/gw_breeder.js`                         |
+| `<gwo>/gw_start/gwo_flat_systems.js`       | `shared/js/star_system_templates.js`                               |
 | `<gwo>/gw_start/gwo_system_templates.js`   | `game/galactic_war/shared/js/systems/template-loader.js`           |
 | `<gwo>/gw_start/gwo_teams.js`              | `game/galactic_war/gw_start/gw_teams.js`                           |
+| `<gwo>/gw_start/war_generation.js`         | `game/galactic_war/gw_start/gw_start.js`                           |
 | `<gwo>/live_game/menu.js`                  | `game/galactic_war/gw_play/live_game_patch.js`                     |
 | `<gwo>/shared/bank.js`                     | `game/galactic_war/shared/js/gw_bank.js`                           |
+| `<gwo>/shared/deal.js`                     | `game/galactic_war/gw_start/gw_dealer.js`                          |
 | `<gwo>/shared/planets.js`                  | `shared/js/star_system_templates.js`                               |
 
-Lore. The system descriptions in `<gwo>/gw_start/lore.js`, and their entries in `<gwo>/translations/en-US.json`, are the lore of the original pre-release Galactic War.
+Lore, in `<gwo>/gw_start/lore.js` and in the matching entries of `<gwo>/translations/en-US.json`:
+
+- The descriptions in `aiSystems` are the lore of the original pre-release Galactic War, with grammar corrections.
+- The descriptions of The Progenitors, Galactic War, and The Commanders in `neutralSystems` are from the base game's `ui/main/game/galactic_war/gw_start/gw_start.js`. The Union's came from Disso: see "Contributed work". The others are GWO's own.
 
 Images:
 
@@ -105,6 +114,7 @@ GWO has no licence on record for the work below. Its authors keep their rights i
 - `ui/main/game/galactic_war/cards/tgw_*.js` are changed versions of loadouts from trialq's discontinued Galactic War Loadouts mod.
 - `ui/main/game/galactic_war/shared/img/icon_faction_4.png`, the Cluster faction logo, is by WPMarshall.
 - `<gwo>/faction/cluster_planets.js`, the Cluster home system, is by WPMarshall, with changes by Quitch.
+- The description of The Union in `<gwo>/gw_start/lore.js` came from Disso.
 - The casual, iron, and diamond badges in `<gwo>/shared/img/` are by Tristan.
 - `images/icon.png`, the mod's icon, is by tatapstar. It is in the repository, not in the release ZIP.
 
