@@ -103,6 +103,10 @@ Two hijacking traps are worth knowing. Both are recorded at their call sites:
 `validate:docs` checks the five tables below against the tree. A file added or
 removed without its row therefore fails `npm run verify`.
 
+Nothing checks [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md). It lists the
+content that comes from the base game or another mod, so add any new file that
+holds some.
+
 ### `ui/main/` — everything but the cards
 
 | File                                                   | What GWO changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -133,8 +137,8 @@ direction:
 | -------- | ------------------------------------------ |
 | `gwc_`   | **Shadows** a stock card of the same name  |
 | `gwaio_` | GWO-authored, new file at a base-game path |
-| `nem_`   | GWO-authored (Nemuneko set)                |
-| `tgw_`   | GWO-authored (trialq set)                  |
+| `nem_`   | New file, adapted from Nemuneko's loadouts |
+| `tgw_`   | New file, adapted from trialq's loadouts   |
 
 A file at a base-game _path_ does not necessarily shadow a base-game _file_. Only
 the `gwc_` cards replace something. The rest simply live in the same directory,
@@ -142,13 +146,13 @@ because that is where the game reads cards from.
 
 ### `pa/`
 
-| Tree              | Status                                                                                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pa/ai/`          | Every file shadows base-game build data. See the re-sync table below for which copy each replaces.                                                                              |
-| `pa/ai_penchant/` | GWO-authored in full.                                                                                                                                                           |
-| `pa/ai_queller/`  | Shadows Queller's unit map in each tier GWO selects, merged with the tier's `unit_maps/mla.json` so that file needs no mounting of its own. See the second re-sync table below. |
-| `pa/ai_tech/`     | GWO-authored. The files that AI-mod `load` descriptors name.                                                                                                                    |
-| `pa/units/`       | GWO-authored. The CEO Commander's Colonel buildbar icon.                                                                                                                        |
+| Tree              | Status                                                                                                                                                                                                                                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pa/ai/`          | Every file shadows base-game build data. See the re-sync table below for which copy each replaces.                                                                                                                                                                                                          |
+| `pa/ai_penchant/` | The Penchant brain's own tree, at a path the base game does not have. Mostly base-game entries, some changed, and the Legion, Bugs, and Exiles files of Penchant AI.                                                                                                                                        |
+| `pa/ai_queller/`  | Shadows Queller's unit map in each tier GWO selects, merged with the tier's `unit_maps/mla.json` so that file needs no mounting of its own. See the second re-sync table below.                                                                                                                             |
+| `pa/ai_tech/`     | The files that AI-mod `load` descriptors name. GWO-authored, apart from five in `fabber_builds/`: `gwaio_enable_planetaryradar.json`, `gwaio_start_ceo.json`, and `gwaio_start_rapid.json` change base-game entries, and `gwaio_start_paratrooper.json` and `nem_start_deepspace.json` change Queller AI's. |
+| `pa/units/`       | The CEO Commander's Colonel buildbar icon, a copy of the stock Colonel's under a new name.                                                                                                                                                                                                                  |
 
 That last one is the reminder that **a file at a base-game path is not a shadow**.
 `bot_support_commander_ceo_icon_buildbar.png` sits in the stock unit's own

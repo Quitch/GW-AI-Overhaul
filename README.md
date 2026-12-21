@@ -220,4 +220,4 @@ Requires Galactic War Server Mods. It is strongly recommended that you use the A
 
 ## License
 
-[Creative Commons Attribution 4.0 International](./LICENSE).
+This mod's own work is licensed under [Creative Commons Attribution 4.0 International](./LICENSE). The content it carries from other sources keeps its own terms, and the licences of Legion Expansion and Exiles do not allow commercial use. [Third-party notices](./THIRD-PARTY-NOTICES.md) lists that content with its sources, copyright notices, and licences.

@@ -518,7 +518,7 @@ describe("Replicate stars", () => {
     gwoRaces.reset();
   });
 
-  it("turn a faction worker into a Replicate army at boss strength", () => {
+  it("turn a faction worker into Replicate armies at boss strength", () => {
     const { war, teamInfo, worker } = replicateWar({
       settings: {
         landAnywhereChance: 100,
@@ -548,7 +548,6 @@ describe("Replicate stars", () => {
     assert.equal(worker.commanderCount, 2);
     [
       "team",
-      "minions",
       "foes",
       "ally",
       "penchantName",
@@ -580,6 +579,63 @@ describe("Replicate stars", () => {
     population.populate(war, teamInfo);
 
     assert.equal(worker.commanderCount, 4);
+  });
+
+  it("field a boss's minions, every one a Replicate army", () => {
+    const { war, teamInfo, worker, boss } = replicateWar();
+
+    population.populate(war, teamInfo);
+
+    // 1 + 0.5 * 3, the furthest star's distance; the worker's own star is at 1.
+    assert.equal(worker.minions.length, 2);
+    assert.equal(worker.minions.length, boss.minions.length);
+    worker.minions.forEach((army) => {
+      assert.equal(army.race, "replicate");
+      assert.equal(
+        army.commander,
+        "/pa/units/commanders/replicate_commander_1/replicate_commander_1.json"
+      );
+      assert.equal(army.name, "Replicate");
+      assert.equal(army.character, "!LOC:Unknown");
+      assert.deepEqual(army.color, worker.color);
+      assert.equal(army.commanderCount, undefined);
+      assert.ok(army.personality.personality_tags.includes("GalacticWar"));
+      assert.ok(army.econ_rate >= 1);
+    });
+  });
+
+  it("field a boss's minions for every player", () => {
+    const { war, teamInfo, worker } = replicateWar({ playerCount: 2 });
+
+    population.populate(war, teamInfo);
+
+    assert.equal(worker.minions.length, 5);
+  });
+
+  it("field no minions where a boss has none", () => {
+    const { war, teamInfo, worker, boss } = replicateWar({
+      settings: { mandatoryMinions: 0, minionMod: "0.3" },
+    });
+
+    population.populate(war, teamInfo);
+
+    assert.equal(boss.minions, undefined);
+    assert.equal(worker.minions, undefined);
+  });
+
+  it("field separate minion armies on a Cluster star, not one stack", () => {
+    const { war, teamInfo, worker, boss } = replicateWar({ faction: CLUSTER });
+
+    population.populate(war, teamInfo);
+
+    assert.equal(boss.minions.length, 1);
+    assert.equal(boss.minions[0].commanderCount, 2);
+    assert.equal(worker.minions.length, 2);
+    worker.minions.forEach((army) => {
+      assert.equal(army.name, "Replicate");
+      assert.equal(army.race, "replicate");
+      assert.equal(army.commanderCount, undefined);
+    });
   });
 
   it("never take the Guardians, a boss, or the only way to one", () => {
@@ -631,6 +687,10 @@ describe("Replicate stars", () => {
         "replicate/pick",
         "replicate/star.2",
         "replicate/star.2/commander",
+        "replicate/star.2/minion.0",
+        "replicate/star.2/minion.0/commander",
+        "replicate/star.2/minion.1",
+        "replicate/star.2/minion.1/commander",
       ]
     );
   });

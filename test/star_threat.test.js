@@ -102,6 +102,14 @@ describe("measure", () => {
       3
     );
     assert.equal(
+      replicate({
+        econ_rate: 3,
+        minions: [{ econ_rate: 2, race: "replicate" }],
+      }),
+      2,
+      "each of its minions is an army of its own"
+    );
+    assert.equal(
       starThreat.measure({ econ_rate: 3, race: "legion" }),
       3,
       "another race keeps its economy"

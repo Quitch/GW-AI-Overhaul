@@ -746,15 +746,22 @@ player's start with all the kept stars removed. A Replicate star therefore never
 blocks the only route to a goal, and a galaxy with too few safe candidates gets
 fewer stars than its count.
 
-`makeReplicate` converts each pick. It removes the minions, foes, ally, team,
-penchant, and game modes (Land Anywhere, Sudden Death, Bounty, Eradication). It
-names the star's AI Replicate, with the personality Unknown that the Guardians
-show, and gives it a Replicate commander. It draws its
+`makeReplicate` converts each pick. It removes the worker's minions, foes, ally,
+team, penchant, and game modes (Land Anywhere, Sudden Death, Bounty,
+Eradication). It names the star's AI Replicate, with the personality Unknown that
+the Guardians show, and gives it a Replicate commander. It draws its
 econ and buffs as the boss does, at the galaxy's greatest distance, and fields
 `bossCommanders` commanders, all in one army. It has no `boss` flag, so
 `shared/ai.js` `commanderCount` reads `ai.commanderCount`.
 
-The AI takes the Guardian white, so `commander_colour.pickFrom` gives it white
+It also fields a boss's minions: `countBossMinions` counts them for both. Each is
+an army of its own, drawn from the faction's minions for its personality and then
+made Replicate, with the star AI's name, Unknown, and colour. On an MLA Cluster's
+star they are separate armies too, where Cluster's boss fields one Security
+stack. A war made by v7.14.0 keeps the Replicate stars it was made with, which
+have no minions.
+
+Every army takes the Guardian white, so `commander_colour.pickFrom` gives it white
 and silver in battle, as it gives the Guardians. On the galaxy map,
 `gw_play/systems.js` tells the two apart. It draws `gw_play/img/replicate.png`
 where stock draws a boss's icon, while the star has an AI and is in reach.
