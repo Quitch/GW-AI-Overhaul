@@ -6,6 +6,8 @@ In the paths below, `<gwo>` is `ui/mods/com.pa.quitch.gwaioverhaul`, `*` stands 
 
 Names and file paths that GWO uses only to refer to the units of the base game and other mods are not listed. The unit tables in `<gwo>/race/`, `<gwo>/addon/`, and `<gwo>/shared/units.js` are examples.
 
+The files in `<gwo>/translations/` repeat the text of GWO's other files. Text from a file listed here keeps that file's terms there too.
+
 ## Planetary Annihilation
 
 These files are derived from Planetary Annihilation, created by Uber Entertainment and owned by Planetary Annihilation Inc. since 2018. The base-game content in them remains under its owner's terms, and CC BY 4.0 covers only GWO's changes to it.
@@ -13,7 +15,7 @@ These files are derived from Planetary Annihilation, created by Uber Entertainme
 AI data:
 
 - Every file in `pa/ai/`.
-- Every file in `pa/ai_queller/`, which merge the unit maps of the base game's Queller AI.
+- Every file in `pa/ai_queller/`. These are the unit maps of Queller AI, and most of their entries are the base game's. Queller AI, which the base game includes, is otherwise Quitch's own work under CC BY 4.0, so other content from it is not listed.
 - Every file in `pa/ai_penchant/`, apart from two that are GWO's own: `fabber_builds/fabber_factory_builds_gwo.json` and `factory_builds/factory_orbital_builds_additional.json`. The files listed under Legion Expansion, Bug Faction, and Exiles come mainly from those mods, and can also hold base-game content.
 - `gwaio_enable_planetaryradar.json`, `gwaio_start_ceo.json`, and `gwaio_start_rapid.json` in `pa/ai_tech/fabber_builds/`.
 
@@ -36,13 +38,23 @@ Files that copy or are built around base-game code. The base game's files are in
 | `<gwo>/gw_play/cards.js`                   | `CardViewModel` in `game/galactic_war/shared/template/gwt_card.js` |
 | `<gwo>/gw_play/cards_coop_deal.js`         | `game/galactic_war/gw_play/gw_play.js`                             |
 | `<gwo>/gw_play/cards_dealer.js`            | `game/galactic_war/gw_start/gw_dealer.js`                          |
+| `<gwo>/gw_play/cards_inventory.html`       | `game/galactic_war/gw_play/gw_play.html`                           |
 | `<gwo>/gw_play/cards_system.html`          | `game/galactic_war/gw_play/gw_play.html`                           |
+| `<gwo>/gw_play/cards_system_reroll.html`   | `game/galactic_war/gw_play/gw_play.html`                           |
+| `<gwo>/gw_play/launch_progress.html`       | `game/connect_to_game/connect_to_game.html`                        |
 | `<gwo>/gw_play/per_player_tech.js`         | `game/galactic_war/gw_play/gw_per_player_tech_referee.js`          |
 | `<gwo>/gw_play/per_player_tech_referee.js` | `game/galactic_war/gw_play/gw_per_player_tech_referee.js`          |
+| `<gwo>/gw_play/planets.html`               | `game/galactic_war/gw_play/gw_play.html`                           |
 | `<gwo>/gw_play/referee.js`                 | `game/galactic_war/gw_play/gw_referee.js`                          |
 | `<gwo>/gw_play/spec_cache.js`              | `game/galactic_war/shared/js/gw_specs.js`                          |
 | `<gwo>/gw_play/specs.js`                   | `game/galactic_war/shared/js/gw_specs.js`                          |
 | `<gwo>/gw_play/systems.js`                 | `game/galactic_war/gw_play/gw_play.js`                             |
+| `<gwo>/gw_play/victory_wait.html`          | `game/connect_to_game/connect_to_game.html`                        |
+| `<gwo>/gw_start/ai_modal.html`             | `game/galactic_war/gw_start/gw_start.html`                         |
+| `<gwo>/gw_start/commander_modal.html`      | `game/galactic_war/gw_start/gw_start.html`                         |
+| `<gwo>/gw_start/coop_ai_loadouts_row.html` | `game/galactic_war/gw_start/gw_start.html`                         |
+| `<gwo>/gw_start/coop_race_row.html`        | `game/galactic_war/gw_start/gw_start.html`                         |
+| `<gwo>/gw_start/difficulty_options.html`   | `game/galactic_war/gw_start/gw_start.html`                         |
 | `<gwo>/gw_start/galaxy_build.js`           | `game/galactic_war/shared/js/gw_galaxy.js`                         |
 | `<gwo>/gw_start/gwo_breeder.js`            | `game/galactic_war/gw_start/gw_breeder.js`                         |
 | `<gwo>/gw_start/gwo_flat_systems.js`       | `shared/js/star_system_templates.js`                               |
@@ -54,10 +66,11 @@ Files that copy or are built around base-game code. The base game's files are in
 | `<gwo>/shared/deal.js`                     | `game/galactic_war/gw_start/gw_dealer.js`                          |
 | `<gwo>/shared/planets.js`                  | `shared/js/star_system_templates.js`                               |
 
-Lore, in `<gwo>/gw_start/lore.js` and in the matching entries of `<gwo>/translations/en-US.json`:
+Text:
 
-- The descriptions in `aiSystems` are the lore of the original pre-release Galactic War, with grammar corrections.
-- The descriptions of The Progenitors, Galactic War, and The Commanders in `neutralSystems` are from the base game's `ui/main/game/galactic_war/gw_start/gw_start.js`. The Union's came from Disso: see "Contributed work". The others are GWO's own.
+- In `<gwo>/gw_start/lore.js`, the descriptions in `aiSystems` are the lore of the original pre-release Galactic War, with grammar corrections.
+- In the same file, the descriptions of The Progenitors, Galactic War, and The Commanders in `neutralSystems` are from the base game's `ui/main/game/galactic_war/gw_start/gw_start.js`. The Union's came from Disso: see "Contributed work". The others are GWO's own.
+- In `ui/main/game/galactic_war/cards/`, the names and descriptions of `gwaio_protocol_*.js` and `gwaio_speed_titans.js` are from the base game's `ui/main/game/galactic_war/shared/js/gw_extra_loc_strings.js`.
 
 Images:
 
