@@ -78,7 +78,7 @@ race needs something new.
    grant standing for it, and when a unit of one of those cells carries a bit
    the job rule does not know.
 6. **Docs**: add a section in `races.md`, a CHANGELOG line, and anything new
-   here.
+   here. Add the mod to `THIRD-PARTY-NOTICES.md`, as the fixtures hold its data.
 7. **Live**: play a war as the race and a war against it. Check the primed
    cells, the player's unit list, one group card landing once, the AI founding
    a base, and the deals.
@@ -118,8 +118,8 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
    only through its gantry.
 6. **Validator.** Run `npm run validate:race-trees` with the zip in
    `download/`. Its MLA pass and descriptor check cover the new layer.
-7. **Docs**: a subsection in `races.md`, a CHANGELOG line, and any upstream
-   issue below.
+7. **Docs**: a subsection in `races.md`, a CHANGELOG line, any upstream issue
+   below, and the mod's entry in `THIRD-PARTY-NOTICES.md`.
 
 ## Conventions the code relies on
 
