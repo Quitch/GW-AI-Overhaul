@@ -256,22 +256,9 @@ the mod's author. The report is kept outside the repo (the user's Desktop).
 
 - Legion's GW theming stays off because stock leaves
   `model.player().commanders` as `[null]` in a GW battle.
-- Section 17's fabber builds name the builder aliases `AnyMLABasicFabber`
-  and `MLACommander`, which only Second Wave's `unit_maps/second_wave_aux.json`
-  defines. Without Second Wave active, its Dox Materializer, Energy Coil and
-  Solar Cell builds never fire. GWO documents this and never patches it
-  (`test/addon_section17.test.js` pins the dependency).
-- Section 17's Solar Cell (0.8.2) lacks `UNITTYPE_Custom58`, so no MLA
-  commander (`CmdBuild & Custom58`) or fabber can build it. A player whose
-  cells grant it never sees it on a build bar. With Second Wave active, every
-  MLA AI army's Solar Cell builds are refused for the whole battle
-  (`FabberManager: … which it is not able to do`). An army with few other
-  builders can stall on them (#573). The fix is merged upstream
-  (DAEDALUS-Modding/Section-17#2) but not released. GWO documents this and
-  never patches it (`test/addon_section17.test.js` pins it; #242 removes the
-  pin).
-- Section 17's and Osmech's `unit_list.json` are stale vanilla snapshots
-  missing `tank_jammer`, `orbital_mine` and `tank_anti_nuke`. GW Server Mods'
+- Osmech's `unit_list.json` is a stale vanilla snapshot missing `geothermal`,
+  `tank_jammer`, `orbital_mine`, and `tank_anti_nuke`. Section 17's and Second
+  Wave's lists miss only `geothermal`. GW Server Mods'
   client union and Community Mods' server merge repair the list, so nothing
   is lost in a battle.
 - Second Wave's Bugs build files (0.16.1 and later) name `BugCommander`,

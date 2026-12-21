@@ -8,12 +8,15 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { MOD_ROOT, loadCouiModule } = require("../scripts/lib/amd-loader.js");
 const {
   modFiles,
   fixtureIndex,
   inFixture,
 } = require("../scripts/lib/addon-fixture.js");
+const { mediaDir } = require("../scripts/lib/pa-install.js");
 
 const section17 = loadCouiModule(MOD_ROOT + "/addon/section17.js");
 const races = loadCouiModule(MOD_ROOT + "/shared/races.js");
@@ -98,16 +101,22 @@ describe("the Section 17 descriptor", () => {
     }
   });
 
-  it("names builder aliases its own map lacks - Second Wave's aux map supplies them (skipped without the mod)", (t) => {
+  it("names only builders the stock map supplies (skipped without the mod or the game)", (t) => {
     const files = modFiles(MODS);
-    if (!files) {
-      t.skip("no Section 17 mod on disk");
+    const maps = ["ai_unit_map.json", "ai_unit_map_x1.json"].map((name) =>
+      path.join(mediaDir(), "pa_ex1/ai/unit_maps", name)
+    );
+    if (!files || !maps.every((file) => fs.existsSync(file))) {
+      t.skip("no Section 17 mod or PA install on disk");
       return;
     }
-    const map = files.readJson("pa/ai/unit_maps/s17_paeiou.json").unit_map;
+    const map = Object.assign(
+      {},
+      ...maps.map((file) => JSON.parse(fs.readFileSync(file, "utf8")).unit_map)
+    );
     const referenced = new Set();
     for (const name of files.names()) {
-      if (!/^pa\/ai\/fabber_builds\//.test(name)) {
+      if (!/^pa\/ai\/(fabber|factory)_builds\//.test(name)) {
         continue;
       }
       for (const build of files.readJson(name).build_list || []) {
@@ -116,13 +125,13 @@ describe("the Section 17 descriptor", () => {
         }
       }
     }
-    for (const alias of ["AnyMLABasicFabber", "MLACommander"]) {
-      assert.ok(referenced.has(alias), alias + " no longer referenced");
-      assert.ok(!(alias in map), alias + " now in the mod's own map");
+    assert.ok(referenced.size > 0);
+    for (const builder of referenced) {
+      assert.ok(builder in map, builder);
     }
   });
 
-  it("harvested a Solar Cell no MLA builder can build, unlike the Energy Coil (skipped without it in the fixture)", (t) => {
+  it("harvested a Solar Cell and an Energy Coil every basic MLA builder can build (skipped without it in the fixture)", (t) => {
     if (!harvested) {
       t.skip("fixture harvested without Section 17");
       return;
@@ -140,15 +149,9 @@ describe("the Section 17 descriptor", () => {
       "/pa/units/commanders/base_commander/base_commander.json",
       gwoUnit.botFabber,
     ]) {
-      assert.ok(
-        canBuild(builder, "energyCoil"),
-        builder + " cannot build the Energy Coil, the Solar Cell pin's control"
-      );
-      assert.ok(
-        !canBuild(builder, "solarCell"),
-        builder +
-          " builds the Solar Cell: the harvest has DAEDALUS-Modding/Section-17#2, see #242"
-      );
+      for (const key of ["energyCoil", "solarCell"]) {
+        assert.ok(canBuild(builder, key), builder + " cannot build " + key);
+      }
     }
   });
 });
