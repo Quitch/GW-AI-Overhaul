@@ -133,8 +133,8 @@ direction:
 | -------- | ------------------------------------------ |
 | `gwc_`   | **Shadows** a stock card of the same name  |
 | `gwaio_` | GWO-authored, new file at a base-game path |
-| `nem_`   | GWO-authored (Nemuneko set)                |
-| `tgw_`   | GWO-authored (trialq set)                  |
+| `nem_`   | New file, adapted from Nemuneko's loadouts |
+| `tgw_`   | New file, adapted from trialq's loadouts   |
 
 A file at a base-game _path_ does not necessarily shadow a base-game _file_. Only
 the `gwc_` cards replace something. The rest simply live in the same directory,
@@ -145,10 +145,10 @@ because that is where the game reads cards from.
 | Tree              | Status                                                                                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pa/ai/`          | Every file shadows base-game build data. See the re-sync table below for which copy each replaces.                                                                              |
-| `pa/ai_penchant/` | GWO-authored in full.                                                                                                                                                           |
+| `pa/ai_penchant/` | The Penchant brain's own tree, at a path the base game does not have. Mostly base-game entries, some changed, and the Legion, Bugs, and Exiles files of Penchant AI.            |
 | `pa/ai_queller/`  | Shadows Queller's unit map in each tier GWO selects, merged with the tier's `unit_maps/mla.json` so that file needs no mounting of its own. See the second re-sync table below. |
-| `pa/ai_tech/`     | GWO-authored. The files that AI-mod `load` descriptors name.                                                                                                                    |
-| `pa/units/`       | GWO-authored. The CEO Commander's Colonel buildbar icon.                                                                                                                        |
+| `pa/ai_tech/`     | The files that AI-mod `load` descriptors name. GWO-authored, apart from `gwaio_start_rapid.json` in `fabber_builds/`, which is mostly base-game entries.                        |
+| `pa/units/`       | The CEO Commander's Colonel buildbar icon, a copy of the stock Colonel's under a new name.                                                                                      |
 
 That last one is the reminder that **a file at a base-game path is not a shadow**.
 `bot_support_commander_ceo_icon_buildbar.png` sits in the stock unit's own
