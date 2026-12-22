@@ -43,20 +43,29 @@ define([
   };
 
   // GWO - an `_upgrade_` card's mods stay on the files they name. See
-  // tech-cards.md, "Which races a card reaches".
-  var markUpgradeMods = function (inventory, cardId, from) {
+  // tech-cards.md, "Which races a card reaches". And each mod names the card it
+  // came from. See specs.md, "The tech file".
+  var markMods = function (inventory, cardId, source, from) {
     var mods = inventory.mods();
-    var added = mods.slice(from);
-    var kept = dealHelpers.upgradeMods(
+    if (mods.length === from) {
+      return;
+    }
+    var added = dealHelpers.upgradeMods(
       gwoRaces,
       inventory,
       cardId,
       typeof model === "undefined" ? undefined : model.gwoCardsToUnits,
-      added
+      mods.slice(from)
     );
-    if (kept !== added) {
-      inventory.mods(mods.slice(0, from).concat(kept));
-    }
+    inventory.mods(
+      mods.slice(0, from).concat(
+        _.map(added, function (mod) {
+          return _.isPlainObject(mod)
+            ? _.assign({}, mod, { card: source })
+            : mod;
+        })
+      )
+    );
   };
 
   var GWInventory = function () {
@@ -149,6 +158,16 @@ define([
         return _.isString(cardParams)
           ? cardParams
           : cardParams && cardParams.id;
+      };
+      // GWO - a card's id, numbered from the hand's second copy of it on.
+      var sourceOf = function (index) {
+        var ids = _.map(cards.slice(0, index + 1), function (card) {
+          return cardIdOf(appliedRecord(card));
+        });
+        var copies = _.filter(ids, function (id) {
+          return id === ids[index];
+        }).length;
+        return copies > 1 ? ids[index] + "#" + copies : ids[index];
       };
       // GWO - an inventory with gwoFinish runs a pass whose card modules are
       // all loaded at once, and hands done to gwoFinish. See tech-cards.md,
@@ -245,7 +264,7 @@ define([
             }
             // GWO - before a copy keeps its stacking parts, so they carry it
             if (op === "buff") {
-              markUpgradeMods(self, cardId, before.mods);
+              markMods(self, cardId, sourceOf(index), before.mods);
               if (replicated) {
                 dealHelpers.carryUpgradeTag(self.tags(), before.tags, cardId);
               }

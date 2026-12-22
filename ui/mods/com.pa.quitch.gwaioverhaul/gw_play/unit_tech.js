@@ -1,5 +1,6 @@
 // Applies an army's tech mods, writes down which units they changed, and marks
-// those units' icons, for the battle to show. See specs.md, "The tech file".
+// those units' icons with how many cards did, for the battle to show. See
+// specs.md, "The tech file".
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_tech.js",
 ], function (unitTech) {
@@ -79,7 +80,8 @@ define([
   };
 
   // What tech did to `files`, by tagged file, then by path: the ratio of the
-  // new value to the old, or null where the two have none.
+  // new value to the old, or null where the two have none, and the cards that
+  // did it, as keys.
   var recorderFor = function (files, tag) {
     var changes = {};
 
@@ -107,7 +109,7 @@ define([
         return _.reduceRight(
           chainOf(id),
           function (handed, link) {
-            var kept = _.omit(handed, function (ratio, path) {
+            var kept = _.omit(handed, function (change, path) {
               return sets(files[link], path);
             });
             return _.assign(kept, changes[link]);
@@ -124,10 +126,18 @@ define([
           return;
         }
         var file = (changes[id] = changes[id] || {});
-        var earlier = has(file, path) ? file[path] : 1;
+        var earlier = has(file, path) ? file[path] : { ratio: 1, cards: {} };
         var scales = _.isNumber(before) && _.isNumber(after) && before !== 0;
-        file[path] =
-          scales && earlier !== null ? (earlier * after) / before : null;
+        var cards = _.assign({}, earlier.cards);
+        cards[mod.card] = true;
+        // A new object: a file that this one flattened into may hold the old.
+        file[path] = {
+          ratio:
+            scales && earlier.ratio !== null
+              ? (earlier.ratio * after) / before
+              : null,
+          cards: cards,
+        };
       },
     };
   };
@@ -155,26 +165,33 @@ define([
     return ratio === null ? true : Math.round((ratio - 1) * 100);
   };
 
-  // { stat: percent }, true where no one percentage says it. Not null, which the
-  // game drops from a battle's files.
-  var statsOf = function (parts) {
+  // stats: { stat: percent }, true where no one percentage says it. Not null,
+  // which the game drops from a battle's files. cardCount: how many cards gave
+  // the stats. The mods that name no card count as one.
+  var summaryOf = function (parts) {
     var percents = {};
+    var cards = {};
     _.forEach(parts, function (part) {
-      _.forEach(part.changes, function (ratio, path) {
-        var found = percentOf(ratio) === 0 ? undefined : statOf(path, part);
+      _.forEach(part.changes, function (change, path) {
+        var percent = percentOf(change.ratio);
+        var found = percent === 0 ? undefined : statOf(path, part);
         if (!found) {
           return;
         }
+        _.assign(cards, change.cards);
         percents[found.stat] = percents[found.stat] || [];
         if (found.isMain) {
-          percents[found.stat].push(percentOf(ratio));
+          percents[found.stat].push(percent);
         }
       });
     });
-    return _.mapValues(percents, function (list) {
-      var distinct = _.uniq(list);
-      return distinct.length === 1 ? distinct[0] : true;
-    });
+    return {
+      stats: _.mapValues(percents, function (list) {
+        var distinct = _.uniq(list);
+        return distinct.length === 1 ? distinct[0] : true;
+      }),
+      cardCount: _.size(cards),
+    };
   };
 
   var deathAmmoOf = function (id, valueOf) {
@@ -205,8 +222,9 @@ define([
     return units;
   };
 
-  // The units among `files`, by the stats of the files each is made of: its
-  // weapons, build arms, and ammo, but not the other units it names.
+  // The units among `files` that tech changed, each with the summaryOf the files
+  // it is made of: its weapons, build arms, and ammo, but not the other units it
+  // names.
   var describeUnits = function (files, tag, recorder, originals) {
     var valueOf = recorder.valueOf;
 
@@ -250,8 +268,8 @@ define([
 
     var changesOf = _.memoize(recorder.changesOf);
 
-    var stats = _.mapValues(unitsAmong(files, tag, valueOf), function (id) {
-      return statsOf(
+    var units = _.mapValues(unitsAmong(files, tag, valueOf), function (id) {
+      return summaryOf(
         _.map(partsOf(id), function (part) {
           return {
             changes: changesOf(part),
@@ -263,11 +281,13 @@ define([
         })
       );
     });
-    return _.omit(stats, _.isEmpty);
+    return _.omit(units, function (unit) {
+      return unit.cardCount === 0;
+    });
   };
 
-  // Gives each of `units` the marked copy of its icon, and every other unit its
-  // own icon, or one could take a marked one from its base.
+  // Gives each of `units` the copy of its icon marked with its cardCount, and
+  // every other unit its own icon, or one could take a marked one from its base.
   var markIcons = function (files, tag, units) {
     var valueOf = recorderFor(files, tag).valueOf;
     var icons = _.mapValues(
@@ -282,7 +302,7 @@ define([
     _.forEach(icons, function (icon, unit) {
       var spec = files[unit + tag];
       if (has(units, unit)) {
-        spec.si_name = icon + unitTech.ICON_SUFFIX;
+        spec.si_name = unitTech.iconFor(icon, units[unit].cardCount);
       } else if (spec.base_spec) {
         spec.si_name = icon;
       }
@@ -308,7 +328,7 @@ define([
       if (!_.isEmpty(units)) {
         markIcons(files, tag, units);
       }
-      files[unitTech.fileFor(tag)] = units;
+      files[unitTech.fileFor(tag)] = _.mapValues(units, "stats");
     },
   };
 });

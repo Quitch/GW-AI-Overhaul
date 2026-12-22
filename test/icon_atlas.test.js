@@ -9,8 +9,9 @@ const { MOD_ROOT, loadCouiModule } = require("../scripts/lib/amd-loader.js");
 const { createGlobalStubs } = require("../scripts/lib/global-stubs.js");
 const { runSceneScript } = require("../scripts/lib/scene-script.js");
 
-const { ICON_SUFFIX } = loadCouiModule(MOD_ROOT + "/shared/unit_tech.js");
-const tech = (name) => name + ICON_SUFFIX;
+const unitTech = loadCouiModule(MOD_ROOT + "/shared/unit_tech.js");
+const tech = (name, level = 1) => unitTech.iconFor(name, level);
+const everyLevelOf = (name) => [1, 2, 3, 4].map((level) => tech(name, level));
 
 const stubs = createGlobalStubs();
 afterEach(() => stubs.restoreGlobals());
@@ -69,31 +70,35 @@ describe("the icon atlas", () => {
     runSceneScript(MOD_ROOT + "/icon_atlas/unit_tech.js");
   });
 
-  it("adds a marked copy of each icon after the stock ones", () => {
+  it("adds a copy of each icon for every level after the stock ones", () => {
     assert.deepEqual(icons, [
       "blip",
       "commander",
       "tank",
       "commander",
-      tech("blip"),
-      tech("commander"),
-      tech("tank"),
+      ...everyLevelOf("blip"),
+      ...everyLevelOf("commander"),
+      ...everyLevelOf("tank"),
     ]);
+    assert.equal(tech("tank", 9), tech("tank", unitTech.ICON_LEVELS));
+    assert.ok(icons.includes(tech("tank", 9)));
   });
 
-  it("adds one for an icon that another mod adds later", () => {
+  it("adds them for an icon that another mod adds later", () => {
     icons.push("l_tank", "l_bot");
     model.strategicIcons.valueHasMutated();
-    assert.deepEqual(icons.slice(-4), [
+    assert.deepEqual(icons.slice(-10), [
       "l_tank",
       "l_bot",
-      tech("l_tank"),
-      tech("l_bot"),
+      ...everyLevelOf("l_tank"),
+      ...everyLevelOf("l_bot"),
     ]);
   });
 
   it("draws a marked copy from the icon's own image", () => {
-    assert.equal(model.strategicIconSource(tech("tank")), "icon_si_tank.png");
+    everyLevelOf("tank").forEach((name) =>
+      assert.equal(model.strategicIconSource(name), "icon_si_tank.png")
+    );
     assert.equal(model.strategicIconSource("tank"), "icon_si_tank.png");
   });
 
@@ -103,19 +108,27 @@ describe("the icon atlas", () => {
     pixels.forEach(([x, y, alpha]) => {
       bytes[(y * 52 + x) * 4 + 3] = alpha;
     });
-    const image = { icon, bytes };
+    const image = { icon, bytes, src: model.strategicIconSource(icon) };
     loaded({ target: image });
     return image.mark;
   };
 
-  it("puts the mark above the middle of the icon's top edge", () => {
+  it("puts the level's mark above the middle of the icon", () => {
     const tank = [
       [25, 17, 60],
       [20, 18, 255],
       [30, 18, 255],
       [14, 30, 255],
+      [41, 30, 255],
     ];
-    assert.deepEqual(markOn(tech("tank"), tank), { left: 21, top: 11 });
+    assert.deepEqual(
+      everyLevelOf("tank").map((name) => markOn(name, tank)),
+      [0, -4, -8, -12].map((row) => ({
+        left: 21,
+        top: 13,
+        backgroundPosition: `0 ${row}px`,
+      }))
+    );
   });
 
   it("keeps the mark on the page for an icon with no room above it", () => {
@@ -123,7 +136,7 @@ describe("the icon atlas", () => {
       [0, 2, 255],
       [51, 2, 255],
     ];
-    assert.deepEqual(markOn(tech("tower"), tower), { left: 21, top: 0 });
+    assert.equal(markOn(tech("tower"), tower).top, 0);
   });
 
   it("leaves the icon itself and the copy of a blank one unmarked", () => {
@@ -143,7 +156,7 @@ describe("the battle's unit data", () => {
     runSceneScript(MOD_ROOT + "/live_game/unit_tech.js");
     handlers.unit_specs({
       message_type: "unit_specs",
-      "tank.json.player": { sicon_override: tech("tank") },
+      "tank.json.player": { sicon_override: tech("tank", 3) },
       "bot.json.player": { sicon_override: "robot" },
       "ship.json.player": { max_health: 5 },
     });

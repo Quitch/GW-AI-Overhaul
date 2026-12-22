@@ -4,7 +4,7 @@
 (function () {
   try {
     // shared/unit_tech.js's ICON_SUFFIX.
-    var SUFFIX = /_gwo_tech$/;
+    var SUFFIX = /_gwo_tech\d$/;
 
     var stockUnitSpecs = handlers.unit_specs;
     handlers.unit_specs = function (payload) {

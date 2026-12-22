@@ -1109,6 +1109,9 @@ describe("gw_inventory - the inventory itself", () => {
   });
 });
 
+// Mods without the card each names.
+const bare = (mods) => mods.map((mod) => _.omit(mod, "card"));
+
 // Replicated Card: each card's buff records what it added, and a copy applies
 // the card it names with only the parts that stack. See tech-cards.md, "The
 // Replicate pool".
@@ -1161,7 +1164,7 @@ describe("gw_inventory - Replicated Card", () => {
     });
     assert.equal(effects[1].record, mixed);
     assert.deepEqual(effects[1].parts, {
-      mods: [multiply],
+      mods: [{ ...multiply, card: "gwc_mixed" }],
       slots: 1,
       minions: [],
     });
@@ -1176,12 +1179,12 @@ describe("gw_inventory - Replicated Card", () => {
 
     inventory.applyCards();
 
-    assert.deepEqual(inventory.mods(), [multiply, push, multiply, push]);
+    assert.deepEqual(bare(inventory.mods()), [multiply, push, multiply, push]);
     assert.deepEqual(inventory.aiMods(), [{ op: "load", value: 1 }]);
     assert.deepEqual(inventory.units(), ["/pa/units/new.json"]);
     assert.equal(inventory.maxCards(), 5);
     assert.deepEqual(effectsOf(inventory)[2].parts, {
-      mods: [multiply],
+      mods: [{ ...multiply, card: "gwc_mixed#2" }],
       slots: 1,
       minions: [],
     });
@@ -1243,7 +1246,7 @@ describe("gw_inventory - Replicated Card", () => {
     inventory.applyCards();
 
     assert.deepEqual(inventory.tags().gwc_counter, { count: 1 });
-    assert.deepEqual(inventory.mods(), [multiply, multiply]);
+    assert.deepEqual(bare(inventory.mods()), [multiply, multiply]);
   });
 
   it("applies a copy of a card held by id alone", () => {
@@ -1278,7 +1281,7 @@ describe("gw_inventory - Replicated Card", () => {
 
     inventory.applyCards();
 
-    assert.deepEqual(inventory.mods(), [multiply]);
+    assert.deepEqual(bare(inventory.mods()), [multiply]);
     assert.deepEqual(inventory.units(), []);
   });
 
@@ -1303,7 +1306,7 @@ describe("gw_inventory - Replicated Card", () => {
     assert.equal(effectsOf(inventory)[1], undefined);
     assert.equal(effectsOf(inventory)[2], undefined);
     assert.deepEqual(inventory.units(), ["/pa/units/thrown.json"]);
-    assert.deepEqual(inventory.mods(), [multiply, multiply]);
+    assert.deepEqual(bare(inventory.mods()), [multiply, multiply]);
   });
 
   it("treats a Replicated Card record that names no card as its own card", () => {
@@ -1394,7 +1397,7 @@ describe("gw_inventory - Replicated Card", () => {
 
     assert.equal(calls, 2);
     assert.notEqual(effectsOf(inventory), first);
-    assert.deepEqual(effectsOf(inventory)[1].parts.mods, [multiply]);
+    assert.deepEqual(bare(effectsOf(inventory)[1].parts.mods), [multiply]);
     assert.equal(
       JSON.stringify(inventory.save()).includes("gwoCardEffects"),
       false
@@ -1438,7 +1441,7 @@ describe("gw_inventory - an upgrade card's mods", () => {
 
     inventory.applyCards();
 
-    assert.deepEqual(inventory.mods(), [
+    assert.deepEqual(bare(inventory.mods()), [
       Object.assign({ value: 3 }, health),
       Object.assign({ value: 2 }, kept),
       Object.assign({ value: 4 }, health),
@@ -1452,7 +1455,9 @@ describe("gw_inventory - an upgrade card's mods", () => {
 
     inventory.applyCards();
 
-    assert.deepEqual(inventory.mods(), [Object.assign({ value: 2 }, health)]);
+    assert.deepEqual(bare(inventory.mods()), [
+      Object.assign({ value: 2 }, health),
+    ]);
   });
 
   it("leaves an upgrade whose entry lists its races", () => {
@@ -1463,7 +1468,9 @@ describe("gw_inventory - an upgrade card's mods", () => {
 
     inventory.applyCards();
 
-    assert.deepEqual(inventory.mods(), [Object.assign({ value: 2 }, health)]);
+    assert.deepEqual(bare(inventory.mods()), [
+      Object.assign({ value: 2 }, health),
+    ]);
   });
 
   it("keeps that exception through a save, for a load that runs before the table", () => {
@@ -1478,7 +1485,9 @@ describe("gw_inventory - an upgrade card's mods", () => {
     loaded.load(JSON.parse(JSON.stringify(first.save())));
     loaded.applyCards();
 
-    assert.deepEqual(loaded.mods(), [Object.assign({ value: 2 }, health)]);
+    assert.deepEqual(bare(loaded.mods()), [
+      Object.assign({ value: 2 }, health),
+    ]);
   });
 
   it("keeps the exception a copy finds when its card has left the hand", () => {
@@ -1497,7 +1506,9 @@ describe("gw_inventory - an upgrade card's mods", () => {
     loaded.load(JSON.parse(JSON.stringify(first.save())));
     loaded.applyCards();
 
-    assert.deepEqual(loaded.mods(), [Object.assign({ value: 2 }, health)]);
+    assert.deepEqual(bare(loaded.mods()), [
+      Object.assign({ value: 2 }, health),
+    ]);
   });
 
   it("marks a copy's stacking parts as its card's", () => {
@@ -1509,12 +1520,71 @@ describe("gw_inventory - an upgrade card's mods", () => {
 
     inventory.applyCards();
 
-    assert.deepEqual(inventory.mods(), [
+    assert.deepEqual(bare(inventory.mods()), [
       Object.assign({ value: 2 }, kept),
       Object.assign({ value: 2 }, kept),
     ]);
-    assert.deepEqual(inventory.gwoCardEffects[2].parts.mods, [
+    assert.deepEqual(bare(inventory.gwoCardEffects[2].parts.mods), [
       Object.assign({ value: 2 }, kept),
     ]);
+  });
+});
+
+describe("gw_inventory - the card each mod names", () => {
+  const health = { file: "/pa/a.json", path: "x", op: "multiply", value: 2 };
+  const speed = { file: "/pa/a.json", path: "y", op: "multiply", value: 2 };
+
+  const cardsOf = (cards) => {
+    const inventory = inventoryHolding(cards);
+    inventory.applyCards();
+    return inventory.mods().map((mod) => mod.card);
+  };
+
+  beforeEach(() => {
+    cardModules.gwc_start_orbital = { buff: () => {}, dull: () => {} };
+    cardModules.gwc_two = {
+      buff: (inventory) => {
+        inventory.addMods([health]);
+        inventory.addMods([speed]);
+      },
+      dull: () => {},
+    };
+    cardModules.gwc_one = {
+      buff: (inventory) => inventory.addMods([health]),
+      dull: () => {},
+    };
+  });
+
+  it("is its id on every mod of it, on a copy of the mod", () => {
+    assert.deepEqual(
+      cardsOf([{ id: "gwc_start_orbital" }, { id: "gwc_two" }, "gwc_one"]),
+      ["gwc_two", "gwc_two", "gwc_one"]
+    );
+    assert.equal(health.card, undefined);
+  });
+
+  it("is numbered from the second of one card on, a Replicated Card's too", () => {
+    const start = { id: "gwc_start_orbital" };
+    const one = { id: "gwc_one" };
+    const copy = {
+      id: "gwaio_replicate_copy",
+      copy: { id: "gwc_one" },
+      unique: 1.5,
+    };
+    assert.deepEqual(cardsOf([start, one, one, copy]), [
+      "gwc_one",
+      "gwc_one#2",
+      "gwc_one#3",
+    ]);
+    assert.deepEqual(cardsOf([start, copy]), ["gwc_one"]);
+  });
+
+  it("does not move when a card before it leaves the hand", () => {
+    const start = { id: "gwc_start_orbital" };
+    const one = { id: "gwc_one" };
+    assert.deepEqual(
+      cardsOf([start, { id: "gwc_two" }, one]).slice(-1),
+      cardsOf([start, one])
+    );
   });
 });

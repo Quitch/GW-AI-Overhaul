@@ -45,8 +45,13 @@ define([
     var mods = hostMods;
     _.forEach(
       viewers.concat(refereeCoop.launchAiInventories(coopAis)),
-      function (player) {
-        mods = mods.concat(player.inventory.mods || []);
+      function (player, index) {
+        // Two players' copies of one card are two cards to The Guardians.
+        mods = mods.concat(
+          _.map(player.inventory.mods || [], function (mod) {
+            return _.assign({}, mod, { card: index + " " + mod.card });
+          })
+        );
       }
     );
 

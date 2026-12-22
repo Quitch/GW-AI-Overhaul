@@ -36,6 +36,8 @@ define([
     return !!mod && _.includes(ops, mod.op);
   };
 
+  var keyOf = coopAiCards.keyOf;
+
   // A filter of mods: each one whose op is in ops and that an identical mod
   // in supplied already gives is dropped. It returns mods itself where none
   // is.
@@ -43,7 +45,7 @@ define([
     var given = {};
     _.forEach(supplied || [], function (mod) {
       if (opIn(mod, ops)) {
-        given[JSON.stringify(mod)] = true;
+        given[keyOf(mod)] = true;
       }
     });
     var none = _.isEmpty(given);
@@ -52,7 +54,7 @@ define([
         return mods;
       }
       var kept = _.reject(mods || [], function (mod) {
-        return opIn(mod, ops) && given[JSON.stringify(mod)] === true;
+        return opIn(mod, ops) && given[keyOf(mod)] === true;
       });
       return kept.length === (mods || []).length ? mods : kept;
     };

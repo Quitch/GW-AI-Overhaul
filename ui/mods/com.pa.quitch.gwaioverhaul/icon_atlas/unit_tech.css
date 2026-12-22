@@ -9,7 +9,7 @@
 .gwo_tech_mark {
   position: absolute;
   display: none;
-  width: 9px;
-  height: 6px;
+  width: 14px;
+  height: 4px;
   background: url("coui://ui/mods/com.pa.quitch.gwaioverhaul/icon_atlas/tech_mark.svg");
 }

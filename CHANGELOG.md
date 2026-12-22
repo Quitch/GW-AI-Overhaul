@@ -5,12 +5,13 @@
 ### Added
 
 - In battle, pointing at a unit shows what tech has changed on it, whether it is yours, an ally's, or an enemy's
-- In battle, a small chevron on top of a unit's strategic icon marks a unit that tech has changed
+- In battle, small dots on top of a unit's strategic icon show how many cards or AI buffs have changed the unit, up to four
 
 ### API
 
 - `shared/units.js` names the base game's capture tools
 - A card's change to a stock build arm no longer reaches the capture tools of race and add-on units
+- Each mod in an applied inventory names the card that added it, in `card`
 
 ### Changed
 

@@ -185,9 +185,11 @@ describe("a Replicate army's loadout", () => {
   });
 
   it("is Replicate's table for its buffs, in buff order", () => {
+    const ofBuff = (buff) =>
+      table[buff].map((mod) => ({ ...mod, card: "buff " + buff }));
     assert.deepEqual(
       aiTech.loadoutFor(1, [2, 0], false, RACE),
-      table[2].concat(table[0])
+      ofBuff(2).concat(ofBuff(0))
     );
     assert.deepEqual(aiTech.loadoutFor(1, [5], false, RACE), []);
   });
