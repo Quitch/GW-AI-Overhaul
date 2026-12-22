@@ -1500,6 +1500,14 @@ data is MLA only: flat files named for the unit each builds
 Bugs' `platoon_templates/bugs.json` is named; no base file starts with any
 of them.
 
+The Dox Materializer spawns a Dox every 30 seconds. Section 17 0.8.3 took
+`Factory`, `Construction`, and `Bot` off it to keep it out of the idle factory
+count, and the types that are left are a storage's. By those types it would come
+with the storage cards, so `cellTypes` keeps it in the Bot Factory's cell,
+`Bot/Basic/Factory`. Its tags stay as the mod ships them. The types are
+reported upstream as
+[Section-17#5](https://github.com/DAEDALUS-Modding/Section-17/issues/5).
+
 ### Osmech
 
 The descriptor is `addon/osmech.js`. The server mod is

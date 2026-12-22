@@ -387,6 +387,24 @@ describe("buildIndex", () => {
     assert.equal(cellAs(GEOTHERMAL, STOCK + " Defense"), "Land/Basic/Defense");
   });
 
+  it("puts the Dox Materializer with the Bot Factory whichever types Section 17 gives it, and keeps its tags", () => {
+    const DOX = "/pa/units/paeiou/dox_materializer/dox_materializer.json";
+    const STORAGE = "/pa/units/land/v_store/v_store.json";
+    const V083 = "Custom58 Structure Basic FabBuild Economy";
+    const indexAs = (path, types) =>
+      cells.buildIndex(
+        [path],
+        { [path]: { unit_types: T(types) } },
+        cells.vanillaMember
+      );
+
+    for (const types of [V083, V083 + " Factory Construction Bot"]) {
+      assert.equal(indexAs(DOX, types).cellOf[DOX], "Bot/Basic/Factory");
+    }
+    assert.deepEqual(indexAs(DOX, V083).tagsOf[DOX], V083.split(" "));
+    assert.equal(indexAs(STORAGE, V083).cellOf[STORAGE], "Land/Basic/Storage");
+  });
+
   it("puts a unit that inherits the Geothermal Plant with it", () => {
     const GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
     const CHILD = "/pa/units/land/v_geo/v_geo.json";
