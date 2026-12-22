@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- In battle, pointing at a unit shows what tech has changed on it, whether it is yours, an ally's, or an enemy's
+
 ### Changed
 
 - A Replicate star's Threat Level is more accurate

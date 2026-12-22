@@ -32,6 +32,7 @@ nothing else. `validate:docs` checks this table against that block:
 | `gw_war_over`                | A won war only: records the highest difficulty won with its loadout, for the loadout's badge.                                     |
 | `live_game`                  | Menu patches (surrender/continue past two teams; Report a Galactic War Bug); win-conditions text; race icons for the player list. |
 | `live_game_players`          | The race icon of a race army on a vanilla commander, such as a boss or The Guardians.                                             |
+| `live_game_hover`            | The line on the panel for the unit under the mouse that says what tech changed on it.                                             |
 | `live_game_build_bar`        | A race player's Replicate Factory and Grug tabs, named for the race's page in Build Bar Tabs.                                     |
 | `live_game_options_bar`      | Win-conditions text on the in-battle options bar.                                                                                 |
 | `shared_build`               | Moves the Deep Space Radar's build-bar slot off the radar jammer's.                                                               |
@@ -111,7 +112,8 @@ steps in order:
    "AI players", "The two referees", and "Records at launch".
 1. `gw_play/referee_game_files.js` generates unit specs per army tag. It
    applies the AI tech that `gw_play/ai_tech.js` builds from the buffs the war
-   recorded. See galaxy.md, "AI tech".
+   recorded. See galaxy.md, "AI tech". It also writes which units each army's
+   tech changed. See specs.md, "The tech file".
 2. `gw_play/referee_ai.js` walks the AI build trees, applies AI-mod descriptors
    from every card held, and writes the results into the config.
 3. `gw_play/referee_biomes.js` mounts the text-only server

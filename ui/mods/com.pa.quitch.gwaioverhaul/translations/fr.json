@@ -29,6 +29,9 @@
   "ARMIES/COMMANDERS:": {
     "message": "ARMÉES/COMMANDEURS :"
   },
+  "Abilities": {
+    "message": "Capacités"
+  },
   "Add-on mods this war began with are no longer enabled:": {
     "message": "Mods d'extension actifs au début de cette guerre et désactivés depuis :"
   },
@@ -179,6 +182,9 @@
   "Bugs": {
     "message": "Bugs"
   },
+  "Build speed": {
+    "message": "Vitesse de construction"
+  },
   "CASUAL: you have some hours in PA": {
     "message": "DÉTENDU : vous avez quelques heures de PA à votre actif"
   },
@@ -263,6 +269,9 @@
   "DIRE": {
     "message": "DÉSASTREUSE"
   },
+  "Damage": {
+    "message": "Dégâts"
+  },
   "Deck:": {
     "message": "Deck :"
   },
@@ -314,6 +323,9 @@
   "Enemy Races:": {
     "message": "Races ennemies :"
   },
+  "Energy use": {
+    "message": "Consommation d'énergie"
+  },
   "Eradicate": {
     "message": "Éradiquer"
   },
@@ -340,6 +352,9 @@
   },
   "FOUNDATION: air/navy": {
     "message": "FOUNDATION : aérien/naval"
+  },
+  "Factory cooldown": {
+    "message": "Recharge de l'usine"
   },
   "Factory cooldown decreased": {
     "message": "Recharge des usines réduite"
@@ -379,6 +394,9 @@
   },
   "Halley Upgrade Tech doubles the health of the delta V engine and halves its cost.": {
     "message": "La Technologie de mise à niveau du Halley double les PV du moteur delta-V et divise son coût par deux."
+  },
+  "Health": {
+    "message": "Santé"
   },
   "Helios Upgrade Tech removes the delay between the invasion titan arriving at a planet and responding to orders and increases its health by 50%.": {
     "message": "La Technologie de mise à niveau du Helios supprime le délai entre l'arrivée du titan d'invasion sur une planète et sa réponse aux ordres, et augmente ses PV de 50 %."
@@ -665,6 +683,12 @@
   "Radar Jamming Station Upgrade Tech doubles the jamming radius of the radar jammer.": {
     "message": "La Technologie de mise à niveau de la Radar Jamming Station double le rayon de brouillage du brouilleur radar."
   },
+  "Range": {
+    "message": "Portée"
+  },
+  "Rate of fire": {
+    "message": "Cadence de tir"
+  },
   "Replaces conventional nukes with a new low-cost/low-yield variant and relies heavily on it for both offense and defence. Gives up most advanced defenses to do it.": {
     "message": "Remplace les missiles nucléaires classiques par une nouvelle variante bon marché et de faible puissance, sur laquelle il compte fortement en attaque comme en défense. Renonce pour cela à la plupart des défenses avancées."
   },
@@ -724,6 +748,9 @@
   },
   "Spark Upgrade Tech increases the tesla bot's splash damage radius by 200%.": {
     "message": "La Technologie de mise à niveau du Spark augmente le rayon des dégâts de projection du robot tesla de 200 %."
+  },
+  "Speed": {
+    "message": "Vitesse"
   },
   "Speed the economy grows as you get deeper into the galaxy.": {
     "message": "Vitesse à laquelle l'économie croît à mesure que vous vous enfoncez dans la galaxie."
@@ -922,6 +949,9 @@
   },
   "View loadout and tech cards": {
     "message": "Voir l'arsenal et les cartes technologiques"
+  },
+  "Vision and radar": {
+    "message": "Vision et radar"
   },
   "WEAK": {
     "message": "FAIBLE"

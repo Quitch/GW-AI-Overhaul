@@ -78,6 +78,10 @@
     "live_game_players": [
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_players/army_icons.js"
     ],
+    "live_game_hover": [
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_hover/unit_tech.css",
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_hover/unit_tech.js"
+    ],
     "live_game_build_bar": [
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_build_bar/replicate_tabs.js"
     ],

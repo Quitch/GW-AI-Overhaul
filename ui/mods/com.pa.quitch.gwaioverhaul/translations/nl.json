@@ -29,6 +29,9 @@
   "ARMIES/COMMANDERS:": {
     "message": "LEGERS/COMMANDANTEN:"
   },
+  "Abilities": {
+    "message": "Vaardigheden"
+  },
   "Add-on mods this war began with are no longer enabled:": {
     "message": "Add-on-mods waarmee deze oorlog begon en die niet meer ingeschakeld zijn:"
   },
@@ -179,6 +182,9 @@
   "Bugs": {
     "message": "Bugs"
   },
+  "Build speed": {
+    "message": "Bouwsnelheid"
+  },
   "CASUAL: you have some hours in PA": {
     "message": "NORMAAL: je hebt een paar uur in PA gestoken"
   },
@@ -263,6 +269,9 @@
   "DIRE": {
     "message": "RAMPZALIG"
   },
+  "Damage": {
+    "message": "Schade"
+  },
   "Deck:": {
     "message": "Kaartenset:"
   },
@@ -314,6 +323,9 @@
   "Enemy Races:": {
     "message": "Vijandelijke rassen:"
   },
+  "Energy use": {
+    "message": "Energieverbruik"
+  },
   "Eradicate": {
     "message": "Uitroeien"
   },
@@ -340,6 +352,9 @@
   },
   "FOUNDATION: air/navy": {
     "message": "FOUNDATION: lucht/marine"
+  },
+  "Factory cooldown": {
+    "message": "Afkoeltijd van de fabriek"
   },
   "Factory cooldown decreased": {
     "message": "Kortere afkoeltijd fabrieken"
@@ -379,6 +394,9 @@
   },
   "Halley Upgrade Tech doubles the health of the delta V engine and halves its cost.": {
     "message": "De opwaardeertechnologie voor de Halley verdubbelt de gezondheid van de delta-V-motor en halveert zijn kosten."
+  },
+  "Health": {
+    "message": "Gezondheid"
   },
   "Helios Upgrade Tech removes the delay between the invasion titan arriving at a planet and responding to orders and increases its health by 50%.": {
     "message": "De opwaardeertechnologie voor de Helios verwijdert de vertraging tussen de aankomst van de invasietitan op een planeet en het reageren op bevelen, en verhoogt zijn gezondheid met 50%."
@@ -665,6 +683,12 @@
   "Radar Jamming Station Upgrade Tech doubles the jamming radius of the radar jammer.": {
     "message": "De opwaardeertechnologie voor het Radar Jamming Station verdubbelt de stoorstraal van de radarstoorder."
   },
+  "Range": {
+    "message": "Bereik"
+  },
+  "Rate of fire": {
+    "message": "Vuursnelheid"
+  },
   "Replaces conventional nukes with a new low-cost/low-yield variant and relies heavily on it for both offense and defence. Gives up most advanced defenses to do it.": {
     "message": "Vervangt conventionele atoombommen door een nieuwe, goedkope/minder krachtige variant en vertrouwt er zwaar op voor zowel aanval als verdediging. Geeft daarvoor de meeste geavanceerde verdedigingsmiddelen op."
   },
@@ -724,6 +748,9 @@
   },
   "Spark Upgrade Tech increases the tesla bot's splash damage radius by 200%.": {
     "message": "De opwaardeertechnologie voor de Spark vergroot de gebiedsschadestraal van de teslabot met 200%."
+  },
+  "Speed": {
+    "message": "Snelheid"
   },
   "Speed the economy grows as you get deeper into the galaxy.": {
     "message": "Snelheid waarmee de economie groeit naarmate je dieper in het sterrenstelsel komt."
@@ -922,6 +949,9 @@
   },
   "View loadout and tech cards": {
     "message": "Uitrusting en technologiekaarten bekijken"
+  },
+  "Vision and radar": {
+    "message": "Zicht en radar"
   },
   "WEAK": {
     "message": "ZWAK"
