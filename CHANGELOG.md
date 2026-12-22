@@ -6,11 +6,21 @@
 
 - In battle, pointing at a unit shows what tech has changed on it, whether it is yours, an ally's, or an enemy's
 
+### API
+
+- `shared/units.js` names the base game's capture tools
+- A card's change to a stock build arm no longer reaches the capture tools of race and add-on units
+
 ### Changed
 
 - A Replicate star's Threat Level is more accurate
 - Bugs armies build the Scourge Toxin Launcher without AI Bugfixes and Enhancements, now that Bug Faction fixes its missile
 - In new wars, Replicate stars have a boss's minions
+- Section 17's Dox Materializer comes with the Bot Factory again
+
+### Bugfix
+
+- CEO Commander's Colonels get the player's Uber Cannon tech again
 
 ## v7.14.0 - 2026-12-18
 
