@@ -736,7 +736,15 @@ describe("coop_ai_effects copies", () => {
 
     assert.deepEqual(
       applied.mods.filter((mod) => mod.op === "multiply" && mod.value === 2),
-      [{ file: gwoUnit.dox, path: "max_health", op: "multiply", value: 2 }]
+      [
+        {
+          file: gwoUnit.dox,
+          path: "max_health",
+          op: "multiply",
+          value: 2,
+          card: "fixture_coopai_multiply",
+        },
+      ]
     );
     assert.ok(!applied.units.includes(gwoUnit.slammer));
   });

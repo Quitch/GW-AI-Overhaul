@@ -206,9 +206,15 @@ define([
     return mods && gwoCard.stockOnly(mods);
   });
 
+  // Each mod names its buff, as a card's mod names its card. See specs.md, "The
+  // tech file".
   var granted = function (loadout, techs, buffs) {
     _.forEach(buffs, function (buff) {
-      loadout = loadout.concat(techs[buff] || []);
+      loadout = loadout.concat(
+        _.map(techs[buff] || [], function (mod) {
+          return _.assign({}, mod, { card: "buff " + buff });
+        })
+      );
     });
     return loadout;
   };

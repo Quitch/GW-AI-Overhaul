@@ -256,6 +256,17 @@ describe("coop_ai_guardians.held", () => {
     );
   });
 
+  it("drops a copy that another card gives", () => {
+    assert.deepEqual(
+      guardians.held(
+        [Object.assign(mod("replace"), { card: "gwc_a" })],
+        [Object.assign(mod("replace"), { card: "gwc_b" })],
+        guardians.NON_STACKING
+      ),
+      []
+    );
+  });
+
   it("drops every copy of a held mod, and keeps the rest in order", () => {
     const kept = mod("multiply");
 
