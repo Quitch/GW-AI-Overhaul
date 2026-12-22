@@ -179,7 +179,7 @@ and the race (`UNITTYPE_<bit>`). Then it applies these rules:
 | A held vanilla `Commander`-class unit (the Colonel)                                                                                                                                  | kept and retagged to the race's bit (`races.unitRetagMods`)                                                                                                                                        |
 | A `Commander` cell                                                                                                                                                                   | never granted; race commanders arrive as commanders do                                                                                                                                             |
 | A spec mod on a vanilla unit                                                                                                                                                         | one on each race unit it stands for (`expandMods`)                                                                                                                                                 |
-| A spec mod on a vanilla weapon, ammo, build arm or death ammo                                                                                                                        | one on each race part of the same role under the race units that the part's units stand for                                                                                                        |
+| A spec mod on a vanilla weapon, ammo, build arm, capture tool, or death ammo                                                                                                         | one on each race part of the same role under the race units that the part's units stand for                                                                                                        |
 | A mod on a file the army still holds (a retagged Pumpkin, `model.gwoSpecs`)                                                                                                          | kept as well                                                                                                                                                                                       |
 | A mod that changes what a unit is (`unit_types`, `buildable_types`, `tools`, `command_caps`, `si_name`, …) or says `exact: true` - and every other mod on that unit in the same list | stays on its own unit, never travels to a race unit                                                                                                                                                |
 | A unit-map `spec_id` the race maps left pointing at a vanilla unit                                                                                                                   | the first race unit it stands for, or left as it is when it stands for none (`unitMapFallback`) or is in the race's `stockUnits`; a key in the race's `engineKeys` takes that unit (`raceUnitMap`) |
@@ -1293,12 +1293,11 @@ while Exiles is active every MLA Titans AI reads those copies.
 
 The one cost is GWO's own `platoon_templates.json` shadow, which is not seen.
 That shadow adds a Suicide squad to the two Transfer templates, and requires
-`Mobile` on the anti-nuke row of the land attack templates. Exiles' copy still
-has that row without `Mobile`
-([Exiles-Faction#22](https://github.com/NikolaMX/Exiles-Faction/issues/22)), so
-while Exiles is active the MLA Titans AI's land attack templates still match
-the immobile anti-nuke launchers. This is accepted for this pass, because
-Exiles' change is a tightening, not a break. See [`race-conventions.md`](race-conventions.md).
+`Mobile` on the anti-nuke row of the land attack templates. Exiles' copy
+requires `Mobile` there too, but it has no Suicide squad, and its orbital
+templates do not require `Mobile` ([`shadowing.md`](shadowing.md) item 15). This
+is accepted for this pass, because Exiles' change is a tightening, not a break.
+See [`race-conventions.md`](race-conventions.md).
 
 ## Replicate
 
@@ -1326,7 +1325,7 @@ Queller and Penchant ship nothing for it, so `brainFor` gives it Titans. Every
 engine key keeps the stock unit (`engineKeys` all `null`), as in a skirmish
 against Replicate AI.
 
-Exiles 0.8.5.4 ships its own units at three of Replicate's paths
+Exiles 0.8.6 ships its own units at three of Replicate's paths
 (`r_radar`, `r_teleporter`, `r_umbrella`) and mounts first, so with both mods
 active those three are Exiles units
 ([Exiles-Faction#51](https://github.com/NikolaMX/Exiles-Faction/issues/51)).
@@ -1500,6 +1499,14 @@ data is MLA only: flat files named for the unit each builds
 `unit_maps/s17_paeiou.json`. The layer names each file in full, the way
 Bugs' `platoon_templates/bugs.json` is named; no base file starts with any
 of them.
+
+The Dox Materializer spawns a Dox every 30 seconds. Section 17 0.8.3 took
+`Factory`, `Construction`, and `Bot` off it to keep it out of the idle factory
+count, and the types that are left are a storage's. By those types it would come
+with the storage cards, so `cellTypes` keeps it in the Bot Factory's cell,
+`Bot/Basic/Factory`. Its tags stay as the mod ships them. The types are
+reported upstream as
+[Section-17#5](https://github.com/DAEDALUS-Modding/Section-17/issues/5).
 
 ### Osmech
 

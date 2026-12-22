@@ -71,8 +71,6 @@ In a battle, these come from stock or a third-party mod, not from GWO:
   army does not own the race's Catalyst yet.
 - `One or both metal extractor names did not resolved to a spec`, about 60 a
   second, from the Sub Commander of a Space Excavation player. It still builds.
-- Solar Cell refusals from MLA armies with Section 17, until Section 17
-  releases its merged `Custom58` fix.
 - A missing `bug_siren` spec (Bug Faction lists the unit without shipping it),
   and a flare tool that fails to load (Exiles).
 - A doubled army name such as "Osiris Osiris": stock joins the names of a

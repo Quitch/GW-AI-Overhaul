@@ -7039,11 +7039,15 @@
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_bot.json",
             "tools": [
+              "/pa/units/exiles/battle_fab/battle_fab_tool_capture.json",
               "/pa/units/exiles/battle_fab/battle_fab_tool_build_arm.json"
             ]
           },
           "/pa/units/exiles/battle_fab/battle_fab_tool_build_arm.json": {
             "base_spec": "/pa/tools/t_build_arm/t_build_arm.json"
+          },
+          "/pa/units/exiles/battle_fab/battle_fab_tool_capture.json": {
+            "base_spec": "/pa/units/exiles_base/base_capture_arm.json"
           },
           "/pa/units/exiles/battle_fab_adv/battle_fab_adv.json": {
             "display_name": "Advanced Hover Fabricator",
@@ -7061,11 +7065,15 @@
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_bot.json",
             "tools": [
+              "/pa/units/exiles/battle_fab_adv/battle_fab_adv_tool_capture.json",
               "/pa/units/exiles/battle_fab_adv/battle_fab_adv_tool_build_arm.json"
             ]
           },
           "/pa/units/exiles/battle_fab_adv/battle_fab_adv_tool_build_arm.json": {
             "base_spec": "/pa/tools/engineer_build_arm/engineer_build_arm.json"
+          },
+          "/pa/units/exiles/battle_fab_adv/battle_fab_adv_tool_capture.json": {
+            "base_spec": "/pa/units/exiles_base/base_capture_arm.json"
           },
           "/pa/units/exiles/mass_tele_titan/mass_tele_titan.json": {
             "display_name": "Aether Engine",
@@ -7080,6 +7088,9 @@
               "UNITTYPE_Titan"
             ],
             "base_spec": "/pa/units/exiles_base/base_exiles_vehicle.json"
+          },
+          "/pa/units/exiles_base/base_capture_arm.json": {
+            "base_spec": "/pa/tools/base_capture_arm/base_capture_arm.json"
           },
           "/pa/units/exiles_base/base_exiles_bot.json": {
             "base_spec": "/pa/units/land/base_bot/base_bot.json"
@@ -10619,9 +10630,6 @@
               "UNITTYPE_Basic",
               "UNITTYPE_FabBuild",
               "UNITTYPE_Economy",
-              "UNITTYPE_Factory",
-              "UNITTYPE_Construction",
-              "UNITTYPE_Bot",
               "UNITTYPE_Custom58"
             ],
             "base_spec": "/pa/units/land/base_structure/base_structure.json",
@@ -11035,7 +11043,6 @@
               "UNITTYPE_Fighter",
               "UNITTYPE_Heavy",
               "UNITTYPE_Advanced",
-              "UNITTYPE_FabberBuild",
               "UNITTYPE_Interplanetary",
               "UNITTYPE_Important",
               "UNITTYPE_FabOrbBuild",
@@ -11053,6 +11060,7 @@
           "/pa/units/paeiou/solar_cell/solar_cell.json": {
             "display_name": "!LOC:Solar Cell",
             "unit_types": [
+              "UNITTYPE_Custom58",
               "UNITTYPE_Structure",
               "UNITTYPE_EnergyProduction",
               "UNITTYPE_Basic",

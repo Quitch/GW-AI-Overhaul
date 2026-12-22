@@ -82,6 +82,8 @@ define([
     barnacle: "/pa/units/sea/fabrication_barge/fabrication_barge.json",
     barnacleBuildArm:
       "/pa/units/sea/fabrication_barge/fabrication_barge_build_arm.json",
+    barnacleCaptureArm:
+      "/pa/units/sea/fabrication_barge/fabrication_barge_tool_capture.json",
     barracuda: "/pa/units/sea/attack_sub/attack_sub.json",
     barracudaAmmo: "/pa/units/sea/attack_sub/attack_sub_ammo.json",
     barracudaWeapon: "/pa/units/sea/attack_sub/attack_sub_tool_weapon.json",
@@ -137,6 +139,8 @@ define([
       "/pa/units/land/bot_support_commander/bot_support_commander_ammo.json",
     colonelBuildArm:
       "/pa/units/land/bot_support_commander/bot_support_commander_tool_build_arm.json",
+    colonelCaptureArm:
+      "/pa/units/land/bot_support_commander/bot_support_commander_tool_capture.json",
     colonelWeapon:
       "/pa/units/land/bot_support_commander/bot_support_commander_tool_weapon.json",
     commander: "/pa/units/commanders/base_commander/base_commander.json",
@@ -153,6 +157,8 @@ define([
     commanderAmmoLaser:
       "/pa/units/commanders/base_commander/base_commander_ammo_laser.json",
     commanderBuildArm: "/pa/tools/commander_build_arm/commander_build_arm.json",
+    commanderCaptureArm:
+      "/pa/units/commanders/base_commander/base_commander_tool_capture.json",
     commanderDeath: "/pa/ammo/nuke_pbaoe/nuke_pbaoe.json",
     commanderDeathAir: "/pa/ammo/nuke_pbaoe/nuke_pbaoe_air.json",
     commanderSecondary: "/pa/tools/uber_cannon/uber_cannon.json",
@@ -287,6 +293,8 @@ define([
     mend: "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv.json",
     mendBuildArm:
       "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_build_arm.json",
+    mendCaptureArm:
+      "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_tool_capture.json",
     metalExtractor: "/pa/units/land/metal_extractor/metal_extractor.json",
     metalExtractorAdvanced:
       "/pa/units/land/metal_extractor_adv/metal_extractor_adv.json",
@@ -415,6 +423,8 @@ define([
     stitch: "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat.json",
     stitchBuildArm:
       "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat_build_arm.json",
+    stitchCaptureArm:
+      "/pa/units/land/fabrication_bot_combat/fabrication_bot_combat_tool_capture.json",
     storm: "/pa/units/land/tank_flak/tank_flak.json",
     stormAmmo: "/pa/units/land/tank_flak/tank_flak_ammo.json",
     stormWeapon: "/pa/units/land/tank_flak/tank_flak_tool_weapon.json",
