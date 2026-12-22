@@ -5,6 +5,7 @@
 ### API
 
 - `shared/units.js` names the base game's capture tools
+- A card's change to a stock build arm no longer reaches the capture tools of race and add-on units
 
 ### Changed
 

@@ -54,6 +54,16 @@ const FX_TANK2_AMMO = "/pa/units/land/rx_tank2/rx_tank2_ammo.json";
 const FX_FACTORY = "/pa/units/land/rx_vehicle_factory/rx_vehicle_factory.json";
 const FX_FACTORY_ARM =
   "/pa/units/land/rx_vehicle_factory/rx_vehicle_factory_build_arm.json";
+const MEND =
+  "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv.json";
+const MEND_ARM =
+  "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_build_arm.json";
+const MEND_CAPTURE =
+  "/pa/units/land/fabrication_bot_combat_adv/fabrication_bot_combat_adv_tool_capture.json";
+const BASE_CAPTURE = "/pa/tools/base_capture_arm/base_capture_arm.json";
+const FX_MEND = "/pa/units/land/rx_mend/rx_mend.json";
+const FX_MEND_ARM = "/pa/units/land/rx_mend/rx_mend_build_arm.json";
+const FX_MEND_CAPTURE = "/pa/units/land/rx_mend/rx_mend_tool_capture.json";
 const FX_COMMANDER = "/pa/units/commanders/rx_alpha/rx_alpha.json";
 const FX_COMMANDER_AMMO = "/pa/units/commanders/rx_alpha/rx_alpha_ammo.json";
 
@@ -146,6 +156,32 @@ const SPECS = {
 const UNITS = Object.keys(SPECS).filter((p) =>
   /\/units\/.*\/([^/]+)\/\1\.json$/.test(p)
 );
+
+// The Mend and a race twin, each with a build arm and a capture tool, and a
+// race fabber of the same cell with a build arm alone.
+const FX_FABBER = "/pa/units/land/rx_fabber/rx_fabber.json";
+const FX_FABBER_ARM = "/pa/units/land/rx_fabber/rx_fabber_build_arm.json";
+const FABBER_TYPES = "Advanced Bot Construction Fabber Land Mobile ";
+const CAPTURE_SPECS = {
+  [MEND]: {
+    unit_types: T(FABBER_TYPES + "Custom58"),
+    tools: [{ spec_id: MEND_ARM }, { spec_id: MEND_CAPTURE }],
+  },
+  [MEND_ARM]: { tool_type: "TOOL_BuildArm" },
+  [MEND_CAPTURE]: { base_spec: BASE_CAPTURE },
+  [BASE_CAPTURE]: { tool_type: "TOOL_CaptureArm" },
+  [FX_MEND]: {
+    unit_types: T(FABBER_TYPES + "Custom7"),
+    tools: [{ spec_id: FX_MEND_CAPTURE }, { spec_id: FX_MEND_ARM }],
+  },
+  [FX_MEND_ARM]: { tool_type: "TOOL_BuildArm" },
+  [FX_MEND_CAPTURE]: { base_spec: MEND_CAPTURE },
+  [FX_FABBER]: {
+    unit_types: T(FABBER_TYPES + "Custom7"),
+    tools: [{ spec_id: FX_FABBER_ARM }],
+  },
+  [FX_FABBER_ARM]: { tool_type: "TOOL_BuildArm" },
+};
 
 const vanilla = cells.buildIndex(UNITS, SPECS, cells.vanillaMember);
 const race = cells.buildIndex(UNITS, SPECS, cells.raceMember("Custom7"));
@@ -295,6 +331,13 @@ describe("effectiveTypes and partsOf", () => {
       { path: FX_TANK_AMMO, role: "ammo" },
     ]);
     assert.deepEqual(cells.partsOf("/pa/units/none.json", SPECS), []);
+  });
+
+  it("names a tool a capture arm by the tool_type its base gives it", () => {
+    assert.deepEqual(cells.partsOf(MEND, CAPTURE_SPECS), [
+      { path: MEND_ARM, role: "buildArm" },
+      { path: MEND_CAPTURE, role: "captureArm" },
+    ]);
   });
 });
 
@@ -588,6 +631,20 @@ describe("expandMods", () => {
         mod(FX_TANK_WEAPON, "rate_of_fire", 4),
       ]
     );
+  });
+
+  it("keeps a capture tool's change off build arms, and a build arm's off capture tools", () => {
+    const units = [MEND, FX_MEND, FX_FABBER];
+    const landed = (file) =>
+      cells
+        .expandMods(
+          [mod(file, "max_range", 2)],
+          cells.buildIndex(units, CAPTURE_SPECS, cells.vanillaMember),
+          cells.buildIndex(units, CAPTURE_SPECS, cells.raceMember("Custom7"))
+        )
+        .map((entry) => entry.file);
+    assert.deepEqual(landed(MEND_CAPTURE), [FX_MEND_CAPTURE]);
+    assert.deepEqual(landed(MEND_ARM), [FX_FABBER_ARM, FX_MEND_ARM]);
   });
 
   // The flag has to reach the race weapon for specs.mod to skip the cut. The
