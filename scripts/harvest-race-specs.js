@@ -7,7 +7,7 @@
 // generator reads. Specs come from the table's server mods (each one's zip
 // under download/, the mod first in mount order winning, as in game), then
 // the PA install (pa_ex1 over pa) for a table that falls back to it. CI has
-// none of it, so the fixture is committed - re-run after a race or add-on
+// none of it, so the fixture is committed - re-run after a PA, race or add-on
 // patch, then `npm run generate:race-tables`. See testing.md.
 
 const fs = require("node:fs");
