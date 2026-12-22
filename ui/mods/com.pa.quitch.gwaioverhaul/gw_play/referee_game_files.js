@@ -134,17 +134,18 @@ define([
             );
           }
         );
-        gwoUnitTech.apply(gwoSpecs, aiFiles, aiInventory, aiTag[currentCount]);
-        // A pass of its own: the retag's replace would flatten the commander
-        // before the army's base_commander mods run. See specs.md.
         var retagMods = _.flatten(
           _.map(commanders, function (commander) {
             return gwoRaces.commanderModsFor(race, commander);
           })
         );
-        if (retagMods.length) {
-          gwoSpecs.mod(aiFiles, retagMods, aiTag[currentCount]);
-        }
+        gwoUnitTech.apply(
+          gwoSpecs,
+          aiFiles,
+          aiTag[currentCount],
+          aiInventory,
+          retagMods
+        );
         aiFactionDeferred.resolve(aiFiles);
       }
     );

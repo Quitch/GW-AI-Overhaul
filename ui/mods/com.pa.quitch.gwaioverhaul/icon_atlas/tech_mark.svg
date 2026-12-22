@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52">
+  <!-- The game draws yellow in the army's colour and red in black. -->
+  <path
+    d="M38 8 L43 13.5 H40 V18 H36 V13.5 H33 Z"
+    fill="#ff0"
+    stroke="#f00"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+    paint-order="stroke"
+  />
+</svg>

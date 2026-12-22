@@ -294,10 +294,7 @@ define([
     }
 
     var playerFiles = _.assign({}, playerFilesClassic, playerFilesX1);
-    gwoUnitTech.apply(gwoSpecs, playerFiles, mods, ".player");
-    if (extraMods.length) {
-      gwoSpecs.mod(playerFiles, extraMods, ".player");
-    }
+    gwoUnitTech.apply(gwoSpecs, playerFiles, ".player", mods, extraMods);
     return playerFiles;
   };
 
@@ -370,11 +367,13 @@ define([
     files[params.subcommanderPath + "unit_maps/ai_unit_map_x1.json" + tag] =
       params.genAIUnitMap(params.maps.x1, tag);
 
-    var extraMods = params.extraMods || [];
-    gwoUnitTech.apply(params.gwoSpecs, files, params.mods || [], tag);
-    if (extraMods.length) {
-      params.gwoSpecs.mod(files, extraMods, tag);
-    }
+    gwoUnitTech.apply(
+      params.gwoSpecs,
+      files,
+      tag,
+      params.mods || [],
+      params.extraMods || []
+    );
     return files;
   };
 

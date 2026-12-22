@@ -31,6 +31,10 @@ define(function () {
   return {
     STATS: _.keys(LABELS),
 
+    // Ends the strategic icon name of a unit that tech changed. The scripts of
+    // icon_atlas and live_game hold it too.
+    ICON_SUFFIX: "_gwo_tech",
+
     fileFor: function (tag) {
       return "/pa/gwo/unit_tech.json" + tag;
     },

@@ -1,5 +1,5 @@
-// Applies an army's tech mods and writes down which units they changed, for the
-// battle to show. See specs.md, "The tech file".
+// Applies an army's tech mods, writes down which units they changed, and marks
+// those units' icons, for the battle to show. See specs.md, "The tech file".
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_tech.js",
 ], function (unitTech) {
@@ -58,7 +58,7 @@ define([
   // Changed only to dress or support another change, or without effect: a unit
   // does not pay for ammo it does not build.
   var SILENT =
-    /^(audio|build_metal_cost$|collision_audio|description$|display_name$|events|firing_standard_deviation|fx_|selection_icon|unit_name$|wreckage_health_frac)|\.(muzzle_bone|record_index|show_range)$/;
+    /^(audio|build_metal_cost$|collision_audio|description$|display_name$|events|firing_standard_deviation|fx_|selection_icon|si_name$|unit_name$|wreckage_health_frac)|\.(muzzle_bone|record_index|show_range)$/;
 
   // A weapon's store and its cost per shot follow its demand.
   var FOLLOWS_DEMAND = /^ammo_(capacity|per_shot)$/;
@@ -194,8 +194,19 @@ define([
     });
   };
 
-  // The units among `files`, and the files each is made of: its weapons, build
-  // arms, and ammo, but not the other units it names.
+  // The files that are units, by untagged id.
+  var unitsAmong = function (files, tag, valueOf) {
+    var units = {};
+    _.forEach(files, function (spec, id) {
+      if (_.endsWith(id, ".json" + tag) && valueOf(id, "unit_types")) {
+        units[id.slice(0, id.length - tag.length)] = id;
+      }
+    });
+    return units;
+  };
+
+  // The units among `files`, by the stats of the files each is made of: its
+  // weapons, build arms, and ammo, but not the other units it names.
   var describeUnits = function (files, tag, recorder, originals) {
     var valueOf = recorder.valueOf;
 
@@ -239,12 +250,8 @@ define([
 
     var changesOf = _.memoize(recorder.changesOf);
 
-    var units = {};
-    _.forEach(files, function (spec, id) {
-      if (!_.endsWith(id, ".json" + tag) || !valueOf(id, "unit_types")) {
-        return;
-      }
-      var stats = statsOf(
+    var stats = _.mapValues(unitsAmong(files, tag, valueOf), function (id) {
+      return statsOf(
         _.map(partsOf(id), function (part) {
           return {
             changes: changesOf(part),
@@ -255,23 +262,45 @@ define([
           };
         })
       );
-      if (!_.isEmpty(stats)) {
-        units[id.slice(0, id.length - tag.length)] = stats;
+    });
+    return _.omit(stats, _.isEmpty);
+  };
+
+  // Gives each of `units` the marked copy of its icon, and every other unit its
+  // own icon, or one could take a marked one from its base.
+  var markIcons = function (files, tag, units) {
+    var valueOf = recorderFor(files, tag).valueOf;
+    var icons = _.mapValues(unitsAmong(files, tag, valueOf), function (id) {
+      return valueOf(id, "si_name") || /([^/]+)\.json[^/]*$/.exec(id)[1];
+    });
+    _.forEach(icons, function (icon, unit) {
+      var spec = files[unit + tag];
+      if (has(units, unit)) {
+        spec.si_name = icon + unitTech.ICON_SUFFIX;
+      } else if (spec.base_spec) {
+        spec.si_name = icon;
       }
     });
-    return units;
   };
 
   return {
-    // `gwoSpecs` is gw_play/specs.js. Call before a retag pass, which is not
-    // tech and flattens the commanders.
-    apply: function (gwoSpecs, files, mods, tag) {
+    // `gwoSpecs` is gw_play/specs.js. The retag mods are not tech, and are a
+    // pass of their own: their replace would flatten the commander before the
+    // army's base_commander mods run. The icons come last, as a retag can
+    // change one. See specs.md.
+    apply: function (gwoSpecs, files, tag, mods, retagMods) {
       var units = {};
       if (mods.length) {
         var recorder = recorderFor(files, tag);
         var originals = originalsOf(files, recorder.valueOf);
         gwoSpecs.mod(files, mods, tag, recorder);
         units = describeUnits(files, tag, recorder, originals);
+      }
+      if (retagMods.length) {
+        gwoSpecs.mod(files, retagMods, tag);
+      }
+      if (!_.isEmpty(units)) {
+        markIcons(files, tag, units);
       }
       files[unitTech.fileFor(tag)] = units;
     },

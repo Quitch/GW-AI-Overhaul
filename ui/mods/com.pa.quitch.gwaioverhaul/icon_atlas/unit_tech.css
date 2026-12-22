@@ -1,0 +1,17 @@
+.gwo_icon {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 52px;
+  vertical-align: top;
+}
+
+.gwo_tech_icon::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  background: url("coui://ui/mods/com.pa.quitch.gwaioverhaul/icon_atlas/tech_mark.svg");
+  content: "";
+}
