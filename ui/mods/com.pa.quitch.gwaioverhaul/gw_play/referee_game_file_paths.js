@@ -3,7 +3,8 @@
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_ai_mods.js",
-], function (gwoCard, raceAiMods) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/unit_tech.js",
+], function (gwoCard, raceAiMods, gwoUnitTech) {
   var getAIUnitMapPath = function (x1, aiInUse) {
     var append = x1 ? "_x1.json" : ".json";
 
@@ -293,7 +294,7 @@ define([
     }
 
     var playerFiles = _.assign({}, playerFilesClassic, playerFilesX1);
-    gwoSpecs.mod(playerFiles, mods, ".player");
+    gwoUnitTech.apply(gwoSpecs, playerFiles, mods, ".player");
     if (extraMods.length) {
       gwoSpecs.mod(playerFiles, extraMods, ".player");
     }
@@ -369,11 +370,8 @@ define([
     files[params.subcommanderPath + "unit_maps/ai_unit_map_x1.json" + tag] =
       params.genAIUnitMap(params.maps.x1, tag);
 
-    var mods = params.mods || [];
     var extraMods = params.extraMods || [];
-    if (mods.length) {
-      params.gwoSpecs.mod(files, mods, tag);
-    }
+    gwoUnitTech.apply(params.gwoSpecs, files, params.mods || [], tag);
     if (extraMods.length) {
       params.gwoSpecs.mod(files, extraMods, tag);
     }

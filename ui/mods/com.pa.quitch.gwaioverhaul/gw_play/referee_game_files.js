@@ -11,6 +11,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_cells.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/ai_tech.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/unit_tech.js",
 ], function (
   GW,
   gwoAI,
@@ -22,7 +23,8 @@ define([
   gwoRaceCells,
   unitCells,
   gwoTech,
-  replicateAlly
+  replicateAlly,
+  gwoUnitTech
 ) {
   var getAIUnitMapDestinationPath = gameFilePaths.getAIUnitMapDestinationPath;
   var resolveAiUnitMapPaths = gameFilePaths.resolveAiUnitMapPaths;
@@ -132,9 +134,7 @@ define([
             );
           }
         );
-        if (aiInventory.length) {
-          gwoSpecs.mod(aiFiles, aiInventory, aiTag[currentCount]);
-        }
+        gwoUnitTech.apply(gwoSpecs, aiFiles, aiInventory, aiTag[currentCount]);
         // A pass of its own: the retag's replace would flatten the commander
         // before the army's base_commander mods run. See specs.md.
         var retagMods = _.flatten(

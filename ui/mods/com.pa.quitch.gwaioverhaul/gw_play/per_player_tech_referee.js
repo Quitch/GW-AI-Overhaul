@@ -23,6 +23,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_cells.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/ai_personality.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/unit_tech.js",
 ], function (
   GW,
   GWInventory,
@@ -40,7 +41,8 @@ define([
   gwoRaceCells,
   unitCells,
   gwoPersonality,
-  replicateAlly
+  replicateAlly,
+  gwoUnitTech
 ) {
   var getPlayerTagGivenIndex = perPlayerTech.getPlayerTagGivenIndex;
   var stripKnownSpecTag = perPlayerTech.stripKnownSpecTag;
@@ -150,7 +152,7 @@ define([
             );
           };
           var mods = gwoRaces.modsFor(race, inventory.mods(), cells, has);
-          gwoSpecs.mod(playerFiles, mods, playerTag);
+          gwoUnitTech.apply(gwoSpecs, playerFiles, mods, playerTag);
           // A pass of its own: the retag's replace would flatten the commander
           // before the army's base_commander mods run. See specs.md.
           if (plan.retagMods.length) {

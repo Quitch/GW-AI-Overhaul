@@ -150,20 +150,28 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
   }
 
   return {
-    mod: function (specs, mods, specTag) {
+    // recorder is optional: it is told of each base_spec flattened and each
+    // value written. See specs.md, "The tech file".
+    mod: function (specs, mods, specTag, recorder) {
+      var taggedIdOf = function (specId) {
+        return _.find([specId, specId + specTag], function (id) {
+          return Object.prototype.hasOwnProperty.call(specs, id);
+        });
+      };
+
       var load = function (specId) {
-        var taggedId = specId;
-        if (!Object.prototype.hasOwnProperty.call(specs, taggedId)) {
-          taggedId = specId + specTag;
-          if (!Object.prototype.hasOwnProperty.call(specs, taggedId)) {
-            return;
-          }
+        var taggedId = taggedIdOf(specId);
+        if (_.isUndefined(taggedId)) {
+          return;
         }
         var result = specs[taggedId];
         if (
           result &&
           Object.prototype.hasOwnProperty.call(result, "base_spec")
         ) {
+          if (recorder) {
+            recorder.flatten(taggedId);
+          }
           specs[taggedId] = result = flattenBaseSpecs(result, specs, specTag);
         }
         return result;
@@ -415,6 +423,8 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
         // Captured before the path walk reassigns `spec` to a nested container.
         // pruneEmptyNavigation needs the file's top-level spec.
         var rootSpec = spec;
+        // The file the walk is in, and the path walked inside it.
+        var walked = { file: mod.file, path: [] };
 
         var originalPath = (mod.path || "").split(".");
         var path = originalPath.slice().reverse();
@@ -518,8 +528,10 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
               reportError("Undefined mod spec encountered,", level);
               return false;
             }
+            walked = { file: spec[level], path: [] };
             spec = newSpec;
           } else if (_.isObject(spec[level])) {
+            walked.path.push(level);
             spec = spec[level];
           } else {
             reportError("Invalid attribute encountered,", level);
@@ -544,7 +556,17 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           var leaf = cookStep(path[0], mod.op);
           // A card's descriptor is shared by every spec set built from the
           // inventory, so no op may store its value. See specs.md.
+          var before = recorder && _.cloneDeep(spec[leaf]);
           spec[leaf] = applyOp(mod, spec[leaf]);
+          if (recorder) {
+            recorder.write(
+              mod,
+              taggedIdOf(walked.file),
+              walked.path.concat(leaf).join("."),
+              before,
+              spec[leaf]
+            );
+          }
         } else if (opsWithoutPath[mod.op]) {
           ops[mod.op](spec, mod.value);
         } else {
