@@ -540,6 +540,22 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           return true;
         };
 
+        var writeLeaf = function (leaf) {
+          var before = recorder && _.cloneDeep(spec[leaf]);
+          // A card's descriptor is shared by every spec set built from the
+          // inventory, so no op may store its value. See specs.md.
+          spec[leaf] = applyOp(mod, spec[leaf]);
+          if (recorder) {
+            recorder.write(
+              mod,
+              taggedIdOf(walked.file),
+              walked.path.concat(leaf).join("."),
+              before,
+              spec[leaf]
+            );
+          }
+        };
+
         while (path.length > 1) {
           if (stopsAt(path[path.length - 1])) {
             return;
@@ -553,20 +569,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
           if (stopsAt(path[0])) {
             return;
           }
-          var leaf = cookStep(path[0], mod.op);
-          // A card's descriptor is shared by every spec set built from the
-          // inventory, so no op may store its value. See specs.md.
-          var before = recorder && _.cloneDeep(spec[leaf]);
-          spec[leaf] = applyOp(mod, spec[leaf]);
-          if (recorder) {
-            recorder.write(
-              mod,
-              taggedIdOf(walked.file),
-              walked.path.concat(leaf).join("."),
-              before,
-              spec[leaf]
-            );
-          }
+          writeLeaf(cookStep(path[0], mod.op));
         } else if (opsWithoutPath[mod.op]) {
           ops[mod.op](spec, mod.value);
         } else {
