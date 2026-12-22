@@ -234,6 +234,13 @@ describe("the tech file", () => {
     );
   });
 
+  it("does not count a building's footprint", () => {
+    assert.deepEqual(
+      techOf(tankFiles(), [mod(TANK, "placement_size", "replace", [50, 50])]),
+      {}
+    );
+  });
+
   it("reads ammo_demand by what fed the weapon before the tech", () => {
     const useOf = (source) => {
       const files = tankFiles();

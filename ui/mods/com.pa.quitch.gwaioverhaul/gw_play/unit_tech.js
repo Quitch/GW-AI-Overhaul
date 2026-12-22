@@ -56,10 +56,10 @@ define([
     { stat: "storage", own: true, main: /^storage\.(energy|metal)$/ },
   ];
 
-  // Changed only to dress or support another change, or without effect: a unit
-  // does not pay for ammo it does not build.
+  // Changed only to dress or support another change, to help the AI place a
+  // building, or without effect: a unit does not pay for ammo it does not build.
   var SILENT =
-    /^(audio|build_metal_cost$|collision_audio|description$|display_name$|events|firing_standard_deviation|fx_|selection_icon|si_name$|unit_name$|wreckage_health_frac)|\.(muzzle_bone|record_index|show_range)$/;
+    /^(audio|build_metal_cost$|collision_audio|description$|display_name$|events|firing_standard_deviation|fx_|placement_size|selection_icon|si_name$|unit_name$|wreckage_health_frac)|\.(muzzle_bone|record_index|show_range)$/;
 
   // A weapon's store and its cost per shot follow its demand.
   var FOLLOWS_DEMAND = /^ammo_(capacity|per_shot)$/;
