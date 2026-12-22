@@ -286,8 +286,18 @@ define([
     return [];
   };
 
+  var toolRole = function (toolPath, ammo, specs) {
+    if (ammo.length) {
+      return "weapon";
+    }
+    return chainValue(toolPath, specs, "tool_type") === "TOOL_CaptureArm"
+      ? "captureArm"
+      : "buildArm";
+  };
+
   // A unit's parts by role, over the reference fields spec_cache.forEachReference
-  // walks: a tool is a weapon when it fires ammo and a build arm otherwise.
+  // walks: a tool is a weapon when it fires ammo, else a capture arm when its
+  // tool_type says so, else a build arm.
   var partsOf = function (path, specs) {
     var spec = specOf(specs, path);
     var parts = [];
@@ -310,7 +320,7 @@ define([
         return;
       }
       var ammo = ammoIds(chainValue(toolPath, specs, "ammo_id"));
-      add(toolPath, ammo.length ? "weapon" : "buildArm");
+      add(toolPath, toolRole(toolPath, ammo, specs));
       _.forEach(ammo, function (ammoPath) {
         add(ammoPath, "ammo");
       });
