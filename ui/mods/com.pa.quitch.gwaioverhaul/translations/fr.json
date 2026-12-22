@@ -518,6 +518,9 @@
   "Mend Upgrade Tech allows the assisting of all builds by the advanced combat fabricator. Disables the auto-repair feature.": {
     "message": "La Technologie de mise à niveau du Mend permet au bâtisseur de combat avancé d'assister toutes les constructions. Désactive la réparation automatique."
   },
+  "Metal use": {
+    "message": "Consommation de métal"
+  },
   "Mine Upgrade Tech allows mines to explode without self-destructing. Mines take 10 seconds to re-arm.": {
     "message": "La technologie de mise à niveau des mines permet aux mines d'exploser sans s'autodétruire. Les mines mettent 10 secondes à se réarmer."
   },
@@ -529,6 +532,9 @@
   },
   "Minimum number of armies/Commanders per faction in every system irrespective of distance.": {
     "message": "Nombre minimal d'armées/Commandeurs par faction dans chaque système, quelle que soit la distance."
+  },
+  "Missile cost": {
+    "message": "Coût des missiles"
   },
   "Missing Map Packs": {
     "message": "Packs de cartes manquants"

@@ -583,15 +583,16 @@ set. It names only the units that tech changed:
 {
   "/pa/units/land/tank_light_laser/tank_light_laser.json": {
     "health": 50,
-    "damage": null
+    "damage": true
   }
 }
 ```
 
-A number is the change in percent. `null` means that no one number says it: two
+A number is the change in percent. `true` means that no one number says it: two
 weapons changed by different amounts, or the old value was 0, absent, or not a
-number. One file per tag, not one for the battle, because the per-player tech
-referee adds each viewer's files to the host's by key.
+number. It is not `null`, because the game drops a `null` from the battle's files
+on their way to the clients. One file per tag, not one for the battle, because
+the per-player tech referee adds each viewer's files to the host's by key.
 
 `gw_play/unit_tech.js` `apply` stands in for `specs.mod` wherever a pass applies
 an army's tech: the enemies, the host, the co-op AIs and Replicate allies, and the
@@ -609,12 +610,17 @@ A loadout's bonuses are in the same mod list as its cards' and count as tech.
 has the changes of every file it is made of: `tools[].spec_id`, `ammo_id`,
 `buildable_projectiles`, and `death_weapon`. It does not have the changes of
 the other units it names (`replaceable_units`, `factory.initial_build_spec`,
-`spawn_unit_on_death`). A change to a base spec reaches each unit below it that
-does not set the value itself. When a mod flattens a spec
+`spawn_unit_on_death`), nor of the ammo of a self-destruct weapon where the unit
+was made with a death weapon: the Manhattan's names the Dox's ammo. A change to a
+base spec reaches each unit below it that does not set the value itself, or set a
+list that holds it. When a mod flattens a spec
 ([A modded spec is flattened](#a-modded-spec-is-flattened)), the recorder first
 copies down what the base had changed by then, since the link is gone afterwards.
 
-`RULES` in that file gives a changed path its stat. A path with no rule is
+`RULES` in that file gives a changed path its stat. What a path means can depend on
+the file it is in: `build_metal_cost` is the unit's cost in the unit's own file, and
+the missile's in a file that the unit builds. `ammo_demand` is a use of energy or of
+metal, by the weapon's `ammo_source` before the tech. A path with no rule is
 `other`, shown as "Abilities", so a card of another mod still marks its units. Only
 paths that dress or support another change, such as sounds and muzzle bones, are
 dropped. `test/unit_tech.test.js` fails if that hides every unit a card changes.

@@ -518,6 +518,9 @@
   "Mend Upgrade Tech allows the assisting of all builds by the advanced combat fabricator. Disables the auto-repair feature.": {
     "message": "Technologia ulepszająca Mendy pozwala zaawansowanemu fabrykatorowi bojowemu wspomagać wszystkie budowy. Wyłącza automatyczną naprawę."
   },
+  "Metal use": {
+    "message": "Zużycie metalu"
+  },
   "Mine Upgrade Tech allows mines to explode without self-destructing. Mines take 10 seconds to re-arm.": {
     "message": "Technologia ulepszająca miny sprawia, że miny eksplodują, nie dokonując autodestrukcji. Ponowne uzbrojenie min trwa 10 sekund."
   },
@@ -529,6 +532,9 @@
   },
   "Minimum number of armies/Commanders per faction in every system irrespective of distance.": {
     "message": "Minimalna liczba armii/dowódców na frakcję w każdym systemie niezależnie od odległości."
+  },
+  "Missile cost": {
+    "message": "Koszt rakiet"
   },
   "Missing Map Packs": {
     "message": "Brakujące pakiety map"

@@ -2379,6 +2379,10 @@
     "message": "Metal and energy storage on all commanders and storage structures increased by 300%. Adds in blueprints for storage structures.",
     "description": "Body text of a tech card. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. This is the description of the card 'Storage Compression Tech': it multiplies the metal and energy capacity of the Commander and of the Metal Storage and Energy Storage structures by 4, and unlocks those two storage structures for building. Keep '300%' exactly. 'blueprints' means the ability to build the structures; 'commanders' is plural because co-op wars have several. (gwc_storage_1.js)"
   },
+  "Metal use": {
+    "message": "Metal use",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. How much metal its weapons use to fire."
+  },
   "Micro": {
     "message": "Micro",
     "description": "Appears twice on the AI Settings dialog opened from the war setup screen: as a section header, and as the row label for the micro setting, where a colon follows outside the tag (do not add one) and CSS uppercases it. Noun: \"micro\" as in micromanagement, how well the AI controls units in combat. Both sites share one translation. Must agree with its tooltip \"How well the AI handles its armies in combat.\" (ai_settings.html)"
@@ -2402,6 +2406,10 @@
   "Minimum number of armies/Commanders per faction in every system irrespective of distance.": {
     "message": "Minimum number of armies/Commanders per faction in every system irrespective of distance.",
     "description": "Tooltip on the \"?\" beside a setting on the AI Settings dialog opened from the war setup screen. Explains \"ARMIES/COMMANDERS:\". Keep the slash; \"Commanders\" is the game's capitalised unit. Sentence, keep the full stop. (ai_settings.html)"
+  },
+  "Missile cost": {
+    "message": "Missile cost",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. What each missile that this launcher builds costs, not the launcher."
   },
   "Missing Map Packs": {
     "message": "Missing Map Packs",

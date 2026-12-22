@@ -89,6 +89,63 @@ describe("the tech file", () => {
     );
   });
 
+  it("tells the cost of a launcher from the cost of the missile it builds", () => {
+    const files = tankFiles();
+    files[TANK + TAG].buildable_projectiles = [SHELL + TAG];
+    files[SHELL + TAG].build_metal_cost = 500;
+    assert.deepEqual(
+      techOf(files, [
+        mod(TANK, "build_metal_cost", "multiply", 0.75),
+        mod(SHELL, "build_metal_cost", "multiply", 0.5),
+        mod(SHELL, "max_health", "replace", 5),
+      ]),
+      { [TANK]: { cost: -25, missileCost: -50, other: true } }
+    );
+  });
+
+  it("does not count the cost of ammo that the unit does not build", () => {
+    const files = tankFiles();
+    files[SHELL + TAG].build_metal_cost = 500;
+    assert.deepEqual(
+      techOf(files, [mod(SHELL, "build_metal_cost", "multiply", 0.5)]),
+      {}
+    );
+  });
+
+  it("leaves out a self-destruct weapon's ammo on a unit made with a death weapon", () => {
+    const blast = "/pa/units/land/tank/tank_blast.json";
+    const made = () => {
+      const files = tankFiles();
+      files[GUN + TAG].self_destruct = true;
+      files[blast + TAG] = { damage: 1000 };
+      return files;
+    };
+    const shell = mod(SHELL, "damage", "multiply", 10);
+
+    const files = made();
+    files[TANK + TAG].death_weapon = { ground_ammo_spec: blast + TAG };
+    assert.deepEqual(techOf(files, [shell]), {});
+
+    const given = techOf(made(), [
+      shell,
+      mod(TANK, "death_weapon.ground_ammo_spec", "replace", blast + TAG),
+    ]);
+    assert.deepEqual(given, { [TANK]: { damage: 900, other: true } });
+  });
+
+  it("reads a file that a mod adds to the battle's", () => {
+    const newShell = "/pa/units/land/tank/tank_shell_new.json";
+    assert.deepEqual(
+      techOf(tankFiles(), [
+        mod(GUN, "ammo_id", "clone", newShell),
+        mod(GUN, "ammo_id", "replace", newShell),
+        mod(GUN, "ammo_id", "tag"),
+        mod(newShell, "damage", "multiply", 2),
+      ]),
+      { [TANK]: { damage: 100, other: true } }
+    );
+  });
+
   it("finds a change to a missile a launcher builds and to a death weapon", () => {
     const files = tankFiles();
     files[TANK + TAG].buildable_projectiles = [SHELL + TAG];
@@ -153,14 +210,14 @@ describe("the tech file", () => {
         mod(second, "max_range", "multiply", 1.5),
         mod(SHELL, "splash_damage", "replace", 20),
       ]),
-      { [TANK]: { range: null, damage: null } }
+      { [TANK]: { range: true, damage: true } }
     );
   });
 
   it("files a change it has no stat for under other", () => {
     assert.deepEqual(
       techOf(tankFiles(), [mod(TANK, "unit_types", "push", "UNITTYPE_X")]),
-      { [TANK]: { other: null } }
+      { [TANK]: { other: true } }
     );
   });
 
@@ -175,10 +232,41 @@ describe("the tech file", () => {
     );
   });
 
+  it("reads ammo_demand by what fed the weapon before the tech", () => {
+    const useOf = (source) => {
+      const files = tankFiles();
+      Object.assign(files[GUN + TAG], {
+        ammo_source: source,
+        ammo_demand: 100,
+      });
+      return techOf(files, [
+        mod(GUN, "ammo_demand", "multiply", 0.5),
+        mod(GUN, "ammo_source", "replace", "time"),
+      ])[TANK];
+    };
+    assert.deepEqual(useOf("energy"), { energy: -50, other: true });
+    assert.deepEqual(useOf("metal"), { metal: -50, other: true });
+    assert.deepEqual(useOf("factory"), { other: true });
+  });
+
+  it("reads ammo_demand by its new source on a weapon that had none", () => {
+    assert.deepEqual(
+      techOf(tankFiles(), [
+        mod(GUN, "ammo_source", "replace", "energy"),
+        mod(GUN, "ammo_demand", "replace", 300),
+      ]),
+      { [TANK]: { energy: true, other: true } }
+    );
+  });
+
   it("reads ammo_capacity with ammo_demand as energy use, and alone as other", () => {
     const energyGun = () => {
       const files = tankFiles();
-      Object.assign(files[GUN + TAG], { ammo_demand: 100, ammo_capacity: 40 });
+      Object.assign(files[GUN + TAG], {
+        ammo_source: "energy",
+        ammo_demand: 100,
+        ammo_capacity: 40,
+      });
       return files;
     };
     const capacity = mod(GUN, "ammo_capacity", "multiply", 0.25);
@@ -190,7 +278,7 @@ describe("the tech file", () => {
       { [TANK]: { energy: -75 } }
     );
     assert.deepEqual(techOf(energyGun(), [capacity]), {
-      [TANK]: { other: null },
+      [TANK]: { other: true },
     });
   });
 
@@ -245,6 +333,33 @@ describe("the tech file, for a unit with a base_spec", () => {
         ])
       ),
       undefined
+    );
+  });
+
+  it("does not hand down a change to a list that the unit has its own of", () => {
+    const sight = (radius) => ({ radius, channel: "sight" });
+    const files = commanderFiles({
+      recon: { observer: { items: [sight(80)] } },
+    });
+    files[BASE + TAG].recon = {
+      observer: { items: [sight(100), sight(200)] },
+    };
+    assert.equal(
+      onlyCommander(
+        techOf(files, [
+          mod(BASE, "recon.observer.items.1.radius", "multiply", 2),
+        ])
+      ),
+      undefined
+    );
+  });
+
+  it("ends at a base_spec that loops", () => {
+    const files = commanderFiles();
+    files[BASE + TAG].base_spec = COMMANDER;
+    assert.deepEqual(
+      onlyCommander(techOf(files, [mod(GUN, "max_range", "multiply", 1.5)])),
+      { range: 50 }
     );
   });
 
@@ -339,7 +454,7 @@ describe("shared/unit_tech.js", () => {
 
   it("lists the stats in a fixed order, with a sign, or bare without a number", () => {
     assert.equal(
-      unitTech.textFor({ other: null, cost: -25, damage: null, health: 50 }),
+      unitTech.textFor({ other: true, cost: -25, damage: true, health: 50 }),
       "Tech: Health\u00a0+50%, Damage, Cost\u00a0-25%, Abilities"
     );
   });
@@ -349,9 +464,15 @@ describe("shared/unit_tech.js", () => {
   });
 
   it("has a label for every stat the builder writes", () => {
+    const launched = ["build_metal_cost", "ammo_demand"];
     const written = Object.keys(
       techOf(
         {
+          [SHELL + TAG]: {
+            build_metal_cost: 1,
+            ammo_source: "metal",
+            ammo_demand: 1,
+          },
           [TANK + TAG]: {
             unit_types: ["UNITTYPE_X"],
             max_health: 1,
@@ -363,6 +484,8 @@ describe("shared/unit_tech.js", () => {
             construction_demand: { metal: 1 },
             factory_cooldown_time: 1,
             build_metal_cost: 1,
+            buildable_projectiles: [SHELL + TAG],
+            ammo_source: "energy",
             ammo_demand: 1,
             production: { metal: 1 },
             storage: { metal: 1 },
@@ -383,7 +506,9 @@ describe("shared/unit_tech.js", () => {
           "production.metal",
           "storage.metal",
           "guard_radius",
-        ].map((at) => mod(TANK, at, "multiply", 2))
+        ]
+          .map((at) => mod(TANK, at, "multiply", 2))
+          .concat(launched.map((at) => mod(SHELL, at, "multiply", 2)))
       )[TANK]
     );
     assert.deepEqual(written.sort(), unitTech.STATS.slice().sort());
