@@ -270,9 +270,15 @@ define([
   // own icon, or one could take a marked one from its base.
   var markIcons = function (files, tag, units) {
     var valueOf = recorderFor(files, tag).valueOf;
-    var icons = _.mapValues(unitsAmong(files, tag, valueOf), function (id) {
-      return valueOf(id, "si_name") || /([^/]+)\.json[^/]*$/.exec(id)[1];
-    });
+    var icons = _.mapValues(
+      unitsAmong(files, tag, valueOf),
+      function (id, unit) {
+        return (
+          valueOf(id, "si_name") ||
+          unit.slice(unit.lastIndexOf("/") + 1, -".json".length)
+        );
+      }
+    );
     _.forEach(icons, function (icon, unit) {
       var spec = files[unit + tag];
       if (has(units, unit)) {
