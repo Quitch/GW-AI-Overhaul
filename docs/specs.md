@@ -621,11 +621,11 @@ copies down what the base had changed by then, since the link is gone afterwards
 the file it is in: `build_metal_cost` is the unit's cost in the unit's own file, and
 the missile's in a file that the unit builds. `ammo_demand` is a use of energy or of
 metal, by the weapon's `ammo_source` before the tech. A path with no rule is
-`other`, shown as "Abilities", so a card of another mod still marks its units. Two
-kinds of path are dropped: those that dress or support another change, such as
-sounds and muzzle bones, and `placement_size`, which is changed so that the AI can
-fit a building in and is not a bonus. `test/unit_tech.test.js` fails if that hides
-every unit a card changes.
+`other`, shown as "Abilities", so a card of another mod still marks its units. These
+are dropped: a path that dresses or supports another change, such as a sound or a
+muzzle bone; the cost of ammo that the unit does not build, which has no effect; and
+`placement_size`, which is changed so that the AI can fit a building in and is not a
+bonus. `test/unit_tech.test.js` fails if that hides every unit a card changes.
 
 `shared/unit_tech.js` holds the file's path, the stats' labels, and the text.
 `live_game_hover/unit_tech.js` reads a tag's file the first time the player points
