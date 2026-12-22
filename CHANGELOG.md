@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### API
+
+- `shared/units.js` names the base game's capture tools
+
 ### Changed
 
 - A Replicate star's Threat Level is more accurate
