@@ -34,6 +34,14 @@ release code can be what runs. Read `api.mods.getMounted("client", true)`
 before you trust a result. A test mod whose `dependencies` names the release
 identifier enables the release zip as a side effect.
 
+**Use the release zip of AI Bugfixes.** GWO ships no TITANS AI fix of its own
+([`shadowing.md`](shadowing.md), "TITANS AI fixes belong to AI Bugfixes"), and a
+folder copy of AI Bugfixes or Queller AI does not reach a war. Without the zip,
+the Titans brain runs the base game's files, with no error. The dependencies in
+`modinfo.json` name the release mods, so to enable GWO in the Community Mods
+manager also enables the releases of GW Server Mods and Queller AI beside any
+`-dev` folder of them.
+
 **What needs a restart.** PA reads a mod's files from disk on every scene load,
 so an edit to an existing file needs only
 `api.game.debug.reloadScene(api.Panel.pageId)`. PA lists each mod's files once,

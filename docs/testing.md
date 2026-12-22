@@ -213,7 +213,7 @@ stock UI renders shared terms, and the game's text for the Playglot export. `val
 
 **`npm run validate:race-trees` is local-only for the same reason.** It runs
 the real `referee_ai.js` over the actual files on disk. Those files are the PA
-install (`pa_ex1` over `pa`), GWO's own shadows, each race's server mod and
+install (`pa_ex1` over `pa`), GWO's own `pa/`, each race's server mod and
 every add-on's, merged in the order that the referee reads them in. From
 GW Server Mods 1.6.3, the referee's teardown adds GW Server Mods' server-mod
 layer before the referee reads, and that layer puts every server mod over
@@ -311,37 +311,6 @@ does without the install. `test/validate_queller_maps.test.js` tests the
 comparison on fixtures and runs the script over fixture installs that match
 and that differ, so CI covers both. Run it after a PA patch.
 
-**`npm run diff:titans-ai` is local-only too, and it reports rather than
-fails.** It compares each file under `pa/ai/` with the install's base copy
-(`pa_ex1/` first, then `pa/`), entry by entry. A build list is keyed by entry
-name, with a repeated name numbered, and a platoon template file by template
-name. Key order is ignored, and `1.0` equals `1`. For each entry that differs it
-prints the changed fields and the condition groups or unit rows that only one
-side has, or says that the same ones are in another order. It also names entries
-that only one side has, a different entry order, and any other top-level key
-that differs. Then it lists every commit that added, changed, or removed each
-differing entry, across every layout the copies have had (`pa/ai/`,
-`pa/ai/bugfix/`, `ai/`). Each commit shows its date, its subject, how it reached
-the branch, and the changelog lines it added. How it reached the branch is
-`direct` for a commit on the first-parent line, else `PR #<n>` for the pull
-request that merged it, the subject of a merge that is not a pull request, or
-`not on this branch`. `--no-history` skips git, and `--json <file>` also writes
-the whole report. It exits non-zero without the install, on an unknown argument
-or a `--json` with no file, on a file that does not parse, and when git cannot
-read the history: outside a clone, or in a shallow clone, where every entry older
-than the oldest commit fetched would look added by it. The last says to use
-`--no-history`.
-
-What it cannot see: an entry renamed in GWO shows as removed and added; entries
-that share a name pair up by position, so a repeat inserted earlier in a list
-pairs the wrong ones; a merge commit's conflict resolution is not read; and a
-base change made after GWO copied a file looks the same as a GWO change, because
-Steam keeps no old file bodies.
-`test/diff_titans_ai.test.js` tests the comparison and the history walk on
-fixtures, and runs the script with `--no-history` over fixture installs, because
-CI's clone has no history. Run it after a PA patch, and update the list in
-[shadowing.md](shadowing.md), "What GWO changes in the `pa/ai/` files, and why".
-
 The local-only scripts find the PA install through `scripts/lib/pa-install.js`.
 The media folder is `PA_MEDIA`, else Steam's default Windows path. PA's user
 data folder, which holds `download/` and `server_mods/`, is `PA_USER_DATA`,
@@ -359,7 +328,7 @@ kept ([architecture.md](architecture.md)). It skips `.git`, `node_modules`
 and `coverage`, and exits non-zero on a file that does not parse.
 
 **`validate:schemas` checks whatever files it finds, which is why
-`test/ai_source_files.test.js` exists alongside it.** The walk covers `pa/ai`,
+`test/ai_source_files.test.js` exists alongside it.** The walk covers
 `pa/ai_penchant` and `pa/ai_tech`. A build list renamed or deleted out from
 under the code therefore leaves the run green. The run simply has one fewer file
 to check.
@@ -413,6 +382,14 @@ fixable, and `format:css` runs `stylelint --fix` repo-wide. An over-broad
 denylist would therefore rewrite working CSS into CSS the engine drops.
 
 ## Test fixtures
+
+`test/fixtures/ai_bugfixes/` holds byte copies of four TITANS AI files from
+[AI Bugfixes](https://github.com/Quitch/AI-Bugfixes) v3.1.2, at the paths that mod
+ships them. GWO ships no TITANS AI file, and CI has no mods installed, so the tests
+of what a card's AI mods do to the TITANS build lists and templates read these. When
+AI Bugfixes changes one of them, copy its new version here and run the tests. With
+AI Bugfixes checked out at `<aibf>`, this compares one:
+`git -C <aibf> show origin/master:pa/ai/<file> | cmp - test/fixtures/ai_bugfixes/pa/ai/<file>`.
 
 `scripts/lib/ai-path-fixtures.js` holds the shared scenario matrix, so no test
 file reinvents its own list. Two things about it are load-bearing:

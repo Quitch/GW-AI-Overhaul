@@ -8,7 +8,7 @@ const { REPO_ROOT } = require("./amd-loader.js");
 const DEFAULT_SKIP_DIRS = new Set([".git", "node_modules"]);
 // The AI data trees the schema and cross-reference validators sweep. Whatever is
 // there is checked, so test/ai_source_files.test.js covers existence.
-const AI_DATA_DIRS = ["ai", "ai_penchant", "ai_tech"];
+const AI_DATA_DIRS = ["ai_penchant", "ai_tech"];
 
 function walkFiles(dir, filter, skipDirs) {
   const skip = skipDirs || DEFAULT_SKIP_DIRS;

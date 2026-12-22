@@ -100,7 +100,7 @@ Two hijacking traps are worth knowing. Both are recorded at their call sites:
 
 ## The complete shadowing inventory
 
-`validate:docs` checks the five tables below against the tree. A file added or
+`validate:docs` checks the four tables below against the tree. A file added or
 removed without its row therefore fails `npm run verify`.
 
 Nothing checks [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md). It lists the
@@ -148,7 +148,6 @@ because that is where the game reads cards from.
 
 | Tree              | Status                                                                                                                                                                                                                                                                                                      |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pa/ai/`          | Every file shadows base-game build data. See the re-sync table below for which copy each replaces.                                                                                                                                                                                                          |
 | `pa/ai_penchant/` | The Penchant brain's own tree, at a path the base game does not have. Mostly base-game entries, some changed, and the Legion, Bugs, and Exiles files of Penchant AI.                                                                                                                                        |
 | `pa/ai_queller/`  | Shadows Queller's unit map in each tier GWO selects, merged with the tier's `unit_maps/mla.json` so that file needs no mounting of its own. See the second re-sync table below.                                                                                                                             |
 | `pa/ai_tech/`     | The files that AI-mod `load` descriptors name. GWO-authored, apart from five in `fabber_builds/`: `gwaio_enable_planetaryradar.json`, `gwaio_start_ceo.json`, and `gwaio_start_rapid.json` change base-game entries, and `gwaio_start_paratrooper.json` and `nem_start_deepspace.json` change Queller AI's. |
@@ -159,262 +158,26 @@ That last one is the reminder that **a file at a base-game path is not a shadow*
 directory. The stock icon there is `bot_support_commander_icon_buildbar.png`. That
 is a different name, so nothing is replaced.
 
-#### Which copy each `pa/ai/` file replaces
+#### TITANS AI fixes belong to AI Bugfixes
 
-All are written as `pa/ai/…` in this repo and addressed as `/pa/…` at runtime. The
-base file to re-sync against is **not** always the one under `pa/`. TITANS is an
-overlay. Where a path exists in both trees, the game loads the `pa_ex1/` copy. GWO's
-copy was therefore derived from the `pa_ex1/` copy, and the diff must be against it.
+GWO ships nothing under `pa/ai/`. The fixes to the TITANS AI that its copies held
+are in the base game, or in
+[AI Bugfixes and Enhancements](https://github.com/Quitch/AI-Bugfixes), a
+dependency. GW Server Mods, another dependency, puts that mod's files over the
+base game's before the referee reads `/pa/ai/`, so every Titans tree is built from
+them ([`races.md`](races.md), "Race trees"). A `-dev` folder of AI Bugfixes does
+not reach a war: GW Server Mods mounts zips only.
 
-| GWO file                              | Base copy to diff against |
-| ------------------------------------- | ------------------------- |
-| `factory_air_builds.json`             | `pa/` (the only one)      |
-| `factory_misc_builds.json`            | `pa/` (the only one)      |
-| `fabber_defense_builds.json`          | `pa_ex1/`                 |
-| `fabber_orbital_builds.json`          | `pa_ex1/`                 |
-| `factory_land_builds.json`            | `pa_ex1/`                 |
-| `platoon_templates.json`              | `pa_ex1/`                 |
-| `platoon_air_builds.json`             | `pa_ex1/`                 |
-| `platoon_orbital_builds.json`         | `pa_ex1/`                 |
-| `fabber_orbital_additional.json`      | `pa_ex1/`                 |
-| `factory_air_builds_additional.json`  | `pa_ex1/`                 |
-| `factory_land_builds_additional.json` | `pa_ex1/`                 |
-| `factory_land_builds_x1.json`         | `pa_ex1/`                 |
-| `factory_uc_builds_x1.json`           | `pa_ex1/`                 |
-| `platoon_tutorial_templates.json`     | `pa_ex1/` (the only one)  |
+- **Fix a TITANS AI fault there, not here.** A copy in GWO would do nothing,
+  because every server mod wins over GWO in a battle.
+- **Make the same fix here where GWO's own files have the same fault**: in
+  `pa/ai_penchant/`, and in the `pa/ai_tech/` entries taken from the base game.
 
-The `_additional`, `_x1`, and tutorial files are TITANS-only and exist nowhere else, so
-they are easy to get right. The trap is the middle six, which exist in **both**
-trees under the same name. `pa/platoon_templates.json` is half the size of the
-`pa_ex1/` one. A re-sync against the wrong copy therefore silently discards every
-TITANS-era entry rather than fail. See [`ai-paths.md`](ai-paths.md) for why the
-overlay is addressed as `/pa/…` regardless.
-
-#### What GWO changes in the `pa/ai/` files, and why
-
-Against the base copies of PA 124751, GWO's fourteen files differ in 63 entries.
-Every other entry is identical. A `1` in GWO against a `1.0` in base is the same
-value, from the minification, and is not counted. The list is the work to hand to
-the base game so that GWO can stop shipping these copies.
-
-`npm run diff:titans-ai` prints these differences from the install, with every
-commit that touched each entry. Run it after a PA patch, and update this list to
-match. See [`testing.md`](testing.md), "The validators".
-
-GWO deleted its earlier copies of these files in c6165f792 (2023) and added the
-current ones in 2402ecbfb (2024), 958d2a07c (2025) and e272959a6 (2025). Some
-changes are older than the current copy, and the item says so. #757 (2026) added
-`platoon_air_builds.json`, and #767 (2026) added `factory_misc_builds.json`. A
-follow-up to #759 (2026) added `platoon_tutorial_templates.json`, which GWO had
-not copied before, #827 (2026) added `platoon_orbital_builds.json`, and #845
-(2026) added `fabber_orbital_builds.json` and `fabber_orbital_additional.json`.
-
-A `GalacticWar` `true` group applies only to an AI with the `GalacticWar`
-personality tag. The base game gives the tag to every Galactic War AI. GWO gave it
-only to allies and Sub Commanders until #743 (#740), so before that fix items 1
-and 2 reached no enemy.
-
-1. **Basic Air Defense** (`fabber_defense_builds.json`). Base has one
-   `GalacticWar` `true` group, with `EnemyAirPresenceOnPlanet` and no other
-   limit. GWO replaces it with two `true` groups. Each keeps the limits of one
-   `false` group: fewer than two basic air defences in the base, and three energy
-   or factory structures or one tactical or artillery structure. Both keep base's
-   `EnemyAirPresenceOnPlanet`. Why: "Improved quality and consistency of TITANS
-   AI anti-air approach to Galactic War" (2402ecbfb, 2024). That copy also had a
-   `HasPersonalityTag Tutorial` `false` test in every group, which base does not
-   have. 958d2a07c (2025) removed it from the `false` groups, and #748 (2026)
-   from the `true` groups.
-2. **Basic Air Fighter** (`factory_air_builds.json`) and **Advanced Air Fighter**
-   (`factory_air_builds_additional.json`). GWO adds a `GalacticWar` `true` group
-   for an AI alone on its planet: `SystemThreat Air > 0`, and fewer than 20
-   fighters within the planet's radius. Every base `true` group needs
-   `AloneOnPlanet` `false`, so in base a Galactic War AI alone on a planet builds
-   fighters only from the `BaseThreatRatio` group. Why: "Ensure the AI also
-   considers being alone on a planet properly in the context of Galactic War"
-   (2402ecbfb, 2024; 0449c17c5 fixed an inverted boolean the same day).
-3. **Basic AA Vehicle** (`factory_land_builds.json`), **Advanced AA Vehicle**
-   (`factory_land_builds_x1.json`), and **Basic AA Bot**
-   (`factory_land_builds_additional.json`). GWO adds `SystemThreat Air > 0` to the
-   `AloneOnPlanet` `true` group, which builds for another planet through a
-   teleporter. Base has no air test in that group, so an AI alone on a planet
-   sends mobile anti-air to another planet whether or not anyone has aircraft.
-   Why:
-   - the vehicle: "Improved quality and consistency of TITANS AI anti-air approach
-     to Galactic War" (2402ecbfb, 2024);
-   - the Flak Tank: "TITANS and Penchant AIs recognise that they doesn't need
-     mobile AA if no one has air tech" (958d2a07c, 2025);
-   - the bot: "TITANS AIs build anti-air bots for another planet only when an
-     enemy has aircraft" (#733 for #713, 2026).
-4. **Basic AA Bot - UC** (`factory_uc_builds_x1.json`). GWO adds
-   `SystemThreat Air > 0`; base builds it whenever it can afford it. Why: "TITANS
-   and Penchant AI only build AA in Unit Cannon if air units exist within the
-   system" (d578a2cfe, 2022). 958d2a07c (2025) brought it back with the current
-   copy. Base's own **Basic AA Vehicle - UC** (the unshadowed
-   `pa/ai/factory_builds/factory_uc_builds.json`) has the same test on its
-   `GalacticWar` `true` side.
-5. **Basic AA Bot - UC** in `factory_land_builds_additional.json` is in base and
-   not in GWO. Base has this entry twice, here and in `factory_uc_builds_x1.json`.
-   GWO's earlier copy had it from 601a63e56 ("TITANS AI builds Stinger from Unit
-   Cannon", 2021) until c6165f792 deleted the file in 2023. 958d2a07c (2025) added
-   the file again without it. No reason is recorded. With the entry, a Unit Cannon
-   could build anti-air bots from this copy, which has no air test, and skip the
-   test in item 4.
-6. **Land_Attack_Small, \_Medium, \_Large, \_XLarge, \_Max, \_XLarge_Transfer,
-   \_Max_Transfer** (`platoon_templates.json`). The anti-nuke row takes
-   `Land & NukeDefense & Mobile - Titan`. Base takes `Land & NukeDefense - Titan`,
-   which also matches the anti-nuke launcher, a structure that cannot move. Why:
-   "AI land attack platoons no longer accept anti-nuke launchers, which cannot
-   move" (#695, 2026).
-7. **Land_Attack_XLarge_Transfer** and **Land_Attack_Max_Transfer**
-   (`platoon_templates.json`). GWO adds a `Bot & Mobile & SelfDestruct` row,
-   squad `Suicide`, with the same maximum as its `Fast` and `General` rows (40,
-   or no limit). No base row takes a Boom: `Fast` and `General` subtract
-   `SelfDestruct`, and every other row needs a role a Boom does not have. Why:
-   "TITANS and Penchant AI not sending Booms via teleporters" (e272959a6, 2025).
-   The row has needed `Mobile` since #772 (2026), as the anti-nuke row in item 6
-   does. By the PA dev team's reading of the engine, a teleport platoon drops a
-   unit that cannot teleport, and the unit never returns to the unit pool. That
-   is not tested in a game.
-8. **Land_Attack_XLarge_Transfer** and **Land_Attack_Max_Transfer**
-   (`platoon_templates.json`). GWO adds a `Bot & Mobile & Deconstruction` row,
-   squad `Fast`, after the `Suicide` row, with the same maximum as its `Fast` row
-   (40, or no limit). No base row takes a Locust: `Fast` and `General` subtract
-   `Deconstruction`, and every other row needs a role a Locust does not have. The
-   base transfer pool tests count Locusts, and base builds Locusts for a transfer
-   when the AI is alone on its planet. Why: "TITANS AIs take Locusts when they
-   reinforce another planet" (#752, 2026). The row needs `Mobile` for the reason
-   in item 7 (#772, 2026).
-9. **Heavy Bomber Attack Platoon Small, Medium, Large, XLarge, Max**
-   (`platoon_air_builds.json`). GWO forms `HeavyBomber_Attack_Small` to `_Max`.
-   Base forms `BomberGunship_Attack_Small` to `_Max`. The builds count
-   `Air & Bomber & Advanced - Titan`, and the first row of
-   `BomberGunship_Attack_*` in `platoon_templates.json` takes
-   `Air & ((Bomber & Basic) | Gunship) - Titan`, so that template takes no
-   Hornet or Wyrm. Base defines the same five names again in
-   `platoon_templates/tutorial/platoon_tutorial_templates.json`, with a first row
-   of `Air & (Bomber | Gunship | Titan)`. In a battle on the TITANS brain the
-   `platoon_templates.json` definition was the one in effect: the AI's Hornets
-   stayed at its base while its Bumblebees attacked. GWO's copy of the tutorial
-   file no longer defines them (item 12). The `HeavyBomber_Attack_*`
-   templates are in base with an `Air & Bomber & Advanced - Titan` first row,
-   and no base build forms them. These five values are the only change in the
-   file. Why: "TITANS AIs attack with Hornets and Wyrms" (#757, 2026).
-10. **Nuke Missile**, **Nuke Missile - No Antis**, and **Anti Nuke Missile**
-    (`factory_misc_builds.json`). GWO gives the `FactoryHasOpenSlot` condition
-    a `string0`: `nuke` on the two nuke entries and `antinuke` on the anti-nuke
-    entry. Base has the bare condition on all three. The engine keeps one
-    result for each base for identical conditions, so in base a full Nuclear
-    Missile Launcher answers for an Anti-Nuke Launcher in the same base, and
-    the Anti-Nuke Launcher gets no missile order. `FactoryHasOpenSlot` does not
-    read `string0`; a different value makes two conditions. Two launchers of
-    one kind in a base still share a result, which no build data can change.
-    These three values are the only change in the file. Why: "TITANS and
-    Penchant AIs build anti-nuke missiles beside a full Nuclear Missile
-    Launcher" (#767, 2026). The change reaches MLA armies only. A race's
-    missile builds are in the race mod's own files, and the Queller brain's
-    are in Queller's, and each keeps the bare condition until its owner
-    changes it.
-11. **Basic Artillery** (`fabber_defense_builds.json`). The
-    `UnitCountAroundBase` count of enemy structures near the base takes
-    `Structure - (Orbital - Land)`. Base takes `Structure`, which matches the
-    Kessler, a structure that moves in orbit. With a unit that moves in orbit
-    in the expression, the search is a column up to orbit, so enemy structures
-    in orbit above the base count as targets, and artillery cannot hit the
-    orbital layer. `(Orbital - Land)` is the base game's own term for
-    structures in orbit, and without them the search is a ball. Why: "TITANS
-    AIs no longer build Pelters, and Penchant AIs no longer build artillery,
-    because of enemy structures in orbit" (#790, 2026). The Penchant copy of
-    this entry and the Penchant artillery entries take the same change. The
-    Penchant `TML` entry keeps `Structure`, because the tactical missile
-    launcher can fire at the orbital layer, so the base game's TITANS `TML`
-    entry is already right. The TITANS `Long Range Artillery` entry is in
-    `fabber_offense_builds.json`, which GWO does not copy, so it keeps
-    `Structure`.
-12. **21 tutorial templates**
-    (`platoon_templates/tutorial/platoon_tutorial_templates.json`). GWO's copy
-    defines only `Land_Attack_Tutorial`. Base also defines 21 names there that
-    `platoon_templates.json` defines, seven of them differently:
-    `BomberGunship_Attack_*` (takes Hornets, Wyrms, and Zeus), `Bot_Scout`
-    (takes tactical missile bots), and `Orbital_Laser_Attack` (takes the Helios,
-    with no fighter escort). Which definition the engine uses for a name defined
-    twice is not established. On the Penchant tree the tutorial one won; on the
-    TITANS brain, in one battle, the `platoon_templates.json` one was in effect
-    (item 9). The base game's tutorial builds name `Land_Attack_Tutorial`, which
-    only the tutorial file defines and GWO's copy keeps unchanged, and
-    `Vehicle_Scout`, which `platoon_templates.json` defines identically. Why: so
-    each name has one definition, as in GWO's Penchant copy (#759, 2026). No
-    change in behaviour was seen.
-13. **Boom_Raid_Small, \_Medium, \_Large, \_XLarge, \_Max**
-    (`platoon_templates.json`). The row takes `Bot & Mobile & SelfDestruct`.
-    Base takes `Bot & SelfDestruct`, which also matches two race units that
-    cannot move: Exiles' `tin_ded` and the Bugs research token
-    `bug_boomer_mine_unlock`. Every base unit that matches is mobile, so an MLA
-    army does not change. A Bugs army reads GWO's file through its race tree
-    ([`races.md`](races.md), "Race trees"). With Exiles active, Exiles' own copy
-    replaces GWO's, and that copy already requires `Mobile`. The builds that
-    form these templates still count `Bot & SelfDestruct`: GWO does not copy the
-    base `platoon_land_builds.json`, and its Penchant builds keep that count.
-    The Penchant brain fields MLA, Legion, Bugs, and Exiles
-    ([`races.md`](races.md), "Brains"). Every MLA or Legion unit that matches
-    is mobile. For a Bugs army the count takes the research token too, as the
-    base builds do under Titans. For an Exiles army it takes `tin_ded` too,
-    which Exiles' own builds leave out under Titans: a Penchant tree reads the
-    brain's `platoon_land_builds.json`, not Exiles'. The Penchant copy of the five
-    templates takes the same change. Why: a Boom raid takes only units that can move, as
-    the Boom row of the transfer templates does since #772 (#807, 2026).
-14. **Orbital Titan Attack** (`platoon_orbital_builds.json`). The group for an
-    enemy with surface units on the planet tests `CanAttackWithPoolUnits` with
-    `WL_AnySurface`. Base tests `WL_Orbital`. For this test the layer only
-    filters targets, so base's group also waits for a known enemy orbital unit,
-    which the group for an enemy in orbit already covers. Against an enemy with
-    no orbital units, a base AI never attacks with the Helios or Legion's Tyr.
-    `Orbital Death Laser Attack Platoon` in the same file already tests
-    `WL_AnySurface`. The Penchant copy has had this change since 969b015ea
-    (2026). While Bug Faction is active, its own copy of the file replaces
-    GWO's (item 15); from Bug Faction 1.41 that copy tests `WL_AnySurface` too.
-    Why: "TITANS AIs'
-    Helios and Legion's Tyr attack the surface even when the enemy has no
-    orbital units" (#827, 2026).
-15. **Every entry in `platoon_orbital_builds.json`**, and **Orbital_Fighter_Attack,
-    Orbital_Titan_Attack, Orbital_Laser_Attack, Orbital_Offense_Transfer, and
-    Orbital_Radar** (`platoon_templates.json`). Each unit count and template row
-    requires `Mobile`, as in `Orbital & Titan & Mobile` and
-    `Orbital & (Recon | Scout) & Mobile - Structure`. Base's expressions also
-    match Bugs units that cannot move: three orbital research tokens, and the
-    Cataclysm (`bug_rag`), a structure. A platoon that takes one stalls. Every
-    base, Legion, and Exiles unit that matches is mobile, so an army without
-    Bugs does not change. Bug Faction's own copy of the file, and its
-    `Bugs_Orbital_*` templates, make the same change. From GW Server Mods 1.6.3,
-    Bug Faction's copy of the file replaces GWO's while Bug Faction is active
-    ([`testing.md`](testing.md), "The validators"). Without that layer GWO's
-    copy wins, and a Bugs army reads it. With Exiles active, Exiles' own
-    `platoon_templates.json` replaces GWO's, and its five templates do not
-    require `Mobile`. The Penchant copies of the file and the five templates
-    take the same change, so GWO's two copies of the file are the same. Why: an
-    orbital platoon takes only units that can move, as Bug Faction's do (#827,
-    2026).
-16. **Orbital Launcher - Rush** (`fabber_orbital_builds.json`) and **Orbital
-    Launcher - Rush - Commander** (`fabber_orbital_additional.json`). Each of
-    the three groups counts `Fabber - Orbital` on the planet: at least three
-    where the Commander wants to leave the planet, and at least two in the
-    other two groups. Base counts `Fabber - (Naval & Orbital)` in the first
-    group and `Fabber` in the other two. No unit is both `Naval` and
-    `Orbital`, so the bracket takes nothing away, and all three groups count
-    an orbital fabber, which cannot build the Orbital Launcher. Base's metal
-    extractor expansion entries (`fabber_economy_builds.json`) already count
-    `Fabber - Orbital`. `Move Fabber To Planet`, in the same file as the first
-    entry, still counts `Fabber`. The Penchant copies of both entries take the
-    same change, as does the Rapid Deployment entry
-    `gwaio_start_rapid - Orbital Launcher - Rush`
-    (`pa/ai_tech/fabber_builds/gwaio_start_rapid.json`). Why: an orbital
-    fabber cannot build the launcher, so it does not count toward the rush
-    (#845, 2026).
-
-Items 1 to 5 are one change: the AI builds anti-air only when someone has
-aircraft. Items 1 and 2 apply only with the `GalacticWar` tag. Items 3 to 5 apply
-to every AI that loads these files. Items 6 to 9 and 13 to 15 are platoon fixes. Item 10
-works around an engine fault. Item 11 is a target count. Item 12 removes
-duplicate template definitions. Item 16 is a fabber count.
+AI Bugfixes numbers its TITANS AI fixes, with the reason for each, in its
+[`docs/titans-ai.md`](https://github.com/Quitch/AI-Bugfixes/blob/develop/docs/titans-ai.md).
+Those numbers are the ones GWO's docs and tests cite as "TITANS AI fix 12".
+`npm run diff:titans-ai` in that repo lists every entry that differs from the base
+game's.
 
 #### Which copy each `pa/ai_queller/` file replaces
 

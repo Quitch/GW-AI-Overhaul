@@ -27,7 +27,7 @@ const { applyAiMods } = requireShippedModule(
 const card = loadCouiModule(path.join(CARDS_DIR, "gwaio_start_paratrooper.js"));
 
 const LEVELER_FILES = [
-  "pa/ai/factory_builds/factory_land_builds.json",
+  "test/fixtures/ai_bugfixes/pa/ai/factory_builds/factory_land_builds.json",
   "pa/ai_penchant/factory_builds/factory_land_builds.json",
   "pa/ai_penchant/factory_builds/penchants/assault.json",
   "pa/ai_penchant/factory_builds/penchants/backwards_compatibility/meta.json",

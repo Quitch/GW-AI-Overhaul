@@ -1277,27 +1277,23 @@ Under Penchant GWO ships Penchant AI's copies of the five
 the mod's own, but for its vanilla-path `platoon_templates.json` and
 `platoon_land_builds.json`: the Penchant brain ships both, and its copies win
 ("Race trees"). So a Penchant Exiles army's raid and attack platoons lack the
-exclusions that Exiles' own copies add (below), and its Boom counts take
-`tin_ded` ([`shadowing.md`](shadowing.md) item 13). AI-Personalities' copies
+exclusions that Exiles' own copies add (below). Its Boom builds count
+`Bot & SelfDestruct`, which would take Exiles' immobile `tin_ded`, but AI
+Bugfixes' copy of that unit has no `SelfDestruct`. AI-Personalities' copies
 also win in its own skirmishes, because AI-Personalities (priority 90) mounts
-before Exiles (99). In those skirmishes the Boom templates take `tin_ded` too,
-because AI-Personalities' templates do not test for `Mobile`. Queller defaults
-to Titans for Exiles.
+before Exiles (99). Queller defaults to Titans for Exiles.
 
 The mod also ships `platoon_templates.json` and `platoon_land_builds.json` at
 the **vanilla** paths. They are copies of the TITANS files, with the raid and
 attack platoons tightened to exclude scouts, radars and anti-nukes. The
 land-builds copy differs from `pa_ex1`'s only in the condition strings that
-follow. GW Server Mods mounts the zip at the root after the client mods, so
-while Exiles is active every MLA Titans AI reads those copies.
-
-The one cost is GWO's own `platoon_templates.json` shadow, which is not seen.
-That shadow adds a Suicide squad to the two Transfer templates, and requires
-`Mobile` on the anti-nuke row of the land attack templates. Exiles' copy
-requires `Mobile` there too, but it has no Suicide squad, and its orbital
-templates do not require `Mobile` ([`shadowing.md`](shadowing.md) item 15). This
-is accepted for this pass, because Exiles' change is a tightening, not a break.
-See [`race-conventions.md`](race-conventions.md).
+follow. AI Bugfixes ships `platoon_templates.json` too, and its copy wins,
+because AI Bugfixes (priority 95) mounts before Exiles (99). It does not ship
+`platoon_land_builds.json`, so while Exiles is active every MLA Titans AI reads
+Exiles' land builds with AI Bugfixes' templates. AI Bugfixes'
+[`docs/sources.md`](https://github.com/Quitch/AI-Bugfixes/blob/develop/docs/sources.md),
+"Exiles", says what that changes. See
+[`race-conventions.md`](race-conventions.md).
 
 ## Replicate
 

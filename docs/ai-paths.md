@@ -20,7 +20,7 @@ running game stay thin.
 
 | Path                   | Shipped here? | What it is                                                                                                                                                                                                                             |
 | ---------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/pa/ai/`              | Partly        | The base game's stock Titans AI build data. This repo ships only the handful of files GWO shadows. The rest is base-game-owned and absent from CI.                                                                                     |
+| `/pa/ai/`              | No            | The base game's stock Titans AI build data, with AI Bugfixes' fixed copies over it. Neither is in this repo or in CI.                                                                                                                  |
 | `/pa/ai_penchant/`     | In full       | GWO's own personality-driven build trees. `shared/ai.js`'s `penchants()` maps a personality to build-file tags drawn from here. A race's files here reach only that race's Penchant tree: the sweep leaves them out of every MLA tree. |
 | `/pa/ai_queller/`      | Partly        | The base game's Queller AI data. This repo shadows the unit map of each tier GWO selects, merged with the tier's `mla.json` entries. The build data is base-game-owned and absent from CI.                                             |
 | `/pa/ai_subcommander/` | No            | Runtime-synthesised only. No on-disk existence anywhere.                                                                                                                                                                               |
@@ -233,8 +233,9 @@ Merged content must not reuse a platoon template name. When two files in one
 tree define the same name, which definition the engine uses is not established.
 In a battle on the Penchant tree, the definition in GWO's copy of the base
 game's tutorial template file won over `platoon_templates.json` (#759), so
-GWO's copies of that file in the Penchant and TITANS trees define only
-`Land_Attack_Tutorial` ([`shadowing.md`](shadowing.md), item 12).
+GWO's Penchant copy of that file defines only `Land_Attack_Tutorial`. So does AI
+Bugfixes' copy in the TITANS tree (TITANS AI fix 12; see
+[`shadowing.md`](shadowing.md), "TITANS AI fixes belong to AI Bugfixes").
 
 The other half of the same rule is that a nested root is only safe because it is
 self-contained. For exactly this reason, `referee_ai.js` copies the whole source

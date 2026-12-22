@@ -3,3 +3,6 @@ package-lock.json
 
 # Intentionally minified single-line JSON data files - do not reformat.
 pa/**
+
+# Byte copies of AI Bugfixes files, minified as its release ships them.
+test/fixtures/ai_bugfixes/**

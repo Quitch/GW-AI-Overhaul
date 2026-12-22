@@ -107,11 +107,14 @@ function jsonFilesUnder(dir) {
   });
 }
 
-// Every fabber and factory build file this repo ships.
+// Every fabber and factory build file this repo ships, and the AI Bugfixes
+// ones it keeps as fixtures.
 function shippedBuildFiles() {
-  const roots = ["ai", "ai_penchant", "ai_tech"].map((tree) =>
-    path.join(REPO_ROOT, "pa", tree)
-  );
+  const roots = [
+    "pa/ai_penchant",
+    "pa/ai_tech",
+    "test/fixtures/ai_bugfixes/pa/ai",
+  ].map((tree) => path.join(REPO_ROOT, tree));
   return roots.flatMap((root) =>
     BUILD_DIRS.map((dir) => path.join(root, dir))
       .filter((dir) => fs.existsSync(dir))
@@ -281,7 +284,10 @@ describe("gwaio_start_nomad with Single Laser Defense Tower Upgrade Tech", () =>
   const aiMods = nomadMods.aiMods.concat(towerMods.aiMods);
   const json = JSON.parse(
     fs.readFileSync(
-      path.join(REPO_ROOT, "pa/ai/fabber_builds/fabber_defense_builds.json"),
+      path.join(
+        REPO_ROOT,
+        "test/fixtures/ai_bugfixes/pa/ai/fabber_builds/fabber_defense_builds.json"
+      ),
       "utf8"
     )
   );
@@ -321,7 +327,7 @@ describe("gwaio_start_nomad land attacks", () => {
   const shipped = (file) =>
     JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), "utf8"));
   const templateFiles = [
-    "pa/ai/platoon_templates/platoon_templates.json",
+    "test/fixtures/ai_bugfixes/pa/ai/platoon_templates/platoon_templates.json",
     "pa/ai_penchant/platoon_templates/platoon_templates.json",
     "pa/ai_penchant/platoon_templates/penchants/no_percentage.json",
   ];
