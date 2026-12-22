@@ -29,6 +29,9 @@
   "ARMIES/COMMANDERS:": {
     "message": "АРМИИ/КОММАНДЕРЫ:"
   },
+  "Abilities": {
+    "message": "Способности"
+  },
   "Add-on mods this war began with are no longer enabled:": {
     "message": "Моды-дополнения, с которыми началась эта война, больше не включены:"
   },
@@ -179,6 +182,9 @@
   "Bugs": {
     "message": "Bugs"
   },
+  "Build speed": {
+    "message": "Скорость строительства"
+  },
   "CASUAL: you have some hours in PA": {
     "message": "КАЗУАЛЬНЫЙ: у вас есть несколько часов в PA"
   },
@@ -263,6 +269,9 @@
   "DIRE": {
     "message": "Катастрофический"
   },
+  "Damage": {
+    "message": "Урон"
+  },
   "Deck:": {
     "message": "Колода:"
   },
@@ -314,6 +323,9 @@
   "Enemy Races:": {
     "message": "Расы врага:"
   },
+  "Energy use": {
+    "message": "Расход энергии"
+  },
   "Eradicate": {
     "message": "Уничтожение"
   },
@@ -340,6 +352,9 @@
   },
   "FOUNDATION: air/navy": {
     "message": "FOUNDATION: авиация/флот"
+  },
+  "Factory cooldown": {
+    "message": "Перезарядка завода"
   },
   "Factory cooldown decreased": {
     "message": "Сокращение перезарядки заводов"
@@ -379,6 +394,9 @@
   },
   "Halley Upgrade Tech doubles the health of the delta V engine and halves its cost.": {
     "message": "Технология модернизации \"Галлей\" удваивает прочность двигателя дельта-V и вдвое снижает его стоимость."
+  },
+  "Health": {
+    "message": "Здоровье"
   },
   "Helios Upgrade Tech removes the delay between the invasion titan arriving at a planet and responding to orders and increases its health by 50%.": {
     "message": "Технология модернизации Helios убирает задержку между прибытием титана вторжения на планету и реакцией на приказы и увеличивает его прочность на 50%."
@@ -500,6 +518,9 @@
   "Mend Upgrade Tech allows the assisting of all builds by the advanced combat fabricator. Disables the auto-repair feature.": {
     "message": "Технология модернизации Mend позволяет продвинутому боевому фабрикатору помогать любому строительству. Отключает функцию автопочинки."
   },
+  "Metal use": {
+    "message": "Расход металла"
+  },
   "Mine Upgrade Tech allows mines to explode without self-destructing. Mines take 10 seconds to re-arm.": {
     "message": "Технология минной модернизации позволяет минам взрываться без самоуничтожения. Повторное взведение мин занимает 10 секунд."
   },
@@ -511,6 +532,9 @@
   },
   "Minimum number of armies/Commanders per faction in every system irrespective of distance.": {
     "message": "Минимальное число армий/Коммандеров на фракцию в каждой системе независимо от расстояния."
+  },
+  "Missile cost": {
+    "message": "Стоимость ракет"
   },
   "Missing Map Packs": {
     "message": "Отсутствующие наборы карт"
@@ -665,6 +689,12 @@
   "Radar Jamming Station Upgrade Tech doubles the jamming radius of the radar jammer.": {
     "message": "Технология модернизации Radar Jamming Station удваивает радиус глушения радарного глушителя."
   },
+  "Range": {
+    "message": "Дальность"
+  },
+  "Rate of fire": {
+    "message": "Скорострельность"
+  },
   "Replaces conventional nukes with a new low-cost/low-yield variant and relies heavily on it for both offense and defence. Gives up most advanced defenses to do it.": {
     "message": "Заменяет обычные ядерные ракеты новым дешёвым маломощным вариантом и во многом полагается на него как в нападении, так и в обороне. Ради этого отказывается от большинства продвинутых оборонительных сооружений."
   },
@@ -724,6 +754,9 @@
   },
   "Spark Upgrade Tech increases the tesla bot's splash damage radius by 200%.": {
     "message": "Технология модернизации \"Искры\" увеличивает радиус урона по площади бота-тесла на 200%."
+  },
+  "Speed": {
+    "message": "Скорость"
   },
   "Speed the economy grows as you get deeper into the galaxy.": {
     "message": "Скорость роста экономики по мере продвижения вглубь галактики."
@@ -922,6 +955,9 @@
   },
   "View loadout and tech cards": {
     "message": "Просмотреть снаряжение и карты технологий"
+  },
+  "Vision and radar": {
+    "message": "Обзор и радар"
   },
   "WEAK": {
     "message": "Слабый"

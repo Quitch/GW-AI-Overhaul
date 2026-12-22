@@ -469,11 +469,20 @@ describe("buildCoopAiFiles", () => {
         from: "x",
         tag: ".player2",
       },
+      "/pa/gwo/unit_tech.json.player2": {},
     });
-    assert.deepEqual(modded, [
-      [Object.keys(files), ["own"], ".player2"],
-      [Object.keys(files), ["retag"], ".player2"],
-    ]);
+    assert.deepEqual(
+      modded.map(([, mods, tag]) => [mods, tag]),
+      [
+        [["own"], ".player2"],
+        [["retag"], ".player2"],
+      ]
+    );
+    for (const [keys] of modded) {
+      assert.ok(
+        keys.includes("/pa/ai/player2/unit_maps/ai_unit_map.json.player2")
+      );
+    }
   });
 
   it("runs the retag alone when the AI holds no other mods", () => {
@@ -626,6 +635,7 @@ describe("races", () => {
     assert.deepEqual(Object.keys(files), [
       "/pa/ai_race_fixture/unit_maps/ai_unit_map.json.player",
       "/pa/ai_race_fixture/unit_maps/ai_unit_map_x1.json.player",
+      "/pa/gwo/unit_tech.json.player",
     ]);
     assert.deepEqual(recorded[0].mods, [
       {

@@ -252,6 +252,7 @@ describe("the per-player tech referee's apply", () => {
         files["/pa/ai_subcommander.player0/unit_maps/ai_unit_map.json.player0"],
         { map: { c: 1 }, tag: ".player0" }
       );
+      assert.deepEqual(files["/pa/gwo/unit_tech.json.player0"], {});
       assert.equal(config.files, files);
       assert.equal(errors.mock.callCount(), 0);
     });

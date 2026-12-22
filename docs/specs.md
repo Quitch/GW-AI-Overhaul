@@ -569,6 +569,67 @@ The client therefore mounts exactly what the server runs for every army. A
 client's own skin mods no longer apply to the units of a battle's armies: the
 referee's files win.
 
+## The tech file
+
+In battle, the panel for the unit under the mouse says what tech changed on that
+unit, whichever army owns it: `Tech: Health +50%, Damage +25%`. A client cannot
+work that out from the specs, because the battle holds only the changed ones. So
+the referee writes it down while it applies the tech.
+
+Each army tag gets one file, `/pa/gwo/unit_tech.json<tag>`, in the battle's file
+set. It names only the units that tech changed:
+
+```json
+{
+  "/pa/units/land/tank_light_laser/tank_light_laser.json": {
+    "health": 50,
+    "damage": true
+  }
+}
+```
+
+A number is the change in percent. `true` means that no one number says it: two
+weapons changed by different amounts, or the old value was 0, absent, or not a
+number. It is not `null`, because the game drops a `null` from the battle's files
+on their way to the clients. One file per tag, not one for the battle, because
+the per-player tech referee adds each viewer's files to the host's by key.
+
+`gw_play/unit_tech.js` `apply` stands in for `specs.mod` wherever a pass applies
+an army's tech: the enemies, the host, the co-op AIs and Replicate allies, and the
+viewers. It hands `specs.mod` a recorder, which hears of each value written, with
+the value before it. It therefore sees what the mods did and not what they asked
+for. A mod that found nothing to multiply, or two mods that cancel, leave no
+trace. These are not tech, so they are not recorded:
+
+- The retag passes. Each one calls `specs.mod` itself, after `apply`.
+- A mod with `exact: true`. That is a conversion, which makes a unit a commander.
+
+A loadout's bonuses are in the same mod list as its cards' and count as tech.
+
+`apply` then finds the units. Most tech lands on a weapon or its ammo, so a unit
+has the changes of every file it is made of: `tools[].spec_id`, `ammo_id`,
+`buildable_projectiles`, and `death_weapon`. It does not have the changes of
+the other units it names (`replaceable_units`, `factory.initial_build_spec`,
+`spawn_unit_on_death`), nor of the ammo of a self-destruct weapon where the unit
+was made with a death weapon: the Manhattan's names the Dox's ammo. A change to a
+base spec reaches each unit below it that does not set the value itself, or set a
+list that holds it. When a mod flattens a spec
+([A modded spec is flattened](#a-modded-spec-is-flattened)), the recorder first
+copies down what the base had changed by then, since the link is gone afterwards.
+
+`RULES` in that file gives a changed path its stat. What a path means can depend on
+the file it is in: `build_metal_cost` is the unit's cost in the unit's own file, and
+the missile's in a file that the unit builds. `ammo_demand` is a use of energy or of
+metal, by the weapon's `ammo_source` before the tech. A path with no rule is
+`other`, shown as "Abilities", so a card of another mod still marks its units. Only
+paths that dress or support another change, such as sounds and muzzle bones, are
+dropped. `test/unit_tech.test.js` fails if that hides every unit a card changes.
+
+`shared/unit_tech.js` holds the file's path, the stats' labels, and the text.
+`live_game_hover/unit_tech.js` reads a tag's file the first time the player points
+at a unit of that tag. A unit's tag is the end of its spec id. A battle outside
+Galactic War has no tags, so it reads nothing. A radar blip gets no line.
+
 ## Where to look next
 
 - [`tech-cards.md`](tech-cards.md): where `addMods` gets called from.

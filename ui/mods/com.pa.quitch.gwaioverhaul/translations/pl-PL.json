@@ -29,6 +29,9 @@
   "ARMIES/COMMANDERS:": {
     "message": "ARMIE/DOWÓDCY:"
   },
+  "Abilities": {
+    "message": "Zdolności"
+  },
   "Add-on mods this war began with are no longer enabled:": {
     "message": "Dodatkowe mody, z którymi rozpoczęto tę wojnę, nie są już włączone:"
   },
@@ -179,6 +182,9 @@
   "Bugs": {
     "message": "Bugs"
   },
+  "Build speed": {
+    "message": "Szybkość budowy"
+  },
   "CASUAL: you have some hours in PA": {
     "message": "RELAKS: masz za sobą kilka godzin w PA"
   },
@@ -263,6 +269,9 @@
   "DIRE": {
     "message": "KATASTROFALNA"
   },
+  "Damage": {
+    "message": "Obrażenia"
+  },
   "Deck:": {
     "message": "Talia:"
   },
@@ -314,6 +323,9 @@
   "Enemy Races:": {
     "message": "Rasy wroga:"
   },
+  "Energy use": {
+    "message": "Zużycie energii"
+  },
   "Eradicate": {
     "message": "Eksterminacja"
   },
@@ -340,6 +352,9 @@
   },
   "FOUNDATION: air/navy": {
     "message": "FOUNDATION: powietrzne/morskie"
+  },
+  "Factory cooldown": {
+    "message": "Czas odnowienia fabryki"
   },
   "Factory cooldown decreased": {
     "message": "Krótsze odnowienie fabryk"
@@ -379,6 +394,9 @@
   },
   "Halley Upgrade Tech doubles the health of the delta V engine and halves its cost.": {
     "message": "Technologia ulepszająca Halleye podwaja żywotność silnika delta-V i zmniejsza o połowę jego koszt."
+  },
+  "Health": {
+    "message": "Zdrowie"
   },
   "Helios Upgrade Tech removes the delay between the invasion titan arriving at a planet and responding to orders and increases its health by 50%.": {
     "message": "Technologia ulepszająca Heliosy usuwa opóźnienie między przybyciem Titana inwazyjnego na planetę a reakcją na rozkazy oraz zwiększa jego żywotność o 50%."
@@ -500,6 +518,9 @@
   "Mend Upgrade Tech allows the assisting of all builds by the advanced combat fabricator. Disables the auto-repair feature.": {
     "message": "Technologia ulepszająca Mendy pozwala zaawansowanemu fabrykatorowi bojowemu wspomagać wszystkie budowy. Wyłącza automatyczną naprawę."
   },
+  "Metal use": {
+    "message": "Zużycie metalu"
+  },
   "Mine Upgrade Tech allows mines to explode without self-destructing. Mines take 10 seconds to re-arm.": {
     "message": "Technologia ulepszająca miny sprawia, że miny eksplodują, nie dokonując autodestrukcji. Ponowne uzbrojenie min trwa 10 sekund."
   },
@@ -511,6 +532,9 @@
   },
   "Minimum number of armies/Commanders per faction in every system irrespective of distance.": {
     "message": "Minimalna liczba armii/dowódców na frakcję w każdym systemie niezależnie od odległości."
+  },
+  "Missile cost": {
+    "message": "Koszt rakiet"
   },
   "Missing Map Packs": {
     "message": "Brakujące pakiety map"
@@ -665,6 +689,12 @@
   "Radar Jamming Station Upgrade Tech doubles the jamming radius of the radar jammer.": {
     "message": "Technologia ulepszająca Radar Jamming Station podwaja promień zagłuszania zagłuszacza radarów."
   },
+  "Range": {
+    "message": "Zasięg"
+  },
+  "Rate of fire": {
+    "message": "Szybkostrzelność"
+  },
   "Replaces conventional nukes with a new low-cost/low-yield variant and relies heavily on it for both offense and defence. Gives up most advanced defenses to do it.": {
     "message": "Zastępuje konwencjonalne pociski nuklearne nowym, tanim wariantem o małej mocy i polega na nim zarówno w ataku, jak i w obronie. Rezygnuje w tym celu z większości zaawansowanych struktur obronnych."
   },
@@ -724,6 +754,9 @@
   },
   "Spark Upgrade Tech increases the tesla bot's splash damage radius by 200%.": {
     "message": "Technologia ulepszająca Sparki zwiększa promień uszkodzeń rozbryzgowych bota tesla o 200%."
+  },
+  "Speed": {
+    "message": "Szybkość"
   },
   "Speed the economy grows as you get deeper into the galaxy.": {
     "message": "Tempo wzrostu gospodarki w miarę zagłębiania się w galaktykę."
@@ -922,6 +955,9 @@
   },
   "View loadout and tech cards": {
     "message": "Pokaż wyposażenie i karty technologii"
+  },
+  "Vision and radar": {
+    "message": "Widzenie i radar"
   },
   "WEAK": {
     "message": "SŁABA"
