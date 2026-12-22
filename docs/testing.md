@@ -199,7 +199,9 @@ parts. `test/race_tables.test.js` calls `generateAll` from
 `addon/` file to come out byte for byte as committed. It also requires every
 path a table names to be a spec the harvest found in the table's own mods,
 and, where those mods are on disk, a file they ship. Every commander a
-descriptor offers must be such a spec too. After a re-harvest,
+descriptor offers must be such a spec too. With a PA install and every table's
+mods on disk, it re-harvests and asserts that the fixture is fresh. So after a PA,
+race or add-on patch, run both harvests. After a re-harvest,
 `npm run generate:race-tables` rewrites the tables, and the diff is the review. See
 [races.md](races.md), "Unit tables".
 
