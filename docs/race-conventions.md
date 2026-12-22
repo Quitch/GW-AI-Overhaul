@@ -15,11 +15,11 @@ race needs something new.
    builds with an MLA builder it fields, although a race unit shares their cell
    (Exiles' teleporter and basic metal extractor; [`races.md`](races.md),
    "Units a race builds itself"). `disabledUnits` is optional too: units no
-   army may build unless a server mod that fixes them is active (Exiles'
-   Ambush Turret and Strategic Missile Launcher; [`races.md`](races.md),
-   "Disabled units"). So is `aiOnly: true`, for a
-   race that only GWO's own AI armies field: no picker, enemy pool, or brain
-   table row offers it ([`races.md`](races.md), "AI-only races").
+   army may build unless a server mod that fixes them is active
+   ([`races.md`](races.md), "Disabled units"). No shipped race uses it.
+   `aiOnly: true`, optional as well, is for a race that only GWO's own AI armies
+   field: no picker, enemy pool, or brain table row offers it
+   ([`races.md`](races.md), "AI-only races").
 2. **Unit table.** `units` keys every spec the race ships by a name of the
    race's own (`shank`, `crusher`). It keys parts by owner plus role
    (`shankAmmo`, `crusherWeapon`, `fabBuildArm`), research factories as
@@ -244,12 +244,9 @@ the mod's author. The report is kept outside the repo (the user's Desktop).
   merged listing. So it also enters every Titans race tree's base layer with
   the merged content.
 
-  The land builds differ from `pa_ex1`'s only in the condition strings that
-  follow the template change. So the conflict is the template file. It shadows
-  GWO's own `platoon_templates.json` while the mod is active (GWO loses its
-  Suicide squad on the two Transfer templates). This is accepted for this
-  pass. If it ever matters, an AI mod applied at launch would make GWO's edit
-  survive whichever file is underneath.
+  AI Bugfixes, which GWO depends on, ships `platoon_templates.json` too, and
+  its copy wins over Exiles'. Exiles' land builds still load. They differ from
+  `pa_ex1`'s only in the condition strings that follow Exiles' templates.
 
 - Legion's GW theming stays off because stock leaves
   `model.player().commanders` as `[null]` in a GW battle.

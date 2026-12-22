@@ -2,7 +2,7 @@
   "context": "client",
   "identifier": "com.pa.quitch.gwaioverhaul-dev",
   "display_name": "Galactic War Overhaul DEV",
-  "description": "Make Galactic War more exciting, more replayable, and if desired, more challenging. Featuring more systems, more tech cards, more factions, more game modes, more AI personalities, more difficulty levels, more unlocks, more strategy, and more AI brains. Start a new war to enjoy all the new features. Check out the new war tooltips for more information and difficulty recommendations. Recommended accompanying mods: Shared Systems for galactic war, AI Chat, and Show AI Personality Names. Supports unit mods when used with Galactic War Server Mods, at which point the use of AI Bugfixes and Enhancements is also recommended.",
+  "description": "Make Galactic War more exciting, more replayable, and if desired, more challenging. Featuring more systems, more tech cards, more factions, more game modes, more AI personalities, more difficulty levels, more unlocks, more strategy, and more AI brains. Start a new war to enjoy all the new features. Check out the new war tooltips for more information and difficulty recommendations. Recommended accompanying mods: Shared Systems for galactic war, AI Chat, and Show AI Personality Names. Supports unit mods.",
   "author": "Quitch",
   "version": "7.14.0",
   "build": "124755",
@@ -112,5 +112,10 @@
   "titansOnly": true,
   "github": "https://github.com/Quitch/GW-AI-Overhaul",
   "galacticWarMod": true,
-  "dependencies": ["com.pa.quitch.modtranslations"]
+  "dependencies": [
+    "com.pa.quitch.modtranslations",
+    "com.pa.gw-server-mods",
+    "com.pa.quitch.AIBugfixEnhancement",
+    "com.pa.quitch.qQuellerAI"
+  ]
 }

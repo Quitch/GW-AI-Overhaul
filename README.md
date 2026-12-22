@@ -44,7 +44,12 @@ This mod works with Planetary Annihilation: TITANS only. It changes the followin
 
 ## Installation
 
-You should download and install this mod via the Planetary Annihilation: TITANS in-game [Community Mods](https://steamcommunity.com/sharedfiles/filedetails/?id=1417396826).
+You should download and install this mod via the Planetary Annihilation: TITANS in-game [Community Mods](https://steamcommunity.com/sharedfiles/filedetails/?id=1417396826). It installs and enables the mods GWO needs:
+
+- [GW Server Mods](https://github.com/Quitch/GW-Server-Mods), which brings your server mods into Galactic War
+- [AI Bugfixes and Enhancements](https://github.com/Quitch/AI-Bugfixes), which fixes the TITANS and Exiles AIs
+- [Queller AI](https://github.com/Quitch/Queller-AI), the Queller brain
+- [Mod Translations](https://github.com/Quitch/Mod-Translations), which shows GWO in your language
 
 ## Discussion
 
@@ -93,7 +98,7 @@ Chosen when you create a war, from the Game Options panel, and applied for its d
 
 ## Races
 
-With [GW Server Mods](https://github.com/Quitch/GW-Server-Mods) active, a war can be fought as a unit faction from a server mod, and every enemy faction fields one too. Legion Expansion, Bug Faction and Exiles are supported. Choose your race in the war setup. Every installed race is in play for the enemy; to keep one out of a war, switch it off in the Opponent column behind the AI button. The Co-op column's switches do the same for the AI players a co-op host adds under **Separate races**. Your tech cards apply to your race's units, your Sub Commanders follow your race, and each race is fought by the AI brains that know it (see the AI button in the war setup).
+A war can be fought as a unit faction from a server mod, and every enemy faction fields one too. Legion Expansion, Bug Faction and Exiles are supported. Choose your race in the war setup. Every installed race is in play for the enemy; to keep one out of a war, switch it off in the Opponent column behind the AI button. The Co-op column's switches do the same for the AI players a co-op host adds under **Separate races**. Your tech cards apply to your race's units, your Sub Commanders follow your race, and each race is fought by the AI brains that know it (see the AI button in the war setup).
 
 With Replicate AI also active, a war larger than Small has one to four Replicate stars, by galaxy size. Each is a moon held by a Replicate swarm at boss strength. A Replicate star never blocks the only route to a boss or the treasure planet, and it fights on when its faction is defeated. Winning there offers three cards from a pool of eight that no other system deals. Replicate is never a player race.
 
@@ -181,11 +186,8 @@ The game also writes these details to its logs, which every bug report attaches.
 - Shared Systems for galactic war
 - AI Chat
 - Show AI Personality Names
-- Queller AI
 
 ## Supported unit mods
-
-Requires Galactic War Server Mods. It is strongly recommended that you use the AI Bugfixes and Enhancements mod as well.
 
 - Legion Expansion
 - Bugs Faction

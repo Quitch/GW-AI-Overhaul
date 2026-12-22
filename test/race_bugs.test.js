@@ -17,7 +17,6 @@ const {
   withheldCards,
   expectedWithheld,
   unnamedCardUnits,
-  disabledUnderAibfStates,
 } = require("../scripts/lib/harvested-race.js");
 const { fixtureIndex } = require("../scripts/lib/addon-fixture.js");
 const fixture = require("./fixtures/unit_types.json");
@@ -74,18 +73,8 @@ describe("the Bugs descriptor", () => {
     assert.equal(bugs.unitNames.crusher, "!LOC:Crusher");
   });
 
-  it("disables no Bugs unit, with or without AI Bugfixes", () => {
+  it("disables no Bugs unit", () => {
     assert.equal(bugs.disabledUnits, undefined);
-    assert.deepEqual(
-      disabledUnderAibfStates(bugs, "com.pa.ferretmaster.bugs"),
-      {
-        raceModOnly: [],
-        none: [],
-        releaseZip: [],
-        devZip: [],
-        devFolder: [],
-      }
-    );
   });
 });
 

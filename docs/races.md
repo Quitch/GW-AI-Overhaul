@@ -528,9 +528,6 @@ build stands for nothing in any shipped race, so the split adds no dead
 unit-map keys.
 `test/unit_jobs.test.js` checks that for every shipped race and the add-on
 index, and that a card can grant a vanilla unit that stands for each one.
-Disabled units are the exception: while Exiles' Ambush Turret is disabled,
-the two laser towers stand for nothing, and while its Strategic Missile
-Launcher is, the Nuclear Missile Launcher does too ("Disabled units").
 
 In the advanced intel cell, the Advanced Radar stands for each race's radars
 and the Radar Jamming Station for its jammers. Legion's Overseer has no job,
@@ -667,8 +664,9 @@ The unit's parts (its tools and ammo) stay in the race's table. No army holds
 them once the unit is gone, so a card mod that names one is skipped with the
 `File not found in mod` warning.
 
-Exiles disables the Ambush Turret and the Strategic Missile Launcher this way
-(see "Exiles").
+No shipped race disables a unit. Exiles' Ambush Turret and Strategic Missile
+Launcher were disabled this way until GWO made AI Bugfixes, which fixes both, a
+dependency (see "Exiles").
 
 A co-op viewer reads its own active server mods, not the host's, for its
 tooltips. The battle follows the host's.
@@ -1232,44 +1230,20 @@ one of the same army, so Exiles fabbers can use it. The deal withholds nothing
 beyond the MLA-only set (`test/race_exiles.test.js` pins the orbital cards).
 The table keys 290 Exiles specs.
 
-The Ambush Turret is a disabled unit (see "Disabled units"): its hidden form
-`ambush_twr_hid` and its deployed form `ambush_twr`. The deployed form's
-recover tool is a zero-damage self-destruct weapon with a range of 5000, and
-the engine counts that range as the turret's threat reach. Every AI that has
-seen a deployed turret then reads all its bases as under threat, and keeps its
-army at home for the rest of the battle. AI Bugfixes and Enhancements carries
-a fix in the versions after 2.14.0, so the turret is enabled while
-`com.pa.quitch.AIBugfixEnhancement` or its `-dev` copy is active as a zip. The
-check does not read the version: with 2.14.0 active the turret is enabled and
-the fault remains. While neither is active as a zip, no army builds the
-turret, and the Laser Defense Tower and the Single Laser Defense Tower stand
-for no Exiles unit. A folder copy does not count: in a battle with the `-dev`
-folder enabled, the server received the turret without the fix. No card is
-lost: the cards that name one of those towers alone are `_upgrade_` cards,
-which no race is dealt. The `ExilesBasicLandDefense` builds have priority 0.
-Under Titans those are the three in the mod's
-`fabber_builds/exiles/fabber_defense_builds_land.json`. Under Penchant they
-are the three in GWO's copy of that file and the three in
-`fabber_builds/penchants/exiles/fortress.json`. Nothing tells the player why
-the turret is missing. If an Exiles release fixes the turret, remove the
-entry.
+Two Exiles units have faults that AI Bugfixes and Enhancements, a dependency,
+fixes. GWO does not guard against either, so a war without that mod active as a
+zip has both:
 
-The Strategic Missile Launcher (`missile_facility`) is disabled the same way.
-Its NI-1 Taser and NI-2 Chokehold missiles have a direct `damage` of 0, and
-the mod's own lists build the NI-2. An AI counts the missiles it needs as a
-commander's health divided by that damage, so with 0 it waits for ever on a
-loaded launcher, and the battle server stops with it (PA bug 1854). The
-launcher loads itself, so a build priority of 0 on the missile would not stop
-it. AI Bugfixes and Enhancements gives both missiles a `damage` of 1 in the
-versions after 2.14.0. While it is not active as a zip, no army builds the
-launcher, so the NI-3 Scalpel goes with it, and the Nuclear Missile Launcher
-stands for no Exiles unit. No card is lost: the one card that names that
-launcher alone, `gwaio_upgrade_nukes`, is an `_upgrade_` card. Every
-`ExilesNukeSilo` build has priority 0, `fabber_builds/penchants/exiles/nuker.json`
-under Penchant included, so the Nuker flavour has no build left here either.
-The army's map still names the launcher and its three missiles, so the server
-logs an `Error opening struct UnitSpec` line for each of the four. If an Exiles release gives both missiles damage, remove the
-entry.
+- **The Ambush Turret** (`ambush_twr`). Its recover tool is a zero-damage
+  self-destruct weapon with a range of 5000, and the engine counts that range as
+  the turret's threat reach. Every AI that has seen a deployed turret then reads
+  all its bases as under threat, and keeps its army at home for the rest of the
+  battle.
+- **The Strategic Missile Launcher** (`missile_facility`). Its NI-1 Taser and NI-2
+  Chokehold missiles have a direct `damage` of 0, and the mod's own lists build
+  the NI-2. An AI counts the missiles it needs as a commander's health divided by
+  that damage, so with 0 it waits for ever on a loaded launcher, and the battle
+  server stops with it (PA bug 1854).
 
 Under Penchant GWO ships Penchant AI's copies of the five
 `fabber_builds/exiles/fabber_defense_builds_*` and the three
@@ -1277,27 +1251,23 @@ Under Penchant GWO ships Penchant AI's copies of the five
 the mod's own, but for its vanilla-path `platoon_templates.json` and
 `platoon_land_builds.json`: the Penchant brain ships both, and its copies win
 ("Race trees"). So a Penchant Exiles army's raid and attack platoons lack the
-exclusions that Exiles' own copies add (below), and its Boom counts take
-`tin_ded` ([`shadowing.md`](shadowing.md) item 13). AI-Personalities' copies
+exclusions that Exiles' own copies add (below). Its Boom builds count
+`Bot & SelfDestruct`, which would take Exiles' immobile `tin_ded`, but AI
+Bugfixes' copy of that unit has no `SelfDestruct`. AI-Personalities' copies
 also win in its own skirmishes, because AI-Personalities (priority 90) mounts
-before Exiles (99). In those skirmishes the Boom templates take `tin_ded` too,
-because AI-Personalities' templates do not test for `Mobile`. Queller defaults
-to Titans for Exiles.
+before Exiles (99). Queller defaults to Titans for Exiles.
 
 The mod also ships `platoon_templates.json` and `platoon_land_builds.json` at
 the **vanilla** paths. They are copies of the TITANS files, with the raid and
 attack platoons tightened to exclude scouts, radars and anti-nukes. The
 land-builds copy differs from `pa_ex1`'s only in the condition strings that
-follow. GW Server Mods mounts the zip at the root after the client mods, so
-while Exiles is active every MLA Titans AI reads those copies.
-
-The one cost is GWO's own `platoon_templates.json` shadow, which is not seen.
-That shadow adds a Suicide squad to the two Transfer templates, and requires
-`Mobile` on the anti-nuke row of the land attack templates. Exiles' copy
-requires `Mobile` there too, but it has no Suicide squad, and its orbital
-templates do not require `Mobile` ([`shadowing.md`](shadowing.md) item 15). This
-is accepted for this pass, because Exiles' change is a tightening, not a break.
-See [`race-conventions.md`](race-conventions.md).
+follow. AI Bugfixes ships `platoon_templates.json` too, and its copy wins,
+because AI Bugfixes (priority 95) mounts before Exiles (99). It does not ship
+`platoon_land_builds.json`, so while Exiles is active every MLA Titans AI reads
+Exiles' land builds with AI Bugfixes' templates. AI Bugfixes'
+[`docs/sources.md`](https://github.com/Quitch/AI-Bugfixes/blob/develop/docs/sources.md),
+"Exiles", says what that changes. See
+[`race-conventions.md`](race-conventions.md).
 
 ## Replicate
 
