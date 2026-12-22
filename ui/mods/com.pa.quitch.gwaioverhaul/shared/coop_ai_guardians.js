@@ -36,10 +36,7 @@ define([
     return !!mod && _.includes(ops, mod.op);
   };
 
-  // The card that made a mod does not change what it does.
-  var keyOf = function (mod) {
-    return JSON.stringify(_.omit(mod, "card"));
-  };
+  var keyOf = coopAiCards.keyOf;
 
   // A filter of mods: each one whose op is in ops and that an identical mod
   // in supplied already gives is dropped. It returns mods itself where none

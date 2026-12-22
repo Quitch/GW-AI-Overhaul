@@ -159,8 +159,7 @@ define([
           ? cardParams
           : cardParams && cardParams.id;
       };
-      // GWO - a card's id, numbered from the hand's second copy of it on. Not
-      // its place in the hand, which moves when another card goes.
+      // GWO - a card's id, numbered from the hand's second copy of it on.
       var sourceOf = function (index) {
         var ids = _.map(cards.slice(0, index + 1), function (card) {
           return cardIdOf(appliedRecord(card));

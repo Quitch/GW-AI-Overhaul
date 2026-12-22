@@ -639,14 +639,16 @@ Each mod names its card in `card`, which `specs.mod` ignores:
 
 - `gw_inventory.js` writes the card's id as it applies the card, and numbers the
   hand's second copy and later ones: `gwc_health_air#2`. A Replicated Card counts as
-  a copy of the card it names. The number does not use the card's place in the hand,
-  because co-op compares an inventory's mods before and after a card goes.
+  a copy of the card it names.
 - `gw_play/ai_tech.js` writes the buff. Combat is one buff, though it also
   holds the damage and health buffs' mods.
 - The Guardians get every player's mods, so `referee_game_files.js` puts the
   player's number in front. Two players' copies of one card count as two.
 
-Mods with no `card` count as one card together.
+Mods with no `card` count as one card together. A co-op AI judges a card by comparing
+mods, and the same card's number can change when another card goes. So
+`shared/coop_ai_cards.js` `keyOf`, which makes the keys it compares, leaves `card`
+out.
 
 The game draws a unit with the icon that `si_name` names in its spec, or else its
 file's name. `apply` ends by giving each changed unit the icon
