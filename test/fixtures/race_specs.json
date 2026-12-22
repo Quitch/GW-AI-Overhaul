@@ -10619,9 +10619,6 @@
               "UNITTYPE_Basic",
               "UNITTYPE_FabBuild",
               "UNITTYPE_Economy",
-              "UNITTYPE_Factory",
-              "UNITTYPE_Construction",
-              "UNITTYPE_Bot",
               "UNITTYPE_Custom58"
             ],
             "base_spec": "/pa/units/land/base_structure/base_structure.json",
@@ -11035,7 +11032,6 @@
               "UNITTYPE_Fighter",
               "UNITTYPE_Heavy",
               "UNITTYPE_Advanced",
-              "UNITTYPE_FabberBuild",
               "UNITTYPE_Interplanetary",
               "UNITTYPE_Important",
               "UNITTYPE_FabOrbBuild",
@@ -11053,6 +11049,7 @@
           "/pa/units/paeiou/solar_cell/solar_cell.json": {
             "display_name": "!LOC:Solar Cell",
             "unit_types": [
+              "UNITTYPE_Custom58",
               "UNITTYPE_Structure",
               "UNITTYPE_EnergyProduction",
               "UNITTYPE_Basic",

@@ -4936,9 +4936,6 @@
       "UNITTYPE_Basic",
       "UNITTYPE_FabBuild",
       "UNITTYPE_Economy",
-      "UNITTYPE_Factory",
-      "UNITTYPE_Construction",
-      "UNITTYPE_Bot",
       "UNITTYPE_Custom58"
     ],
     "/pa/units/paeiou/energy_coil/energy_coil.json": [
@@ -5089,13 +5086,13 @@
       "UNITTYPE_Fighter",
       "UNITTYPE_Heavy",
       "UNITTYPE_Advanced",
-      "UNITTYPE_FabberBuild",
       "UNITTYPE_Interplanetary",
       "UNITTYPE_Important",
       "UNITTYPE_FabOrbBuild",
       "UNITTYPE_Custom58"
     ],
     "/pa/units/paeiou/solar_cell/solar_cell.json": [
+      "UNITTYPE_Custom58",
       "UNITTYPE_Structure",
       "UNITTYPE_EnergyProduction",
       "UNITTYPE_Basic",
