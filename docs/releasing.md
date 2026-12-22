@@ -94,7 +94,7 @@ that fails, and it commits nothing. In order, it:
    `test/fixtures/race_specs.json`, then regenerates the race and add-on tables
    and the translation catalog. The catalog comes after the tables, because a
    race file's unit names are catalog keys.
-3. Runs `validate:race-trees`, `validate:queller-maps` and
+3. Runs `validate:race-trees` and
    `i18n:missing -- --report`. The last one fails if GWO's translations override
    one the game ships, and prints how many keys each language still lacks.
 4. Stamps the version into all three files. In `modinfo.json` it also sets

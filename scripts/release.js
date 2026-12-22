@@ -33,7 +33,6 @@ const REFRESH = [
 ];
 const CHECKS = [
   ["validate:race-trees"],
-  ["validate:queller-maps"],
   // Also prints how many keys each language still lacks.
   ["i18n:missing", "--report"],
 ];

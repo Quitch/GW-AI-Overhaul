@@ -100,7 +100,7 @@ Two hijacking traps are worth knowing. Both are recorded at their call sites:
 
 ## The complete shadowing inventory
 
-`validate:docs` checks the four tables below against the tree. A file added or
+`validate:docs` checks the three tables below against the tree. A file added or
 removed without its row therefore fails `npm run verify`.
 
 Nothing checks [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md). It lists the
@@ -149,7 +149,6 @@ because that is where the game reads cards from.
 | Tree              | Status                                                                                                                                                                                                                                                                                                      |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pa/ai_penchant/` | The Penchant brain's own tree, at a path the base game does not have. Mostly base-game entries, some changed, and the Legion, Bugs, and Exiles files of Penchant AI.                                                                                                                                        |
-| `pa/ai_queller/`  | Shadows Queller's unit map in each tier GWO selects, merged with the tier's `unit_maps/mla.json` so that file needs no mounting of its own. See the second re-sync table below.                                                                                                                             |
 | `pa/ai_tech/`     | The files that AI-mod `load` descriptors name. GWO-authored, apart from five in `fabber_builds/`: `gwaio_enable_planetaryradar.json`, `gwaio_start_ceo.json`, and `gwaio_start_rapid.json` change base-game entries, and `gwaio_start_paratrooper.json` and `nem_start_deepspace.json` change Queller AI's. |
 | `pa/units/`       | The CEO Commander's Colonel buildbar icon, a copy of the stock Colonel's under a new name.                                                                                                                                                                                                                  |
 
@@ -179,18 +178,14 @@ Those numbers are the ones GWO's docs and tests cite as "TITANS AI fix 12".
 `npm run diff:titans-ai` in that repo lists every entry that differs from the base
 game's.
 
-#### Which copy each `pa/ai_queller/` file replaces
+#### Queller's unit maps belong to Queller AI
 
-Queller ships only under `pa_ex1/`, so there is one base copy of each. Every GWO
-copy is that file plus the five `AnyMLA*Factory` entries from the same tier's
-`unit_maps/mla.json`, which Queller's build orders reference. Merging them keeps
-the map a single file, so `mla.json` needs no mounting of its own.
-
-| GWO file                              | Base copy to diff against |
-| ------------------------------------- | ------------------------- |
-| `q_bronze/unit_maps/ai_unit_map.json` | `pa_ex1/` (the only one)  |
-| `q_silver/unit_maps/ai_unit_map.json` | `pa_ex1/` (the only one)  |
-| `q_uber/unit_maps/ai_unit_map.json`   | `pa_ex1/` (the only one)  |
+GWO ships nothing under `pa/ai_queller/`.
+[Queller AI](https://github.com/Quitch/Queller-AI), a dependency, has each
+tier's `ai_unit_map.json` with the five `AnyMLA*Factory` keys in it. The base
+game's own copy of Queller keeps those keys in a separate `mla.json`, which the
+referee does not merge into an army's map. So without Queller AI, the MLA build
+orders that name them have no unit.
 
 The referee reads only the `q_uber` maps as the base unit maps, for every
 Queller army. `getAIUnitMapPath` in `gw_play/referee_game_file_paths.js` gets
@@ -198,16 +193,7 @@ the brain, not the tier, so a `q_bronze` or `q_silver` Sub Commander's tagged
 maps are built from `q_uber`'s `ai_unit_map.json` and `ai_unit_map_x1.json` too.
 The `q_bronze` and `q_silver` maps reach a tree only as the untagged maps the
 engine lists (`baseMaps` in `shared/race_trees.js`). This is correct while each
-map is the same in all three tiers, which is why they must stay so. GWO does not
-shadow `ai_unit_map_x1.json`, so for that file the base game's own tiers must
-agree.
-
-`npm run validate:queller-maps` does this re-diff against the install. It checks
-each copy against its tier's base map merged with that tier's `mla.json`. It
-also checks the `q_bronze` and `q_silver` shadows, and the install's `q_bronze`
-and `q_silver` `ai_unit_map.json` and `ai_unit_map_x1.json`, against the
-`q_uber` ones. Run it after a PA patch. See [testing.md](testing.md), "The
-validators".
+map is the same in all three tiers. Queller AI's `validate:refs` checks that.
 
 ## Marking a shadowed file
 

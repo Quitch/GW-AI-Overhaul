@@ -18,10 +18,6 @@ const REQUIRED_FILES = [
   "pa/ai_penchant/ai_config.json",
   "pa/ai_penchant/unit_maps/ai_unit_map.json",
   "pa/ai_penchant/unit_maps/ai_unit_map_x1.json",
-  // The Queller unit maps GWO shadows, one per tier it selects.
-  "pa/ai_queller/q_bronze/unit_maps/ai_unit_map.json",
-  "pa/ai_queller/q_silver/unit_maps/ai_unit_map.json",
-  "pa/ai_queller/q_uber/unit_maps/ai_unit_map.json",
 ];
 
 describe("ai_path source files GWO ships", () => {
