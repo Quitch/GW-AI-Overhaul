@@ -19,6 +19,7 @@
 - Bugs armies build the Scourge Toxin Launcher without AI Bugfixes and Enhancements, now that Bug Faction fixes its missile
 - In new wars, Replicate stars have a boss's minions
 - Section 17's Dox Materializer comes with the Bot Factory again
+- Space Excavation Commander's Orbital Launchers take up less space, so AI allies are less likely to be late building their first one
 
 ### Bugfix
 
