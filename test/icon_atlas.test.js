@@ -30,12 +30,20 @@ describe("the icon atlas", () => {
       strategicIcons,
       strategicIconSource: (name) => "icon_si_" + name + ".png",
     });
-    stubs.setGlobal("$", (target) => ({
-      wrap: () => {},
-      toggleClass: (name, isOn) => {
-        target.classes = isOn ? [name] : [];
-      },
-    }));
+    stubs.setGlobal("$", (target) => {
+      const query = {
+        after: () => query,
+        prepend: () => query,
+        next: () => query,
+        toggle: (isShown) => {
+          target.mark = isShown ? {} : undefined;
+        },
+        css: (place) => {
+          target.mark = place;
+        },
+      };
+      return query;
+    });
     stubs.setGlobal("ko", { dataFor: (image) => image.icon });
     // The canvas gives back the bytes of the image that was drawn on it.
     stubs.setGlobal("document", {
@@ -89,17 +97,38 @@ describe("the icon atlas", () => {
     assert.equal(model.strategicIconSource("tank"), "icon_si_tank.png");
   });
 
-  it("marks a copy, but not the icon itself or the copy of a blank one", () => {
-    const classesOf = (icon, bytes) => {
-      const parentNode = {};
-      loaded({ target: { icon, bytes, parentNode } });
-      return parentNode.classes;
-    };
-    const drawn = [0, 0, 0, 0, 0, 0, 0, 9];
-    const blank = [255, 255, 255, 0, 255, 255, 255, 0];
-    assert.deepEqual(classesOf(tech("tank"), drawn), ["gwo_tech_icon"]);
-    assert.deepEqual(classesOf("tank", drawn), []);
-    assert.deepEqual(classesOf(tech("blip"), blank), []);
+  // The mark on an icon whose image has these [x, y, alpha] pixels.
+  const markOn = (icon, pixels) => {
+    const bytes = new Uint8ClampedArray(52 * 52 * 4);
+    pixels.forEach(([x, y, alpha]) => {
+      bytes[(y * 52 + x) * 4 + 3] = alpha;
+    });
+    const image = { icon, bytes };
+    loaded({ target: image });
+    return image.mark;
+  };
+
+  it("puts the mark above the middle of the icon's top edge", () => {
+    const tank = [
+      [25, 17, 60],
+      [20, 18, 255],
+      [30, 18, 255],
+      [14, 30, 255],
+    ];
+    assert.deepEqual(markOn(tech("tank"), tank), { left: 21, top: 11 });
+  });
+
+  it("keeps the mark on the page for an icon with no room above it", () => {
+    const tower = [
+      [0, 2, 255],
+      [51, 2, 255],
+    ];
+    assert.deepEqual(markOn(tech("tower"), tower), { left: 21, top: 0 });
+  });
+
+  it("leaves the icon itself and the copy of a blank one unmarked", () => {
+    assert.equal(markOn("tank", [[20, 18, 255]]), undefined);
+    assert.equal(markOn(tech("blip"), []), undefined);
   });
 });
 

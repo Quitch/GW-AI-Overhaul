@@ -5,7 +5,7 @@
 ### Added
 
 - In battle, pointing at a unit shows what tech has changed on it, whether it is yours, an ally's, or an enemy's
-- In battle, an arrow on a unit's strategic icon marks a unit that tech has changed
+- In battle, a small chevron on top of a unit's strategic icon marks a unit that tech has changed
 
 ### Changed
 

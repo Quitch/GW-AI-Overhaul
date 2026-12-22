@@ -6,12 +6,10 @@
   vertical-align: top;
 }
 
-.gwo_tech_icon::after {
+.gwo_tech_mark {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 52px;
-  height: 52px;
+  display: none;
+  width: 9px;
+  height: 6px;
   background: url("coui://ui/mods/com.pa.quitch.gwaioverhaul/icon_atlas/tech_mark.svg");
-  content: "";
 }

@@ -637,11 +637,17 @@ giving each changed unit the icon `<name>_gwo_tech`. `si_name` comes down from a
 and gives each unit that tech left alone its own name back where it has a base.
 
 No image has that name. `icon_atlas/unit_tech.js` adds a `_gwo_tech` copy of every
-icon to the page the game draws its icons from, and lays `tech_mark.svg` over the
-stock image, so the icons of any other mod get a mark too. Other mods add icons
+icon to the page the game draws its icons from, and puts `tech_mark.svg` on top of
+the stock image, so the icons of any other mod get a mark too. Other mods add icons
 after that script has run, so it adds the copies again on each change to the list.
-Race mods give a blank icon to helper units that the player should not see, such as
-one that carries a stun, so the copy of a blank image gets no mark.
+
+The script reads each image to find its top edge, and the mark sits just above the
+middle of it. Race mods give a blank icon to helper units that the player should not
+see, such as one that carries a stun. A blank image has no edge, so its copy gets no
+mark. Keep the mark small and close to the icon: in a large army the icons overlap,
+and a mark that sticks out hides the units behind it. An advanced unit's own icon has
+a chevron at the bottom, so the mark stays at the top.
+
 The mark is drawn as every icon is: the game turns yellow into the army's colour
 and red into black.
 

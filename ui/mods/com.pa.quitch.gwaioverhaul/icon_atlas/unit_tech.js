@@ -4,6 +4,8 @@
   // shared/unit_tech.js's ICON_SUFFIX. A module would come too late: the page
   // sends its list of icons as soon as its scripts have run.
   var SUFFIX = "_gwo_tech";
+  // The width and height of an icon on the page.
+  var SIZE = 52;
 
   try {
     var isTechIcon = function (name) {
@@ -18,35 +20,52 @@
       );
     };
 
-    $("#page img").wrap(
-      loadHtml(
-        "coui://ui/mods/com.pa.quitch.gwaioverhaul/icon_atlas/unit_tech.html"
+    var stockImage = $("#page img");
+    stockImage
+      .after(
+        loadHtml(
+          "coui://ui/mods/com.pa.quitch.gwaioverhaul/icon_atlas/unit_tech.html"
+        )
       )
-    );
+      .next()
+      .prepend(stockImage);
 
-    var isBlank = function (image) {
+    // The middle of the top edge of what the image shows. Race mods hide a
+    // helper unit, such as one that carries a stun, with a blank icon, which has
+    // no edge.
+    var findTopEdge = function (image) {
       var canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
+      canvas.width = SIZE;
+      canvas.height = SIZE;
       var context = canvas.getContext("2d");
-      context.drawImage(image, 0, 0);
-      var bytes = context.getImageData(0, 0, canvas.width, canvas.height).data;
-      return _.every(bytes, function (value, index) {
-        return value === 0 || index % 4 !== 3;
-      });
+      context.drawImage(image, 0, 0, SIZE, SIZE);
+      var bytes = context.getImageData(0, 0, SIZE, SIZE).data;
+      // Not the soft shadow round the icon.
+      var isSolid = function (pixel) {
+        return bytes[pixel * 4 + 3] > 127;
+      };
+      var first = _.find(_.range(SIZE * SIZE), isSolid);
+      if (_.isUndefined(first)) {
+        return undefined;
+      }
+      var y = Math.floor(first / SIZE);
+      var last = _.findLast(_.range(first, (y + 1) * SIZE), isSolid);
+      return { x: Math.floor((first + last) / 2) - y * SIZE, y: y };
     };
 
-    // Race mods hide a helper unit, such as one that carries a stun, with a
-    // blank icon, so its copy gets no mark. An image's load event does not
-    // bubble, so the page captures it.
+    // An image's load event does not bubble, so the page captures it.
     document.getElementById("page").addEventListener(
       "load",
       function (event) {
         var image = event.target;
-        $(image.parentNode).toggleClass(
-          "gwo_tech_icon",
-          isTechIcon(ko.dataFor(image)) && !isBlank(image)
-        );
+        var edge = isTechIcon(ko.dataFor(image)) && findTopEdge(image);
+        var mark = $(image).next();
+        mark.toggle(!!edge);
+        if (edge) {
+          // The mark is 9 by 6, with a clear row under it. A tall icon has no
+          // room above it, so the mark overlaps that one.
+          mark.css({ left: edge.x - 4, top: Math.max(0, edge.y - 7) });
+        }
       },
       true
     );
