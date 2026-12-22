@@ -17,6 +17,7 @@ afterEach(() => stubs.restoreGlobals());
 
 describe("the icon atlas", () => {
   let icons;
+  let loaded;
 
   beforeEach(() => {
     icons = ["blip", "commander", "tank", "commander"];
@@ -29,7 +30,33 @@ describe("the icon atlas", () => {
       strategicIcons,
       strategicIconSource: (name) => "icon_si_" + name + ".png",
     });
-    stubs.setGlobal("$", () => ({ wrap: () => {} }));
+    stubs.setGlobal("$", (target) => ({
+      wrap: () => {},
+      toggleClass: (name, isOn) => {
+        target.classes = isOn ? [name] : [];
+      },
+    }));
+    stubs.setGlobal("ko", { dataFor: (image) => image.icon });
+    // The canvas gives back the bytes of the image that was drawn on it.
+    stubs.setGlobal("document", {
+      getElementById: () => ({
+        addEventListener: (type, run, captures) => {
+          assert.deepEqual([type, captures], ["load", true]);
+          loaded = run;
+        },
+      }),
+      createElement: () => {
+        let bytes;
+        return {
+          getContext: () => ({
+            drawImage: (image) => {
+              bytes = image.bytes;
+            },
+            getImageData: () => ({ data: bytes }),
+          }),
+        };
+      },
+    });
     stubs.setGlobal("loadHtml", () => "");
     runSceneScript(MOD_ROOT + "/icon_atlas/unit_tech.js");
   });
@@ -60,8 +87,19 @@ describe("the icon atlas", () => {
   it("draws a marked copy from the icon's own image", () => {
     assert.equal(model.strategicIconSource(tech("tank")), "icon_si_tank.png");
     assert.equal(model.strategicIconSource("tank"), "icon_si_tank.png");
-    assert.equal(model.gwoIsTechIcon(tech("tank")), true);
-    assert.equal(model.gwoIsTechIcon("tank"), false);
+  });
+
+  it("marks a copy, but not the icon itself or the copy of a blank one", () => {
+    const classesOf = (icon, bytes) => {
+      const parentNode = {};
+      loaded({ target: { icon, bytes, parentNode } });
+      return parentNode.classes;
+    };
+    const drawn = [0, 0, 0, 0, 0, 0, 0, 9];
+    const blank = [255, 255, 255, 0, 255, 255, 255, 0];
+    assert.deepEqual(classesOf(tech("tank"), drawn), ["gwo_tech_icon"]);
+    assert.deepEqual(classesOf("tank", drawn), []);
+    assert.deepEqual(classesOf(tech("blip"), blank), []);
   });
 });
 

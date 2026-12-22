@@ -640,6 +640,8 @@ No image has that name. `icon_atlas/unit_tech.js` adds a `_gwo_tech` copy of eve
 icon to the page the game draws its icons from, and lays `tech_mark.svg` over the
 stock image, so the icons of any other mod get a mark too. Other mods add icons
 after that script has run, so it adds the copies again on each change to the list.
+Race mods give a blank icon to helper units that the player should not see, such as
+one that carries a stun, so the copy of a blank image gets no mark.
 The mark is drawn as every icon is: the game turns yellow into the army's colour
 and red into black.
 
