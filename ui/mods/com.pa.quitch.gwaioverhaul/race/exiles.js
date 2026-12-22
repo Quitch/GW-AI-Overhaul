@@ -319,8 +319,12 @@ define(function () {
         "/pa/units/exiles/battle_fab_adv/battle_fab_adv.json",
       hoverFabricatorAdvancedToolBuildArm:
         "/pa/units/exiles/battle_fab_adv/battle_fab_adv_tool_build_arm.json",
+      hoverFabricatorAdvancedToolCapture:
+        "/pa/units/exiles/battle_fab_adv/battle_fab_adv_tool_capture.json",
       hoverFabricatorToolBuildArm:
         "/pa/units/exiles/battle_fab/battle_fab_tool_build_arm.json",
+      hoverFabricatorToolCapture:
+        "/pa/units/exiles/battle_fab/battle_fab_tool_capture.json",
       hyena: "/pa/units/land/hyena/hyena.json",
       hyenaFab: "/pa/units/land/hyena/fab_tool.json",
       hyperTideAssembly: "/pa/units/sea/t_naval_fac_adv/t_naval_fac_adv.json",

@@ -1293,12 +1293,11 @@ while Exiles is active every MLA Titans AI reads those copies.
 
 The one cost is GWO's own `platoon_templates.json` shadow, which is not seen.
 That shadow adds a Suicide squad to the two Transfer templates, and requires
-`Mobile` on the anti-nuke row of the land attack templates. Exiles' copy still
-has that row without `Mobile`
-([Exiles-Faction#22](https://github.com/NikolaMX/Exiles-Faction/issues/22)), so
-while Exiles is active the MLA Titans AI's land attack templates still match
-the immobile anti-nuke launchers. This is accepted for this pass, because
-Exiles' change is a tightening, not a break. See [`race-conventions.md`](race-conventions.md).
+`Mobile` on the anti-nuke row of the land attack templates. Exiles' copy
+requires `Mobile` there too, but it has no Suicide squad, and its orbital
+templates do not require `Mobile` ([`shadowing.md`](shadowing.md) item 15). This
+is accepted for this pass, because Exiles' change is a tightening, not a break.
+See [`race-conventions.md`](race-conventions.md).
 
 ## Replicate
 
@@ -1326,7 +1325,7 @@ Queller and Penchant ship nothing for it, so `brainFor` gives it Titans. Every
 engine key keeps the stock unit (`engineKeys` all `null`), as in a skirmish
 against Replicate AI.
 
-Exiles 0.8.5.4 ships its own units at three of Replicate's paths
+Exiles 0.8.6 ships its own units at three of Replicate's paths
 (`r_radar`, `r_teleporter`, `r_umbrella`) and mounts first, so with both mods
 active those three are Exiles units
 ([Exiles-Faction#51](https://github.com/NikolaMX/Exiles-Faction/issues/51)).
