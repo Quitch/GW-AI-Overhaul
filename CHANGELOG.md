@@ -14,6 +14,10 @@
 - In new wars, Replicate stars have a boss's minions
 - Section 17's Dox Materializer comes with the Bot Factory again
 
+### Bugfix
+
+- CEO Commander's Colonels get the player's Uber Cannon tech again
+
 ## v7.14.0 - 2026-12-18
 
 It is now recommended that the AI Bugfixes and Enhancements mod be used where you are playing with Bugs or Exiles
