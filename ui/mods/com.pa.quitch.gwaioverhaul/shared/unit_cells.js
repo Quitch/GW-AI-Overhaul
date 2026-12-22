@@ -128,6 +128,8 @@ define([
   };
 
   var GEOTHERMAL = "/pa/units/land/geothermal/geothermal.json";
+  var DOX_MATERIALIZER =
+    "/pa/units/paeiou/dox_materializer/dox_materializer.json";
 
   var firstMatch = function (table, has, fallback) {
     var found = _.find(table, function (row) {
@@ -256,8 +258,13 @@ define([
   // PA 124751's Geothermal Plant makes metal and energy, and is an energy
   // structure: while the types of a unit that is or inherits it give both,
   // its cell reads the energy alone. Its tags keep both for the build rule.
-  // See races.md, "Capability cells".
+  // See races.md, "Capability cells". Section 17 0.8.3 types its Dox
+  // Materializer as a storage: its cell is the Bot Factory's. See races.md,
+  // "Section 17".
   var cellTypes = function (path, specs, types) {
+    if (path === DOX_MATERIALIZER) {
+      return types.concat("Bot", "Factory");
+    }
     if (
       !inheritsFrom(path, specs, GEOTHERMAL) ||
       !_.includes(_.map(types, bare), "EnergyProduction")

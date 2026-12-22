@@ -7,6 +7,7 @@
 - A Replicate star's Threat Level is more accurate
 - Bugs armies build the Scourge Toxin Launcher without AI Bugfixes and Enhancements, now that Bug Faction fixes its missile
 - In new wars, Replicate stars have a boss's minions
+- Section 17's Dox Materializer comes with the Bot Factory again
 
 ## v7.14.0 - 2026-12-18
 
