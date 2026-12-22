@@ -601,7 +601,7 @@ the value before it. It therefore sees what the mods did and not what they asked
 for. A mod that found nothing to multiply, or two mods that cancel, leave no
 trace. These are not tech, so they are not recorded:
 
-- The retag passes. Each one calls `specs.mod` itself, after `apply`.
+- The retag passes. `apply` runs each one after the tech, without the recorder.
 - A mod with `exact: true`. That is a conversion, which makes a unit a commander.
 
 A loadout's bonuses are in the same mod list as its cards' and count as tech.
@@ -629,6 +629,32 @@ dropped. `test/unit_tech.test.js` fails if that hides every unit a card changes.
 `live_game_hover/unit_tech.js` reads a tag's file the first time the player points
 at a unit of that tag. A unit's tag is the end of its spec id. A battle outside
 Galactic War has no tags, so it reads nothing. A radar blip gets no line.
+
+The same units carry a mark on their strategic icons. The game draws a unit with
+the icon that `si_name` names in its spec, or else its file's name. `apply` ends by
+giving each changed unit the icon `<name>_gwo_tech`. `si_name` comes down from a
+`base_spec` like any other value, so `apply` reads every icon before it writes one,
+and gives each unit that tech left alone its own name back where it has a base.
+
+No image has that name. `icon_atlas/unit_tech.js` adds a `_gwo_tech` copy of every
+icon to the page the game draws its icons from, and puts `tech_mark.svg` on top of
+the stock image, so the icons of any other mod get a mark too. Other mods add icons
+after that script has run, so it adds the copies again on each change to the list.
+
+The script reads each image to find its top edge, and the mark sits just above the
+middle of it. Race mods give a blank icon to helper units that the player should not
+see, such as one that carries a stun. A blank image has no edge, so its copy gets no
+mark. Keep the mark small and close to the icon: in a large army the icons overlap,
+and a mark that sticks out hides the units behind it. An advanced unit's own icon has
+a chevron at the bottom, so the mark stays at the top.
+
+The mark is drawn as every icon is: the game turns yellow into the army's colour
+and red into black.
+
+The interface takes a unit's icon from the image named for it, so
+`live_game/unit_tech.js` takes `_gwo_tech` off the names in the battle's unit data.
+The suffix is `ICON_SUFFIX` in `shared/unit_tech.js`, and both scripts hold a copy of
+it. `test/icon_atlas.test.js` fails if they differ.
 
 ## Where to look next
 

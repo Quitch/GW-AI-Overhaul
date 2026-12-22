@@ -41,8 +41,8 @@ const tankFiles = () => ({
 
 const mod = (file, at, op, value) => ({ file, path: at, op, value });
 
-const techOf = (files, mods) => {
-  builder.apply(gwoSpecs, files, mods, TAG);
+const techOf = (files, mods, retagMods) => {
+  builder.apply(gwoSpecs, files, TAG, mods, retagMods || []);
   return files[unitTech.fileFor(TAG)];
 };
 
@@ -225,6 +225,7 @@ describe("the tech file", () => {
     assert.deepEqual(
       techOf(tankFiles(), [
         mod(TANK, "display_name", "replace", "X"),
+        mod(TANK, "si_name", "replace", "X"),
         mod(TANK, "audio.loops.build", "replace", "X"),
         mod(TANK, "tools.0.muzzle_bone", "replace", "X"),
       ]),
@@ -381,6 +382,79 @@ describe("the tech file, for a unit with a base_spec", () => {
       onlyCommander(techOf(files, [mod(BASE, "max_health", "multiply", 2)])),
       { health: 100 }
     );
+  });
+});
+
+describe("the icons of an army's units", () => {
+  const BASE = "/pa/units/land/base/base.json";
+  const HEAVY = "/pa/units/land/heavy/heavy.json";
+  const LIGHT = "/pa/units/land/light/light.json";
+  const health = (file) => mod(file, "max_health", "multiply", 2);
+
+  // LIGHT sets its own health, so a change to the base's passes it by.
+  const familyFiles = (base) => ({
+    [HEAVY + TAG]: { base_spec: BASE },
+    [BASE + TAG]: Object.assign(
+      { unit_types: ["UNITTYPE_Tank"], max_health: 10 },
+      base
+    ),
+    [LIGHT + TAG]: { base_spec: BASE, max_health: 5 },
+  });
+  const iconsOf = (files) =>
+    [HEAVY, BASE, LIGHT].map((unit) => files[unit + TAG].si_name);
+
+  it("marks a changed unit's, by its file's name or the icon it names", () => {
+    const files = tankFiles();
+    files[BOT + TAG].si_name = "robot";
+    techOf(files, [health(TANK), health(BOT)]);
+    assert.equal(files[TANK + TAG].si_name, "tank_gwo_tech");
+    assert.equal(files[BOT + TAG].si_name, "robot_gwo_tech");
+  });
+
+  it("leaves an unchanged unit's, and an army's that has no tech", () => {
+    const files = tankFiles();
+    techOf(files, [health(TANK)]);
+    assert.equal(files[BOT + TAG].si_name, undefined);
+
+    const untouched = tankFiles();
+    techOf(untouched, []);
+    assert.equal(untouched[TANK + TAG].si_name, undefined);
+  });
+
+  it("does not hand a base's mark down", () => {
+    const named = familyFiles({ si_name: "family" });
+    techOf(named, [health(BASE)]);
+    assert.deepEqual(iconsOf(named), [
+      "family_gwo_tech",
+      "family_gwo_tech",
+      "family",
+    ]);
+
+    const unnamed = familyFiles();
+    techOf(unnamed, [health(BASE)]);
+    assert.deepEqual(iconsOf(unnamed), [
+      "heavy_gwo_tech",
+      "base_gwo_tech",
+      "light",
+    ]);
+  });
+
+  it("marks the icon that a retag gives, and does not count the retag", () => {
+    const files = tankFiles();
+    const tech = techOf(
+      files,
+      [health(TANK)],
+      [
+        mod(TANK, "si_name", "replace", "commander"),
+        mod(BOT, "unit_types", "push", "UNITTYPE_Custom1"),
+      ]
+    );
+    assert.equal(files[TANK + TAG].si_name, "commander_gwo_tech");
+    assert.deepEqual(tech, { [TANK]: { health: 100 } });
+    assert.deepEqual(files[BOT + TAG].unit_types, [
+      "UNITTYPE_Bot",
+      "UNITTYPE_Custom1",
+    ]);
   });
 });
 

@@ -152,12 +152,13 @@ define([
             );
           };
           var mods = gwoRaces.modsFor(race, inventory.mods(), cells, has);
-          gwoUnitTech.apply(gwoSpecs, playerFiles, mods, playerTag);
-          // A pass of its own: the retag's replace would flatten the commander
-          // before the army's base_commander mods run. See specs.md.
-          if (plan.retagMods.length) {
-            gwoSpecs.mod(playerFiles, plan.retagMods, playerTag);
-          }
+          gwoUnitTech.apply(
+            gwoSpecs,
+            playerFiles,
+            playerTag,
+            mods,
+            plan.retagMods
+          );
           done.resolve(playerFiles);
         });
     };
