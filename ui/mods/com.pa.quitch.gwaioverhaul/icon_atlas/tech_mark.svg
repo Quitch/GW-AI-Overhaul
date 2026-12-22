@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="9" height="6" viewBox="0 0 9 6">
-  <!-- The game draws yellow in the army's colour and red in black. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16">
+  <!-- One row for each level. The game draws yellow in the army's colour and red in black. -->
   <path
-    d="M3 0h3v1h1v1h1v1h1v3H5V5H4v1H0V3h1V2h1V1h1z"
+    d="M5 0h4v4h-4zM3 4h8v4h-8zM2 8h10v4h-10zM0 12h14v4h-14z"
     fill="#f00"
     shape-rendering="crispEdges"
   />
   <path
-    d="M4 1h1v1h1v1h1v1h1v1H6V4H5V3H4v1H3v1H1V4h1V3h1V2h1z"
+    d="M6 1h2v2h-2zM4 5h2v2h-2zM8 5h2v2h-2zM3 9h2v2h-2zM6 9h2v2h-2z
+      M9 9h2v2h-2zM1 13h2v2h-2zM4 13h2v2h-2zM8 13h2v2h-2zM11 13h2v2h-2z"
     fill="#ff0"
     shape-rendering="crispEdges"
   />

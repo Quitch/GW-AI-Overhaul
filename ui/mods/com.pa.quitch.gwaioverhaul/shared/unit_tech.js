@@ -20,6 +20,9 @@ define(function () {
     other: "!LOC:Abilities",
   };
 
+  var ICON_SUFFIX = "_gwo_tech";
+  var ICON_LEVELS = 4;
+
   // A no-break space, so a line never ends between a stat and its number.
   var amount = function (percent) {
     if (!_.isNumber(percent)) {
@@ -31,9 +34,17 @@ define(function () {
   return {
     STATS: _.keys(LABELS),
 
-    // Ends the strategic icon name of a unit that tech changed. The scripts of
-    // icon_atlas and live_game hold it too.
-    ICON_SUFFIX: "_gwo_tech",
+    // Ends the strategic icon name of a unit that tech changed, before the
+    // number of cards that changed it. The scripts of icon_atlas and live_game
+    // hold it too.
+    ICON_SUFFIX: ICON_SUFFIX,
+
+    // The most cards the mark counts. icon_atlas holds it too.
+    ICON_LEVELS: ICON_LEVELS,
+
+    iconFor: function (icon, cardCount) {
+      return icon + ICON_SUFFIX + Math.min(cardCount, ICON_LEVELS);
+    },
 
     fileFor: function (tag) {
       return "/pa/gwo/unit_tech.json" + tag;

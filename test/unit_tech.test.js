@@ -40,6 +40,7 @@ const tankFiles = () => ({
 });
 
 const mod = (file, at, op, value) => ({ file, path: at, op, value });
+const from = (card, entry) => ({ ...entry, card });
 
 const techOf = (files, mods, retagMods) => {
   builder.apply(gwoSpecs, files, TAG, mods, retagMods || []);
@@ -407,8 +408,8 @@ describe("the icons of an army's units", () => {
     const files = tankFiles();
     files[BOT + TAG].si_name = "robot";
     techOf(files, [health(TANK), health(BOT)]);
-    assert.equal(files[TANK + TAG].si_name, "tank_gwo_tech");
-    assert.equal(files[BOT + TAG].si_name, "robot_gwo_tech");
+    assert.equal(files[TANK + TAG].si_name, "tank_gwo_tech1");
+    assert.equal(files[BOT + TAG].si_name, "robot_gwo_tech1");
   });
 
   it("leaves an unchanged unit's, and an army's that has no tech", () => {
@@ -425,16 +426,16 @@ describe("the icons of an army's units", () => {
     const named = familyFiles({ si_name: "family" });
     techOf(named, [health(BASE)]);
     assert.deepEqual(iconsOf(named), [
-      "family_gwo_tech",
-      "family_gwo_tech",
+      "family_gwo_tech1",
+      "family_gwo_tech1",
       "family",
     ]);
 
     const unnamed = familyFiles();
     techOf(unnamed, [health(BASE)]);
     assert.deepEqual(iconsOf(unnamed), [
-      "heavy_gwo_tech",
-      "base_gwo_tech",
+      "heavy_gwo_tech1",
+      "base_gwo_tech1",
       "light",
     ]);
   });
@@ -449,12 +450,107 @@ describe("the icons of an army's units", () => {
         mod(BOT, "unit_types", "push", "UNITTYPE_Custom1"),
       ]
     );
-    assert.equal(files[TANK + TAG].si_name, "commander_gwo_tech");
+    assert.equal(files[TANK + TAG].si_name, "commander_gwo_tech1");
     assert.deepEqual(tech, { [TANK]: { health: 100 } });
     assert.deepEqual(files[BOT + TAG].unit_types, [
       "UNITTYPE_Bot",
       "UNITTYPE_Custom1",
     ]);
+  });
+});
+
+describe("the level of a unit's mark", () => {
+  const BASE = "/pa/units/land/base/base.json";
+  const levelOf = (files, mods, unit = TANK) => {
+    techOf(files, mods);
+    const icon = files[unit + TAG].si_name;
+    return icon ? Number(icon.slice(-1)) : 0;
+  };
+  const health = mod(TANK, "max_health", "multiply", 2);
+  const range = mod(GUN, "max_range", "multiply", 2);
+  const damage = mod(SHELL, "damage", "multiply", 2);
+  const cost = mod(TANK, "build_metal_cost", "multiply", 0.5);
+  const speed = mod(TANK, "navigation.move_speed", "multiply", 2);
+
+  it("counts a card once, however much of the unit it changes", () => {
+    assert.equal(
+      levelOf(tankFiles(), [from("a", health), from("a", damage)]),
+      1
+    );
+  });
+
+  it("counts the cards behind the unit, its weapon, and its ammo", () => {
+    assert.equal(
+      levelOf(tankFiles(), [
+        from("a", health),
+        from("b", range),
+        from("c", damage),
+      ]),
+      3
+    );
+  });
+
+  it("counts two cards that change one value", () => {
+    assert.equal(
+      levelOf(tankFiles(), [from("a", health), from("b", health)]),
+      2
+    );
+  });
+
+  it("goes no higher than the last level the atlas has", () => {
+    const mods = [health, range, damage, cost, speed].map((entry, index) =>
+      from("card " + index, entry)
+    );
+    assert.equal(levelOf(tankFiles(), mods.slice(0, 4)), 4);
+    assert.equal(levelOf(tankFiles(), mods), 4);
+    assert.equal(unitTech.ICON_LEVELS, 4);
+  });
+
+  it("counts the mods that name no card as one", () => {
+    assert.equal(levelOf(tankFiles(), [health, range]), 1);
+    assert.equal(levelOf(tankFiles(), [health, range, from("a", cost)]), 2);
+  });
+
+  it("does not count a card whose change does not show", () => {
+    assert.equal(
+      levelOf(tankFiles(), [
+        from("a", health),
+        from("b", mod(TANK, "display_name", "replace", "X")),
+        from("c", mod(BOT, "max_health", "multiply", 2)),
+      ]),
+      1
+    );
+  });
+
+  it("counts what changed the base of a unit, but not what the unit sets", () => {
+    const family = () => ({
+      [BASE + TAG]: { unit_types: ["UNITTYPE_Tank"], max_health: 10 },
+      [TANK + TAG]: { base_spec: BASE, build_metal_cost: 5 },
+    });
+    const baseHealth = from("a", mod(BASE, "max_health", "multiply", 2));
+    assert.equal(levelOf(family(), [baseHealth, from("b", cost)]), 2);
+
+    const own = family();
+    own[TANK + TAG].max_health = 50;
+    assert.equal(levelOf(own, [baseHealth, from("b", cost)]), 1);
+  });
+
+  it("keeps the count of a unit that a later card flattens", () => {
+    const files = {
+      [BASE + TAG]: {
+        unit_types: ["UNITTYPE_Tank"],
+        max_health: 10,
+        storage: { metal: 5 },
+      },
+      [TANK + TAG]: { base_spec: BASE },
+    };
+    const mods = [
+      from("a", mod(BASE, "max_health", "multiply", 2)),
+      from("b", mod(TANK, "storage.metal", "multiply", 2)),
+      from("c", mod(BASE, "max_health", "multiply", 2)),
+    ];
+    assert.equal(levelOf(files, mods), 2);
+    assert.equal(files[BASE + TAG].si_name, "base_gwo_tech2");
   });
 });
 
