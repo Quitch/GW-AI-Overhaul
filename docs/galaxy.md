@@ -884,9 +884,8 @@ position. Each caller passes the race
 the AI fights as: the enemy's own, the ally's (the player's), a co-op AI's, and
 a dealt Sub Commander's. A war keeps the penchant it recorded, so a flavour
 drawn before its race was known runs as it is, and a flavour the race has no
-lists for plays the race's own lists. The draw does not read disabled units:
-without AI Bugfixes, Exiles can still draw Nuker, whose one build is its
-disabled missile launcher, and such an army plays only the race's own lists
+lists for plays the race's own lists. The draw does not read disabled units, so
+a flavour whose builds are all of disabled units plays only the race's own lists
 ([`races.md`](races.md), "Disabled units").
 
 The Vanilla entry's `tags` is `[]` rather than `""` because the caller concatenates

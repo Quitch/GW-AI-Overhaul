@@ -15,11 +15,11 @@ race needs something new.
    builds with an MLA builder it fields, although a race unit shares their cell
    (Exiles' teleporter and basic metal extractor; [`races.md`](races.md),
    "Units a race builds itself"). `disabledUnits` is optional too: units no
-   army may build unless a server mod that fixes them is active (Exiles'
-   Ambush Turret and Strategic Missile Launcher; [`races.md`](races.md),
-   "Disabled units"). So is `aiOnly: true`, for a
-   race that only GWO's own AI armies field: no picker, enemy pool, or brain
-   table row offers it ([`races.md`](races.md), "AI-only races").
+   army may build unless a server mod that fixes them is active
+   ([`races.md`](races.md), "Disabled units"). No shipped race uses it.
+   `aiOnly: true`, optional as well, is for a race that only GWO's own AI armies
+   field: no picker, enemy pool, or brain table row offers it
+   ([`races.md`](races.md), "AI-only races").
 2. **Unit table.** `units` keys every spec the race ships by a name of the
    race's own (`shank`, `crusher`). It keys parts by owner plus role
    (`shankAmmo`, `crusherWeapon`, `fabBuildArm`), research factories as

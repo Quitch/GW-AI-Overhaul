@@ -21,6 +21,7 @@
 - Section 17's Dox Materializer comes with the Bot Factory again
 - Space Excavation Commander's Orbital Launchers take up less space, so AI allies are less likely to be late building their first one
 - The Galactic War Server Mods, AI Bugfixes and Enhancements, and Queller AI mods are now required, and Community Mods installs them with GWO
+- Exiles armies can always build the Ambush Turret and the Strategic Missile Launcher, now that AI Bugfixes and Enhancements, which fixes them, is required
 
 ### Bugfix
 
