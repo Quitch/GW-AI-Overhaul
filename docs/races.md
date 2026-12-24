@@ -1261,10 +1261,11 @@ The mod also ships `platoon_templates.json` and `platoon_land_builds.json` at
 the **vanilla** paths. They are copies of the TITANS files, with the raid and
 attack platoons tightened to exclude scouts, radars and anti-nukes. The
 land-builds copy differs from `pa_ex1`'s only in the condition strings that
-follow. AI Bugfixes ships `platoon_templates.json` too, and its copy wins,
-because AI Bugfixes (priority 95) mounts before Exiles (99). It does not ship
-`platoon_land_builds.json`, so while Exiles is active every MLA Titans AI reads
-Exiles' land builds with AI Bugfixes' templates. AI Bugfixes'
+follow. AI Bugfixes ships both files too, and its copies win, because AI
+Bugfixes (priority 95) mounts before Exiles (99). Up to v3.1.3 it did not ship
+`platoon_land_builds.json`, so with that version every MLA Titans AI reads
+Exiles' land builds with AI Bugfixes' templates while Exiles is active. AI
+Bugfixes'
 [`docs/sources.md`](https://github.com/Quitch/AI-Bugfixes/blob/develop/docs/sources.md),
 "Exiles", says what that changes. See
 [`race-conventions.md`](race-conventions.md).
