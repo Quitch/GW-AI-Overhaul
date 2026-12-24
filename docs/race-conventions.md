@@ -244,9 +244,11 @@ the mod's author. The report is kept outside the repo (the user's Desktop).
   merged listing. So it also enters every Titans race tree's base layer with
   the merged content.
 
-  AI Bugfixes, which GWO depends on, ships `platoon_templates.json` too, and
-  its copy wins over Exiles'. Exiles' land builds still load. They differ from
-  `pa_ex1`'s only in the condition strings that follow Exiles' templates.
+  AI Bugfixes, which GWO depends on, ships both files too, and its copies win
+  over Exiles'. Up to v3.1.3 it did not ship `platoon_land_builds.json`, so with
+  that version Exiles' land builds still load. They differ from `pa_ex1`'s only
+  in the condition strings that follow Exiles' templates, and they lack its
+  `target_layers`.
 
 - Legion's GW theming stays off because stock leaves
   `model.player().commanders` as `[null]` in a GW battle.
