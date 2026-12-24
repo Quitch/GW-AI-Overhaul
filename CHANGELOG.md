@@ -26,6 +26,7 @@
 ### Bugfix
 
 - CEO Commander's Colonels get the player's Uber Cannon tech again
+- Penchant AIs send land units to another planet only once a planet that needs them has a teleporter
 
 ## v7.14.0 - 2026-12-18
 
