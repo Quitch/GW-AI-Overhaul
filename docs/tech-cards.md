@@ -560,12 +560,13 @@ change is kept only where the army holds the file.
   fixture's copy). The order matters. In game (build 124755), a unit had no
   build list at all when its expression began with a clause that ended on a
   unit type no unit of the army carried. The PA dev team confirmed the cause
-  from the engine's code, in the release and in development (their issue
-  2237): at such a type in the first clause, outside parentheses, the engine
-  stops and never reads the clauses after it. A Legion army holds no `Custom58`
-  unit, so a clause added after the stock list, which ends on `Custom58`, left
-  a Legion Colonel able to build nothing. With the own kind first, it builds a
-  Colonel. The entry is `raceOnly`
+  from the engine's code (their issue 2237): at such a type in the first
+  clause, outside parentheses, the engine stops and never reads the clauses
+  after it. A Legion army holds no `Custom58` unit, so a clause added after the
+  stock list, which ends on `Custom58`, left a Legion Colonel able to build
+  nothing. With the own kind first, it builds a Colonel. Build 124761 has the
+  fix, checked in a battle with Legion. Keep the order until every build that
+  players have carries it. The entry is `raceOnly`
   (["Which races a card reaches"](#which-races-a-card-reaches)): every race's
   Colonel is the one stock file, and The Guardians take every player's mods
   ([`coop.md`](coop.md), "Before The Guardians"). Without the flag, a Legion
