@@ -811,7 +811,8 @@ key the engine reads by name, `BasicVehicleFactory`, `BasicBotFactory`,
 `ControlModule`, or `null` to keep the stock unit. The cells choose by type,
 and Bugs' research tokens carry factory types, so without the table the
 engine would read a token as Bugs' land, air, and orbital factory. The
-extractor pair has its own hook (see "Commanders"). These keys matter most
+extractor pair has its own hook, for PA builds before 124761 (see
+"Commanders"). These keys matter most
 under low tech: in a Casual war whose Legion player held no advanced factory,
 Legion Sub Commanders whose stock keys stayed on MLA units built one factory
 and never left their planet, while with the keys translated they built 57-66
@@ -902,11 +903,15 @@ A race army fields one of the race's commanders, drawn at war creation
 instead. The boss keeps its Pumpkin and the Guardians keep the Unicorn.
 `races.commanderRetagMods` swaps `UNITTYPE_Custom58` for the race's bit and
 replaces `buildable_types` with the race's. It also sets
-`ai_metal_extractor_names` to the race's `commanderTypes.metalExtractorNames`,
-so the AI's metal-spot logic names the race's extractors
-(`Found faction replacement 'BasicMetalExtractor' => …` with `--ai-log`). That
-is exactly the shape every real race commander has. A race that declares no
-names gets no such mod.
+`ai_metal_extractor_names` to the race's `commanderTypes.metalExtractorNames`.
+The result is exactly the shape every real race commander has. A race that
+declares no names gets no such mod.
+
+On PA builds before 124761, that key makes the AI's metal-spot logic name the
+race's extractors (`Found faction replacement 'BasicMetalExtractor' => …` with
+`--ai-log`). From 124761 the engine ignores it and logs no such line, because
+each metal-spot test uses the building of its own entry. Keep the key while
+players can have an older build.
 
 `commanderModsFor` decides. It gives nothing for one of the race's own, and the
 retag for anything else. So a player who somehow fields a vanilla commander as
