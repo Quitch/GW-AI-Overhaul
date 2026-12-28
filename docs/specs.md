@@ -117,9 +117,14 @@ gwoCard.mods(
 puts a string value in front of a string target, so a card can put a clause at
 the front of a `buildable_types` expression, where `add` puts it at the end. Any
 other target becomes a list, as with `push`. The order of an expression's clauses
-matters on build 124755: a unit gets no build list at all when the first clause
-ends on a unit type that no unit of the army carries
-([`tech-cards.md`](tech-cards.md), "The Replicate pool"). `prepend` runs after
+matters before build 124761: a unit gets no build list at all when the first
+clause ends on a unit type that no unit of the army carries
+([`tech-cards.md`](tech-cards.md), "The Replicate pool"). From build 124761 the
+order no longer matters, but a mistake in an expression stops the server: an
+unknown type, two types with nothing between them, a missing bracket, or an
+operator with nothing on one side. The battle never starts, and the player is
+back at the main menu. So `add` a clause that starts with `|` only to a unit
+that has a `buildable_types` of its own. `prepend` runs after
 every `add` and `replace` (see the op ordering), so it puts its value in front of
 what those left. `wipe` substitutes _within_ a string value. Every base op
 replaces the whole thing.
