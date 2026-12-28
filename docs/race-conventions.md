@@ -139,7 +139,8 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
 - **Race membership is the unit-type bit alone.** A unit is the race's when
   its effective `unit_types` carry `UNITTYPE_<bit>`. Vanilla is `Custom58` or
   no `Custom*` at all. A commander's `buildable_types` is the race's `CmdBuild`
-  expression, and its `ai_metal_extractor_names` names the race's extractors.
+  expression, and its `ai_metal_extractor_names` names the race's extractors,
+  which PA reads only before build 124761 ([`races.md`](races.md), "Commanders").
   `races.commanderRetagMods` produces exactly that shape for a vanilla
   commander that a race army keeps, from the descriptor's `commanderTypes`.
   Copy `commanderTypes.metalExtractorNames` from the race mod's commander
