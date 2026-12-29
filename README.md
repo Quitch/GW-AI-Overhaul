@@ -50,6 +50,7 @@ You should download and install this mod via the Planetary Annihilation: TITANS 
 - [AI Bugfixes and Enhancements](https://github.com/Quitch/AI-Bugfixes), which fixes the TITANS and Exiles AIs
 - [Queller AI](https://github.com/Quitch/Queller-AI), the Queller brain
 - [Mod Translations](https://github.com/Quitch/Mod-Translations), which shows GWO in your language
+- [Mod Changelogs](https://github.com/Quitch/Mod-Changelogs), which shows what changed in each mod you have enabled
 
 ## Discussion
 
