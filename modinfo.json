@@ -116,6 +116,7 @@
     "com.pa.quitch.modtranslations",
     "com.pa.gw-server-mods",
     "com.pa.quitch.AIBugfixEnhancement",
-    "com.pa.quitch.qQuellerAI"
+    "com.pa.quitch.qQuellerAI",
+    "com.pa.quitch.mod-changelogs"
   ]
 }
