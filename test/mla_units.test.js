@@ -27,26 +27,25 @@ describe("units", () => {
 });
 
 describe("restoreType", () => {
-  function restore(t, path, spec) {
+  function warningsFrom(t, path, spec) {
     const warn = t.mock.method(console, "warn", () => {});
-    return {
-      spec: mlaUnits.restoreType(path, spec),
-      warnings: warn.mock.calls.map((call) => call.arguments[0]),
-    };
+    mlaUnits.restoreType(path, spec);
+    return warn.mock.calls.map((call) => call.arguments[0]);
   }
 
   it("adds the type to an MLA unit that lacks it, and names the file", (t) => {
-    const result = restore(t, BOMBER, {
+    const spec = {
       max_health: 80,
       unit_types: ["UNITTYPE_Air", "UNITTYPE_Mobile"],
-    });
+    };
+    const warnings = warningsFrom(t, BOMBER, spec);
 
-    assert.deepEqual(result.spec, {
+    assert.deepEqual(spec, {
       max_health: 80,
       unit_types: ["UNITTYPE_Air", "UNITTYPE_Mobile", MLA_TYPE],
     });
-    assert.equal(result.warnings.length, 1);
-    assert.ok(result.warnings[0].includes(BOMBER));
+    assert.equal(warnings.length, 1);
+    assert.ok(warnings[0].includes(BOMBER));
   });
 
   const untouched = [
@@ -74,10 +73,10 @@ describe("restoreType", () => {
   for (const [name, path, spec] of untouched) {
     it("leaves alone " + name, (t) => {
       const before = structuredClone(spec);
-      const result = restore(t, path, spec);
+      const warnings = warningsFrom(t, path, spec);
 
-      assert.deepEqual(result.spec, before);
-      assert.deepEqual(result.warnings, []);
+      assert.deepEqual(spec, before);
+      assert.deepEqual(warnings, []);
     });
   }
 });

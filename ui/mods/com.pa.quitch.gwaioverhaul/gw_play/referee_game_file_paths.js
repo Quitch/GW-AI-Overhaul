@@ -390,7 +390,8 @@ define([
           } catch (e) {
             // Mirror base behaviour: keep whatever came back if it won't parse.
           }
-          resolve(mlaUnits.restoreType(item, data));
+          mlaUnits.restoreType(item, data);
+          resolve(data);
         },
         error: function (request, status, error) {
           reject(error);

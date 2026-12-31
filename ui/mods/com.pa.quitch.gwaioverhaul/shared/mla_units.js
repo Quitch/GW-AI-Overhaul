@@ -208,8 +208,8 @@ define(function () {
     })
   );
 
-  // Changes `spec`, and returns it. A spec that inherits its types, or that
-  // another faction claims, is left alone.
+  // Changes `spec` in place. A spec that inherits its types, or that another
+  // faction claims, is left alone.
   var restoreType = function (path, spec) {
     var types = _.get(spec, "unit_types");
     if (
@@ -219,7 +219,7 @@ define(function () {
         return FACTION_TYPE.test(type);
       })
     ) {
-      return spec;
+      return;
     }
     types.push(MLA_TYPE);
     console.warn(
@@ -229,7 +229,6 @@ define(function () {
         MLA_TYPE +
         ", so GWO added it"
     );
-    return spec;
   };
 
   return {
