@@ -2,7 +2,6 @@
 // information panel lists any that are mounted (gwo_panel_view.js).
 define(function () {
   return [
-    "com.heiz.aurora_arty", // Aurora-Artillery
     "com.wondible.pa.gw_challenge", // Challenge Levels for galactic war
     "com.wondible.pa.gw_ramp", // Enemy Ramp for galactic war
     "nemuneko.gw.unique.loadouts", // Galactic War Unique Loadouts
@@ -42,6 +41,8 @@ define(function () {
     "com.pac.domdom.laser_unit_effects", // More Pew Pew for Classic PA
     "com.pa.domdom.laser_unit_effects.purple_ant", // More Pewple Ant
     "com.pa.ferretmaster.mostlikelyEffects", // MostLikely Commander Effects
+    "MysticalFists.GW.Cheats", // MysticalFists Galactic War Cheats
+    "MysticalFists.GWT2.Cheats", // MysticalFists Galactic War Titans Cheats
     "nl.pa.Alpha.naval_trails", // Naval Trails
     "com.pa.ferretmaster.nefelEffects", // Nefelpitou Commander Effects
     "com.pa.alpha2546.naval_projectiles", // PA:T Naval projectiles
@@ -50,6 +51,7 @@ define(function () {
     "com.pa.domdom.robo_disco", // Robo Disco
     "com.pa.ferretmaster.shadowEffects", // Shadowdaemon Commander Effects
     "nl.pa.Alpha.sheller_effect_mod", // Sheller effect mod
+    "com.pa.endgame.ragnarok-singularity", // Singularity
     "nl.pa.Alpha.slammer_projectile_mod", // Slammer effect mod
     "com.pa.LavaSnake.StargateBugFix", // Stargate Name Bug Fix
     "com.pa.ferretmaster.stickmanEffects", // Stickman Commander Effects
