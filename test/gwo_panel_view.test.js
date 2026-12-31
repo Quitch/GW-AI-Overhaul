@@ -378,16 +378,19 @@ describe("incompatibleModNames", () => {
   it("names the mounted mods on the list, sorted by display name", () => {
     const mods = [
       {
+        identifier: "com.pa.endgame.ragnarok-singularity",
+        display_name: "Singularity",
+      },
+      { identifier: "com.example.harmless", display_name: "A Harmless Mod" },
+      {
         identifier: "com.pa.client.mirolog.boom",
         display_name: "Bigger Explosions",
       },
-      { identifier: "com.example.harmless", display_name: "A Harmless Mod" },
-      { identifier: "com.heiz.aurora_arty", display_name: "Aurora Artillery" },
     ];
 
     assert.deepEqual(view.incompatibleModNames(mods), [
-      "Aurora Artillery",
       "Bigger Explosions",
+      "Singularity",
     ]);
   });
 
