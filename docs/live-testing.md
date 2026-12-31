@@ -98,6 +98,9 @@ Lines that mean something:
 - `battle preparation failed: <stack>` is a throw inside a referee. Fight is
   re-enabled afterwards ([architecture.md](architecture.md)). The launch panel
   closes with it, so this line, not `model.gwoLaunchProgress`, says what failed.
+- `a mod's <path> lacks UNITTYPE_Custom58, so GWO added it`, in the client log
+  at launch, names a stock unit that an outdated mod changed
+  ([specs.md](specs.md#stock-units-without-the-mla-type)).
 - With `--ai-log`, the server log has `Army: <name> - Loading unit map <path>`
   for every map each army loaded. Without the flag the server prints
   `The AI has ancountered an error. Please enable AI logging` instead, which

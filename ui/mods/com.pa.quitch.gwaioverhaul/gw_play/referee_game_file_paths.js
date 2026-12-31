@@ -4,7 +4,8 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_ai_mods.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/unit_tech.js",
-], function (gwoCard, raceAiMods, gwoUnitTech) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/mla_units.js",
+], function (gwoCard, raceAiMods, gwoUnitTech, mlaUnits) {
   var getAIUnitMapPath = function (x1, aiInUse) {
     var append = x1 ? "_x1.json" : ".json";
 
@@ -389,6 +390,7 @@ define([
           } catch (e) {
             // Mirror base behaviour: keep whatever came back if it won't parse.
           }
+          mlaUnits.restoreType(item, data);
           resolve(data);
         },
         error: function (request, status, error) {

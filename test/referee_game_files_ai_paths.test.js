@@ -547,6 +547,22 @@ describe("specFetch", () => {
     );
   });
 
+  it("gives a mod's copy of an MLA unit the MLA type back", (t) => {
+    t.mock.method(console, "warn", () => {});
+    return withAjax(
+      (opts) => opts.success('{ "unit_types": ["UNITTYPE_Air"] }'),
+      () =>
+        refereeGameFiles
+          .specFetch("/pa/units/air/bomber/bomber.json")
+          .then((data) => {
+            assert.deepEqual(data.unit_types, [
+              "UNITTYPE_Air",
+              "UNITTYPE_Custom58",
+            ]);
+          })
+    );
+  });
+
   it("prefixes the request url with coui:/ and rejects on an ajax error", () => {
     let requestedUrl;
     return withAjax(

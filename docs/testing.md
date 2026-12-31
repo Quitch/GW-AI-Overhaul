@@ -169,6 +169,7 @@ mods change. `scripts/lib/unit-types-harvest.js` builds both views, and
 
 With that fixture, `test/unit_groups_cells.test.js` can check the cell
 classifier against `unit_groups.js` in CI, over `stock`,
+`test/mla_units.test.js` can check which stock units get the MLA type back,
 `test/race_legion.test.js` can see Legion's cells, and
 `test/addon_second_wave.test.js` can see what an add-on brings
 (`scripts/lib/addon-fixture.js` builds the index as `race_cells.js`
