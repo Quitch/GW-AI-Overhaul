@@ -204,6 +204,7 @@ The game also writes these details to its logs, which every bug report attaches.
 - Challenge Levels for galactic war
 - Enemy ramp for galactic war
 - Galactic War Unique Loadouts
+- MysticalFists Galactic War Cheats
 - Section of Foreign Intelligence for galactic war
 - Unit selection and FX mods
 
