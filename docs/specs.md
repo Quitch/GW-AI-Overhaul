@@ -533,6 +533,34 @@ and `references` are both walks over it, so the two cannot disagree about what
 counts as a reference. Projectiles such as Lob ammo can spawn units when they
 expire, so `spawn_unit_on_death` is one of them.
 
+## Stock units without the MLA type
+
+Every MLA builder in the base game, and most class keys in the AI's unit maps,
+require `UNITTYPE_Custom58`. An outdated mod can ship a copy of a stock unit from
+before that type existed. No builder can then build the unit, and an AI does not
+recognise a commander, fabber, or factory that lacks it. In a skirmish only a
+server mod has this effect. In Galactic War a client mod has it too, because the
+referee sends the client's merged files to the server.
+
+`specFetch` (`gw_play/referee_game_file_paths.js`) passes each spec it reads to
+`restoreType` in `shared/mla_units.js`. That adds the type to a listed stock unit
+and logs a warning that names the file. Every army's specs and the race cells read
+through `specFetch`, so nothing else in the launch needs to know. It changes the
+spec only if all of these are true:
+
+- The path is in the module's list of MLA units. GWO sees only the merged file, so
+  it cannot read which types the base game gave the unit. The base game also has
+  listed units with no faction type on purpose, such as the Avatar.
+- The spec has its own `unit_types`. A spec that inherits them needs no repair,
+  because its base spec is read and repaired the same way.
+- The spec has no other `Custom*` type. A faction may claim a stock unit.
+
+The repair adds the type and nothing else. The mod's other old values stay.
+
+`test/mla_units.test.js` compares the list with the `stock` view of
+`test/fixtures/unit_types.json`. After a harvest from a new PA build, a failure
+there names the units to add or remove.
+
 ## The lobby overlay
 
 Every client of a Galactic War battle passes through stock's `gw_lobby`, which
