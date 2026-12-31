@@ -543,23 +543,27 @@ server mod has this effect. In Galactic War a client mod has it too, because the
 referee sends the client's merged files to the server.
 
 `specFetch` (`gw_play/referee_game_file_paths.js`) passes each spec it reads to
-`restoreType` in `shared/mla_units.js`. That adds the type to a listed stock unit
+`restoreType` in `shared/mla_units.js`. That adds the type to a stock MLA unit
 and logs a warning that names the file. Every army's specs and the race cells read
 through `specFetch`, so nothing else in the launch needs to know. It changes the
 spec only if all of these are true:
 
-- The path is in the module's list of MLA units. GWO sees only the merged file, so
-  it cannot read which types the base game gave the unit. The base game also has
-  listed units with no faction type on purpose, such as the Avatar.
+- The path is a stock file in `shared/units.js`, or one of the few MLA units that
+  file does not name. GWO sees only the merged file, so it cannot read which types
+  the base game gave the unit. The base game also has units with no faction type on
+  purpose, such as the Avatar. The module leaves out the files in `units.js` that
+  have unit types but not the MLA one.
 - The spec has its own `unit_types`. A spec that inherits them needs no repair,
-  because its base spec is read and repaired the same way.
+  because its base spec is read and repaired the same way. That is why the module
+  covers `base_commander` and no other commander.
 - The spec has no other `Custom*` type. A faction may claim a stock unit.
 
 The repair adds the type and nothing else. The mod's other old values stay.
 
-`test/mla_units.test.js` compares the list with the `stock` view of
-`test/fixtures/unit_types.json`. After a harvest from a new PA build, a failure
-there names the units to add or remove.
+`test/mla_units.test.js` checks the files the module covers against the `stock`
+view of `test/fixtures/unit_types.json`. After a harvest from a new PA build, a
+failure there names the units to add or leave out. The fixture holds units only, so
+it cannot catch an ammo file with unit types, such as the nuke's.
 
 ## The lobby overlay
 

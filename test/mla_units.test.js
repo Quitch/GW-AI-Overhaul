@@ -1,7 +1,8 @@
 "use strict";
 
-// shared/mla_units.js: the stock MLA unit list, pinned to the harvested
-// fixture, and the repair for a mod's copy that lacks the MLA unit type.
+// shared/mla_units.js: the repair for a mod's copy of a stock MLA unit that
+// lacks the MLA unit type, and the files it covers, checked against the
+// harvested fixture.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
@@ -12,17 +13,51 @@ const mlaUnits = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/mla_units.js"
 );
 
+const gwoUnit = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"
+);
+
 const MLA_TYPE = "UNITTYPE_Custom58";
 const BOMBER = "/pa/units/air/bomber/bomber.json";
 
-describe("units", () => {
-  it("is every stock unit with the MLA type", () => {
-    const stock = fixture.stock.units;
-    const expected = Object.keys(stock).filter((unit) =>
-      stock[unit].includes(MLA_TYPE)
+const BASE_COMMANDER =
+  "/pa/units/commanders/base_commander/base_commander.json";
+
+describe("files", () => {
+  const stock = fixture.stock.units;
+
+  // The other commanders inherit base_commander's types.
+  it("covers every stock unit with the MLA type", () => {
+    const missing = Object.keys(stock).filter(
+      (unit) =>
+        stock[unit].includes(MLA_TYPE) &&
+        (unit === BASE_COMMANDER ||
+          !unit.startsWith("/pa/units/commanders/")) &&
+        !mlaUnits.files.includes(unit)
     );
 
-    assert.deepEqual([...mlaUnits.units].sort(), expected.sort());
+    assert.deepEqual(missing, []);
+  });
+
+  it("covers no stock unit without the MLA type", () => {
+    const wrong = mlaUnits.files.filter(
+      (file) => stock[file] && !stock[file].includes(MLA_TYPE)
+    );
+
+    assert.deepEqual(wrong, []);
+  });
+
+  it("covers no race or add-on file", () => {
+    const tables = Object.values(gwoUnit).filter(
+      (value) => typeof value === "object"
+    );
+    const modFiles = tables.flatMap((table) => Object.values(table));
+
+    assert.ok(modFiles.length > 0);
+    assert.deepEqual(
+      mlaUnits.files.filter((file) => modFiles.includes(file)),
+      []
+    );
   });
 });
 
@@ -60,6 +95,11 @@ describe("restoreType", () => {
       "a stock unit without the type",
       "/pa/units/commanders/avatar/avatar.json",
       { unit_types: ["UNITTYPE_Air"] },
+    ],
+    [
+      "the nuke, whose ammo has unit types",
+      "/pa/units/land/nuke_launcher/nuke_launcher_ammo.json",
+      { unit_types: ["UNITTYPE_Mobile", "UNITTYPE_Orbital"] },
     ],
     [
       "a unit the base game does not have",
