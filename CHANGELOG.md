@@ -24,6 +24,7 @@
 - Exiles armies can always build the Ambush Turret and the Strategic Missile Launcher, now that AI Bugfixes and Enhancements, which fixes them, is required
 - Singularity and MysticalFists' Galactic War cheat mods are now listed under Incompatible Mods when enabled
 - Wall Upgrade Tech increases the health of walls by 200%, up from 50%, and is offered less often
+- Orbital Launcher Upgrade Tech no longer unlocks the Orbital Factory and the Jig
 
 ### Bugfix
 
@@ -33,6 +34,7 @@
 - MLA units changed by an outdated mod can be built again, and AIs use them again
 - Penchant AIs' Avengers attack enemy orbital units while the AI also has a Helios
 - In Simplified Chinese, the AI personality Rush is now 快攻, so it no longer has the same name as Raider
+- Penchant AIs no longer use the Nyx or the Exiles Cape, both unarmed radar jammers, as fighters or scouts. They go along with land attacks as escorts, so they can wait longer at the base
 
 ## v7.14.0 - 2026-12-18
 

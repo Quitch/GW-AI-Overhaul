@@ -12,7 +12,7 @@ define([
     requires: gwoUnit.orbitalLauncher,
     unless: "gwaio_start_rapid",
     buff: function (inventory) {
-      inventory.addUnits(gwoGroup.orbitalAdvanced);
+      inventory.addUnits(gwoGroup.orbitalAdvancedMobile);
 
       inventory.addMods(
         gwoCard.mods(gwoUnit.orbitalLauncher, "add", {
