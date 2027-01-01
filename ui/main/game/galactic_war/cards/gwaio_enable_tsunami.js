@@ -43,7 +43,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js"], function (
     deal: function (system, context, inventory) {
       if (
         inventory.hasCard("gwaio_start_naval") ||
-        inventory.hasCard("gwaio_enable_orbitalbombardment")
+        gwoCard.heldInWar(inventory, "gwaio_enable_orbitalbombardment")
       ) {
         return { chance: 0 };
       }

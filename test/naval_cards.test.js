@@ -4,7 +4,7 @@
 // card added later is swept too. Tsunami Tech counts them, and
 // Orbital Bombardment Tech, which dries every planet, withholds them.
 
-const { describe, it } = require("node:test");
+const { beforeEach, describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const { loadCouiModule } = require("../scripts/lib/amd-loader.js");
 const {
@@ -23,6 +23,7 @@ const shared = (name) =>
   loadCouiModule(
     "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/" + name + ".js"
   );
+const gwoCard = shared("cards");
 const gwoUnit = shared("units");
 const gwoGroup = shared("unit_groups");
 const deckIds = shared("deck_ids");
@@ -31,6 +32,9 @@ const cardUnits = loadCouiModule(
 );
 
 const BOMBARDMENT = "gwaio_enable_orbitalbombardment";
+const TSUNAMI = "gwaio_enable_tsunami";
+const NAVAL_START = "gwaio_start_naval";
+const WYRM = "gwaio_upgrade_wyrm";
 const ADVANCED_TORPEDO = "gwaio_upgrade_advancedtorpedolauncher";
 const cardOf = (id) => byFile.get(id + ".js");
 
@@ -80,6 +84,27 @@ function bestChance(id, cardIds, removed) {
   );
 }
 
+// What a co-op war holds besides the inventory a card is dealt to.
+function setWar({ host = [], viewer = [] } = {}) {
+  const game = {
+    inventory: () => holding(host, []),
+    coopPlayerInventoryData: () => [
+      { id: 7, inventory: { cards: viewer.map((id) => ({ id })) } },
+    ],
+  };
+  global.model = {
+    game: () => game,
+    gwCampaignConnectedClients: () => [{ id: 7 }],
+    gwoCardsGrantingAdvancedTech: [
+      "gwc_enable_bots_all",
+      "gwc_enable_sea_all",
+      "gwaio_upgrade_fabricationship",
+    ],
+  };
+}
+
+beforeEach(() => setWar());
+
 describe("naval cards", () => {
   it("finds the eight naval techs and the seventeen upgrades", () => {
     assert.equal(navalIds.length, 25);
@@ -87,7 +112,7 @@ describe("naval cards", () => {
 
   it("weigh 60 flooded and 24 dry when they upgrade one unit", () => {
     for (const id of navalIds.filter((naval) => naval.includes("_upgrade_"))) {
-      assert.equal(bestChance(id, ["gwaio_start_naval"]), 60, id);
+      assert.equal(bestChance(id, [NAVAL_START]), 60, id);
       assert.equal(bestChance(id, []), 24, id);
     }
   });
@@ -96,7 +121,7 @@ describe("naval cards", () => {
     const uncounted = navalIds.filter(
       (id) =>
         maxChance(
-          cardOf("gwaio_enable_tsunami"),
+          cardOf(TSUNAMI),
           holding([id, "gwc_damage_bots"], STARTER)
         ) !== 45
     );
@@ -105,15 +130,52 @@ describe("naval cards", () => {
 });
 
 describe("Orbital Bombardment Tech", () => {
-  const removed = [];
-  cardOf(BOMBARDMENT).dull(
-    createCapturingInventory({
-      capture: { removeUnits: recordUnitsInto(removed) },
-    })
-  );
+  const removedWith = (held) => {
+    const units = [];
+    cardOf(BOMBARDMENT).dull(
+      createCapturingInventory({
+        answers: { hasCard: (id) => held.includes(id) },
+        capture: { removeUnits: recordUnitsInto(units) },
+      })
+    );
+    return units;
+  };
+  const removed = removedWith([]);
 
   it("removes the naval tree and nothing else", () => {
     assert.deepEqual([...removed].sort(), [...gwoGroup.naval].sort());
+  });
+
+  it("leaves the Squall to a player whose Wyrms launch it", () => {
+    const kept = removedWith([WYRM]);
+    assert.deepEqual(
+      removed.filter((unit) => !kept.includes(unit)),
+      [gwoUnit.squall]
+    );
+  });
+
+  it("and a flooding card are not dealt to different players", () => {
+    const chance = (id) => maxChance(cardOf(id), holding([], STARTER));
+    assert.ok(chance(BOMBARDMENT) > 0);
+    assert.ok(chance(TSUNAMI) > 0);
+
+    for (const flooding of [NAVAL_START, TSUNAMI]) {
+      setWar({ host: [flooding] });
+      assert.equal(chance(BOMBARDMENT), 0, flooding);
+      setWar({ viewer: [flooding] });
+      assert.equal(chance(BOMBARDMENT), 0, flooding);
+    }
+    setWar({ viewer: [BOMBARDMENT] });
+    assert.equal(chance(TSUNAMI), 0);
+  });
+
+  it("stops advanced naval tech counting as T2 access", () => {
+    const access = (...ids) => gwoCard.hasT2Access(holding(ids, []));
+    for (const id of ["gwc_enable_sea_all", "gwaio_upgrade_fabricationship"]) {
+      assert.equal(access(id), true, id);
+      assert.equal(access(id, BOMBARDMENT), false, id);
+      assert.equal(access(id, BOMBARDMENT, "gwc_enable_bots_all"), true, id);
+    }
   });
 
   // That launcher stands on land, and its upgrade lets it fire at land units.

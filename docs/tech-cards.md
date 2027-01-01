@@ -191,6 +191,8 @@ any other card's result. See [`galaxy.md`](galaxy.md), "Play-scene streams".
 | `subcommanderWeight(inventory, chance)`           | 0 until you field one, then full base weight, capped at 90.               |
 | `navalWeight(inventory, chance, dryChance)`       | Full weight only when planets flood.                                      |
 | `floodsPlanets(inventory)`                        | The flooding test `navalWeight` uses, for a card that gates on it.        |
+| `heldInWar(inventory, cardId)`                    | The player, the host, or any other player in the session holds the card.  |
+| `warFloods(inventory)`                            | The battle's planets flood, whoever holds the flooding card.              |
 | `playerIsCluster(inventory)`                      | The player picked Cluster. Read the passed inventory, not the host's.     |
 | `hasAdvancedFabber(inventory)`                    | The player holds an advanced fabber, bar a Cluster player's Colonel.      |
 | `antiTechDeal(inventory, base, excludedId)`       | The `gwaio_anti_*` counter-tech shape.                                    |
@@ -319,8 +321,13 @@ the card proportionately less, and does not withhold it outright.
 Orbital Bombardment Tech dries every planet, so its `dull` removes `gwoGroup.naval`.
 That closes each naval card that gates on a ship or a naval factory. Anti-Ship Ammo
 Tech and Torpedo Launcher Upgrade Tech gate on neither, so they test for the card
-themselves. `test/naval_cards.test.js` sweeps both rules, and checks that Tsunami
-Tech counts every naval card.
+themselves. `hasT2Access` does not count the two naval cards on
+`model.gwoCardsGrantingAdvancedTech` while it is held. `test/naval_cards.test.js`
+sweeps these rules, and checks that Tsunami Tech counts every naval card.
+
+The battle floods or dries its planets when any player in a co-op war holds the
+card, and water wins. So Orbital Bombardment Tech and the flooding cards test the
+whole war (`heldInWar`), and not the player's own hand.
 
 ### A deal that arrives late, or empty
 

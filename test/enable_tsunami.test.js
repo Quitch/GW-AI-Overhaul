@@ -16,6 +16,7 @@ function chanceWith(cardIds) {
     cards: () => cardIds.map((id) => ({ id })),
     hasCard: (id) => cardIds.includes(id),
   };
+  global.model = { game: () => ({ inventory: () => inventory }) };
   return card.deal({}, {}, inventory).chance;
 }
 

@@ -12,6 +12,7 @@
 - `shared/units.js` names the base game's capture tools
 - A card's change to a stock build arm no longer reaches the capture tools of race and add-on units
 - Each mod in an applied inventory names the card that added it, in `card`
+- New card helpers `gwoCard.heldInWar(inventory, cardId)` and `gwoCard.warFloods(inventory)`, which test the hand of every player in a co-op war
 
 ### Changed
 
@@ -26,6 +27,7 @@
 - Orbital Bombardment Tech removes your naval units, and naval tech is no longer offered while you hold it
 - Naval upgrades are offered more often in wars where your tech floods planets
 - Tsunami Tech is offered more often with each naval upgrade you hold
+- In co-op, Orbital Bombardment Tech is no longer offered when another player's tech floods planets, and Tsunami Tech is no longer offered when another player holds Orbital Bombardment Tech
 
 ### Bugfix
 

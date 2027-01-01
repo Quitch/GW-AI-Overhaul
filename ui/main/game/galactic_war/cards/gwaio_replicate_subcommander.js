@@ -4,17 +4,6 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_pool.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
 ], function (GWFactions, gwoCard, replicatePool, replicateAlly) {
-  // The battle floods its planets when any player holds either card.
-  var warFloods = function (inventory) {
-    var game = model.game();
-    var host = game.inventory();
-    return (
-      gwoCard.floodsPlanets(inventory) ||
-      gwoCard.anyPlayerHasCard(host, "gwaio_enable_tsunami", game) ||
-      gwoCard.anyPlayerHasCard(host, "gwaio_start_naval", game)
-    );
-  };
-
   return {
     visible: _.constant(true),
     describe: function (params) {
@@ -46,7 +35,7 @@ define([
         params: {
           minion: replicateAlly.recordFor(GWFactions[context.faction].minions),
         },
-        chance: replicatePool.chanceIf(!warFloods(inventory)),
+        chance: replicatePool.chanceIf(!gwoCard.warFloods(inventory)),
       };
     },
     buff: function (inventory, params) {

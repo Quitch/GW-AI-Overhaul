@@ -320,6 +320,7 @@ const CARD_HELPERS = [
   "hasAllUnits",
   "hasT2Access",
   "hasUnit",
+  "heldInWar",
   "loadout",
   "loadoutIcon",
   "lockedHint",
@@ -342,6 +343,7 @@ const CARD_HELPERS = [
   "uniqueValue",
   "upgradeCard",
   "upgradeDeal",
+  "warFloods",
   "withSlot",
 ];
 

@@ -1,8 +1,9 @@
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_groups.js",
   "shared/gw_common",
-], function (gwoCard, gwoGroup, GW) {
+], function (gwoCard, gwoUnit, gwoGroup, GW) {
   return {
     visible: _.constant(true),
     describe: _.constant(
@@ -16,7 +17,7 @@ define([
     getContext: gwoCard.getContext,
     deal: function (system, context, inventory) {
       var sizes = GW.balance.numberOfSystems;
-      if (gwoCard.floodsPlanets(inventory)) {
+      if (gwoCard.warFloods(inventory)) {
         return { chance: 0 };
       }
       if (context.totalSize <= sizes[1]) {
@@ -30,7 +31,12 @@ define([
       // performed in referee_config.js
     },
     dull: function (inventory) {
-      inventory.removeUnits(gwoGroup.naval);
+      // Wyrm Upgrade Tech's bombers launch Squalls, which fly.
+      inventory.removeUnits(
+        inventory.hasCard("gwaio_upgrade_wyrm")
+          ? _.without(gwoGroup.naval, gwoUnit.squall)
+          : gwoGroup.naval
+      );
     },
   };
 });
