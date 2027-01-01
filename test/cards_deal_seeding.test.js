@@ -38,7 +38,11 @@ function inventory(over) {
   const opts = over || {};
   return Object.assign(
     {
-      units: () => [gwoUnit.vehicleFactory, gwoUnit.metalExtractor],
+      units: () => [
+        gwoUnit.vehicleFactory,
+        gwoUnit.ant,
+        gwoUnit.metalExtractor,
+      ],
       minions: () => [],
       cards: () => [],
       maxCards: () => 5,

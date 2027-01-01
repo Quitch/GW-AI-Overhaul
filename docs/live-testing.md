@@ -138,7 +138,8 @@ the scene, so anything you put on `window` is gone afterwards.
 
 **Give a card.** `model.cheats.giveCardId("<id>"); model.cheats.giveCard();`.
 `giveCard` takes no argument. A Sub Commander test needs a factory card first:
-`gwc_minion` is only dealt to an inventory that holds a basic land factory.
+`gwc_minion` is only dealt to an inventory that holds a basic land factory and a
+land or air unit that is not a fabricator.
 
 **Resolve a battle without playing it.** The `Cheat` button calls
 `fight(model, event, true)`, and then `model.win(-1)` or `model.lose()` ends
@@ -317,7 +318,8 @@ chance is 0%, and ends `(all in use: full pool)` when that left nothing worth a
 slot, so the draw took from every candidate.
 
 Each deal logs one line per hand the AI judged, so a reroll adds a line. A deal
-that finds the AI without a basic land factory logs an assignment instead:
+that finds the AI without a basic land factory, or with one and only fabricators
+for it to build, logs an assignment instead, in the same words for both:
 
 ```text
 [GW COOP AI] <name> deal=<n> star=<s> -> assigned <id> (no basic land factory)

@@ -22,6 +22,19 @@ define([
     gwoUnit.jig,
   ];
 
+  // Rapid Deployment starts with a land factory and only its fabricator. A unit
+  // GWO does not know counts as an army.
+  var NOT_AN_ARMY = gwoGroup.structures.concat(
+    gwoGroup.fabbers,
+    gwoGroup.naval,
+    gwoGroup.orbital
+  );
+  var fieldsArmy = function (units) {
+    return _.some(_.difference(units, NOT_AN_ARMY), function (unit) {
+      return !_.includes(unit, "/commanders/");
+    });
+  };
+
   var holdsAny = function (units, wanted) {
     return _.some(wanted, function (unit) {
       return _.includes(units, unit);
@@ -475,7 +488,7 @@ define([
       if (!holdsAny(units, EXTRACTORS)) {
         return "extractor";
       }
-      return holdsAny(units, gwoGroup.landFactoriesBasic)
+      return holdsAny(units, gwoGroup.landFactoriesBasic) && fieldsArmy(units)
         ? undefined
         : "landFactory";
     },

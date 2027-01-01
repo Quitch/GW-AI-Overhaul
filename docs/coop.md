@@ -629,15 +629,16 @@ drawn as a viewer's are (`cards_start_subcdr.js`'s `appendRecordMinions`), and
 applied. Then:
 
 1. **A candidate the AI could never fight with is dropped.** `gwc_minion.js`
-   deals a Sub Commander only to an army with a basic land factory and a metal
-   extractor, and `shared/ai.js`'s `armyGap` is that rule. A candidate is
-   dropped when it lacks an extractor, since no ordinary card grants one, or
-   when it lacks a land factory and its `dull` strips every basic land factory,
-   which would strip one a card granted too. Today that drops Tourist Commander
-   alone: its `dull` strips every extractor and the Jig. A candidate that lacks
-   only a land factory stays, and is given one at its first deal (below). The
-   starting vehicle, air, and bot loadouts always pass, so the drop never
-   empties the list.
+   deals a Sub Commander only to an army with a basic land factory, a land or
+   air unit that is not a fabricator, and a metal extractor, and
+   `shared/ai.js`'s `armyGap` is that rule. It counts a unit that GWO does not
+   know as such a unit. A candidate is dropped when it lacks an extractor, since
+   no ordinary card grants one, or when it has any other gap and its `dull`
+   strips every basic land factory, which would strip one a card granted too.
+   Today that drops Tourist Commander alone: its `dull` strips every extractor
+   and the Jig. A candidate that lacks only the factory or the unit stays, and is
+   given both at its first deal (below). The starting vehicle, air, and bot
+   loadouts always pass, so the drop never empties the list.
 2. **Each candidate is scored** against the base start card alone, `gwc_start`,
    by `scoreLoadout`: the tech-card scorer, less most of the worth of the units
    a card could grant later ([`tech-cards.md`](tech-cards.md), "Scoring").
@@ -699,14 +700,14 @@ each deal it:
    applied inventory after a take or a swap. A decline still writes the count,
    so the AI moves on.
 
-A deal that finds the AI without a basic land factory assigns it one in place
-of a hand. The driver picks one of `gwc_enable_air_t1`, `gwc_enable_bots_t1`,
-and `gwc_enable_vehicles_t1` with equal chance, from those in the war's deck
-(`model.gwoCards`) that the AI's race can use (`raceCanDeal`), less any whose
-factory the AI's cards strip (`armyGapClosable` over the card's
-`model.gwoCardsToUnits` entry). Each gives one
-basic land factory and the basic units of its domain: the least the AI needs to
-fight, so no advantage. The pick comes from the AI's `coop_ai_factory` stream,
+A deal that finds the AI without a basic land factory, or with one and no land
+or air unit but fabricators, as Rapid Deployment starts, assigns it a factory
+card in place of a hand. The driver picks one of `gwc_enable_air_t1`,
+`gwc_enable_bots_t1`, and `gwc_enable_vehicles_t1` with equal chance, from those
+in the war's deck (`model.gwoCards`) that the AI's race can use (`raceCanDeal`),
+less any whose factory the AI's cards strip (`armyGapClosable` over the card's
+`model.gwoCardsToUnits` entry). Each gives one basic land factory and the basic
+units of its domain: the least the AI needs to fight, so no advantage. The pick comes from the AI's `coop_ai_factory` stream,
 keyed by the deal, so a reload picks the same card. The card is dealt as
 `cheats.giveCard` deals one (`gwoDeal.dealCard`), added last, and applied, and
 the result is written as a take. The gap is there from the AI's first deal, so

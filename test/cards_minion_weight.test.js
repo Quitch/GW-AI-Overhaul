@@ -28,13 +28,17 @@ const BASE_CHANCE = 80;
 const minions = (count) =>
   Array.from({ length: count }, (unused, n) => ({ name: "cdr_" + n }));
 
-// A viewer's own inventory, as chooseCards hands it to deal(). Holding both of
-// the things the card insists on - an opening factory and a metal source - so
-// the subject is the minion count alone.
+// A viewer's own inventory, as chooseCards hands it to deal(). Holding all
+// the things the card insists on - an opening factory, a unit for it to build,
+// and a metal source - so the subject is the minion count alone.
 function inventory(over) {
   return Object.assign(
     {
-      units: () => [gwoUnit.vehicleFactory, gwoUnit.metalExtractor],
+      units: () => [
+        gwoUnit.vehicleFactory,
+        gwoUnit.ant,
+        gwoUnit.metalExtractor,
+      ],
       minions: () => [],
     },
     over || {}
@@ -155,8 +159,19 @@ describe("gwc_minion weight - malformed co-op state", () => {
 
 describe("gwc_minion weight - what zeroes it", () => {
   const zeroing = {
-    "no opening factory": { units: () => [gwoUnit.metalExtractor] },
-    "no source of metal income": { units: () => [gwoUnit.vehicleFactory] },
+    "no opening factory": {
+      units: () => [gwoUnit.ant, gwoUnit.metalExtractor],
+    },
+    "only a fabricator for the factory to build": {
+      units: () => [
+        gwoUnit.vehicleFactory,
+        gwoUnit.vehicleFabber,
+        gwoUnit.metalExtractor,
+      ],
+    },
+    "no source of metal income": {
+      units: () => [gwoUnit.vehicleFactory, gwoUnit.ant],
+    },
   };
 
   // Each short-circuits before the count, so a crowded galaxy cannot revive it.
@@ -188,7 +203,9 @@ describe("gwc_minion weight - what zeroes it", () => {
       const result = minionCard.deal(
         {},
         { totalSize: 10, faction: 0 },
-        inventory({ units: () => [gwoUnit.vehicleFactory, unit] }),
+        inventory({
+          units: () => [gwoUnit.vehicleFactory, gwoUnit.ant, unit],
+        }),
         undefined
       );
       assert.equal(result.chance, BASE_CHANCE);

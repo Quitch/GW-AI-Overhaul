@@ -802,11 +802,39 @@ describe("aiInUse with a race", () => {
 describe("armyGap", () => {
   const COMMANDER = "/pa/units/commanders/imperial_able/imperial_able.json";
 
-  it("finds nothing lacking in an army with a basic land factory and an extractor", () => {
-    assert.equal(
-      gwoAI.armyGap([COMMANDER, gwoUnit.botFactory, gwoUnit.metalExtractor]),
-      undefined
-    );
+  it("finds nothing lacking in an army with an extractor, a basic land factory, and a unit", () => {
+    for (const unit of [
+      gwoUnit.dox,
+      "/pa/units/land/other_mod/other_mod.json",
+    ]) {
+      assert.equal(
+        gwoAI.armyGap([
+          COMMANDER,
+          gwoUnit.botFactory,
+          gwoUnit.metalExtractor,
+          unit,
+        ]),
+        undefined,
+        unit
+      );
+    }
+  });
+
+  it("names the land factory an army lacks when it can build only fabricators", () => {
+    const start = [
+      COMMANDER,
+      gwoUnit.metalExtractor,
+      gwoUnit.botFactory,
+      gwoUnit.botFabber,
+      gwoUnit.laserDefenseTower,
+      gwoUnit.navalFactory,
+      gwoUnit.narwhal,
+      gwoUnit.orbitalLauncher,
+      gwoUnit.avenger,
+    ];
+    assert.ok(start.every(Boolean));
+    assert.equal(gwoAI.armyGap(start), "landFactory");
+    assert.equal(gwoAI.armyGap(start.concat(gwoUnit.ant)), undefined);
   });
 
   it("names the land factory an army lacks", () => {
@@ -828,7 +856,7 @@ describe("armyGap", () => {
   it("takes the advanced extractor or the Jig as an extractor", () => {
     for (const extractor of [gwoUnit.metalExtractorAdvanced, gwoUnit.jig]) {
       assert.equal(
-        gwoAI.armyGap([gwoUnit.airFactory, extractor]),
+        gwoAI.armyGap([gwoUnit.airFactory, gwoUnit.hummingbird, extractor]),
         undefined,
         extractor
       );

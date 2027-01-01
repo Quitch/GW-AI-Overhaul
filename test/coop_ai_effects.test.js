@@ -453,6 +453,28 @@ describe("coop_ai_effects", () => {
     assert.equal(gwoAI.armyGap(navalWithFactory.units), undefined);
   });
 
+  it("gives Rapid Deployment a factory card, as its Bot Factory builds only a fabricator", async () => {
+    const run = effects();
+    const apply = (ids) =>
+      run.apply({ cards: ids.map((id) => ({ id: id })), tags: BOT_AI.tags });
+    const rapid = await apply(["gwaio_start_rapid"]);
+
+    assert.ok(rapid.units.includes(groups.botFactories[0]));
+    assert.equal(gwoAI.armyGap(rapid.units), "landFactory");
+    assert.equal(
+      gwoAI.armyGapClosable("landFactory", rapid.strippedUnits),
+      true
+    );
+    for (const id of [
+      "gwc_enable_air_t1",
+      "gwc_enable_bots_t1",
+      "gwc_enable_vehicles_t1",
+    ]) {
+      const armed = await apply(["gwaio_start_rapid", id]);
+      assert.equal(gwoAI.armyGap(armed.units), undefined, id);
+    }
+  });
+
   // As every advanced-fabber card does, or the fabber cannot build them.
   it("gives every loadout with an advanced fabber the advanced structures", async () => {
     const run = effects();
