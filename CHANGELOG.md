@@ -31,6 +31,7 @@
 - Penchant AI Commanders wait until their base is safe before they start an Advanced Metal Extractor, so they less often leave one part-built to explode
 - MLA units changed by an outdated mod can be built again, and AIs use them again
 - Penchant AIs' Avengers attack enemy orbital units while the AI also has a Helios
+- In Simplified Chinese, the AI personality Rush is now 快攻, so it no longer has the same name as Raider
 
 ## v7.14.0 - 2026-12-18
 
