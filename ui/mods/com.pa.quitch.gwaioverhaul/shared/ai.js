@@ -24,7 +24,8 @@ define([
 
   // Rapid Deployment starts with a land factory and only its fabricator. A unit
   // GWO does not know counts as an army.
-  var NOT_AN_ARMY = gwoGroup.structures.concat(
+  var NOT_AN_ARMY = gwoGroup.factories.concat(
+    gwoGroup.immobile,
     gwoGroup.fabbers,
     gwoGroup.naval,
     gwoGroup.orbital

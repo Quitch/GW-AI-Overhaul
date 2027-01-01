@@ -465,6 +465,12 @@ describe("coop_ai_effects", () => {
       gwoAI.armyGapClosable("landFactory", rapid.strippedUnits),
       true
     );
+    const replicate = await apply([
+      "gwaio_start_rapid",
+      "gwaio_replicate_tech",
+    ]);
+    assert.ok(replicate.units.includes(gwoUnit.replicate.factory));
+    assert.equal(gwoAI.armyGap(replicate.units), "landFactory");
     for (const id of [
       "gwc_enable_air_t1",
       "gwc_enable_bots_t1",
