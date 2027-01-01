@@ -8,6 +8,7 @@
 // and stock's gw_start/gw_dealer.js calls all three, so one may reintroduce them.
 
 const { listCardFiles, loadCard } = require("../lib/card-files.js");
+const { installCardHarness } = require("../lib/card-probe.js");
 const { reportFailures } = require("../lib/report-failures.js");
 
 const REQUIRED_FIELDS = [
@@ -32,7 +33,7 @@ const KNOWN_FIELDS = new Set(REQUIRED_FIELDS.concat(OPTIONAL_FIELDS));
 // Coverage floor. NOT_SHIPPED is swallowed generically below, so one broken
 // dependency can demote every card requiring it from checked to excluded with CI
 // still green. Raise this when coverage genuinely rises; never lower it to pass.
-const MIN_CHECKED = 185;
+const MIN_CHECKED = 244;
 
 function checkShape(file, card) {
   const problems = [];
@@ -73,6 +74,7 @@ function checkShape(file, card) {
 }
 
 function main() {
+  installCardHarness();
   const files = listCardFiles();
 
   let checked = 0;
