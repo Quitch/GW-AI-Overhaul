@@ -6,9 +6,8 @@
 // scripts/i18n/out/missing.<L>.<n>.json in --chunk sized pieces, replacing the
 // locale's earlier ones; --all writes every key instead, with PA's current
 // text as `existing`, for reviewing shipped translations; --report lists
-// entries in GWO's own files that override a PA entry, and exits 1 if any
-// do. See
-// docs/translations.md.
+// entries in GWO's own files that override a PA entry, and exits 1 for any not
+// in DELIBERATE_OVERRIDES. See docs/translations.md.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -22,6 +21,13 @@ const { paMedia, readLocale } = require("../lib/pa-locales.js");
 
 const OUT_DIR = path.join(__dirname, "out");
 const DEFAULT_CHUNK = 100;
+
+// Per locale, each key GWO overrides on purpose, with the PA text it replaces.
+// Once PA's text changes, the report fails until someone reviews the entry.
+const DELIBERATE_OVERRIDES = {
+  // PA gives Raider the same text.
+  "zh-CN": { Rush: "突袭" },
+};
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
@@ -124,17 +130,44 @@ function main(argv) {
   }
 }
 
+function splitOverrides(shipped, pa, deliberate) {
+  const split = { deliberate: [], unexpected: [] };
+  for (const key of Object.keys(shipped)) {
+    if (!Object.hasOwn(pa, key)) {
+      continue;
+    }
+    const text = pa[key].message;
+    const known =
+      Object.hasOwn(deliberate, key) &&
+      deliberate[key] === text &&
+      shipped[key].message !== text;
+    split[known ? "deliberate" : "unexpected"].push(key);
+  }
+  return split;
+}
+
 // --report: GWO's own entries that shadow one PA already ships.
 function reportOverrides(locale, line, pa) {
   const shipped = shippedFile(locale) || {};
-  const overrides = Object.keys(shipped).filter((key) =>
-    Object.hasOwn(pa, key)
+  const { deliberate, unexpected } = splitOverrides(
+    shipped,
+    pa,
+    DELIBERATE_OVERRIDES[locale] || {}
   );
-  console.log(line + ", " + overrides.length + " overrides in GWO's file");
-  if (overrides.length) {
+  console.log(
+    line +
+      ", " +
+      unexpected.length +
+      " overrides in GWO's file" +
+      (deliberate.length
+        ? ", and deliberate: " +
+          deliberate.map((k) => JSON.stringify(k)).join(", ")
+        : "")
+  );
+  if (unexpected.length) {
     process.exitCode = 1;
   }
-  for (const key of overrides) {
+  for (const key of unexpected) {
     console.log(
       "    " +
         JSON.stringify(key) +
@@ -177,4 +210,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { parseArgs, writeChunks };
+module.exports = { parseArgs, splitOverrides, writeChunks };

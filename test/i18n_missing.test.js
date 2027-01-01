@@ -1,14 +1,18 @@
 "use strict";
 
-// scripts/i18n/missing.js: its command line, and the work lists it writes.
-// Neither needs the PA install or the catalog.
+// scripts/i18n/missing.js: its command line, the work lists it writes, and which
+// overrides its report accepts. None needs the PA install or the catalog.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { parseArgs, writeChunks } = require("../scripts/i18n/missing.js");
+const {
+  parseArgs,
+  splitOverrides,
+  writeChunks,
+} = require("../scripts/i18n/missing.js");
 
 describe("parseArgs", () => {
   it("reads --all as --out that writes every key", () => {
@@ -32,6 +36,40 @@ describe("parseArgs", () => {
         message: "--chunk takes a whole number above 0, not " + value,
       });
     }
+  });
+});
+
+describe("splitOverrides", () => {
+  const shipped = { Rush: { message: "快攻" }, Ours: { message: "x" } };
+  const pa = (message) => ({ Rush: { message: message, file: "f.json" } });
+
+  it("accepts an override recorded with the game's current text", () => {
+    assert.deepEqual(splitOverrides(shipped, pa("突袭"), { Rush: "突袭" }), {
+      deliberate: ["Rush"],
+      unexpected: [],
+    });
+  });
+
+  it("reports an override that is not recorded", () => {
+    assert.deepEqual(splitOverrides(shipped, pa("突袭"), {}), {
+      deliberate: [],
+      unexpected: ["Rush"],
+    });
+  });
+
+  it("reports a recorded override that only repeats the game's text", () => {
+    const lost = { Rush: { message: "突袭" } };
+    assert.deepEqual(splitOverrides(lost, pa("突袭"), { Rush: "突袭" }), {
+      deliberate: [],
+      unexpected: ["Rush"],
+    });
+  });
+
+  it("reports a recorded override once the game's text changes", () => {
+    assert.deepEqual(splitOverrides(shipped, pa("快攻"), { Rush: "突袭" }), {
+      deliberate: [],
+      unexpected: ["Rush"],
+    });
   });
 });
 
