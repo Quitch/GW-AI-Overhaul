@@ -57,6 +57,14 @@ describe("splitOverrides", () => {
     });
   });
 
+  it("reports a recorded override that only repeats the game's text", () => {
+    const lost = { Rush: { message: "突袭" } };
+    assert.deepEqual(splitOverrides(lost, pa("突袭"), { Rush: "突袭" }), {
+      deliberate: [],
+      unexpected: ["Rush"],
+    });
+  });
+
   it("reports a recorded override once the game's text changes", () => {
     assert.deepEqual(splitOverrides(shipped, pa("快攻"), { Rush: "突袭" }), {
       deliberate: [],

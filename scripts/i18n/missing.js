@@ -136,8 +136,11 @@ function splitOverrides(shipped, pa, deliberate) {
     if (!Object.hasOwn(pa, key)) {
       continue;
     }
+    const text = pa[key].message;
     const known =
-      Object.hasOwn(deliberate, key) && deliberate[key] === pa[key].message;
+      Object.hasOwn(deliberate, key) &&
+      deliberate[key] === text &&
+      shipped[key].message !== text;
     split[known ? "deliberate" : "unexpected"].push(key);
   }
   return split;
