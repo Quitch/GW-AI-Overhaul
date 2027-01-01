@@ -968,6 +968,9 @@
   "Waiting for players": {
     "message": "Ожидание игроков"
   },
+  "Wall Upgrade Tech increases the health of walls by 200%.": {
+    "message": "Технология модернизации стен увеличивает прочность стен на 200%."
+  },
   "War:": {
     "message": "Война:"
   },

@@ -968,6 +968,9 @@
   "Waiting for players": {
     "message": "Warten auf Spieler"
   },
+  "Wall Upgrade Tech increases the health of walls by 200%.": {
+    "message": "Die Wand-Upgrade-Technologie erhöht die Gesundheit von Wänden um 200 %."
+  },
   "War:": {
     "message": "Krieg:"
   },
