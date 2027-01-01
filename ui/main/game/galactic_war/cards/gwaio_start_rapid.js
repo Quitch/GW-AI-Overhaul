@@ -11,6 +11,8 @@ define([
     bank: gwoBank,
     start: GWCStart,
     apply: function (inventory) {
+      inventory.addUnits([gwoUnit.botFactory, gwoUnit.botFabber]);
+
       var playerIsCluster = gwoCard.playerIsCluster(inventory);
 
       // See tech-cards.md, "Cluster and buildable types".

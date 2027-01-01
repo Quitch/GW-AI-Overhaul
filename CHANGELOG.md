@@ -23,6 +23,7 @@
 - The Galactic War Server Mods, AI Bugfixes and Enhancements, Queller AI, and Mod Changelogs mods are now required, and Community Mods installs them with GWO
 - Exiles armies can always build the Ambush Turret and the Strategic Missile Launcher, now that AI Bugfixes and Enhancements, which fixes them, is required
 - Singularity and MysticalFists' Galactic War cheat mods are now listed under Incompatible Mods when enabled
+- Rapid Deployment Commander starts with the Bot Factory and the Bot Fabricator
 
 ### Bugfix
 

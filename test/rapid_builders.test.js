@@ -21,8 +21,12 @@ const { CARDS_DIR } = require("../scripts/lib/card-files.js");
 const {
   createCapturingInventory,
   recordInto,
+  recordUnitsInto,
 } = require("../scripts/lib/capturing-inventory.js");
-const { installCardHarness } = require("../scripts/lib/card-probe.js");
+const {
+  grantedUnits,
+  installCardHarness,
+} = require("../scripts/lib/card-probe.js");
 
 installCardHarness();
 
@@ -96,6 +100,7 @@ const COMMANDER_BUILDS = "CmdBuild & Custom58";
 function runCard(isCluster) {
   const mods = [];
   const aiMods = [];
+  const addUnits = [];
   const inventory = createCapturingInventory({
     answers: {
       getTag: function (context, name, def) {
@@ -110,10 +115,14 @@ function runCard(isCluster) {
         return false;
       },
     },
-    capture: { addMods: recordInto(mods), addAIMods: recordInto(aiMods) },
+    capture: {
+      addMods: recordInto(mods),
+      addAIMods: recordInto(aiMods),
+      addUnits: recordUnitsInto(addUnits),
+    },
   });
   card.buff(inventory);
-  return { mods: mods, aiMods: aiMods };
+  return { mods: mods, aiMods: aiMods, addUnits: addUnits };
 }
 
 // The last write wins, and a Cluster Colonel's only write is cluster_setup.js's.
@@ -196,6 +205,23 @@ describe("Rapid Deployment's Colonel", () => {
   it("builds the mobile bots only when it is not Cluster's", () => {
     assert.ok(colonelBuilt(false).includes("AdvancedAssaultBot"));
     assert.ok(!colonelBuilt(true).includes("AdvancedAssaultBot"));
+  });
+});
+
+describe("Rapid Deployment's starting units", () => {
+  const { addUnits } = runCard(false);
+
+  it("add the Bot Factory and its fabricator, and nothing else", () => {
+    const granted = new Set(addUnits);
+    const start = grantedUnits(
+      loadCouiModule(path.join(CARDS_DIR, "gwc_start.js")),
+      gwoUnit
+    );
+    assert.deepEqual(
+      // The Commander's own path is undefined here.
+      [...granted].filter((unit) => unit && !start.has(unit)).sort(),
+      [gwoUnit.botFabber, gwoUnit.botFactory].sort()
+    );
   });
 });
 
