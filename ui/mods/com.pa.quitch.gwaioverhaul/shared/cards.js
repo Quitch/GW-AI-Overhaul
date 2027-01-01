@@ -500,6 +500,12 @@ define([
 
     floodsPlanets: floodsPlanets,
 
+    basicTreeWeight: function (inventory, chance) {
+      return hasUnit(inventory.units(), gwoGroup.landFactoriesAdvanced)
+        ? Math.round(chance * 0.3)
+        : chance;
+    },
+
     playerIsCluster: playerIsCluster,
 
     // Prefer the wrappers below, which keep the tables private. numberOfSystems

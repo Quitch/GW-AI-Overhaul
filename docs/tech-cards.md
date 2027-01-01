@@ -45,13 +45,12 @@ validator therefore continues to accept them. They are legitimate extension
 points, not typos.
 
 `npm run validate:cards` enforces this shape. It checks what `define()` returns. It
-does not call `deal`/`buff`/`dull`. The validator skips a card as `NOT_SHIPPED` when
-the card depends on a base-game module absent from this repo.
+does not call `deal`/`buff`/`dull`. It stubs `shared/gw_common`, and skips a card as
+`NOT_SHIPPED` when the card depends on any other base-game module absent from this
+repo. Today it skips none.
 
 The run prints the live tally. `MIN_CHECKED` is an enforced floor that must never be
-lowered to make a run pass. `test/card_deal_unit_gate.test.js` reaches the skipped
-cards. It stubs `shared/gw_common` and so loads every card. See
-[`testing.md`](testing.md).
+lowered to make a run pass. See [`testing.md`](testing.md).
 
 ## Which shape to write a card in
 
@@ -190,6 +189,7 @@ any other card's result. See [`galaxy.md`](galaxy.md), "Play-scene streams".
 | `commanderWeight(inventory, chance)`              | Scales with retinue size, capped at `chance * 2`.                         |
 | `subcommanderWeight(inventory, chance)`           | 0 until you field one, then full base weight, capped at 90.               |
 | `navalWeight(inventory, chance, dryChance)`       | Full weight only when planets flood.                                      |
+| `basicTreeWeight(inventory, chance)`              | Three tenths of the weight once you hold an advanced land or air factory. |
 | `floodsPlanets(inventory)`                        | The flooding test `navalWeight` uses, for a card that gates on it.        |
 | `heldInWar(inventory, cardId)`                    | The player, the host, or any other player in the session holds the card.  |
 | `warFloods(inventory)`                            | The battle's planets flood, whoever holds the flooding card.              |
@@ -335,6 +335,13 @@ the same exploration, or a player joins later with the Naval Commander. The hold
 Orbital Bombardment Tech then has no ships on planets with water, until they delete
 the card. The `dull` cannot test the war, because the host's cards are first applied
 while the war loads, before `model` exists.
+
+`basicTreeWeight` is for the basic air, bot, and vehicle trees. They rescue a player
+whose loadout has no good factory. An advanced air, bot, or vehicle factory
+(`gwoGroup.landFactoriesAdvanced`) does that better, so from then on a basic tree
+mostly takes the place of a better card in the offer. An advanced naval or orbital
+factory does not count: many planets have no water, and orbital units alone win few
+battles.
 
 ### A deal that arrives late, or empty
 

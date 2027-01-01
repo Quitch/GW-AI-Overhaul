@@ -13,6 +13,7 @@
 - A card's change to a stock build arm no longer reaches the capture tools of race and add-on units
 - Each mod in an applied inventory names the card that added it, in `card`
 - New card helpers `gwoCard.heldInWar(inventory, cardId)` and `gwoCard.warFloods(inventory)`, which test the hand of every player in a co-op war
+- New card helper `gwoCard.basicTreeWeight(inventory, chance)` and unit group `gwoGroup.landFactoriesAdvanced`, for a card that matters less once the player has an advanced land or air factory
 
 ### Changed
 
@@ -28,6 +29,12 @@
 - Naval upgrades are offered more often in wars where your tech floods planets
 - Tsunami Tech is offered more often with each naval upgrade you hold
 - In co-op, Orbital Bombardment Tech is no longer offered when another player's tech floods planets, and Tsunami Tech is no longer offered when another player holds Orbital Bombardment Tech
+- Basic Air, Bot, and Vehicle Tech and Complete Basic Factory Tech are offered less often once you have an advanced air, bot, or vehicle factory
+- Commander Ammunition Tech, Intelligence Fabrication Tech, Improved Intelligence Tech, and the Radar, ARKYD, Hermes, and Kessler Upgrade Techs are offered less often
+- Bounty Tech is offered less often near the start of a war
+- Eradication Tech is no longer offered while you hold Sudden Death Tech, which overrides it
+- Wall Upgrade Tech increases the health of walls by 200%, up from 50%, and is offered less often
+- Orbital Launcher Upgrade Tech no longer unlocks the Orbital Factory and the Jig
 
 ### Bugfix
 
@@ -37,6 +44,7 @@
 - MLA units changed by an outdated mod can be built again, and AIs use them again
 - Penchant AIs' Avengers attack enemy orbital units while the AI also has a Helios
 - In Simplified Chinese, the AI personality Rush is now 快攻, so it no longer has the same name as Raider
+- Penchant AIs no longer use the Nyx or the Exiles Cape, both unarmed radar jammers, as fighters or scouts. They go along with land attacks as escorts, so they can wait longer at the base
 
 ## v7.14.0 - 2026-12-18
 

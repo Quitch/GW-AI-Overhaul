@@ -968,6 +968,9 @@
   "Waiting for players": {
     "message": "Oczekiwanie na graczy"
   },
+  "Wall Upgrade Tech increases the health of walls by 200%.": {
+    "message": "Technologia ulepszająca zapory zwiększa ich żywotność o 200%."
+  },
   "War:": {
     "message": "Wojna:"
   },

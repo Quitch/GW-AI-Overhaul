@@ -19,10 +19,10 @@ define([
     deal: function (system, context) {
       var sizes = GW.balance.numberOfSystems;
       if (gwoCard.travelledFar(system, context, sizes)) {
-        return { chance: 80 };
+        return { chance: 30 };
       }
       return {
-        chance: gwoCard.travelledModerate(system, context, sizes) ? 40 : 20,
+        chance: gwoCard.travelledModerate(system, context, sizes) ? 20 : 10,
       };
     },
     buff: function (inventory) {

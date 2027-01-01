@@ -968,6 +968,9 @@
   "Waiting for players": {
     "message": "Wachten op spelers"
   },
+  "Wall Upgrade Tech increases the health of walls by 200%.": {
+    "message": "De opwaardeertechnologie voor muren verhoogt de gezondheid van muren met 200%."
+  },
   "War:": {
     "message": "Oorlog:"
   },

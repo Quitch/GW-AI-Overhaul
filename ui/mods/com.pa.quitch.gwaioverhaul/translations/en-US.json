@@ -4253,11 +4253,11 @@
   },
   "Wall Upgrade Tech": {
     "message": "Wall Upgrade Tech",
-    "description": "Name of the tech card gwaio_upgrade_wall, shown in the Data Bank card list, its tooltip and the tech deal on the galaxy map. \"Upgrade Tech\" is the shared suffix of every unit upgrade card; render it the same way across all of them and reuse the game's own word for Tech (a tech card). The game already translates the unit name \"Wall\"; use its stock rendering. The card's text, which repeats the name as its subject, reads \"Wall Upgrade Tech increases the health of walls by 50%.\"; keep the two consistent. (gwaio_upgrade_wall.js)"
+    "description": "Name of the tech card gwaio_upgrade_wall, shown in the Data Bank card list, its tooltip and the tech deal on the galaxy map. \"Upgrade Tech\" is the shared suffix of every unit upgrade card; render it the same way across all of them and reuse the game's own word for Tech (a tech card). The game already translates the unit name \"Wall\"; use its stock rendering. The card's text, which repeats the name as its subject, reads \"Wall Upgrade Tech increases the health of walls by 200%.\"; keep the two consistent. (gwaio_upgrade_wall.js)"
   },
-  "Wall Upgrade Tech increases the health of walls by 50%.": {
-    "message": "Wall Upgrade Tech increases the health of walls by 50%.",
-    "description": "Description of the upgrade tech card 'Wall Upgrade Tech', shown in the Data Bank card list, the card tooltip on the galaxy map and the tech deal after a battle. The card upgrades the Wall structure: its maximum health is multiplied by 1.5. The leading card name must match the translation of the card name 'Wall Upgrade Tech' exactly. Rendered as body text under the card name; the game appends a second paragraph about a new technology slot, so end the sentence with the same punctuation as the source. Keep '50%' exactly; 'walls' is the plain plural of the structure name. (gwaio_upgrade_wall.js)"
+  "Wall Upgrade Tech increases the health of walls by 200%.": {
+    "message": "Wall Upgrade Tech increases the health of walls by 200%.",
+    "description": "Description of the upgrade tech card 'Wall Upgrade Tech', shown in the Data Bank card list, the card tooltip on the galaxy map and the tech deal after a battle. The card upgrades the Wall structure: its maximum health is multiplied by 3. The leading card name must match the translation of the card name 'Wall Upgrade Tech' exactly. Rendered as body text under the card name; the game appends a second paragraph about a new technology slot, so end the sentence with the same punctuation as the source. Keep '200%' exactly; 'walls' is the plain plural of the structure name. (gwaio_upgrade_wall.js)"
   },
   "War:": {
     "message": "War:",

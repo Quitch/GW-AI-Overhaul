@@ -16,7 +16,7 @@ define([
     }),
     getContext: gwoCard.getContext,
     deal: function (system, context, inventory) {
-      return { chance: gwoCard.commanderWeight(inventory, 70) };
+      return { chance: gwoCard.commanderWeight(inventory, 35) };
     },
     buff: function (inventory) {
       inventory.addMods(

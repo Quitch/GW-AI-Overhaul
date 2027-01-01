@@ -25,7 +25,7 @@ define([
           ? 50
           : 200;
       }
-      return { chance: chance };
+      return { chance: gwoCard.basicTreeWeight(inventory, chance) };
     },
     buff: function (inventory) {
       inventory.addUnits(gwoGroup.airBasic);
