@@ -96,7 +96,9 @@ that fails, and it commits nothing. In order, it:
    race file's unit names are catalog keys.
 3. Runs `validate:race-trees` and
    `i18n:missing -- --report`. The last one fails if GWO's translations override
-   one the game ships, and prints how many keys each language still lacks.
+   one the game ships and the override is not recorded as deliberate
+   ([translations.md](translations.md)), and prints how many keys each language
+   still lacks.
 4. Stamps the version into all three files. In `modinfo.json` it also sets
    `date` to today and `build` to the install's PA build, from `build.txt` beside
    the media folder.

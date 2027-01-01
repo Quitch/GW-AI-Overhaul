@@ -65,8 +65,8 @@ tables already translate for a language is not translated again for that languag
 and does not appear in that language's file, even though the framework would let
 it override. So the same English key can be in `de.json` and absent from
 `fr.json`. `i18n:missing --report` lists any entry that does override a game
-entry; it must come back empty before a merge, and any deliberate override needs
-a changelog line.
+entry, and it must list none before a merge. For a deliberate override, see
+"Contributing a corrected translation" below.
 
 ## Tooling
 
@@ -102,7 +102,7 @@ names themselves (Legion, Bugs, Exiles) stay in.
 | ------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `npm run i18n:extract`          | no               | Counts by role and file; `--json` dumps the site map.                                                                                                                                                                                                                                                                                      |
 | `npm run i18n:catalog`          | no               | Writes `en-US.json`. Keeps every existing description, generated or hand-edited; `--regenerate` rewrites them all. Drops and prints keys no longer in the tree.                                                                                                                                                                            |
-| `npm run i18n:missing`          | **yes**          | Per language, the catalog keys the game does not translate. `--out --chunk N` writes work lists to `scripts/i18n/out/`, replacing that language's earlier ones; `--all` writes every key instead, with the game's text as `existing`; `--report` lists overrides and exits 1 if there are any.                                             |
+| `npm run i18n:missing`          | **yes**          | Per language, the catalog keys the game does not translate. `--out --chunk N` writes work lists to `scripts/i18n/out/`, replacing that language's earlier ones; `--all` writes every key instead, with the game's text as `existing`; `--report` lists overrides and exits 1 if any is not deliberate.                                     |
 | `npm run i18n:glossary`         | **yes**          | Per language, how the game's own tables render shared terms (Commander, Tech, Data Bank, unit names…) to `scripts/i18n/out/glossary.<lang>.md`.                                                                                                                                                                                            |
 | `npm run i18n:merge`            | no               | Assembles `scripts/i18n/out/missing.<lang>.<n>.json` into `translations/<lang>.json`: empty messages and descriptions dropped, keys sorted, Prettier-identical, idempotent.                                                                                                                                                                |
 | `npm run i18n:playglot`         | **yes**          | Writes every catalog key as one Playglot import CSV, `scripts/i18n/out/gwo-strings.csv` (`--out <file>` elsewhere): Key, `English(en)`, the description as Context, and a `Language(code)` column per shipped language (`es` and `pl` without the region, as Playglot names them) holding GWO's entry, else the game's text, else nothing. |
@@ -177,7 +177,7 @@ Conventions the notes and the translations follow:
 3. Translate the work lists in `scripts/i18n/out/`, one language per chunk,
    filling `message` and leaving what you cannot translate empty.
 4. `npm run i18n:merge`, then `npm run validate:translations` and
-   `PA_MEDIA=… npm run i18n:missing -- --report` (must list nothing).
+   `PA_MEDIA=… npm run i18n:missing -- --report` (must exit 0).
 5. In-game: a non-English locale shows the new text with the game's own labels
    still translated, and the log has one `[ModTranslations]` line per page load
    (every panel, not only GWO's scenes), ahead of the scene's own scripts.
@@ -194,5 +194,9 @@ developer's change in the repo.
 
 If the game's own translation of a GWO string is wrong, the fix goes in the
 language's file here and overrides the game's entry at runtime. Add the entry
-under its English key, run `npm run validate:translations`, and note the override
-in the changelog so the review of `i18n:missing --report` knows it is deliberate.
+under its English key, and run `npm run validate:translations`. Then record the
+key in `DELIBERATE_OVERRIDES` in `scripts/i18n/missing.js`, with the game's text
+that it replaces, and add a changelog line. Without the record,
+`i18n:missing --report` exits 1 and stops `npm run release`. It does so again once
+the game's text changes. If the game's new text is right, remove the override and
+its record.
