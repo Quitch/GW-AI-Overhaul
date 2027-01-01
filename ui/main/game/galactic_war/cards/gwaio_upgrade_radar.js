@@ -9,6 +9,7 @@ define([
     icon: "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/img/tech/gwc_intelligence_fabrication_upgrade.png",
     audio: "/VO/Computer/gw/board_tech_available_efficiency",
     requires: gwoUnit.radar,
+    chance: 20,
     buff: function (inventory) {
       inventory.addMods(
         gwoCard.mods(

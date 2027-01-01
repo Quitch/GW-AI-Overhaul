@@ -12,6 +12,7 @@
 - `shared/units.js` names the base game's capture tools
 - A card's change to a stock build arm no longer reaches the capture tools of race and add-on units
 - Each mod in an applied inventory names the card that added it, in `card`
+- New card helper `gwoCard.basicTreeWeight(inventory, chance)` and unit group `gwoGroup.landFactoriesAdvanced`, for a card that matters less once the player has an advanced land or air factory
 
 ### Changed
 
@@ -23,6 +24,10 @@
 - The Galactic War Server Mods, AI Bugfixes and Enhancements, Queller AI, and Mod Changelogs mods are now required, and Community Mods installs them with GWO
 - Exiles armies can always build the Ambush Turret and the Strategic Missile Launcher, now that AI Bugfixes and Enhancements, which fixes them, is required
 - Singularity and MysticalFists' Galactic War cheat mods are now listed under Incompatible Mods when enabled
+- Basic Air, Bot, and Vehicle Tech and Complete Basic Factory Tech are offered less often once you have an advanced air, bot, or vehicle factory
+- Commander Ammunition Tech, Intelligence Fabrication Tech, Improved Intelligence Tech, and the Radar, ARKYD, Hermes, and Kessler Upgrade Techs are offered less often
+- Bounty Tech is offered less often near the start of a war
+- Eradication Tech is no longer offered while you hold Sudden Death Tech, which overrides it
 
 ### Bugfix
 

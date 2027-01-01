@@ -9,6 +9,7 @@ define([
     icon: "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/img/tech/gwc_orbital_fighter_upgrade.png",
     audio: "/VO/Computer/gw/board_tech_available_ammunition",
     requires: gwoUnit.hermes,
+    chance: 20,
     buff: function (inventory) {
       inventory.addMods(
         gwoCard.mods(

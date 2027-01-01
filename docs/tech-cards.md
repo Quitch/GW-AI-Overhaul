@@ -189,6 +189,7 @@ any other card's result. See [`galaxy.md`](galaxy.md), "Play-scene streams".
 | `commanderWeight(inventory, chance)`              | Scales with retinue size, capped at `chance * 2`.                         |
 | `subcommanderWeight(inventory, chance)`           | 0 until you field one, then full base weight, capped at 90.               |
 | `navalWeight(inventory, chance, dryChance)`       | Full weight only when planets flood.                                      |
+| `basicTreeWeight(inventory, chance)`              | Three tenths of the weight once you hold an advanced land or air factory. |
 | `floodsPlanets(inventory)`                        | The flooding test `navalWeight` uses, for a card that gates on it.        |
 | `playerIsCluster(inventory)`                      | The player picked Cluster. Read the passed inventory, not the host's.     |
 | `hasAdvancedFabber(inventory)`                    | The player holds an advanced fabber, bar a Cluster player's Colonel.      |
@@ -314,6 +315,13 @@ offering a card that just became useful at a throwaway weight.
 on: a naval start, or Tsunami tech. A player who owns ships cannot always use them,
 and most generated systems have little water. Elsewhere the dealer therefore offers
 the card proportionately less, and does not withhold it outright.
+
+`basicTreeWeight` is for the basic air, bot, and vehicle trees. They rescue a player
+whose loadout has no good factory. An advanced air, bot, or vehicle factory
+(`gwoGroup.landFactoriesAdvanced`) does that better, so from then on a basic tree
+mostly takes the place of a better card in the offer. An advanced naval or orbital
+factory does not count: many planets have no water, and orbital units alone win few
+battles.
 
 ### A deal that arrives late, or empty
 
