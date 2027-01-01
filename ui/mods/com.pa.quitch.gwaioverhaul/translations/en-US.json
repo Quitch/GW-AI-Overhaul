@@ -2691,9 +2691,9 @@
     "message": "Orbital Bombardment Tech",
     "description": "Name of a tech card; a short title (noun phrase). Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The card strips trees, lava and water from every planet the player fights on, so units can move freely. 'Orbital Bombardment' is the flavour explanation (the planets have been bombed flat), not a weapon the player uses. Must agree with the card body 'Orbital Bombardment Tech removes all trees, lava, and water...'. (gwaio_enable_orbitalbombardment.js)"
   },
-  "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in.": {
-    "message": "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in.",
-    "description": "Body text of a tech card. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The card makes the war generate every battle planet without trees, lava or water. 'systems' means star systems on the galaxy map; 'you' is the player, singular. The opening 'Orbital Bombardment Tech' must match the card name. (gwaio_enable_orbitalbombardment.js)"
+  "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in. You can no longer build naval units.": {
+    "message": "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in. You can no longer build naval units.",
+    "description": "Body text of a tech card. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. The card makes the war generate every battle planet without trees, lava or water. 'systems' means star systems on the galaxy map; 'you' is the player, singular. The second sentence is the card's price: the player loses every ship and naval factory while they hold the card. The opening 'Orbital Bombardment Tech' must match the card name. (gwaio_enable_orbitalbombardment.js)"
   },
   "Orbital Combat Tech": {
     "message": "Orbital Combat Tech",

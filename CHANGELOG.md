@@ -23,6 +23,9 @@
 - The Galactic War Server Mods, AI Bugfixes and Enhancements, Queller AI, and Mod Changelogs mods are now required, and Community Mods installs them with GWO
 - Exiles armies can always build the Ambush Turret and the Strategic Missile Launcher, now that AI Bugfixes and Enhancements, which fixes them, is required
 - Singularity and MysticalFists' Galactic War cheat mods are now listed under Incompatible Mods when enabled
+- Orbital Bombardment Tech removes your naval units, and naval tech is no longer offered while you hold it
+- Naval upgrades are offered more often in wars where your tech floods planets
+- Tsunami Tech is offered more often with each naval upgrade you hold
 
 ### Bugfix
 

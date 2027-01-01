@@ -1,11 +1,12 @@
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_groups.js",
   "shared/gw_common",
-], function (gwoCard, GW) {
+], function (gwoCard, gwoGroup, GW) {
   return {
     visible: _.constant(true),
     describe: _.constant(
-      "!LOC:Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in."
+      "!LOC:Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in. You can no longer build naval units."
     ),
     summarize: _.constant("!LOC:Orbital Bombardment Tech"),
     icon: _.constant(
@@ -28,6 +29,8 @@ define([
     buff: function () {
       // performed in referee_config.js
     },
-    dull: function () {},
+    dull: function (inventory) {
+      inventory.removeUnits(gwoGroup.naval);
+    },
   };
 });

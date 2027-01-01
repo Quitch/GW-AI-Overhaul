@@ -161,7 +161,7 @@ define([
     return memo.units.slice();
   };
 
-  // A unit a loadout removed never returns to units(), so it is not counted.
+  // A unit a held card's dull() removed cannot be granted, so it is not counted.
   var missingObtainableUnit = function (inventory, units) {
     var removed = _.isFunction(inventory.removedUnits)
       ? inventory.removedUnits()

@@ -255,8 +255,8 @@ routes:
    unlock cards. Their whole purpose is to be offered to a player who has none of
    the units.
    They deal while `gwoCard.missingObtainableUnit(inventory, group)` is true.
-   It skips the units in `inventory.removedUnits()`, which a loadout's `dull()`
-   removed for good, so a card that would add nothing is not dealt.
+   It skips the units in `inventory.removedUnits()`, which a held card's `dull()`
+   removed, so a card that would add nothing is not dealt.
    `gwoCard.missingUnit` is deprecated. It reads only `units()`, so it counts a
    removed unit as missing, and it stays exported only for card mods that still
    call it. To ask whether the player lacks a unit, use
@@ -315,6 +315,12 @@ offering a card that just became useful at a throwaway weight.
 on: a naval start, or Tsunami tech. A player who owns ships cannot always use them,
 and most generated systems have little water. Elsewhere the dealer therefore offers
 the card proportionately less, and does not withhold it outright.
+
+Orbital Bombardment Tech dries every planet, so its `dull` removes `gwoGroup.naval`.
+That closes each naval card that gates on a ship or a naval factory. Anti-Ship Ammo
+Tech and Torpedo Launcher Upgrade Tech gate on neither, so they test for the card
+themselves. `test/naval_cards.test.js` sweeps both rules, and checks that Tsunami
+Tech counts every naval card.
 
 ### A deal that arrives late, or empty
 
@@ -950,10 +956,10 @@ Five rules keep this affordable and safe:
 
 The applied inventory's `removedUnits` lists every unit that a card's
 `removeUnits` took away. Those that no card grants back are the inventory's
-**stripped** units: the units a loadout's `dull()` forbids, such as Tourist
-Commander's extractors and Jig. They ride on the applied inventory as
-`strippedUnits`, which is not enumerable, so no copy, save, or stored record
-carries them.
+**stripped** units: the units a card's `dull()` forbids, such as Tourist
+Commander's extractors and Jig, or Orbital Bombardment Tech's ships. They ride
+on the applied inventory as `strippedUnits`, which is not enumerable, so no
+copy, save, or stored record carries them.
 
 ### Scoring
 
