@@ -7,23 +7,15 @@ X?".
 The scope is `ui/**` only. `scripts/**` and `test/**` are Node-only tooling and
 are exempt. `eslint.config.mjs` has a separate override block for them.
 
-The same `ui/**` scope carries the `eslint-plugin-lodash` `v3` rules, because `_`
-is a PA runtime global the Node tooling does not have. Every non-`prefer-*` rule is
-on. Every `prefer-*` rule is off, as a style preference over a native equivalent.
-ESLint is held at 9.x because the plugin calls `context.getSourceCode`, which
-ESLint 10 removed, and `eslint-plugin-es-x` is held at 9.x for the same reason
-(its 10.x needs ESLint >= 10.6).
-
 ## ES2026, and nothing later
 
-`eslint.config.mjs` applies `eslint-plugin-es-x`'s `no-new-in-esnext` and
-`no-new-in-esnext-intl-api` rules to `ui/**`. They ban what came after ES2026,
-the newest edition that Chromium 150 runs in full. In es-x 9.x they miss
-`Iterator.prototype.chunks`, `includes`, `join` and `windows`, which Chromium 150
-lacks, so `no-nonstandard-iterator-prototype-properties` bans those. es-x cannot
-tell the type of a function parameter, so a call on one passes lint. es-x has no
-`restrict-to-es2026` preset. es-x 9.x also still files the ES2026 additions
-under esnext, so the config turns those rules off again one at a time.
+`eslint.config.mjs` applies `eslint-plugin-es-x`'s `restrict-to-es2025` and
+`no-new-in-esnext` rules, each with its `-intl-api` twin, to `ui/**`. es-x has no
+`restrict-to-es2026` preset, so the config switches the `no-new-in-es2026` rules
+off again. What is left bans everything after ES2026, the newest edition that
+Chromium 150 runs in full. es-x cannot tell the type of a function parameter, so a
+call on one to a method that Chromium 150 lacks passes lint.
+`Iterator.prototype.join` is an example.
 
 The level was measured in a running PA (CEF, build 124755): a sample of ES2015
 to ES2021 features, and every ES2022 to ES2026 feature and Intl addition that
@@ -67,8 +59,12 @@ The globals in every scene are **lodash** (`_`), **jQuery** (`$`), **Knockout**
 testable path can use it. That is why `shared/gwo_rng.js` exists and carries its
 own PRNG. See [`galaxy.md`](galaxy.md), "Why a bespoke PRNG".
 
-Lodash is the workaround for most missing builtins. GWO relies on two of its
-behaviours deliberately:
+Write new code with native JS, not lodash. Replace an existing lodash call only when
+you change the code around it, and check the edge cases first. Lodash methods accept
+`null` and `undefined`, and `_.forEach` stops when its callback returns `false`.
+lodash 3 does not know `Map` and `Set`: `_.cloneDeep` turns a `Map` into `{}`, and
+`_.isEqual` says that two equal Maps differ. GWO relies on two lodash behaviours
+deliberately:
 
 - `_.sortBy` is **stable**. That is what keeps non-host clients in their existing
   order during colour allocation.

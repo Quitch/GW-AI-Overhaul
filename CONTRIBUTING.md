@@ -4,7 +4,7 @@ This project welcomes any changes which aim to build upon existing features or s
 
 ## Tooling
 
-Run `npm ci` once to install this project's tooling (eslint, eslint-plugin-es-x, eslint-plugin-lodash, stylelint, prettier, markdownlint) at the versions CI checks against - `package-lock.json` locks them (`package.json` gives `^` ranges), and `npm ci` installs exactly what the lock says, so a local pass means CI will pass too. Dependabot proposes version bumps as reviewable PRs.
+Run `npm ci` once to install this project's tooling (eslint, eslint-plugin-es-x, stylelint, prettier, markdownlint) at the versions CI checks against - `package-lock.json` locks them (`package.json` gives `^` ranges), and `npm ci` installs exactly what the lock says, so a local pass means CI will pass too. Dependabot proposes version bumps as reviewable PRs.
 
 Before submitting a change, run:
 

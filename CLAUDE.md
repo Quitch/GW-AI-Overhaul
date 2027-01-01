@@ -54,11 +54,9 @@ named:
   rather than erroring. `stylelint.config.mjs` checks it against caniuse for
   Chromium 150, plus a short list of features that never shipped in Blink.
   ([`constraints.md`](docs/constraints.md))
-- **The lodash `v3` lint rules cover `ui/**` only, and ESLint is held at 9.x.**
-  Every non-`prefer-*` rule is on, and every `prefer-*` rule is off.
-  `eslint-plugin-lodash` calls `context.getSourceCode`, which ESLint 10 removed,
-  so `eslint`, `@eslint/js`, and `eslint-plugin-es-x` stay on 9.x and Dependabot
-  ignores their major bumps.
+- **Write new code with native JS, not lodash.** Replace an existing lodash call
+  only when you change the code around it, and check the edge cases first.
+  ([`constraints.md`](docs/constraints.md))
 - **A shadowed file is a full copy, not a diff.** Prefer injecting into a scene or
   hijacking a function; shadow only when neither works.
   ([`shadowing.md`](docs/shadowing.md))

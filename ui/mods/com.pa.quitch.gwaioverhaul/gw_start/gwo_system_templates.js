@@ -293,7 +293,6 @@ define([
           // by deep equality, and this lookup must be by instance.
           var usedIndexContainer = _.find(
             usedIndexContainers,
-            // eslint-disable-next-line lodash/matches-prop-shorthand
             function (container) {
               return container.planets === plnt.fromRandomList;
             }

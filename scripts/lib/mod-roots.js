@@ -48,7 +48,8 @@ function zipPriority(zip, file) {
     return JSON.parse(text).priority || DEFAULT_PRIORITY;
   } catch (error) {
     throw new Error(
-      file + ": cannot read the priority in modinfo.json: " + error.message
+      file + ": cannot read the priority in modinfo.json: " + error.message,
+      { cause: error }
     );
   }
 }
