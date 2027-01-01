@@ -713,7 +713,6 @@ define([
     var kept = _.find(
       standInsKept,
       // By instance, not by the deep equality the shorthand would use.
-      // eslint-disable-next-line lodash/matches-shorthand
       function (entry) {
         return entry.vanilla === vanilla && entry.race === race;
       }

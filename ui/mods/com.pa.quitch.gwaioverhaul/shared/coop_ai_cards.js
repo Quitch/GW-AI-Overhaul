@@ -101,7 +101,6 @@ define([
       _.find(
         memo.keyed,
         // By instance, not by the deep equality the shorthand would use.
-        // eslint-disable-next-line lodash/matches-prop-shorthand
         function (entry) {
           return entry.list === list;
         }
@@ -510,7 +509,6 @@ define([
         memo.heldTech,
         // Not the value shorthand: lodash 3 compares an object value by deep
         // equality, and this lookup must be by instance.
-        // eslint-disable-next-line lodash/matches-prop-shorthand
         function (entry) {
           return entry.inventory === inventory;
         }

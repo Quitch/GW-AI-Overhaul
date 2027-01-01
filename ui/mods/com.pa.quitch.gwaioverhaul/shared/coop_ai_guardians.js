@@ -87,7 +87,6 @@ define([
       var hit = _.find(
         copies,
         // By instance, not by the deep equality the shorthand would use.
-        // eslint-disable-next-line lodash/matches-prop-shorthand
         function (entry) {
           return entry.saved === saved;
         }

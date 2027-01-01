@@ -10,10 +10,9 @@ player, see the repo's [README](../README.md). For how to submit a change, see
 
 If you are new to the codebase, read these documents in this order:
 
-1. **[constraints.md](constraints.md)**. The runtime is Chrome 40. Read this
-   first. Chrome 40 does not support features that you would otherwise use by
-   reflex (`let`, arrow functions, template literals, `class`). One arrow
-   function silently kills an entire scene.
+1. **[constraints.md](constraints.md)**. The runtime is Chromium 150 (CEF). Read
+   this first. Shipped code may use ES2026 but nothing later, and no top-level
+   `let`, `const` or `class`. One parse error silently kills an entire scene.
 2. **[architecture.md](architecture.md)**. This doc covers the shape of the tree,
    how scenes and entry points work, and what runs when a battle launches.
 3. **[shadowing.md](shadowing.md)**. This doc covers how GWO overrides base-game
@@ -72,10 +71,8 @@ covers each one in full:
   `/pa/terrain/*.json` hangs every player at loading with no error. The hang
   does not happen when GWO or GW Server Mods supplied the mod.
   → [galaxy.md](galaxy.md)
-- **`filter`, `animation`, `@keyframes` and `mask-*` (bar `mask-type`) are all
-  inert in Chrome 40.**
-  → [constraints.md](constraints.md)
-- **`justify-content: space-evenly` parses and does nothing.**
+- **Unsupported CSS is dropped without a warning.** `stylelint.config.mjs` is
+  the check.
   → [constraints.md](constraints.md)
 
 ## On comments in this codebase

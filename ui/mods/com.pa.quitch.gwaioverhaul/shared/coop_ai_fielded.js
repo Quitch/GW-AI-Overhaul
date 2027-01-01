@@ -67,7 +67,6 @@ define([
       var at = _.findIndex(
         cache,
         // By instance, not by the deep equality the shorthand would use.
-        // eslint-disable-next-line lodash/matches-prop-shorthand
         function (entry) {
           return entry.saved === saved;
         }

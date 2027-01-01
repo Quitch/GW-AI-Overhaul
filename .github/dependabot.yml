@@ -18,8 +18,8 @@ updates:
       # harness (scripts/lib/amd-loader.js) - never shipped to players, so
       # upstream lodash CVEs don't apply here. See dismissed alerts for detail.
       - dependency-name: "lodash"
-      # eslint, @eslint/js and eslint-plugin-es-x are held on 9.x. Why:
-      # docs/constraints.md.
+      # eslint, @eslint/js and eslint-plugin-es-x move together: es-x 10.x requires
+      # ESLint >= 10.6, so a major bump of one alone breaks lint.
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
