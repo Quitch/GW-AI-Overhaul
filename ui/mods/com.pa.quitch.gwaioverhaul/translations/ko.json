@@ -968,6 +968,9 @@
   "Waiting for players": {
     "message": "플레이어 대기 중"
   },
+  "Wall Upgrade Tech increases the health of walls by 200%.": {
+    "message": "방벽 업그레이드 기술은 방벽의 HP를 200% 증가시킵니다."
+  },
   "War:": {
     "message": "전쟁:"
   },
