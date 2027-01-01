@@ -17,8 +17,11 @@ ESLint 10 removed, and `eslint-plugin-es-x` is held at 9.x for the same reason
 ## ES2026, and nothing later
 
 `eslint.config.mjs` applies `eslint-plugin-es-x`'s `no-new-in-esnext` and
-`no-new-in-esnext-intl-api` rules to `ui/**`. They ban every feature newer than
-ES2026, the newest edition that Chromium 150 runs in full. es-x has no
+`no-new-in-esnext-intl-api` rules to `ui/**`. They ban what came after ES2026,
+the newest edition that Chromium 150 runs in full. In es-x 9.x they miss
+`Iterator.prototype.chunks`, `includes`, `join` and `windows`, which Chromium 150
+lacks, so `no-nonstandard-iterator-prototype-properties` bans those. es-x cannot
+tell the type of a function parameter, so a call on one passes lint. es-x has no
 `restrict-to-es2026` preset. es-x 9.x also still files the ES2026 additions
 under esnext, so the config turns those rules off again one at a time.
 
