@@ -284,8 +284,8 @@ The rest of the components are:
   decision stream only breaks a tie between equal scores. It is keyed by the
   deal and the rerolls spent on it, like the hand it judges, so a reload
   mid-decision settles the same way. The factory stream picks the T1 factory
-  card an AI without a basic land factory is given in place of a hand, keyed by
-  the deal, so a reload gives the same card.
+  card given in place of a hand to an AI that lacks a basic land factory, or a
+  unit for it to build, keyed by the deal, so a reload gives the same card.
 - **`<cardId>`**: a deal calls `deal()` on every card in the deck and keeps one result.
   A shared sequential rng would therefore couple every card's draws to every other
   card's draw count. With a key per card id, adding or removing a draw inside one card

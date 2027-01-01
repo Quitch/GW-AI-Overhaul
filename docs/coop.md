@@ -716,7 +716,7 @@ leaves a free slot (`starting_inventory.js`). If no card qualifies, the bank is
 full, the card cannot be dealt, or the gap is still there after the apply (a
 third-party `dull` could strip the factory), the deal goes on to a hand as usual
 and the log says why. The same held-card rule then keeps the factory card until
-another card gives the AI a land factory.
+other cards give the AI what that card gave.
 
 An AI holds only cards it was dealt, as `validateStartingInventory` requires, so
 the factory card waits for its first deal, and that comes with the host's first
@@ -830,8 +830,7 @@ reads every star's AI. The prune:
    compared, so they need not be on the same scale. A candidate whose deletion
    would leave more cards without a slot than the bank has now, such as a card
    that brought two slots in a full bank, is kept. So is one whose deletion
-   would leave the AI without a basic land factory or an extractor that it has
-   now.
+   would open a gap in `armyGap` that the AI does not have now.
 3. **Deletes greedily**, most worth to the Guardians first, then least worth
    to the AI, then by index. Each deletion is applied with those before it,
    from the saved cards by their first index, and stands only if no more cards

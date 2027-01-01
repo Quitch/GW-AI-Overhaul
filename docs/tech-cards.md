@@ -1098,10 +1098,10 @@ inventories are read from their stored records, so they can lag a GWO update
    Basic Vehicle Tech for Complete Vehicle Tech, say. Both sides pay the same slot
    price, a full bank's. The loadout in first place never goes. Nor does a card
    whose deletion frees no slot for the best card, such as one that brought its
-   own slot, or whose deletion would leave the AI without a basic land factory
-   or an extractor that it has now. So an AI keeps the T1 factory card it was
-   assigned ([`coop.md`](coop.md), "Settling deals") only until another card
-   gives it a land factory.
+   own slot, or whose deletion would leave the AI without a basic land factory,
+   a land or air unit that is not a fabricator, or an extractor that it has now.
+   So an AI keeps the T1 factory card it was assigned ([`coop.md`](coop.md),
+   "Settling deals") only until other cards give it what that card gave.
 8. Otherwise the hand is declined, the bank being full.
 
 Before The Guardians, an AI also deletes the held cards that help them more
