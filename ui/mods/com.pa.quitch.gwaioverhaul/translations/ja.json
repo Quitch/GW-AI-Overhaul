@@ -968,6 +968,9 @@
   "Waiting for players": {
     "message": "プレイヤーを待機中"
   },
+  "Wall Upgrade Tech increases the health of walls by 200%.": {
+    "message": "防壁アップグレードテクノは、防壁のライフ（耐久力）を200%増加する"
+  },
   "War:": {
     "message": "戦争:"
   },

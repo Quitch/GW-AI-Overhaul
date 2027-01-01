@@ -971,6 +971,9 @@
   "Waiting for players": {
     "message": "正在等待玩家"
   },
+  "Wall Upgrade Tech increases the health of walls by 200%.": {
+    "message": "围墙升级科技可使围墙的生命值增加200%。"
+  },
   "War:": {
     "message": "战争："
   },
