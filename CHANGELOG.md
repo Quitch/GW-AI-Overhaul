@@ -18,12 +18,10 @@
 ### Changed
 
 - A Replicate star's Threat Level is more accurate
-- Bugs armies build the Scourge Toxin Launcher without AI Bugfixes and Enhancements, now that Bug Faction fixes its missile
 - In new wars Replicate stars have minions
 - Section 17's Dox Materializer comes with the Bot Factory again
 - Space Excavation Commander's Orbital Launchers take up less space, so AI allies are less likely to be late building their first one
 - The Galactic War Server Mods, AI Bugfixes and Enhancements, Queller AI, and Mod Changelogs mods are now required, and Community Mods installs them with GWO
-- Exiles armies can always build the Ambush Turret and the Strategic Missile Launcher, now that AI Bugfixes and Enhancements, which fixes them, is required
 - Singularity and MysticalFists' Galactic War cheat mods are now listed under Incompatible Mods when enabled
 - Orbital Bombardment Tech removes your naval units, and naval tech is no longer offered while you hold it
 - Naval upgrades are offered more often in wars where your tech floods planets
