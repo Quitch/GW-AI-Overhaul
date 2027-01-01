@@ -19,7 +19,8 @@ define([
     deal: function (system, context, inventory) {
       var sizes = GW.balance.numberOfSystems;
       return gwoCard.conditionalDeal(
-        gwoCard.hasUnit(inventory.units(), gwoGroup.navalMobile),
+        !inventory.hasCard("gwaio_enable_orbitalbombardment") &&
+          gwoCard.hasUnit(inventory.units(), gwoGroup.navalMobile),
         gwoCard.navalWeight(
           inventory,
           gwoCard.travelledShort(system, context, sizes) ? 60 : 30

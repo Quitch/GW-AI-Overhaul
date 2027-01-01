@@ -11,7 +11,7 @@ define([
     audio: "/VO/Computer/gw/board_tech_available_sea",
     requires: gwoUnit.navalFactoryAdvanced,
     chance: function (inventory) {
-      return gwoCard.navalWeight(inventory, 30);
+      return gwoCard.navalWeight(inventory, 60);
     },
     buff: function (inventory) {
       inventory.addMods(

@@ -9,7 +9,9 @@ define([
     icon: "coui://ui/main/game/galactic_war/gw_play/img/tech/gwc_naval.png",
     counter: "gwaio_anti_hover",
     chance: function (inventory) {
-      return gwoCard.navalWeight(inventory, 40, 15);
+      return inventory.hasCard("gwaio_enable_orbitalbombardment")
+        ? 0
+        : gwoCard.navalWeight(inventory, 40, 15);
     },
     armour: {
       AT_Hover: 0.5,

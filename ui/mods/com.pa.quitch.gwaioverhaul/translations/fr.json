@@ -599,8 +599,8 @@
   "Orbital Bombardment Tech": {
     "message": "Technologie de bombardement orbital"
   },
-  "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in.": {
-    "message": "La Technologie de bombardement orbital supprime tous les arbres, la lave et l'eau des systèmes où vous combattez."
+  "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in. You can no longer build naval units.": {
+    "message": "La Technologie de bombardement orbital supprime tous les arbres, la lave et l'eau des systèmes où vous combattez. Vous ne pouvez plus construire d'unités navales."
   },
   "Orbital Cooldown Tech": {
     "message": "Technologie de recharge orbitale"

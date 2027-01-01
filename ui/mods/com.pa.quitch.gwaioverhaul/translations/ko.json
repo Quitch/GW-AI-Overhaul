@@ -599,8 +599,8 @@
   "Orbital Bombardment Tech": {
     "message": "궤도 폭격 기술"
   },
-  "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in.": {
-    "message": "궤도 폭격 기술은 전투하는 행성계에서 모든 나무, 용암, 물을 제거합니다."
+  "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in. You can no longer build naval units.": {
+    "message": "궤도 폭격 기술은 전투하는 행성계에서 모든 나무, 용암, 물을 제거합니다. 더 이상 해양 유닛을 생산할 수 없습니다."
   },
   "Orbital Cooldown Tech": {
     "message": "궤도 쿨다운 기술"

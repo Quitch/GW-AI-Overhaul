@@ -191,6 +191,8 @@ any other card's result. See [`galaxy.md`](galaxy.md), "Play-scene streams".
 | `navalWeight(inventory, chance, dryChance)`       | Full weight only when planets flood.                                      |
 | `basicTreeWeight(inventory, chance)`              | Three tenths of the weight once you hold an advanced land or air factory. |
 | `floodsPlanets(inventory)`                        | The flooding test `navalWeight` uses, for a card that gates on it.        |
+| `heldInWar(inventory, cardId)`                    | The player, the host, or any other player in the session holds the card.  |
+| `warFloods(inventory)`                            | The battle's planets flood, whoever holds the flooding card.              |
 | `playerIsCluster(inventory)`                      | The player picked Cluster. Read the passed inventory, not the host's.     |
 | `hasAdvancedFabber(inventory)`                    | The player holds an advanced fabber, bar a Cluster player's Colonel.      |
 | `antiTechDeal(inventory, base, excludedId)`       | The `gwaio_anti_*` counter-tech shape.                                    |
@@ -255,8 +257,8 @@ routes:
    unlock cards. Their whole purpose is to be offered to a player who has none of
    the units.
    They deal while `gwoCard.missingObtainableUnit(inventory, group)` is true.
-   It skips the units in `inventory.removedUnits()`, which a loadout's `dull()`
-   removed for good, so a card that would add nothing is not dealt.
+   It skips the units in `inventory.removedUnits()`, which a held card's `dull()`
+   removed, so a card that would add nothing is not dealt.
    `gwoCard.missingUnit` is deprecated. It reads only `units()`, so it counts a
    removed unit as missing, and it stays exported only for card mods that still
    call it. To ask whether the player lacks a unit, use
@@ -315,6 +317,24 @@ offering a card that just became useful at a throwaway weight.
 on: a naval start, or Tsunami tech. A player who owns ships cannot always use them,
 and most generated systems have little water. Elsewhere the dealer therefore offers
 the card proportionately less, and does not withhold it outright.
+
+Orbital Bombardment Tech dries every planet, so its `dull` removes `gwoGroup.naval`.
+That closes each naval card that gates on a ship or a naval factory. Anti-Ship Ammo
+Tech and Torpedo Launcher Upgrade Tech gate on neither, so they test for the card
+themselves. So do the five fleet-wide techs: the `dull` leaves the Squall to a player
+with Wyrm Upgrade Tech, whose bombers launch it, and the Squall is in
+`gwoGroup.navalMobile`. `hasT2Access` does not count the two naval cards on
+`model.gwoCardsGrantingAdvancedTech` while it is held. `test/naval_cards.test.js`
+sweeps these rules, and checks that Tsunami Tech counts every naval card.
+
+The battle floods or dries its planets when any player in a co-op war holds the
+card, and water wins. So Orbital Bombardment Tech and the flooding cards test the
+whole war (`heldInWar`), and not the player's own hand. That test runs when a hand is
+dealt. Two players can still come to hold both kinds of card: each is offered one in
+the same exploration, or a player joins later with the Naval Commander. The holder of
+Orbital Bombardment Tech then has no ships on planets with water, until they delete
+the card. The `dull` cannot test the war, because the host's cards are first applied
+while the war loads, before `model` exists.
 
 `basicTreeWeight` is for the basic air, bot, and vehicle trees. They rescue a player
 whose loadout has no good factory. An advanced air, bot, or vehicle factory
@@ -957,10 +977,10 @@ Five rules keep this affordable and safe:
 
 The applied inventory's `removedUnits` lists every unit that a card's
 `removeUnits` took away. Those that no card grants back are the inventory's
-**stripped** units: the units a loadout's `dull()` forbids, such as Tourist
-Commander's extractors and Jig. They ride on the applied inventory as
-`strippedUnits`, which is not enumerable, so no copy, save, or stored record
-carries them.
+**stripped** units: the units a card's `dull()` forbids, such as Tourist
+Commander's extractors and Jig, or Orbital Bombardment Tech's ships. They ride
+on the applied inventory as `strippedUnits`, which is not enumerable, so no
+copy, save, or stored record carries them.
 
 ### Scoring
 

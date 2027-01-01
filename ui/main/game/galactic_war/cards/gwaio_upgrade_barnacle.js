@@ -9,7 +9,9 @@ define([
     icon: "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/img/tech/gwc_metal_upgrade.png",
     audio: "/VO/Computer/gw/board_tech_available_efficiency",
     requires: gwoUnit.barnacle,
-    chance: 30,
+    chance: function (inventory) {
+      return gwoCard.navalWeight(inventory, 60);
+    },
     buff: function (inventory) {
       inventory.addMods(
         gwoCard.mods(gwoUnit.barnacleBuildArm, "replace", {

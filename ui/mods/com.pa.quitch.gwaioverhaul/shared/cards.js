@@ -81,6 +81,32 @@ define([
     );
   };
 
+  // The host's own check honours card.unique (gw_inventory.hasCard); a
+  // viewer's saved cards are matched by id alone.
+  var anyPlayerHasCard = function (hostInventory, cardId, game) {
+    return (
+      (hostInventory &&
+        _.isFunction(hostInventory.hasCard) &&
+        hostInventory.hasCard(cardId)) ||
+      _.some(connectedPlayerInventories(game), function (inventory) {
+        return _.some(inventory.cards, { id: cardId });
+      })
+    );
+  };
+
+  var heldInWar = function (inventory, cardId) {
+    var game = model.game();
+    return (
+      inventory.hasCard(cardId) ||
+      anyPlayerHasCard(game.inventory(), cardId, game)
+    );
+  };
+
+  var advancedNavalCards = [
+    "gwc_enable_sea_all",
+    "gwaio_upgrade_fabricationship",
+  ];
+
   // Indexed by GW.balance.numberOfSystems tier - see tech-cards.md. Small shares a
   // short/moderate threshold because star distance is integer and it spans ~8 values.
   var distances = {
@@ -161,7 +187,7 @@ define([
     return memo.units.slice();
   };
 
-  // A unit a loadout removed never returns to units(), so it is not counted.
+  // A unit a held card's dull() removed cannot be granted, so it is not counted.
   var missingObtainableUnit = function (inventory, units) {
     var removed = _.isFunction(inventory.removedUnits)
       ? inventory.removedUnits()
@@ -597,8 +623,15 @@ define([
     },
 
     hasT2Access: function (inventory) {
-      return _.some(inventory.cards(), function (card) {
-        return _.includes(model.gwoCardsGrantingAdvancedTech, card.id);
+      var cards = inventory.cards();
+      var losesShips = _.some(cards, {
+        id: "gwaio_enable_orbitalbombardment",
+      });
+      return _.some(cards, function (card) {
+        return (
+          _.includes(model.gwoCardsGrantingAdvancedTech, card.id) &&
+          !(losesShips && _.includes(advancedNavalCards, card.id))
+        );
       });
     },
 
@@ -627,16 +660,14 @@ define([
       );
     },
 
-    // The host's own check honours card.unique (gw_inventory.hasCard); a
-    // viewer's saved cards are matched by id alone.
-    anyPlayerHasCard: function (hostInventory, cardId, game) {
+    anyPlayerHasCard: anyPlayerHasCard,
+
+    heldInWar: heldInWar,
+
+    warFloods: function (inventory) {
       return (
-        (hostInventory &&
-          _.isFunction(hostInventory.hasCard) &&
-          hostInventory.hasCard(cardId)) ||
-        _.some(connectedPlayerInventories(game), function (inventory) {
-          return _.some(inventory.cards, { id: cardId });
-        })
+        heldInWar(inventory, "gwaio_start_naval") ||
+        heldInWar(inventory, "gwaio_enable_tsunami")
       );
     },
   };

@@ -12,7 +12,7 @@ define([
     requires: gwoUnit.navalFactory,
     unless: "gwaio_start_rapid",
     chance: function (inventory) {
-      return gwoCard.navalWeight(inventory, 30);
+      return gwoCard.navalWeight(inventory, 60);
     },
     buff: function (inventory) {
       inventory.addUnits(gwoGroup.navalAdvancedCombat);

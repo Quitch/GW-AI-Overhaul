@@ -623,8 +623,8 @@
   "Orbital Bombardment Tech": {
     "message": "軌道轟炸科技"
   },
-  "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in.": {
-    "message": "軌道轟炸科技移除你作戰星系中的所有樹木、熔岩與水。"
+  "Orbital Bombardment Tech removes all trees, lava, and water from the systems you fight in. You can no longer build naval units.": {
+    "message": "軌道轟炸科技移除你作戰星系中的所有樹木、熔岩與水。你將無法再建造海軍單位。"
   },
   "Orbital Cooldown Tech": {
     "message": "軌道冷卻科技"
