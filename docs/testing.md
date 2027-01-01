@@ -58,17 +58,16 @@ A bare AMD id this repo does not ship is a **base-game** module. The loader thro
 a distinct `NOT_SHIPPED` error for it rather than a generic failure. CI has no
 base install to use instead, and the two cases must be distinguishable.
 
-This is why a quarter of the cards cannot be shape-checked. They transitively
-depend on `shared/gw_common`. Some sweeps would test nothing if they skipped
-those cards. For those sweeps, `registerModuleStub` is an opt-in escape hatch.
-It does **not** weaken the default.
+A quarter of the cards depend on `shared/gw_common`, so they do not load by
+default. A sweep that must see them uses `registerModuleStub`, an opt-in escape
+hatch. It does **not** weaken the default.
 
-`scripts/lib/card-probe.js` takes that hatch, and so do `validate:ai-mods` and
-five tests: `coop_ai_effects`, `cost_artillery`, `host_war`, `modder_api`, and
-`save` (each `test/<name>.test.js`). With `shared/gw_common` stubbed, every card
-loads. That sits oddly beside `validate:cards`'s `MIN_CHECKED` floor until you
-notice that they answer different questions. The validator refuses the hatch on
-purpose. Its number is therefore what can be checked with no stand-in at all.
+`scripts/lib/card-probe.js` takes that hatch, as do `validate:cards`,
+`validate:ai-mods`, and five tests: `coop_ai_effects`, `cost_artillery`,
+`host_war`, `modder_api`, and `save` (each `test/<name>.test.js`). With
+`shared/gw_common` stubbed, every card loads, so `validate:cards`'s `MIN_CHECKED`
+floor is the number of cards. A card that starts to need another base-game module
+drops out of the count and fails the run.
 
 A bare `catch` around a load also swallows syntax errors and genuine breakage.
 The validators therefore discriminate on the reason. A bare catch once reported

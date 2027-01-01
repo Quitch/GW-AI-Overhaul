@@ -514,6 +514,11 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     gwoUnit.botFactory,
     gwoUnit.vehicleFactory,
   ];
+  var landFactoriesAdvanced = [
+    gwoUnit.airFactoryAdvanced,
+    gwoUnit.botFactoryAdvanced,
+    gwoUnit.vehicleFactoryAdvanced,
+  ];
   var factoriesBasic = [
     gwoUnit.airFactory,
     gwoUnit.botFactory,
@@ -879,6 +884,7 @@ define(["coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"], function (
     factoriesBasic: factoriesBasic,
     factoryBuildArms: factoryBuildArms,
     immobile: immobile,
+    landFactoriesAdvanced: landFactoriesAdvanced,
     landFactoriesBasic: landFactoriesBasic,
     mobile: mobile,
     mobileNoCluster: mobileNoCluster,

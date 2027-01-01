@@ -11,6 +11,9 @@ const { NUMBER_OF_SYSTEMS } = require("../scripts/lib/card-probe.js");
 const cards = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js"
 );
+const gwoUnit = loadCouiModule(
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js"
+);
 const unlockHold = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unlock_hold.js"
 );
@@ -276,6 +279,37 @@ describe("floodsPlanets", () => {
 
   it("is false otherwise", () => {
     assert.equal(cards.floodsPlanets(holding("gwc_start_air")), false);
+  });
+});
+
+describe("basicTreeWeight", () => {
+  const holding = (...units) => ({ units: () => units });
+
+  it("is the full weight without an advanced land or air factory", () => {
+    assert.equal(cards.basicTreeWeight(holding(), 250), 250);
+    assert.equal(
+      cards.basicTreeWeight(
+        holding(
+          gwoUnit.botFactory,
+          gwoUnit.navalFactoryAdvanced,
+          gwoUnit.orbitalFactory
+        ),
+        250
+      ),
+      250
+    );
+  });
+
+  it("is a whole three tenths with any one of them", () => {
+    for (const factory of [
+      gwoUnit.airFactoryAdvanced,
+      gwoUnit.botFactoryAdvanced,
+      gwoUnit.vehicleFactoryAdvanced,
+    ]) {
+      assert.equal(cards.basicTreeWeight(holding(factory), 250), 75);
+      assert.equal(cards.basicTreeWeight(holding(factory), 25), 8);
+      assert.equal(cards.basicTreeWeight(holding(factory), 0), 0);
+    }
   });
 });
 

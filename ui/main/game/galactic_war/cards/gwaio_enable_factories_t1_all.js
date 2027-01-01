@@ -31,7 +31,7 @@ define([
       if (gwoCard.missingAllUnits(inventory.units(), basicFactories)) {
         chance *= 3;
       }
-      return { chance: chance };
+      return { chance: gwoCard.basicTreeWeight(inventory, chance) };
     },
     buff: function (inventory) {
       inventory.addUnits(
