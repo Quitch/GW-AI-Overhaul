@@ -2,11 +2,11 @@
   "context": "client",
   "identifier": "com.pa.quitch.gwaioverhaul-dev",
   "display_name": "Galactic War Overhaul DEV",
-  "description": "Make Galactic War more exciting, more replayable, and if desired, more challenging. Featuring more systems, more tech cards, more factions, more game modes, more AI personalities, more difficulty levels, more unlocks, more strategy, and more AI brains. Start a new war to enjoy all the new features. Check out the new war tooltips for more information and difficulty recommendations. Recommended accompanying mods: Shared Systems for galactic war, AI Chat, and Show AI Personality Names. Supports unit mods when used with Galactic War Server Mods, at which point the use of AI Bugfixes and Enhancements is also recommended.",
+  "description": "Make Galactic War more exciting, more replayable, and if desired, more challenging. Featuring more systems, more tech cards, more factions, more game modes, more AI personalities, more difficulty levels, more unlocks, more strategy, and more AI brains. Start a new war to enjoy all the new features. Check out the new war tooltips for more information and difficulty recommendations. Recommended accompanying mods: Shared Systems for galactic war, AI Chat, and Show AI Personality Names. Supports unit mods.",
   "author": "Quitch",
-  "version": "7.13.0",
-  "build": "124743",
-  "date": "2026-11-29",
+  "version": "7.14.0",
+  "build": "124755",
+  "date": "2026-12-18",
   "signature": " ",
   "forum": "https://steamcommunity.com/app/386070/discussions/0/133259956005401439/",
   "category": ["titans", "ai", "gw", "gameplay", "gwaio", "gwo"],
@@ -72,7 +72,20 @@
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/win_conditions.js",
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/report_bug.js",
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/menu.css",
-      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/menu.js"
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/menu.js",
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/army_icons.js",
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game/unit_tech.js"
+    ],
+    "icon_atlas": [
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/icon_atlas/unit_tech.css",
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/icon_atlas/unit_tech.js"
+    ],
+    "live_game_players": [
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_players/army_icons.js"
+    ],
+    "live_game_hover": [
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_hover/unit_tech.css",
+      "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_hover/unit_tech.js"
     ],
     "live_game_build_bar": [
       "coui://ui/mods/com.pa.quitch.gwaioverhaul/live_game_build_bar/replicate_tabs.js"
@@ -99,5 +112,11 @@
   "titansOnly": true,
   "github": "https://github.com/Quitch/GW-AI-Overhaul",
   "galacticWarMod": true,
-  "dependencies": ["com.pa.quitch.modtranslations"]
+  "dependencies": [
+    "com.pa.quitch.modtranslations",
+    "com.pa.gw-server-mods",
+    "com.pa.quitch.AIBugfixEnhancement",
+    "com.pa.quitch.qQuellerAI",
+    "com.pa.quitch.mod-changelogs"
+  ]
 }

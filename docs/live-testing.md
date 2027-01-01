@@ -34,6 +34,14 @@ release code can be what runs. Read `api.mods.getMounted("client", true)`
 before you trust a result. A test mod whose `dependencies` names the release
 identifier enables the release zip as a side effect.
 
+**Use the release zip of AI Bugfixes.** GWO ships no TITANS AI fix of its own
+([`shadowing.md`](shadowing.md), "TITANS AI fixes belong to AI Bugfixes"), and a
+folder copy of AI Bugfixes or Queller AI does not reach a war. Without the zip,
+the Titans brain runs the base game's files, with no error. The dependencies in
+`modinfo.json` name the release mods, so to enable GWO in the Community Mods
+manager also enables the releases of GW Server Mods and Queller AI beside any
+`-dev` folder of them.
+
 **What needs a restart.** PA reads a mod's files from disk on every scene load,
 so an edit to an existing file needs only
 `api.game.debug.reloadScene(api.Panel.pageId)`. PA lists each mod's files once,
@@ -70,8 +78,7 @@ In a battle, these come from stock or a third-party mod, not from GWO:
   army does not own the race's Catalyst yet.
 - `One or both metal extractor names did not resolved to a spec`, about 60 a
   second, from the Sub Commander of a Space Excavation player. It still builds.
-- Solar Cell refusals from MLA armies with Section 17, until Section 17
-  releases its merged `Custom58` fix.
+  PA build 124761 and later do not log it.
 - A missing `bug_siren` spec (Bug Faction lists the unit without shipping it),
   and a flare tool that fails to load (Exiles).
 - A doubled army name such as "Osiris Osiris": stock joins the names of a
@@ -90,6 +97,9 @@ Lines that mean something:
 - `battle preparation failed: <stack>` is a throw inside a referee. Fight is
   re-enabled afterwards ([architecture.md](architecture.md)). The launch panel
   closes with it, so this line, not `model.gwoLaunchProgress`, says what failed.
+- `a mod's <path> lacks UNITTYPE_Custom58, so GWO added it`, in the client log
+  at launch, names a stock unit that an outdated mod changed
+  ([specs.md](specs.md#stock-units-without-the-mla-type)).
 - With `--ai-log`, the server log has `Army: <name> - Loading unit map <path>`
   for every map each army loaded. Without the flag the server prints
   `The AI has ancountered an error. Please enable AI logging` instead, which

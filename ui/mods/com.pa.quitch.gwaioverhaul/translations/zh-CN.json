@@ -29,6 +29,9 @@
   "ARMIES/COMMANDERS:": {
     "message": "军队/指挥官："
   },
+  "Abilities": {
+    "message": "能力"
+  },
   "Add-on mods this war began with are no longer enabled:": {
     "message": "本场战争开始时启用、现已停用的附加模组："
   },
@@ -179,6 +182,9 @@
   "Bugs": {
     "message": "Bugs"
   },
+  "Build speed": {
+    "message": "建造速度"
+  },
   "CASUAL: you have some hours in PA": {
     "message": "休闲：您已玩过几小时 PA"
   },
@@ -263,6 +269,9 @@
   "DIRE": {
     "message": "惨淡"
   },
+  "Damage": {
+    "message": "伤害"
+  },
   "Deck:": {
     "message": "牌组："
   },
@@ -314,6 +323,9 @@
   "Enemy Races:": {
     "message": "敌方种族："
   },
+  "Energy use": {
+    "message": "能量消耗"
+  },
   "Eradicate": {
     "message": "歼灭"
   },
@@ -340,6 +352,9 @@
   },
   "FOUNDATION: air/navy": {
     "message": "FOUNDATION：空军/海军"
+  },
+  "Factory cooldown": {
+    "message": "工厂冷却时间"
   },
   "Factory cooldown decreased": {
     "message": "工厂冷却缩短"
@@ -379,6 +394,9 @@
   },
   "Halley Upgrade Tech doubles the health of the delta V engine and halves its cost.": {
     "message": "哈雷升级科技可使这种 delta-V 引擎的生命值翻倍，花费减半。"
+  },
+  "Health": {
+    "message": "生命值"
   },
   "Helios Upgrade Tech removes the delay between the invasion titan arriving at a planet and responding to orders and increases its health by 50%.": {
     "message": "赫利俄斯升级科技可消除这种入侵型泰坦抵达星球后到响应命令之间的延迟，并使其生命值提高50%。"
@@ -500,6 +518,9 @@
   "Mend Upgrade Tech allows the assisting of all builds by the advanced combat fabricator. Disables the auto-repair feature.": {
     "message": "Mend 升级科技可使这种高级战斗建造兵协助所有建造。禁用自动修理功能。"
   },
+  "Metal use": {
+    "message": "金属消耗"
+  },
   "Mine Upgrade Tech allows mines to explode without self-destructing. Mines take 10 seconds to re-arm.": {
     "message": "地雷升级科技可使地雷在不自毁的条件下爆炸。地雷需要10秒重新装填。"
   },
@@ -511,6 +532,9 @@
   },
   "Minimum number of armies/Commanders per faction in every system irrespective of distance.": {
     "message": "每个星系中每个派系的军队/指挥官最少数量，与距离无关。"
+  },
+  "Missile cost": {
+    "message": "导弹造价"
   },
   "Missing Map Packs": {
     "message": "缺失的地图包"
@@ -665,6 +689,12 @@
   "Radar Jamming Station Upgrade Tech doubles the jamming radius of the radar jammer.": {
     "message": "雷达干扰站升级科技可使这种雷达干扰器的干扰半径翻倍。"
   },
+  "Range": {
+    "message": "射程"
+  },
+  "Rate of fire": {
+    "message": "射速"
+  },
   "Replaces conventional nukes with a new low-cost/low-yield variant and relies heavily on it for both offense and defence. Gives up most advanced defenses to do it.": {
     "message": "以全新的低成本/低当量型号取代常规核弹，并在攻防两端都高度依赖它。为此放弃了大部分高级防御工事。"
   },
@@ -724,6 +754,9 @@
   },
   "Spark Upgrade Tech increases the tesla bot's splash damage radius by 200%.": {
     "message": "星火升级科技可使这种特斯拉机器人的溅射伤害半径扩大200%。"
+  },
+  "Speed": {
+    "message": "速度"
   },
   "Speed the economy grows as you get deeper into the galaxy.": {
     "message": "随着您深入银河，经济增长的速度。"
@@ -922,6 +955,9 @@
   },
   "View loadout and tech cards": {
     "message": "查看配装和科技卡"
+  },
+  "Vision and radar": {
+    "message": "视野和雷达"
   },
   "WEAK": {
     "message": "疲弱"

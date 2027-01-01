@@ -3,8 +3,9 @@
 define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/cards.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/race_ai_mods.js",
-  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/units.js",
-], function (gwoCard, raceAiMods, gwoUnit) {
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/unit_tech.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/mla_units.js",
+], function (gwoCard, raceAiMods, gwoUnitTech, mlaUnits) {
   var getAIUnitMapPath = function (x1, aiInUse) {
     var append = x1 ? "_x1.json" : ".json";
 
@@ -294,10 +295,7 @@ define([
     }
 
     var playerFiles = _.assign({}, playerFilesClassic, playerFilesX1);
-    gwoSpecs.mod(playerFiles, mods, ".player");
-    if (extraMods.length) {
-      gwoSpecs.mod(playerFiles, extraMods, ".player");
-    }
+    gwoUnitTech.apply(gwoSpecs, playerFiles, ".player", mods, extraMods);
     return playerFiles;
   };
 
@@ -370,36 +368,14 @@ define([
     files[params.subcommanderPath + "unit_maps/ai_unit_map_x1.json" + tag] =
       params.genAIUnitMap(params.maps.x1, tag);
 
-    var mods = params.mods || [];
-    var extraMods = params.extraMods || [];
-    if (mods.length) {
-      params.gwoSpecs.mod(files, mods, tag);
-    }
-    if (extraMods.length) {
-      params.gwoSpecs.mod(files, extraMods, tag);
-    }
+    gwoUnitTech.apply(
+      params.gwoSpecs,
+      files,
+      tag,
+      params.mods || [],
+      params.extraMods || []
+    );
     return files;
-  };
-
-  // Carried from Commander-Merger PR #18 until it ships. See specs.md,
-  // "Carried upstream fixes".
-  var wardTargets = [
-    "/pa/units/land/nuke_launcher/nuke_launcher_ammo.json",
-    "/pa/units/structure/bug_nuke/ammo/bug_nuke_ammo.json",
-    "/pa/units/land/l_nuke_launcher/l_nuke_launcher_ammo.json",
-    "/pa/units/land/missile_facility/large_stun_ammo.json",
-    "/pa/units/land/missile_facility/large_DOT_ammo.json",
-    "/pa/units/land/missile_facility/precision_strike_ammo.json",
-  ];
-
-  var addWardTargets = function (item, data) {
-    if (
-      item === gwoUnit.wardWeapon &&
-      _.isArray(_.get(data, "anti_entity_targets"))
-    ) {
-      data.anti_entity_targets = _.union(data.anti_entity_targets, wardTargets);
-    }
-    return data;
   };
 
   // Mirrors the fetch, parse and error handling the base game's genUnitSpecs
@@ -414,7 +390,8 @@ define([
           } catch (e) {
             // Mirror base behaviour: keep whatever came back if it won't parse.
           }
-          resolve(addWardTargets(item, data));
+          mlaUnits.restoreType(item, data);
+          resolve(data);
         },
         error: function (request, status, error) {
           reject(error);

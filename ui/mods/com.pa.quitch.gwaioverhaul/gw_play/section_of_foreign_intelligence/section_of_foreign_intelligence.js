@@ -273,9 +273,6 @@
             ? gwoRefereeCoop.alliedColourIndex(allyPosition)
             : getFactionColourIndex(commander, index);
           var name = commander.name;
-          var eco = isStarAlly
-            ? gwoAI.subcommanderEconRate
-            : gwoAI.aiEconRateWithFloor(commander.econ_rate);
           var numCommanders = getNumberOfCommanders(commander);
           // The race shows through the icon, not the name. See races.md.
           var raceDescriptor = gwoRaces.byId(commander.race);
@@ -292,7 +289,6 @@
 
           if (numCommanders > 1) {
             name = name.concat(" x", numCommanders);
-            eco = eco * ((numCommanders + 1) / 2);
           }
 
           var icon = (raceDescriptor && raceDescriptor.playerIcon) || {};
@@ -313,7 +309,6 @@
                   )
             ),
             character: getCommanderCharacter(commander),
-            eco: eco,
             faction: faction.name,
             // By index, not name: an ally's name carries a suffix.
             cluster:
@@ -331,9 +326,9 @@
           return intelligence(commander, index);
         };
 
-        // The star's AI, its minions and its foes, built once for both the
-        // threat and the panel. The order matters: intelligence() carries the
-        // faction from one call to the next.
+        // The star's AI, its minions and its foes, as the panel lists them. The
+        // order matters: intelligence() carries the faction from one call to
+        // the next.
         var starCommanders = function (ai) {
           return [intelligence(ai, 0)].concat(
             _.map(ai.minions, intelligenceOf),

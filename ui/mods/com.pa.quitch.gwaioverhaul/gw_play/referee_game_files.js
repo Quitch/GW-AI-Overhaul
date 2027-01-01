@@ -11,6 +11,7 @@ define([
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/unit_cells.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/ai_tech.js",
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/shared/replicate_ally.js",
+  "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/unit_tech.js",
 ], function (
   GW,
   gwoAI,
@@ -22,7 +23,8 @@ define([
   gwoRaceCells,
   unitCells,
   gwoTech,
-  replicateAlly
+  replicateAlly,
+  gwoUnitTech
 ) {
   var getAIUnitMapDestinationPath = gameFilePaths.getAIUnitMapDestinationPath;
   var resolveAiUnitMapPaths = gameFilePaths.resolveAiUnitMapPaths;
@@ -43,8 +45,13 @@ define([
     var mods = hostMods;
     _.forEach(
       viewers.concat(refereeCoop.launchAiInventories(coopAis)),
-      function (player) {
-        mods = mods.concat(player.inventory.mods || []);
+      function (player, index) {
+        // Two players' copies of one card are two cards to The Guardians.
+        mods = mods.concat(
+          _.map(player.inventory.mods || [], function (mod) {
+            return _.assign({}, mod, { card: index + " " + mod.card });
+          })
+        );
       }
     );
 
@@ -132,19 +139,18 @@ define([
             );
           }
         );
-        if (aiInventory.length) {
-          gwoSpecs.mod(aiFiles, aiInventory, aiTag[currentCount]);
-        }
-        // A pass of its own: the retag's replace would flatten the commander
-        // before the army's base_commander mods run. See specs.md.
         var retagMods = _.flatten(
           _.map(commanders, function (commander) {
             return gwoRaces.commanderModsFor(race, commander);
           })
         );
-        if (retagMods.length) {
-          gwoSpecs.mod(aiFiles, retagMods, aiTag[currentCount]);
-        }
+        gwoUnitTech.apply(
+          gwoSpecs,
+          aiFiles,
+          aiTag[currentCount],
+          aiInventory,
+          retagMods
+        );
         aiFactionDeferred.resolve(aiFiles);
       }
     );

@@ -34,6 +34,9 @@ define([
             gwoCard.mods(gwoUnit.jigDeath, "multiply", { damage: 0.1 }),
             gwoCard.mods(gwoUnit.orbitalFabber, "add", {
               buildable_types: " | FabBuild & Custom58",
+            }),
+            gwoCard.mods(gwoUnit.orbitalLauncher, "replace", {
+              placement_size: [50, 50],
             })
           )
       );

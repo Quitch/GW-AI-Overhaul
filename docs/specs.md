@@ -117,9 +117,14 @@ gwoCard.mods(
 puts a string value in front of a string target, so a card can put a clause at
 the front of a `buildable_types` expression, where `add` puts it at the end. Any
 other target becomes a list, as with `push`. The order of an expression's clauses
-matters on build 124755: a unit gets no build list at all when the first clause
-ends on a unit type that no unit of the army carries
-([`tech-cards.md`](tech-cards.md), "The Replicate pool"). `prepend` runs after
+matters before build 124761: a unit gets no build list at all when the first
+clause ends on a unit type that no unit of the army carries
+([`tech-cards.md`](tech-cards.md), "The Replicate pool"). From build 124761 the
+order no longer matters, but a mistake in an expression stops the server: an
+unknown type, two types with nothing between them, a missing bracket, or an
+operator with nothing on one side. The battle never starts, and the player is
+back at the main menu. So `add` a clause that starts with `|` only to a unit
+that has a `buildable_types` of its own. `prepend` runs after
 every `add` and `replace` (see the op ordering), so it puts its value in front of
 what those left. `wipe` substitutes _within_ a string value. Every base op
 replaces the whole thing.
@@ -528,25 +533,37 @@ and `references` are both walks over it, so the two cannot disagree about what
 counts as a reference. Projectiles such as Lob ammo can spawn units when they
 expire, so `spawn_unit_on_death` is one of them.
 
-### Carried upstream fixes
+## Stock units without the MLA type
 
-`specFetch` in `gw_play/referee_game_file_paths.js` adds the Bugs nuke, the
-Legion nuke, and the three Exiles missiles to the Ward tool's
-`anti_entity_targets` (`gwoUnit.wardWeapon`), in the order of
-[Commander-Merger PR #18](https://github.com/Ferret-Master/Commander-Merger/pull/18),
-which is not released yet. It keeps the entries it reads, without duplicates,
-and appends the ones that are missing, so the stock list, Legion's two-entry
-copy, and a Commander-Merger copy that already holds all six all end with the
-six. The fix sits at the fetch, not in a shadow of the tool, because Legion's
-server zip ships the same path and a zip that GW Server Mods mounts at the root
-hides a GWO shadow. Every spec set the referees build reads through `specFetch`:
-enemy AIs, Guardians, the host and its allies, co-op AI players, and per-player
-viewers. The targets are not a reference field, so they stay untagged in every
-army's copy.
+Every MLA builder in the base game, and most class keys in the AI's unit maps,
+require `UNITTYPE_Custom58`. An outdated mod can ship a copy of a stock unit from
+before that type existed. No builder can then build the unit, and an AI does not
+recognise a commander, fabber, or factory that lacks it. In a skirmish only a
+server mod has this effect. In Galactic War a client mod has it too, because the
+referee sends the client's merged files to the server.
 
-Remove it, as #810 tracks, once a Commander-Merger release ships the PR and GW
-Server Mods mounts Commander-Merger over Legion. If it is removed before both
-are released, a Legion war reads Legion's two-entry list again.
+`specFetch` (`gw_play/referee_game_file_paths.js`) passes each spec it reads to
+`restoreType` in `shared/mla_units.js`. That adds the type to a stock MLA unit
+and logs a warning that names the file. Every army's specs and the race cells read
+through `specFetch`, so nothing else in the launch needs to know. It changes the
+spec only if all of these are true:
+
+- The path is a stock file in `shared/units.js`, or one of the few MLA units that
+  file does not name. GWO sees only the merged file, so it cannot read which types
+  the base game gave the unit. The base game also has units with no faction type on
+  purpose, such as the Avatar. The module leaves out the files in `units.js` that
+  have unit types but not the MLA one.
+- The spec has its own `unit_types`. A spec that inherits them needs no repair,
+  because its base spec is read and repaired the same way. That is why the module
+  covers `base_commander` and no other commander.
+- The spec has no other `Custom*` type. A faction may claim a stock unit.
+
+The repair adds the type and nothing else. The mod's other old values stay.
+
+`test/mla_units.test.js` checks the files the module covers against the `stock`
+view of `test/fixtures/unit_types.json`. After a harvest from a new PA build, a
+failure there names the units to add or leave out. The fixture holds units only, so
+it cannot catch an ammo file with unit types, such as the nuke's.
 
 ## The lobby overlay
 
@@ -588,6 +605,122 @@ the same loader. If the modules fail to load, stock runs unchanged.
 The client therefore mounts exactly what the server runs for every army. A
 client's own skin mods no longer apply to the units of a battle's armies: the
 referee's files win.
+
+## The tech file
+
+In battle, the panel for the unit under the mouse says what tech changed on that
+unit, whichever army owns it: `Tech: Health +50%, Damage +25%`. A client cannot
+work that out from the specs, because the battle holds only the changed ones. So
+the referee writes it down while it applies the tech.
+
+Each army tag gets one file, `/pa/gwo/unit_tech.json<tag>`, in the battle's file
+set. It names only the units that tech changed:
+
+```json
+{
+  "/pa/units/land/tank_light_laser/tank_light_laser.json": {
+    "health": 50,
+    "damage": true
+  }
+}
+```
+
+A number is the change in percent. `true` means that no one number says it: two
+weapons changed by different amounts, or the old value was 0, absent, or not a
+number. It is not `null`, because the game drops a `null` from the battle's files
+on their way to the clients. One file per tag, not one for the battle, because
+the per-player tech referee adds each viewer's files to the host's by key.
+
+`gw_play/unit_tech.js` `apply` stands in for `specs.mod` wherever a pass applies
+an army's tech: the enemies, the host, the co-op AIs and Replicate allies, and the
+viewers. It hands `specs.mod` a recorder, which hears of each value written, with
+the value before it. It therefore sees what the mods did and not what they asked
+for. A mod that found nothing to multiply, or two mods that cancel, leave no
+trace. These are not tech, so they are not recorded:
+
+- The retag passes. `apply` runs each one after the tech, without the recorder.
+- A mod with `exact: true`. That is a conversion, which makes a unit a commander.
+
+A loadout's bonuses are in the same mod list as its cards' and count as tech.
+
+`apply` then finds the units. Most tech lands on a weapon or its ammo, so a unit
+has the changes of every file it is made of: `tools[].spec_id`, `ammo_id`,
+`buildable_projectiles`, and `death_weapon`. It does not have the changes of
+the other units it names (`replaceable_units`, `factory.initial_build_spec`,
+`spawn_unit_on_death`), nor of the ammo of a self-destruct weapon where the unit
+was made with a death weapon: the Manhattan's names the Dox's ammo. A change to a
+base spec reaches each unit below it that does not set the value itself, or set a
+list that holds it. When a mod flattens a spec
+([A modded spec is flattened](#a-modded-spec-is-flattened)), the recorder first
+copies down what the base had changed by then, since the link is gone afterwards.
+
+`RULES` in that file gives a changed path its stat. What a path means can depend on
+the file it is in: `build_metal_cost` is the unit's cost in the unit's own file, and
+the missile's in a file that the unit builds. `ammo_demand` is a use of energy or of
+metal, by the weapon's `ammo_source` before the tech. A path with no rule is
+`other`, shown as "Abilities", so a card of another mod still marks its units. These
+are dropped: a path that dresses or supports another change, such as a sound or a
+muzzle bone; the cost of ammo that the unit does not build, which has no effect; and
+`placement_size`, which is changed so that the AI can fit a building in and is not a
+bonus. `test/unit_tech.test.js` fails if that hides every unit a card changes.
+
+`shared/unit_tech.js` holds the file's path, the stats' labels, and the text.
+`live_game_hover/unit_tech.js` reads a tag's file the first time the player points
+at a unit of that tag. A unit's tag is the end of its spec id. A battle outside
+Galactic War has no tags, so it reads nothing. A radar blip gets no line.
+
+The same units carry a mark on their strategic icons: a dot for each card or AI buff
+that changed the unit, up to four. A card counts once, however many values it
+changes, and only if the unit has a stat in the tech file from it. So the recorder
+keeps the cards behind each value beside the change to it.
+
+Each mod names its card in `card`, which `specs.mod` ignores:
+
+- `gw_inventory.js` writes the card's id as it applies the card, and numbers the
+  hand's second copy and later ones: `gwc_health_air#2`. A Replicated Card counts as
+  a copy of the card it names.
+- `gw_play/ai_tech.js` writes the buff. Combat is one buff, though it also
+  holds the damage and health buffs' mods.
+- The Guardians get every player's mods, so `referee_game_files.js` puts the
+  player's number in front. Two players' copies of one card count as two.
+
+Mods with no `card` count as one card together. A co-op AI judges a card by comparing
+mods, and the same card's number can change when another card goes. So
+`shared/coop_ai_cards.js` `keyOf`, which makes the keys it compares, leaves `card`
+out.
+
+The game draws a unit with the icon that `si_name` names in its spec, or else its
+file's name. `apply` ends by giving each changed unit the icon
+`<name>_gwo_tech<count>`. `si_name` comes down from a `base_spec` like any other
+value, so `apply` reads every icon before it writes one, and gives each unit that
+tech left alone its own name back where it has a base.
+
+No image has that name. `icon_atlas/unit_tech.js` adds a copy of every icon for each
+count to the page the game draws its icons from, and puts that count's row of
+`tech_mark.svg` on top of the stock image, so the icons of any other mod get a mark
+too. Other mods add icons after that script has run, so it adds the copies again on
+each change to the list.
+
+The script reads each image to find what it shows, and the mark sits just above it,
+over its middle. Race mods give a blank icon to helper units that the player should
+not see, such as one that carries a stun. A blank image shows nothing, so its copy
+gets no mark. Almost every icon has its middle between two pixels, so each row of
+`tech_mark.svg` is an even number of pixels wide: that is why two dots and four dots
+have a wider gap in the middle.
+
+Keep the mark small and close to the icon: in a large army the icons overlap, and a
+mark that sticks out hides the units behind it. So a higher count adds width and not
+height, which hides more. An advanced unit's own icon has a chevron at the bottom, so
+the mark stays at the top.
+
+The mark is drawn as every icon is: the game turns yellow into the army's colour
+and red into black.
+
+The interface takes a unit's icon from the image named for it, so
+`live_game/unit_tech.js` takes the suffix and the count off the names in the battle's
+unit data. The suffix is `ICON_SUFFIX` in `shared/unit_tech.js`, and both scripts hold
+a copy of it. The highest count is `ICON_LEVELS` there, and the atlas script holds a
+copy of that. `test/icon_atlas.test.js` fails if they differ.
 
 ## Where to look next
 

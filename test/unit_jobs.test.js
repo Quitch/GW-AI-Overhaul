@@ -160,8 +160,6 @@ const READ_BITS = [
   "Amphibious",
   "Sub",
 ];
-// Section 17's Sigma carries FabberBuild, a build permission.
-const IGNORED_BITS = ["FabberBuild"];
 
 // Every bit a defence or superweapon structure's class and jobs read, and
 // those decided to be no job of one. A bit outside them is one the structure
@@ -295,7 +293,7 @@ describe("jobs over the harvested fixture", () => {
   });
 
   it("types every mobile combat unit with bits the rule reads or strips", () => {
-    const known = new Set(READ_BITS.concat(IGNORED_BITS));
+    const known = new Set(READ_BITS);
     for (const { id, index } of INDEXES) {
       for (const side of [index.vanilla, index.race]) {
         for (const unit of Object.keys(side.cellOf)) {

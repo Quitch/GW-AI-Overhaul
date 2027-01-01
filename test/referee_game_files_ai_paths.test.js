@@ -31,9 +31,6 @@ const gwoAI = loadCouiModule(
 const gwoSpecs = loadCouiModule(
   "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/specs.js"
 );
-const specCache = loadCouiModule(
-  "coui://ui/mods/com.pa.quitch.gwaioverhaul/gw_play/spec_cache.js"
-);
 
 const installModel = useModel();
 
@@ -472,11 +469,20 @@ describe("buildCoopAiFiles", () => {
         from: "x",
         tag: ".player2",
       },
+      "/pa/gwo/unit_tech.json.player2": {},
     });
-    assert.deepEqual(modded, [
-      [Object.keys(files), ["own"], ".player2"],
-      [Object.keys(files), ["retag"], ".player2"],
-    ]);
+    assert.deepEqual(
+      modded.map(([, mods, tag]) => [mods, tag]),
+      [
+        [["own"], ".player2"],
+        [["retag"], ".player2"],
+      ]
+    );
+    for (const [keys] of modded) {
+      assert.ok(
+        keys.includes("/pa/ai/player2/unit_maps/ai_unit_map.json.player2")
+      );
+    }
   });
 
   it("runs the retag alone when the AI holds no other mods", () => {
@@ -541,6 +547,22 @@ describe("specFetch", () => {
     );
   });
 
+  it("gives a mod's copy of an MLA unit the MLA type back", (t) => {
+    t.mock.method(console, "warn", () => {});
+    return withAjax(
+      (opts) => opts.success('{ "unit_types": ["UNITTYPE_Air"] }'),
+      () =>
+        refereeGameFiles
+          .specFetch("/pa/units/air/bomber/bomber.json")
+          .then((data) => {
+            assert.deepEqual(data.unit_types, [
+              "UNITTYPE_Air",
+              "UNITTYPE_Custom58",
+            ]);
+          })
+    );
+  });
+
   it("prefixes the request url with coui:/ and rejects on an ajax error", () => {
     let requestedUrl;
     return withAjax(
@@ -558,120 +580,6 @@ describe("specFetch", () => {
           }
         )
     );
-  });
-
-  describe("the Ward's anti-nuke targets", () => {
-    const WARD = "/pa/units/land/tank_anti_nuke/tank_anti_nuke.json";
-    const WARD_TOOL =
-      "/pa/units/land/tank_anti_nuke/tank_anti_nuke_tool_weapon.json";
-    const WARD_AMMO =
-      "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher_ammo.json";
-    const NUKE = "/pa/units/land/nuke_launcher/nuke_launcher_ammo.json";
-    const LEGION_NUKE =
-      "/pa/units/land/l_nuke_launcher/l_nuke_launcher_ammo.json";
-    const ALL_SIX = [
-      NUKE,
-      "/pa/units/structure/bug_nuke/ammo/bug_nuke_ammo.json",
-      LEGION_NUKE,
-      "/pa/units/land/missile_facility/large_stun_ammo.json",
-      "/pa/units/land/missile_facility/large_DOT_ammo.json",
-      "/pa/units/land/missile_facility/precision_strike_ammo.json",
-    ];
-
-    // Serves each file by its coui:// url, as JSON text.
-    function serve(files) {
-      return (opts) => {
-        const item = opts.url.slice("coui:/".length);
-        if (Object.prototype.hasOwnProperty.call(files, item)) {
-          opts.success(JSON.stringify(files[item]));
-        } else {
-          opts.error({}, "error", "no such file: " + item);
-        }
-      };
-    }
-
-    const fetchTargets = (item, targets) =>
-      withAjax(serve({ [item]: { anti_entity_targets: targets } }), () =>
-        refereeGameFiles.specFetch(item)
-      ).then((data) => data.anti_entity_targets);
-
-    it("gives the stock Ward tool the six targets in Commander-Merger's order", async () => {
-      assert.deepEqual(await fetchTargets(WARD_TOOL, [NUKE]), ALL_SIX);
-    });
-
-    it("keeps Legion's two targets first and adds the other four once each", async () => {
-      assert.deepEqual(await fetchTargets(WARD_TOOL, [NUKE, LEGION_NUKE]), [
-        NUKE,
-        LEGION_NUKE,
-        ALL_SIX[1],
-        ALL_SIX[3],
-        ALL_SIX[4],
-        ALL_SIX[5],
-      ]);
-    });
-
-    it("leaves a Ward tool that already holds the six as it was read", async () => {
-      const read = [
-        ALL_SIX[5],
-        ALL_SIX[0],
-        ALL_SIX[1],
-        ALL_SIX[2],
-        ALL_SIX[3],
-        ALL_SIX[4],
-      ];
-      assert.deepEqual(await fetchTargets(WARD_TOOL, read), read);
-    });
-
-    it("leaves another tool's anti-nuke targets alone", async () => {
-      const launcherTool =
-        "/pa/units/land/anti_nuke_launcher/anti_nuke_launcher_tool_weapon.json";
-      assert.deepEqual(await fetchTargets(launcherTool, [NUKE]), [NUKE]);
-    });
-
-    it("passes through a Ward tool that does not parse, or has no list", async () => {
-      const text = await withAjax(
-        (opts) => opts.success("not json"),
-        () => refereeGameFiles.specFetch(WARD_TOOL)
-      );
-      assert.equal(text, "not json");
-      const nothing = await withAjax(
-        (opts) => opts.success("null"),
-        () => refereeGameFiles.specFetch(WARD_TOOL)
-      );
-      assert.equal(nothing, null);
-      const noList = await withAjax(
-        (opts) => opts.success('{ "max_range": 300 }'),
-        () => refereeGameFiles.specFetch(WARD_TOOL)
-      );
-      assert.deepEqual(noList, { max_range: 300 });
-    });
-
-    it("lands in the player's and an AI's tagged Ward tool, the targets untagged", async () => {
-      specCache.clearCache();
-      const files = {
-        [WARD]: { tools: [{ spec_id: WARD_TOOL }] },
-        [WARD_TOOL]: { ammo_id: WARD_AMMO, anti_entity_targets: [NUKE] },
-        [WARD_AMMO]: {},
-      };
-      const deps = { fetch: refereeGameFiles.specFetch };
-      const [player, ai] = await withAjax(serve(files), () =>
-        Promise.all([
-          specCache.genUnitSpecs([WARD], ".player", deps),
-          specCache.genUnitSpecs([WARD], ".ai0", deps),
-        ])
-      );
-      specCache.clearCache();
-      assert.equal(
-        player[WARD_TOOL + ".player"].ammo_id,
-        WARD_AMMO + ".player"
-      );
-      assert.deepEqual(
-        player[WARD_TOOL + ".player"].anti_entity_targets,
-        ALL_SIX
-      );
-      assert.equal(ai[WARD_TOOL + ".ai0"].ammo_id, WARD_AMMO + ".ai0");
-      assert.deepEqual(ai[WARD_TOOL + ".ai0"].anti_entity_targets, ALL_SIX);
-    });
   });
 });
 
@@ -743,6 +651,7 @@ describe("races", () => {
     assert.deepEqual(Object.keys(files), [
       "/pa/ai_race_fixture/unit_maps/ai_unit_map.json.player",
       "/pa/ai_race_fixture/unit_maps/ai_unit_map_x1.json.player",
+      "/pa/gwo/unit_tech.json.player",
     ]);
     assert.deepEqual(recorded[0].mods, [
       {

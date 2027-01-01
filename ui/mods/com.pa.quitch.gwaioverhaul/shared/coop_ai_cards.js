@@ -85,8 +85,9 @@ define([
   var NO_EXTRA =
     /^(unit_types|buildable_types|spawn_layers|command_caps|description|display_name|model|si_name)(\.|$)/;
 
-  var key = function (value) {
-    return JSON.stringify(value);
+  // The card that made a mod does not change what it does.
+  var keyOf = function (mod) {
+    return JSON.stringify(_.omit(mod, "card"));
   };
 
   // A list's keys, and how often each occurs. Kept on memo by instance, as
@@ -108,7 +109,7 @@ define([
     if (cached) {
       return cached.keyed;
     }
-    var keyed = { keys: _.map(list, key), counts: {} };
+    var keyed = { keys: _.map(list, keyOf), counts: {} };
     _.forEach(keyed.keys, function (k) {
       keyed.counts[k] = (keyed.counts[k] || 0) + 1;
     });
@@ -428,7 +429,7 @@ define([
 
   // A mod list by what it changes, whichever file it is on.
   var changesOf = function (mods) {
-    return key(
+    return JSON.stringify(
       _.map(mods, function (mod) {
         return [mod.path, mod.op, mod.value];
       })
@@ -1024,6 +1025,7 @@ define([
 
   return {
     WEIGHTS: WEIGHTS,
+    keyOf: keyOf,
     effectOf: effectOf,
     unitWorth: unitWorth,
     setValue: setValue,

@@ -34,10 +34,9 @@ const PENCHANT_ROOT = "/pa/ai_penchant/";
 const PENCHANT_GUARDIANS_ROOT = PENCHANT_ROOT + "player_guardians/";
 // A Penchant race tree reads the brain's files and the race mod's own.
 const PENCHANT_DIRS = ["ai_penchant", "ai"];
-// A war mounts AI Bugfixes beside the races while it is active. It ships
-// templates that a race mod has not released: Bugs' land attack templates,
-// which GWO's Penchant copy of Bugs' land platoon builds names. The
-// descriptor checks leave it out: they test the race and add-on mods' files.
+// A war mounts AI Bugfixes beside the races while it is active, and its copies
+// of a race's files win their paths there. The descriptor checks leave it
+// out: they test the race and add-on mods' files.
 const AI_BUGFIXES = [
   "com.pa.quitch.AIBugfixEnhancement",
   "com.pa.quitch.AIBugfixEnhancement-dev",

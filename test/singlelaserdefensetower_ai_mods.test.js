@@ -43,7 +43,7 @@ const card = loadCouiModule(
 
 const TOWER = gwoUnit.singleLaserDefenseTower;
 const DEFENCE_BUILDS = [
-  "../pa/ai/fabber_builds/fabber_defense_builds.json",
+  "fixtures/ai_bugfixes/pa/ai/fabber_builds/fabber_defense_builds.json",
   "../pa/ai_penchant/fabber_builds/fabber_defense_builds.json",
   "../pa/ai_penchant/fabber_builds/penchants/fortress.json",
 ];

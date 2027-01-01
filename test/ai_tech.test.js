@@ -15,18 +15,22 @@ const aiTech = loadCouiModule(
 // Tech slots that are populated (tech5 was removed and is intentionally left absent).
 const POPULATED_SLOTS = [0, 1, 2, 3, 4, 6, 7];
 
+const ofBuff = (buff, mods) =>
+  mods.map((mod) => ({ ...mod, card: "buff " + buff }));
+
 describe("loadoutFor", () => {
   const CLUSTER = 4;
   const clusterSetup = loadCouiModule(
     "coui://ui/mods/com.pa.quitch.gwaioverhaul/faction/cluster_setup.js"
   );
 
-  it("concatenates the faction's tech for each buff, in buff order", () => {
+  it("concatenates the faction's tech for each buff, in buff order, and names it", () => {
     const table = aiTech.factionTechs[1];
     assert.deepEqual(
       aiTech.loadoutFor(1, [2, 0], false),
-      table[2].concat(table[0])
+      ofBuff(2, table[2]).concat(ofBuff(0, table[0]))
     );
+    assert.ok(table[2].every((mod) => mod.card === undefined));
   });
 
   it("grants nothing for no buffs", () => {
@@ -39,14 +43,14 @@ describe("loadoutFor", () => {
     assert.deepEqual(loadout.slice(0, mods.length), mods);
     assert.deepEqual(
       loadout.slice(mods.length),
-      aiTech.factionTechs[CLUSTER][7]
+      ofBuff(7, aiTech.factionTechs[CLUSTER][7])
     );
   });
 
   it("skips the removed tech index a v5.11.0 save can carry", () => {
     assert.deepEqual(
       aiTech.loadoutFor(0, [5, 1], false),
-      aiTech.factionTechs[0][1]
+      ofBuff(1, aiTech.factionTechs[0][1])
     );
   });
 

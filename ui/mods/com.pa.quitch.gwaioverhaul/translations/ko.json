@@ -29,6 +29,9 @@
   "ARMIES/COMMANDERS:": {
     "message": "군대/지휘관:"
   },
+  "Abilities": {
+    "message": "능력"
+  },
   "Add-on mods this war began with are no longer enabled:": {
     "message": "이 전쟁을 시작할 때 활성화되어 있었지만 지금은 비활성화된 애드온 모드:"
   },
@@ -179,6 +182,9 @@
   "Bugs": {
     "message": "벅스"
   },
+  "Build speed": {
+    "message": "건설 속도"
+  },
   "CASUAL: you have some hours in PA": {
     "message": "캐주얼: PA를 몇 시간 플레이했습니다"
   },
@@ -263,6 +269,9 @@
   "DIRE": {
     "message": "처참함"
   },
+  "Damage": {
+    "message": "피해량"
+  },
   "Deck:": {
     "message": "덱:"
   },
@@ -314,6 +323,9 @@
   "Enemy Races:": {
     "message": "적 종족:"
   },
+  "Energy use": {
+    "message": "에너지 소비량"
+  },
   "Eradicate": {
     "message": "전멸"
   },
@@ -340,6 +352,9 @@
   },
   "FOUNDATION: air/navy": {
     "message": "파운데이션: 항공/해양"
+  },
+  "Factory cooldown": {
+    "message": "공장 쿨다운"
   },
   "Factory cooldown decreased": {
     "message": "공장 쿨다운 감소"
@@ -379,6 +394,9 @@
   },
   "Halley Upgrade Tech doubles the health of the delta V engine and halves its cost.": {
     "message": "할리 업그레이드 기술은 델타 V 엔진의 HP를 두 배로 늘리고 비용을 절반으로 줄입니다."
+  },
+  "Health": {
+    "message": "HP"
   },
   "Helios Upgrade Tech removes the delay between the invasion titan arriving at a planet and responding to orders and increases its health by 50%.": {
     "message": "헬리오스 업그레이드 기술은 인베이전 타이탄이 행성에 도착한 뒤 명령에 반응하기까지의 지연을 없애고 HP를 50% 증가시킵니다."
@@ -500,6 +518,9 @@
   "Mend Upgrade Tech allows the assisting of all builds by the advanced combat fabricator. Disables the auto-repair feature.": {
     "message": "멘드 업그레이드 기술은 상급 전투 건설 유닛이 모든 건설을 보조할 수 있게 합니다. 자동 수리 기능이 비활성화됩니다."
   },
+  "Metal use": {
+    "message": "금속 소비량"
+  },
   "Mine Upgrade Tech allows mines to explode without self-destructing. Mines take 10 seconds to re-arm.": {
     "message": "지뢰 업그레이드 기술은 지뢰가 폭발해도 제거되지 않게 해줍니다. 지뢰는 재장전에 10초가 걸립니다."
   },
@@ -511,6 +532,9 @@
   },
   "Minimum number of armies/Commanders per faction in every system irrespective of distance.": {
     "message": "거리와 관계없이 모든 행성계에서 진영당 군대/지휘관의 최소 수입니다."
+  },
+  "Missile cost": {
+    "message": "미사일 비용"
   },
   "Missing Map Packs": {
     "message": "누락된 맵 팩"
@@ -665,6 +689,12 @@
   "Radar Jamming Station Upgrade Tech doubles the jamming radius of the radar jammer.": {
     "message": "레이더 재밍 스테이션 업그레이드 기술은 레이더 재머의 재밍 반경을 두 배로 늘립니다."
   },
+  "Range": {
+    "message": "사거리"
+  },
+  "Rate of fire": {
+    "message": "발사 속도"
+  },
   "Replaces conventional nukes with a new low-cost/low-yield variant and relies heavily on it for both offense and defence. Gives up most advanced defenses to do it.": {
     "message": "기존의 핵미사일을 비용과 위력이 낮은 새 버전으로 대체하고 공격과 방어 모두에서 이에 크게 의존합니다. 그 대가로 대부분의 상급 방어 시설을 포기합니다."
   },
@@ -724,6 +754,9 @@
   },
   "Spark Upgrade Tech increases the tesla bot's splash damage radius by 200%.": {
     "message": "스파크 업그레이드 기술은 테슬라 로봇의 확산 피해 반경을 200% 증가시킵니다."
+  },
+  "Speed": {
+    "message": "속도"
   },
   "Speed the economy grows as you get deeper into the galaxy.": {
     "message": "은하계 깊이 들어갈수록 경제가 성장하는 속도입니다."
@@ -922,6 +955,9 @@
   },
   "View loadout and tech cards": {
     "message": "로드아웃 및 기술 카드 보기"
+  },
+  "Vision and radar": {
+    "message": "시야 및 레이더"
   },
   "WEAK": {
     "message": "약함"

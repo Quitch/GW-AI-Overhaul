@@ -67,6 +67,7 @@ registerModuleStub(
   )
 );
 registerModuleStub(MOD + "/shared/coop_ai_cards.js", {
+  keyOf: (mod) => JSON.stringify(mod),
   teamDomains: (teammates, lookup) => ({ teammates, lookup }),
 });
 registerModuleStub(MOD + "/shared/coop_ai_units.js", {

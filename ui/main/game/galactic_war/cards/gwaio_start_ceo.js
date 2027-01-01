@@ -32,7 +32,7 @@ define([
               secondary_weapon: true,
             },
           }),
-          [{ file: colonel, path: "tools.2.spec_id", op: "tag" }],
+          [{ file: colonel, path: "tools.3.spec_id", op: "tag" }],
           gwoCard.mods(colonel, "push", {
             command_caps: "ORDER_FireSecondaryWeapon",
           }),

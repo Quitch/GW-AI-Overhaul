@@ -47,6 +47,13 @@ special-cases the `-dev` identifier.
    git diff origin/develop HEAD
    ```
 
+   If the merge stops with a conflict in `modinfo.json`, `develop` changed a
+   line next to `identifier`, `display_name`, or `icon`, such as
+   `description`. Until the merge is committed, `git diff origin/develop HEAD`
+   compares `develop` with the old `master`. Keep `master`'s versions of those
+   three lines and `develop`'s version of every other line, run
+   `git add modinfo.json` and `git commit --no-edit`, and diff again.
+
    The diff must show exactly three changed lines, all in `modinfo.json`:
    `identifier`, `display_name`, and `icon`, whose URL names the branch. The
    merge keeps `master`'s versions of them, because `develop` never changes
@@ -87,7 +94,7 @@ that fails, and it commits nothing. In order, it:
    `test/fixtures/race_specs.json`, then regenerates the race and add-on tables
    and the translation catalog. The catalog comes after the tables, because a
    race file's unit names are catalog keys.
-3. Runs `validate:race-trees`, `validate:queller-maps` and
+3. Runs `validate:race-trees` and
    `i18n:missing -- --report`. The last one fails if GWO's translations override
    one the game ships, and prints how many keys each language still lacks.
 4. Stamps the version into all three files. In `modinfo.json` it also sets

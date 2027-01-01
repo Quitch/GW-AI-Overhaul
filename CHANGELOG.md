@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+### Added
+
+- In battle, pointing at a unit shows what tech has changed on it, whether it is yours, an ally's, or an enemy's
+- In battle, small dots on top of a unit's strategic icon show how many cards or AI buffs have changed the unit, up to four
+
+### API
+
+- `shared/units.js` names the base game's capture tools
+- A card's change to a stock build arm no longer reaches the capture tools of race and add-on units
+- Each mod in an applied inventory names the card that added it, in `card`
+
+### Changed
+
+- A Replicate star's Threat Level is more accurate
+- Bugs armies build the Scourge Toxin Launcher without AI Bugfixes and Enhancements, now that Bug Faction fixes its missile
+- In new wars Replicate stars have minions
+- Section 17's Dox Materializer comes with the Bot Factory again
+- Space Excavation Commander's Orbital Launchers take up less space, so AI allies are less likely to be late building their first one
+- The Galactic War Server Mods, AI Bugfixes and Enhancements, Queller AI, and Mod Changelogs mods are now required, and Community Mods installs them with GWO
+- Exiles armies can always build the Ambush Turret and the Strategic Missile Launcher, now that AI Bugfixes and Enhancements, which fixes them, is required
+- Singularity and MysticalFists' Galactic War cheat mods are now listed under Incompatible Mods when enabled
+
+### Bugfix
+
+- CEO Commander's Colonels get the player's Uber Cannon tech again
+- Penchant AIs send land units to another planet only once a planet that needs them has a teleporter
+- Penchant AI Commanders wait until their base is safe before they start an Advanced Metal Extractor, so they less often leave one part-built to explode
+- MLA units changed by an outdated mod can be built again, and AIs use them again
+- Penchant AIs' Avengers attack enemy orbital units while the AI also has a Helios
+
+## v7.14.0 - 2026-12-18
+
 It is now recommended that the AI Bugfixes and Enhancements mod be used where you are playing with Bugs or Exiles
 
 ### Added
@@ -56,6 +88,7 @@ It is now recommended that the AI Bugfixes and Enhancements mod be used where yo
 - The war information panel shows the races a war allows on their own rows, correctly capitalised
 - Legion and Bugs commanders, and some Legion and Exiles units, no longer take a tech's change more than once, for players and AIs alike: Commander Armor Tech gave Legion commanders eight times their health, not twice
 - Ammo tech and the Terminal, Swarm, and Buff Commander loadouts change the explosion of a commander that dies in the air once, not twice
+- Bosses and The Guardians show their race's icon in the battle player list instead of MLA's
 
 ## v7.13.0 - 2026-11-29
 

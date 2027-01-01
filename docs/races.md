@@ -179,7 +179,7 @@ and the race (`UNITTYPE_<bit>`). Then it applies these rules:
 | A held vanilla `Commander`-class unit (the Colonel)                                                                                                                                  | kept and retagged to the race's bit (`races.unitRetagMods`)                                                                                                                                        |
 | A `Commander` cell                                                                                                                                                                   | never granted; race commanders arrive as commanders do                                                                                                                                             |
 | A spec mod on a vanilla unit                                                                                                                                                         | one on each race unit it stands for (`expandMods`)                                                                                                                                                 |
-| A spec mod on a vanilla weapon, ammo, build arm or death ammo                                                                                                                        | one on each race part of the same role under the race units that the part's units stand for                                                                                                        |
+| A spec mod on a vanilla weapon, ammo, build arm, capture tool, or death ammo                                                                                                         | one on each race part of the same role under the race units that the part's units stand for                                                                                                        |
 | A mod on a file the army still holds (a retagged Pumpkin, `model.gwoSpecs`)                                                                                                          | kept as well                                                                                                                                                                                       |
 | A mod that changes what a unit is (`unit_types`, `buildable_types`, `tools`, `command_caps`, `si_name`, …) or says `exact: true` - and every other mod on that unit in the same list | stays on its own unit, never travels to a race unit                                                                                                                                                |
 | A unit-map `spec_id` the race maps left pointing at a vanilla unit                                                                                                                   | the first race unit it stands for, or left as it is when it stands for none (`unitMapFallback`) or is in the race's `stockUnits`; a key in the race's `engineKeys` takes that unit (`raceUnitMap`) |
@@ -528,9 +528,6 @@ build stands for nothing in any shipped race, so the split adds no dead
 unit-map keys.
 `test/unit_jobs.test.js` checks that for every shipped race and the add-on
 index, and that a card can grant a vanilla unit that stands for each one.
-Disabled units are the exception: while Exiles' Ambush Turret is disabled,
-the two laser towers stand for nothing, and while its Strategic Missile
-Launcher is, the Nuclear Missile Launcher does too ("Disabled units").
 
 In the advanced intel cell, the Advanced Radar stands for each race's radars
 and the Radar Jamming Station for its jammers. Legion's Overseer has no job,
@@ -667,8 +664,9 @@ The unit's parts (its tools and ammo) stay in the race's table. No army holds
 them once the unit is gone, so a card mod that names one is skipped with the
 `File not found in mod` warning.
 
-Bugs disables the Scourge Toxin Launcher this way (see "Bug Faction"), and
-Exiles the Ambush Turret and the Strategic Missile Launcher (see "Exiles").
+No shipped race disables a unit. Exiles' Ambush Turret and Strategic Missile
+Launcher were disabled this way until GWO made AI Bugfixes, which fixes both, a
+dependency (see "Exiles").
 
 A co-op viewer reads its own active server mods, not the host's, for its
 tooltips. The battle follows the host's.
@@ -813,7 +811,8 @@ key the engine reads by name, `BasicVehicleFactory`, `BasicBotFactory`,
 `ControlModule`, or `null` to keep the stock unit. The cells choose by type,
 and Bugs' research tokens carry factory types, so without the table the
 engine would read a token as Bugs' land, air, and orbital factory. The
-extractor pair has its own hook (see "Commanders"). These keys matter most
+extractor pair has its own hook, for PA builds before 124761 (see
+"Commanders"). These keys matter most
 under low tech: in a Casual war whose Legion player held no advanced factory,
 Legion Sub Commanders whose stock keys stayed on MLA units built one factory
 and never left their planet, while with the keys translated they built 57-66
@@ -904,16 +903,32 @@ A race army fields one of the race's commanders, drawn at war creation
 instead. The boss keeps its Pumpkin and the Guardians keep the Unicorn.
 `races.commanderRetagMods` swaps `UNITTYPE_Custom58` for the race's bit and
 replaces `buildable_types` with the race's. It also sets
-`ai_metal_extractor_names` to the race's `commanderTypes.metalExtractorNames`,
-so the AI's metal-spot logic names the race's extractors
-(`Found faction replacement 'BasicMetalExtractor' => …` with `--ai-log`). That
-is exactly the shape every real race commander has. A race that declares no
-names gets no such mod.
+`ai_metal_extractor_names` to the race's `commanderTypes.metalExtractorNames`.
+The result is exactly the shape every real race commander has. A race that
+declares no names gets no such mod.
+
+On PA builds before 124761, that key makes the AI's metal-spot logic name the
+race's extractors (`Found faction replacement 'BasicMetalExtractor' => …` with
+`--ai-log`). From 124761 the engine ignores it and logs no such line, because
+each metal-spot test uses the building of its own entry. Keep the key while
+players can have an older build.
 
 `commanderModsFor` decides. It gives nothing for one of the race's own, and the
 retag for anything else. So a player who somehow fields a vanilla commander as
 a race gets the same treatment. Commander cells receive mods like any other, so
 a card on the commander's weapon reaches the race's.
+
+The race mods pick each army's icon in the battle player list from its
+commander, so a retagged army would show the MLA icon. `live_game/army_icons.js`
+reads the current star from the save, gives each AI army's spec tag its race and
+commanders as the referee does (`shared/army_icons.js`), and sends the race's
+`playerIcon` for every army with a vanilla commander to the players panel. An
+army whose commanders the save does not list for its tag gets none, so a save
+that is not this battle's cannot misname a race.
+`live_game_players/army_icons.js` binds it to the icon's outline and fill after
+the race mods' scripts have changed them. A co-op viewer whose save is stale gets
+no icons, and keeps the race mods' choice. The planet list is not covered: stock
+sends it only each army's colour.
 
 Sub Commanders follow the player's race. `gwc_minion` and the General
 Commander's two draw a race commander. `referee_config_setup.js` gives every
@@ -1176,8 +1191,8 @@ other Penchant platoon files do, so a Platoon army runs the twins in
 `platoon_builds/penchants/bugs/platoon_land.json` in their place. Its land
 attack builds and those twins name the `Bugs_Land_Attack_*` templates from
 [Bug Faction PR #105](https://github.com/Ferret-Master/Bug-Faction/pull/105),
-which Bug Faction 1.40 does not ship. AI Bugfixes and Enhancements ships them
-in the versions after 3.0.0. Without them, those builds never form a platoon.
+which Bug Faction ships from 1.41 in its own `bugs.json`. Without them, those
+builds never form a platoon.
 
 Research is data. A research factory (`research_crusher`, typed like the
 factory it stands beside) builds an unlock token (`bug_crusher_unlock`). GW
@@ -1191,22 +1206,14 @@ The table keys 252 Bugs specs (`crusher`, `crusherResearch`, `crusherUnlock`,
 (`test/race_bugs.test.js`). See [`race-conventions.md`](race-conventions.md)
 for the checklist a race follows.
 
-The Scourge Toxin Launcher (`bug_nuke`) is a disabled unit (see "Disabled
-units"). Its missile, the Scourge Toxin Impactor, has a direct `damage` of 0.
-An AI counts the missiles it needs as a commander's health divided by that
-damage, so with 0 it waits for ever on a loaded launcher, and the battle
-server stops with it (PA bug 1854). The launcher loads itself, so a build
-priority of 0 on the missile would not stop it. AI Bugfixes and Enhancements
-gives the missile a `damage` of 1 in the versions after 2.14.0, so the
-launcher is enabled while `com.pa.quitch.AIBugfixEnhancement` or its `-dev`
-copy is active as a zip. As with the Ambush Turret ("Exiles"), the check does
-not read the version, and a folder copy does not count. While neither is
-active as a zip, no army builds the launcher, and the Nuclear Missile Launcher
-stands only for the Pariah Control Node. No card is lost. Every `BugNuke`
-build has priority 0, `fabber_builds/penchants/bugs/nuker.json` under
-Penchant included, so a Bugs army drawn with the Nuker flavour has no build of
-its flavour left. If a Bug Faction release gives the missile damage, remove
-the entry.
+The Scourge Toxin Launcher (`bug_nuke`) is no longer a disabled unit. Up to
+Bug Faction 1.40 its missile, the Scourge Toxin Impactor, had a direct
+`damage` of 0, the fault described under "Exiles" for its missiles, and the
+launcher was enabled only while AI Bugfixes and Enhancements was active as a
+zip. Bug Faction 1.41 gives the missile a `damage` of 1
+([Bug Faction PR #85](https://github.com/Ferret-Master/Bug-Faction/pull/85)),
+so every army builds the launcher, and the Nuclear Missile Launcher stands for
+it and for the Pariah Control Node.
 
 ## Exiles
 
@@ -1228,41 +1235,20 @@ one of the same army, so Exiles fabbers can use it. The deal withholds nothing
 beyond the MLA-only set (`test/race_exiles.test.js` pins the orbital cards).
 The table keys 290 Exiles specs.
 
-The Ambush Turret is a disabled unit (see "Disabled units"): its hidden form
-`ambush_twr_hid` and its deployed form `ambush_twr`. The deployed form's
-recover tool is a zero-damage self-destruct weapon with a range of 5000, and
-the engine counts that range as the turret's threat reach. Every AI that has
-seen a deployed turret then reads all its bases as under threat, and keeps its
-army at home for the rest of the battle. AI Bugfixes and Enhancements carries
-a fix in the versions after 2.14.0, so the turret is enabled while
-`com.pa.quitch.AIBugfixEnhancement` or its `-dev` copy is active as a zip. The
-check does not read the version: with 2.14.0 active the turret is enabled and
-the fault remains. While neither is active as a zip, no army builds the
-turret, and the Laser Defense Tower and the Single Laser Defense Tower stand
-for no Exiles unit. A folder copy does not count: in a battle with the `-dev`
-folder enabled, the server received the turret without the fix. No card is
-lost: the cards that name one of those towers alone are `_upgrade_` cards,
-which no race is dealt. The `ExilesBasicLandDefense` builds have priority 0.
-Under Titans those are the three in the mod's
-`fabber_builds/exiles/fabber_defense_builds_land.json`. Under Penchant they
-are the three in GWO's copy of that file and the three in
-`fabber_builds/penchants/exiles/fortress.json`. Nothing tells the player why
-the turret is missing. If an Exiles release fixes the turret, remove the
-entry.
+Two Exiles units have faults that AI Bugfixes and Enhancements, a dependency,
+fixes. GWO does not guard against either, so a war without that mod active as a
+zip has both:
 
-The Strategic Missile Launcher (`missile_facility`) is disabled the same way,
-for the fault described under "Bug Faction": its NI-1 Taser and NI-2
-Chokehold missiles have a direct `damage` of 0, and the mod's own lists build
-the NI-2. AI Bugfixes and Enhancements gives both a `damage` of 1 in the
-versions after 2.14.0. While it is not active as a zip, no army builds the
-launcher, so the NI-3 Scalpel goes with it, and the Nuclear Missile Launcher
-stands for no Exiles unit. No card is lost: the one card that names that
-launcher alone, `gwaio_upgrade_nukes`, is an `_upgrade_` card. Every
-`ExilesNukeSilo` build has priority 0, `fabber_builds/penchants/exiles/nuker.json`
-under Penchant included, so the Nuker flavour has no build left here either.
-The army's map still names the launcher and its three missiles, so the server
-logs an `Error opening struct UnitSpec` line for each of the four. If an Exiles release gives both missiles damage, remove the
-entry.
+- **The Ambush Turret** (`ambush_twr`). Its recover tool is a zero-damage
+  self-destruct weapon with a range of 5000, and the engine counts that range as
+  the turret's threat reach. Every AI that has seen a deployed turret then reads
+  all its bases as under threat, and keeps its army at home for the rest of the
+  battle.
+- **The Strategic Missile Launcher** (`missile_facility`). Its NI-1 Taser and NI-2
+  Chokehold missiles have a direct `damage` of 0, and the mod's own lists build
+  the NI-2. An AI counts the missiles it needs as a commander's health divided by
+  that damage, so with 0 it waits for ever on a loaded launcher, and the battle
+  server stops with it (PA bug 1854).
 
 Under Penchant GWO ships Penchant AI's copies of the five
 `fabber_builds/exiles/fabber_defense_builds_*` and the three
@@ -1270,28 +1256,24 @@ Under Penchant GWO ships Penchant AI's copies of the five
 the mod's own, but for its vanilla-path `platoon_templates.json` and
 `platoon_land_builds.json`: the Penchant brain ships both, and its copies win
 ("Race trees"). So a Penchant Exiles army's raid and attack platoons lack the
-exclusions that Exiles' own copies add (below), and its Boom counts take
-`tin_ded` ([`shadowing.md`](shadowing.md) item 13). AI-Personalities' copies
+exclusions that Exiles' own copies add (below). Its Boom builds count
+`Bot & SelfDestruct`, which would take Exiles' immobile `tin_ded`, but AI
+Bugfixes' copy of that unit has no `SelfDestruct`. AI-Personalities' copies
 also win in its own skirmishes, because AI-Personalities (priority 90) mounts
-before Exiles (99). In those skirmishes the Boom templates take `tin_ded` too,
-because AI-Personalities' templates do not test for `Mobile`. Queller defaults
-to Titans for Exiles.
+before Exiles (99). Queller defaults to Titans for Exiles.
 
 The mod also ships `platoon_templates.json` and `platoon_land_builds.json` at
 the **vanilla** paths. They are copies of the TITANS files, with the raid and
 attack platoons tightened to exclude scouts, radars and anti-nukes. The
 land-builds copy differs from `pa_ex1`'s only in the condition strings that
-follow. GW Server Mods mounts the zip at the root after the client mods, so
-while Exiles is active every MLA Titans AI reads those copies.
-
-The one cost is GWO's own `platoon_templates.json` shadow, which is not seen.
-That shadow adds a Suicide squad to the two Transfer templates, and requires
-`Mobile` on the anti-nuke row of the land attack templates. Exiles' copy still
-has that row without `Mobile`
-([Exiles-Faction#22](https://github.com/NikolaMX/Exiles-Faction/issues/22)), so
-while Exiles is active the MLA Titans AI's land attack templates still match
-the immobile anti-nuke launchers. This is accepted for this pass, because
-Exiles' change is a tightening, not a break. See [`race-conventions.md`](race-conventions.md).
+follow. AI Bugfixes ships both files too, and its copies win, because AI
+Bugfixes (priority 95) mounts before Exiles (99). Up to v3.1.3 it did not ship
+`platoon_land_builds.json`, so with that version every MLA Titans AI reads
+Exiles' land builds with AI Bugfixes' templates while Exiles is active. AI
+Bugfixes'
+[`docs/sources.md`](https://github.com/Quitch/AI-Bugfixes/blob/develop/docs/sources.md),
+"Exiles", says what that changes. See
+[`race-conventions.md`](race-conventions.md).
 
 ## Replicate
 
@@ -1319,7 +1301,7 @@ Queller and Penchant ship nothing for it, so `brainFor` gives it Titans. Every
 engine key keeps the stock unit (`engineKeys` all `null`), as in a skirmish
 against Replicate AI.
 
-Exiles 0.8.5.4 ships its own units at three of Replicate's paths
+Exiles 0.8.6 ships its own units at three of Replicate's paths
 (`r_radar`, `r_teleporter`, `r_umbrella`) and mounts first, so with both mods
 active those three are Exiles units
 ([Exiles-Faction#51](https://github.com/NikolaMX/Exiles-Faction/issues/51)).
@@ -1493,6 +1475,14 @@ data is MLA only: flat files named for the unit each builds
 `unit_maps/s17_paeiou.json`. The layer names each file in full, the way
 Bugs' `platoon_templates/bugs.json` is named; no base file starts with any
 of them.
+
+The Dox Materializer spawns a Dox every 30 seconds. Section 17 0.8.3 took
+`Factory`, `Construction`, and `Bot` off it to keep it out of the idle factory
+count, and the types that are left are a storage's. By those types it would come
+with the storage cards, so `cellTypes` keeps it in the Bot Factory's cell,
+`Bot/Basic/Factory`. Its tags stay as the mod ships them. The types are
+reported upstream as
+[Section-17#5](https://github.com/DAEDALUS-Modding/Section-17/issues/5).
 
 ### Osmech
 

@@ -176,6 +176,27 @@ describe("effectOf", () => {
     assert.equal(effect.addedAiMods, 1);
   });
 
+  // Without the first of two copies, the second's mods lose their number.
+  it("sees no change in a mod that only names its card differently", () => {
+    const mod = (card) => ({
+      file: "a",
+      path: "t",
+      op: "push",
+      value: 1,
+      card,
+    });
+    const effect = coopAiCards.effectOf(
+      { mods: [mod("gwc_x")] },
+      { mods: [mod("gwc_x"), mod("gwc_x#2")] }
+    );
+
+    assert.deepEqual(effect.addedMods, [mod("gwc_x#2")]);
+    assert.deepEqual(
+      coopAiCards.effectOf({ mods: [mod("a")] }, { mods: [mod("b")] }),
+      coopAiCards.effectOf({}, {})
+    );
+  });
+
   it("keys each list once on a memo, and leaves the lists untouched", () => {
     const mod = { file: "dox", path: "damage", op: "multiply", value: 1.5 };
     const before = { mods: [mod] };

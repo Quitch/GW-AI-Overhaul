@@ -736,9 +736,35 @@ describe("coop_ai_effects copies", () => {
 
     assert.deepEqual(
       applied.mods.filter((mod) => mod.op === "multiply" && mod.value === 2),
-      [{ file: gwoUnit.dox, path: "max_health", op: "multiply", value: 2 }]
+      [
+        {
+          file: gwoUnit.dox,
+          path: "max_health",
+          op: "multiply",
+          value: 2,
+          card: "fixture_coopai_multiply",
+        },
+      ]
     );
     assert.ok(!applied.units.includes(gwoUnit.slammer));
+  });
+
+  it("shows a copy held before its card as adding only the parts that stack", async () => {
+    const start = { id: "gwc_start_bot" };
+    const card = { id: "gwaio_upgrade_dox" };
+    const copy = { id: "gwaio_replicate_copy", copy: card, unique: 1.5 };
+    const appliedMods = async (cards) =>
+      (await effects().apply({ cards, tags: BOT_AI.tags })).mods;
+
+    const without = await appliedMods([start, card]);
+    const effect = coopAiCards.effectOf(
+      { mods: without },
+      { mods: await appliedMods([start, copy, card]) }
+    );
+
+    assert.ok(effect.addedMods.length > 0);
+    assert.ok(effect.addedMods.length < without.length);
+    assert.deepEqual(effect.removedMods, []);
   });
 
   it("deals from a JSON copy of an applied inventory as from a deep copy", async () => {

@@ -6,7 +6,7 @@
 // Every path a table names is a file its own mods ship, and every commander
 // a descriptor offers is a spec the harvest found in those mods. The
 // harvester, scripts/harvest-race-specs.js, fails without writing the
-// fixture when a spec does not parse.
+// fixture when a spec does not parse, and a fresh harvest matches the fixture.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
@@ -25,6 +25,7 @@ const {
 const { TABLES } = require("../scripts/lib/race-table-inputs.js");
 const { loadCouiModule } = require("../scripts/lib/amd-loader.js");
 const { modRoots } = require("../scripts/lib/mod-roots.js");
+const { mediaDir } = require("../scripts/lib/pa-install.js");
 const { writeZip } = require("../scripts/lib/zip-write.js");
 const fixture = require("./fixtures/race_specs.json");
 
@@ -113,6 +114,13 @@ describe("every commander a race or add-on descriptor offers", () => {
 });
 
 describe("the race spec harvester", () => {
+  const runHarvester = (env) =>
+    spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "harvest-race-specs.js")],
+      { encoding: "utf8", env: { ...process.env, ...env } }
+    );
+
   // Runs the harvester over a stub install where every table's mod ships an
   // empty unit list, but for the zip entries given.
   const harvest = (t, entries) => {
@@ -141,21 +149,41 @@ describe("the race spec harvester", () => {
       writeZip(path.join(userData, "download", mod + ".zip"), files);
     }
 
-    const run = spawnSync(
-      process.execPath,
-      [path.join(REPO_ROOT, "scripts", "harvest-race-specs.js")],
-      {
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          PA_MEDIA: media,
-          PA_USER_DATA: userData,
-          GWO_HARVEST_OUT: out,
-        },
-      }
-    );
+    const run = runHarvester({
+      PA_MEDIA: media,
+      PA_USER_DATA: userData,
+      GWO_HARVEST_OUT: out,
+    });
     return { run, out };
   };
+
+  it("finds in the installed game and mods what the fixture holds (skipped without them)", (t) => {
+    if (
+      !fs.existsSync(path.join(mediaDir(), "pa", "units", "unit_list.json"))
+    ) {
+      t.skip("no PA install");
+      return;
+    }
+    const missing = [...new Set(TABLES.flatMap((table) => table.mods))].filter(
+      (mod) => !modRoots([mod]).length
+    );
+    if (missing.length) {
+      t.skip("not on disk: " + missing.join(", "));
+      return;
+    }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gwo-race-specs-"));
+    t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+    const out = path.join(tmp, "race_specs.json");
+
+    const run = runHarvester({ GWO_HARVEST_OUT: out });
+
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(
+      fixture,
+      JSON.parse(fs.readFileSync(out, "utf8")),
+      "test/fixtures/race_specs.json is stale: run npm run harvest:race-specs, then npm run generate:race-tables"
+    );
+  });
 
   it("fails, naming the mod and spec, when a spec does not parse", (t) => {
     const broken = "/pa/units/land/fx_tank/fx_tank.json";

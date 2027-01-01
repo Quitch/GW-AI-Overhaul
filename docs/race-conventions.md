@@ -15,11 +15,11 @@ race needs something new.
    builds with an MLA builder it fields, although a race unit shares their cell
    (Exiles' teleporter and basic metal extractor; [`races.md`](races.md),
    "Units a race builds itself"). `disabledUnits` is optional too: units no
-   army may build unless a server mod that fixes them is active (Exiles'
-   Ambush Turret, and the Bugs and Exiles nuke launchers;
-   [`races.md`](races.md), "Disabled units"). So is `aiOnly: true`, for a
-   race that only GWO's own AI armies field: no picker, enemy pool, or brain
-   table row offers it ([`races.md`](races.md), "AI-only races").
+   army may build unless a server mod that fixes them is active
+   ([`races.md`](races.md), "Disabled units"). No shipped race uses it.
+   `aiOnly: true`, optional as well, is for a race that only GWO's own AI armies
+   field: no picker, enemy pool, or brain table row offers it
+   ([`races.md`](races.md), "AI-only races").
 2. **Unit table.** `units` keys every spec the race ships by a name of the
    race's own (`shank`, `crusher`). It keys parts by owner plus role
    (`shankAmmo`, `crusherWeapon`, `fabBuildArm`), research factories as
@@ -78,7 +78,7 @@ race needs something new.
    grant standing for it, and when a unit of one of those cells carries a bit
    the job rule does not know.
 6. **Docs**: add a section in `races.md`, a CHANGELOG line, and anything new
-   here.
+   here. Add the mod to `THIRD-PARTY-NOTICES.md`, as the fixtures hold its data.
 7. **Live**: play a war as the race and a war against it. Check the primed
    cells, the player's unit list, one group card landing once, the AI founding
    a base, and the deals.
@@ -118,8 +118,8 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
    only through its gantry.
 6. **Validator.** Run `npm run validate:race-trees` with the zip in
    `download/`. Its MLA pass and descriptor check cover the new layer.
-7. **Docs**: a subsection in `races.md`, a CHANGELOG line, and any upstream
-   issue below.
+7. **Docs**: a subsection in `races.md`, a CHANGELOG line, any upstream issue
+   below, and the mod's entry in `THIRD-PARTY-NOTICES.md`.
 
 ## Conventions the code relies on
 
@@ -139,7 +139,8 @@ An add-on adds units to races that exist (Second Wave, Section 17, Osmech).
 - **Race membership is the unit-type bit alone.** A unit is the race's when
   its effective `unit_types` carry `UNITTYPE_<bit>`. Vanilla is `Custom58` or
   no `Custom*` at all. A commander's `buildable_types` is the race's `CmdBuild`
-  expression, and its `ai_metal_extractor_names` names the race's extractors.
+  expression, and its `ai_metal_extractor_names` names the race's extractors,
+  which PA reads only before build 124761 ([`races.md`](races.md), "Commanders").
   `races.commanderRetagMods` produces exactly that shape for a vanilla
   commander that a race army keeps, from the descriptor's `commanderTypes`.
   Copy `commanderTypes.metalExtractorNames` from the race mod's commander
@@ -244,34 +245,17 @@ the mod's author. The report is kept outside the repo (the user's Desktop).
   merged listing. So it also enters every Titans race tree's base layer with
   the merged content.
 
-  The land builds differ from `pa_ex1`'s only in the condition strings that
-  follow the template change. So the conflict is the template file. It shadows
-  GWO's own `platoon_templates.json` while the mod is active (GWO loses its
-  Suicide squad on the two Transfer templates, and `Mobile` on the anti-nuke
-  row of the land attack templates). This is accepted for this
-  pass. The anti-nuke row is reported upstream as
-  [Exiles-Faction#22](https://github.com/NikolaMX/Exiles-Faction/issues/22).
-  If it ever matters, an AI mod applied at launch would make GWO's edit
-  survive whichever file is underneath.
+  AI Bugfixes, which GWO depends on, ships both files too, and its copies win
+  over Exiles'. Up to v3.1.3 it did not ship `platoon_land_builds.json`, so with
+  that version Exiles' land builds still load. They differ from `pa_ex1`'s only
+  in the condition strings that follow Exiles' templates, and they lack its
+  `target_layers`.
 
 - Legion's GW theming stays off because stock leaves
   `model.player().commanders` as `[null]` in a GW battle.
-- Section 17's fabber builds name the builder aliases `AnyMLABasicFabber`
-  and `MLACommander`, which only Second Wave's `unit_maps/second_wave_aux.json`
-  defines. Without Second Wave active, its Dox Materializer, Energy Coil and
-  Solar Cell builds never fire. GWO documents this and never patches it
-  (`test/addon_section17.test.js` pins the dependency).
-- Section 17's Solar Cell (0.8.2) lacks `UNITTYPE_Custom58`, so no MLA
-  commander (`CmdBuild & Custom58`) or fabber can build it. A player whose
-  cells grant it never sees it on a build bar. With Second Wave active, every
-  MLA AI army's Solar Cell builds are refused for the whole battle
-  (`FabberManager: … which it is not able to do`). An army with few other
-  builders can stall on them (#573). The fix is merged upstream
-  (DAEDALUS-Modding/Section-17#2) but not released. GWO documents this and
-  never patches it (`test/addon_section17.test.js` pins it; #242 removes the
-  pin).
-- Section 17's and Osmech's `unit_list.json` are stale vanilla snapshots
-  missing `tank_jammer`, `orbital_mine` and `tank_anti_nuke`. GW Server Mods'
+- Osmech's `unit_list.json` is a stale vanilla snapshot missing `geothermal`,
+  `tank_jammer`, `orbital_mine`, and `tank_anti_nuke`. Section 17's and Second
+  Wave's lists miss only `geothermal`. GW Server Mods'
   client union and Community Mods' server merge repair the list, so nothing
   is lost in a battle.
 - Second Wave's Bugs build files (0.16.1 and later) name `BugCommander`,
@@ -286,8 +270,3 @@ the mod's author. The report is kept outside the repo (the user's Desktop).
   the table has no key for the part. Report this upstream.
 - Osmech has no AI data. A player fields its units by cell; an AI army never
   builds them.
-- Commander-Merger 1.9 gives every faction's nukes to the Anti-Nuke Launcher
-  and the Iron Dome, but not to the Ward, so a Ward lets the Bugs nuke and the
-  Exiles missiles through. The fix is in Commander-Merger PR #18, which is not
-  released. This is the one fault GWO patches, at the owner's request, until
-  the fix is released ([`specs.md`](specs.md), "Carried upstream fixes").

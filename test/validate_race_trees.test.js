@@ -367,7 +367,7 @@ describe("validate-race-trees.js with Bugs' Penchant layer", () => {
   const staleLive =
     /^ {2}live file the race's mods do not ship: ai\/platoon_builds\/platoon_misc_builds\.json$/m;
 
-  // Bug Faction 1.40 has none of these; AI Bugfixes ships them.
+  // A Bugs zip without these stands for a race mod that does not ship them.
   const LAND_ATTACK = /^Bugs_Land_Attack_/;
   const withoutLandAttack = {
     "pa/ai/platoon_templates/bugs.json": bugsTemplates(

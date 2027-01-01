@@ -79,6 +79,10 @@
     "message": "Abandon War",
     "description": "In-game pause menu (live_game) button label, shown instead of \"Surrender\" when the war is in Hardcore mode: leaving the battle ends the whole war. Imperative verb phrase, title case, no punctuation. (live_game/menu.js)"
   },
+  "Abilities": {
+    "message": "Abilities",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. Any change with no name of its own here, such as a new weapon or a new thing it can build. No percentage follows it."
+  },
   "Absurd": {
     "message": "Absurd",
     "description": "AI personality trait: a one-word characterisation of an enemy Commander's play style, shown after \"Personality:\" in the Planetary Intelligence panel of the galaxy map (gw_play) and in the war-info panel. Adjective or noun used as a label, singular, no punctuation. A penchant word (Artillery, Fortress, Assault...) may be appended after it with a space, so keep it short. The same trait key is shared by all four stock factions and the Cluster faction; translate it once. \"Absurd\" describes a bizarre, unpredictable play style. It is also the personality of every Replicate Sub Commander, shown after 'Personality:' on that card. (gw_faction_0.js and the other faction files, cluster_faction.js; replicate_ally.js)"
@@ -943,6 +947,10 @@
     "message": "Build faster",
     "description": "One of the AI buff names listed under \"AI Tech\" in the Planetary Intelligence panel on the galaxy map (gw_play), one per line. Means the enemy AI's units are built faster. Short verb phrase (comparative), no punctuation; keep parallel with the other buffs (\"Costs decreased\", \"Damage increased\", \"Health increased\", \"Speed increased\", \"Commanders enhanced\", \"Combat units enhanced\", \"Factory cooldown decreased\"). (section_of_foreign_intelligence.js)"
   },
+  "Build speed": {
+    "message": "Build speed",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. How fast it builds other units."
+  },
   "Build to contain the most popular games of ancient Earth, this system ended up getting shut down after the Spunky Cola corporation went out of business due to humans no longer existing.": {
     "message": "Build to contain the most popular games of ancient Earth, this system ended up getting shut down after the Spunky Cola corporation went out of business due to humans no longer existing.",
     "description": "Lore text: the description of a system an AI holds, shown in the star detail card on the galaxy map when the war's \"System Lore\" option is on (the original pre-release Galactic War lore). Full paragraph. Progenitor(s), the Progenitor Coalition, the Machine Liberation Army (MLA), Loyalist, the Pro-Com War and the Century War, and the people, companies, ships and places it names are proper nouns from PA's fiction; keep them. (lore.js)"
@@ -1211,6 +1219,10 @@
     "message": "Continue War",
     "description": "In-game pause menu (live_game) button label shown once the battle is over: returns to the galaxy map to continue the Galactic War. Uses the base game's existing entry; imperative verb phrase, title case, no punctuation. (live_game/menu.js)"
   },
+  "Cost": {
+    "message": "Cost",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. What it costs to build."
+  },
   "Costs decreased": {
     "message": "Costs decreased",
     "description": "One of the AI buff names listed under \"AI Tech\" in the Planetary Intelligence panel on the galaxy map (gw_play). Means the enemy AI's units cost less. Short phrase (noun + past participle), no punctuation; keep parallel with \"Damage increased\", \"Health increased\", \"Speed increased\", \"Factory cooldown decreased\". (section_of_foreign_intelligence.js)"
@@ -1226,6 +1238,10 @@
   "DIRE": {
     "message": "DIRE",
     "description": "Choice in the \"ECONOMY:\" drop-down on the AI Settings panel of the war setup screen (gw_start), which appears when the Custom difficulty is chosen. The drop-down sets the AI's starting economy, and its choices run from worst to best: DIRE, TERRIBLE, POOR, WEAK, UNHEALTHY, NORMAL, HEALTHY, INCREDIBLE. The worst starting economy. Upper case, like the other choices in the list. (ai_settings.html)"
+  },
+  "Damage": {
+    "message": "Damage",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js."
   },
   "Damage increased": {
     "message": "Damage increased",
@@ -1479,6 +1495,10 @@
     "message": "Energy Storage Upgrade Tech increases the amount of energy storage by 300%.",
     "description": "Body text of the upgrade tech card 'Energy Storage Upgrade Tech', shown in the Data Bank card list, the card tooltip and the tech deal; the game appends a separate sentence about a new card slot after it. The card multiplies the Energy Storage building's storage.energy by 4 (i.e. +300%). Keep 300% exactly. The opening words must match the translated card name 'Energy Storage Upgrade Tech'. (gwaio_upgrade_energystorage.js)"
   },
+  "Energy use": {
+    "message": "Energy use",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js."
+  },
   "Entara was witness to some of the bloodiest battles of the Century War, eventually becoming part of Progenitor Coalition. Citizens held an honored status if they were a descendant of those that fought in the Entara Campaign. While most historical texts will cite Gamma Hydra as where the Xziphid Hegemony advance was halted with the introduction of the Commanders into the war, there is many a Progenitor that swore to their dying breath that humanity stopped the Xziphid in their tracks in Entara. The system changed hands over seven times until Progenitor Marines, under the command of Einar 'The Hammer' Erickson liberated the city of New Halifax, the last bastion of Xziphid control in Entara. Gone was the advanced 'fire and forget' weaponry, Einar's Marines were forced to fight the Xziphid house by house, block by block, in gruesome hand to hand combat. In the end, only ten percent of Einar's Marines remained. The Entara System had been liberated, but at a very heavy price.": {
     "message": "Entara was witness to some of the bloodiest battles of the Century War, eventually becoming part of Progenitor Coalition. Citizens held an honored status if they were a descendant of those that fought in the Entara Campaign. While most historical texts will cite Gamma Hydra as where the Xziphid Hegemony advance was halted with the introduction of the Commanders into the war, there is many a Progenitor that swore to their dying breath that humanity stopped the Xziphid in their tracks in Entara. The system changed hands over seven times until Progenitor Marines, under the command of Einar 'The Hammer' Erickson liberated the city of New Halifax, the last bastion of Xziphid control in Entara. Gone was the advanced 'fire and forget' weaponry, Einar's Marines were forced to fight the Xziphid house by house, block by block, in gruesome hand to hand combat. In the end, only ten percent of Einar's Marines remained. The Entara System had been liberated, but at a very heavy price.",
     "description": "Lore text: the description of a system an AI holds, shown in the star detail card on the galaxy map when the war's \"System Lore\" option is on (the original pre-release Galactic War lore). Full paragraph. Progenitor(s), the Progenitor Coalition, the Machine Liberation Army (MLA), Loyalist, the Pro-Com War and the Century War, and the people, companies, ships and places it names are proper nouns from PA's fiction; keep them. (lore.js)"
@@ -1590,6 +1610,10 @@
   "Factory": {
     "message": "Factory",
     "description": "Two uses. (1) AI personality trait: a one-word characterisation of an enemy Commander's play style, shown after \"Personality:\" in the Planetary Intelligence panel of the galaxy map (gw_play) and in the war-info panel. Adjective or noun used as a label, singular, no punctuation. A penchant word (Artillery, Fortress, Assault...) may be appended after it with a space, so keep it short. \"Factory\" = mass-produces from many factories. (2) An eradication target listed after \"Eradicate:\" on the galaxy map and in the in-game HUD (\"Eradicate: Commander, Colonel, Factory, Fabber\"), meaning all enemy factories must be destroyed. Noun, singular, no punctuation. (gw_faction_0.js and the other faction files, cluster_faction.js, eradication_label.js)"
+  },
+  "Factory cooldown": {
+    "message": "Factory cooldown",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. The wait between two units a factory builds."
   },
   "Factory cooldown decreased": {
     "message": "Factory cooldown decreased",
@@ -1810,6 +1834,10 @@
   "Headquarters for the Heliacal Corporation, the system was an important center for the collection and distribution of solar power throughout the Progenitor Coalition. Heliacal Corporation gained further notoriety when they successfully developed the first portable solar generator strong enough to power over ten thousand homes- all in a package the size of the standard hover car. It helped revolutionize deep space exploration, colonization, and military operations in remote areas. The system fell to Machine Liberation Army (MLA) forces in the twenty-second year of the Pro-Com War.": {
     "message": "Headquarters for the Heliacal Corporation, the system was an important center for the collection and distribution of solar power throughout the Progenitor Coalition. Heliacal Corporation gained further notoriety when they successfully developed the first portable solar generator strong enough to power over ten thousand homes- all in a package the size of the standard hover car. It helped revolutionize deep space exploration, colonization, and military operations in remote areas. The system fell to Machine Liberation Army (MLA) forces in the twenty-second year of the Pro-Com War.",
     "description": "Lore text: the description of a system an AI holds, shown in the star detail card on the galaxy map when the war's \"System Lore\" option is on (the original pre-release Galactic War lore). Full paragraph. Progenitor(s), the Progenitor Coalition, the Machine Liberation Army (MLA), Loyalist, the Pro-Com War and the Century War, and the people, companies, ships and places it names are proper nouns from PA's fiction; keep them. (lore.js)"
+  },
+  "Health": {
+    "message": "Health",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js."
   },
   "Health increased": {
     "message": "Health increased",
@@ -2351,6 +2379,10 @@
     "message": "Metal and energy storage on all commanders and storage structures increased by 300%. Adds in blueprints for storage structures.",
     "description": "Body text of a tech card. Shown in the Data Bank card list, in the card tooltip on the galaxy map, and in the tech deal offered after a battle. This is the description of the card 'Storage Compression Tech': it multiplies the metal and energy capacity of the Commander and of the Metal Storage and Energy Storage structures by 4, and unlocks those two storage structures for building. Keep '300%' exactly. 'blueprints' means the ability to build the structures; 'commanders' is plural because co-op wars have several. (gwc_storage_1.js)"
   },
+  "Metal use": {
+    "message": "Metal use",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. How much metal its weapons use to fire."
+  },
   "Micro": {
     "message": "Micro",
     "description": "Appears twice on the AI Settings dialog opened from the war setup screen: as a section header, and as the row label for the micro setting, where a colon follows outside the tag (do not add one) and CSS uppercases it. Noun: \"micro\" as in micromanagement, how well the AI controls units in combat. Both sites share one translation. Must agree with its tooltip \"How well the AI handles its armies in combat.\" (ai_settings.html)"
@@ -2374,6 +2406,10 @@
   "Minimum number of armies/Commanders per faction in every system irrespective of distance.": {
     "message": "Minimum number of armies/Commanders per faction in every system irrespective of distance.",
     "description": "Tooltip on the \"?\" beside a setting on the AI Settings dialog opened from the war setup screen. Explains \"ARMIES/COMMANDERS:\". Keep the slash; \"Commanders\" is the game's capitalised unit. Sentence, keep the full stop. (ai_settings.html)"
+  },
+  "Missile cost": {
+    "message": "Missile cost",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. What each missile that this launcher builds costs, not the launcher."
   },
   "Missing Map Packs": {
     "message": "Missing Map Packs",
@@ -3095,9 +3131,17 @@
     "message": "Random",
     "description": "AI personality trait: a one-word characterisation of an enemy Commander's play style, shown after \"Personality:\" in the Planetary Intelligence panel on the galaxy map when a star is selected (and in the same slot on the GWO panel for Sub Commanders). Adjective used as a label: the Commander's personality is picked at random. Same string in all factions and the Cluster; also the base game's Random. (gw_faction_0.js)"
   },
+  "Range": {
+    "message": "Range",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. How far its weapons reach."
+  },
   "Rapid Deployment Commander": {
     "message": "Rapid Deployment Commander",
     "description": "Name of a starting loadout (a 'Commander' card chosen when a war begins). Shown as the loadout's title in the loadout picker at war start and in the Data Bank; the second site uses the same string as the caption of the locked placeholder shown before the loadout is unlocked. In this loadout factories only build fabricators and the fabricators build the combat units in the field, hence 'rapid deployment' (getting forces to the front fast). 'Rapid Deployment' is an adjective-plus-noun modifier; 'Commander' is the player's hero unit and should use the game's existing translation. Follow the same '<Modifier> Commander' structure as the other loadout names. Must agree with the card body 'Factories build fabricators and fabricators build units.'. (gwaio_start_rapid.js)"
+  },
+  "Rate of fire": {
+    "message": "Rate of fire",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. How often its weapons fire."
   },
   "Reduces the cost of all Titans by 50%.": {
     "message": "Reduces the cost of all Titans by 50%.",
@@ -3383,6 +3427,10 @@
     "message": "Spark Upgrade Tech increases the tesla bot's splash damage radius by 200%.",
     "description": "Description of the upgrade tech card 'Spark Upgrade Tech', shown in the Data Bank card list, the card tooltip on the galaxy map and the tech deal after a battle. The card upgrades the Spark tesla bot: its ammo's splash radius and full-damage splash radius are multiplied by 3 (an increase of 200%). The leading card name must match the translation of the card name 'Spark Upgrade Tech' exactly. Rendered as body text under the card name; the game appends a second paragraph about a new technology slot, so end the sentence with the same punctuation as the source. Keep '200%' exactly; 'tesla bot' is a plain description of the Spark, not a unit name. (gwaio_upgrade_spark.js)"
   },
+  "Speed": {
+    "message": "Speed",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. How fast it moves."
+  },
   "Speed increased": {
     "message": "Speed increased",
     "description": "One item in the bulleted \"AI Tech\" list of the Planetary Intelligence panel on the galaxy map, naming a bonus the enemy AI's units have in that system. Short past-participle phrase, no full stop; agrees in form with \"Damage increased\", \"Health increased\", \"Costs decreased\". (section_of_foreign_intelligence.js)"
@@ -3442,6 +3490,10 @@
   "Stitch Upgrade Tech allows the assisting of all builds by the combat fabricator. Disables the auto-repair feature.": {
     "message": "Stitch Upgrade Tech allows the assisting of all builds by the combat fabricator. Disables the auto-repair feature.",
     "description": "Description of the upgrade tech card 'Stitch Upgrade Tech', shown in the Data Bank card list, the card tooltip on the galaxy map and the tech deal after a battle. The card upgrades the Stitch combat fabricator: its build arm may assist any build in progress, not just items on its own build list, and its auto-repair is switched off. This sentence is followed at runtime by a space, then the separate string 'Disables the auto-repair feature.', then the standard new-slot paragraph, so it must read as a complete first sentence ending in a full stop. The leading card name must match the translation of 'Stitch Upgrade Tech' exactly; 'combat fabricator' is a plain description of the Stitch, not a unit name. (gwaio_upgrade_stitch.js) The second sentence (\"Disables the auto-repair feature.\") was once a separate string; it is one description now."
+  },
+  "Storage": {
+    "message": "Storage",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. How much metal and energy it stores."
   },
   "Storage Compression Tech": {
     "message": "Storage Compression Tech",
@@ -4178,6 +4230,10 @@
   "View loadout and tech cards": {
     "message": "View loadout and tech cards",
     "description": "Tooltip on the Inventory button of an AI player's row in the co-op lobby's slot list on the galaxy map (gw_play), under per-player tech, once the AI's loadout and tech cards can be shown. Stock's rows show the same tooltip for a human player, in English, since no locale of the game translates it; \"loadout\" and \"tech cards\" as in \"Waiting for loadout\" and \"Processing tech cards\". Imperative verb phrase, no full stop. (coop_ai_roster.js)"
+  },
+  "Vision and radar": {
+    "message": "Vision and radar",
+    "description": "A noun in the line over a unit's details in battle, which lists what tech changed on that unit, such as \"Tech: Health +50%, Damage +25%, Abilities\". A percentage often follows it. From shared/unit_tech.js. How far it sees and how far its radar reaches."
   },
   "WEAK": {
     "message": "WEAK",

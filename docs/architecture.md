@@ -25,20 +25,23 @@ The `scenes` block in `modinfo.json` is the mod's **real** entry-point list. The
 game loads exactly the `coui://` files listed there, for the scene named, and
 nothing else. `validate:docs` checks this table against that block:
 
-| Scene                        | What it covers                                                                                     |
-| ---------------------------- | -------------------------------------------------------------------------------------------------- |
-| `gw_start`                   | War creation: the setup lobby, difficulty/AI pickers, loadout selection.                           |
-| `gw_play`                    | The galaxy map and everything during a war: cards, referees, panels, intel, ping, co-op selection. |
-| `gw_war_over`                | A won war only: records the highest difficulty won with its loadout, for the loadout's badge.      |
-| `live_game`                  | Menu patches (surrender/continue past two teams; Report a Galactic War Bug); win-conditions text.  |
-| `live_game_build_bar`        | A race player's Replicate Factory and Grug tabs, named for the race's page in Build Bar Tabs.      |
-| `live_game_options_bar`      | Win-conditions text on the in-battle options bar.                                                  |
-| `shared_build`               | Moves the Deep Space Radar's build-bar slot off the radar jammer's.                                |
-| `start`                      | Main menu.                                                                                         |
-| `gw_coop_per_player_loadout` | Per-player loadout selection for co-op viewers.                                                    |
-| `gw_lobby`                   | The battle lobby: the referee's army specs win over stock's local rebuild.                         |
-| `gw_reconnect_loading`       | Rejoining a battle: the same as `gw_lobby`, for the files the server sends again.                  |
-| `global_mod_list`            | Every panel, before the scene's own scripts: translation registration only.                        |
+| Scene                        | What it covers                                                                                                                    |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `gw_start`                   | War creation: the setup lobby, difficulty/AI pickers, loadout selection.                                                          |
+| `gw_play`                    | The galaxy map and everything during a war: cards, referees, panels, intel, ping, co-op selection.                                |
+| `gw_war_over`                | A won war only: records the highest difficulty won with its loadout, for the loadout's badge.                                     |
+| `live_game`                  | Menu patches (surrender/continue past two teams; Report a Galactic War Bug); win-conditions text; race icons; unmarked unit icon. |
+| `live_game_players`          | The race icon of a race army on a vanilla commander, such as a boss or The Guardians.                                             |
+| `live_game_hover`            | The line on the panel for the unit under the mouse that says what tech changed on it.                                             |
+| `icon_atlas`                 | A marked copy of each strategic icon, for the units that tech changed.                                                            |
+| `live_game_build_bar`        | A race player's Replicate Factory and Grug tabs, named for the race's page in Build Bar Tabs.                                     |
+| `live_game_options_bar`      | Win-conditions text on the in-battle options bar.                                                                                 |
+| `shared_build`               | Moves the Deep Space Radar's build-bar slot off the radar jammer's.                                                               |
+| `start`                      | Main menu.                                                                                                                        |
+| `gw_coop_per_player_loadout` | Per-player loadout selection for co-op viewers.                                                                                   |
+| `gw_lobby`                   | The battle lobby: the referee's army specs win over stock's local rebuild.                                                        |
+| `gw_reconnect_loading`       | Rejoining a battle: the same as `gw_lobby`, for the files the server sends again.                                                 |
+| `global_mod_list`            | Every panel, before the scene's own scripts: translation registration only.                                                       |
 
 `gw_play` carries most of the entries. Two of its entries own a panel outright.
 `gwo_panel.js` builds GWO's own war panel. That panel shows the seed, the
@@ -110,7 +113,8 @@ steps in order:
    "AI players", "The two referees", and "Records at launch".
 1. `gw_play/referee_game_files.js` generates unit specs per army tag. It
    applies the AI tech that `gw_play/ai_tech.js` builds from the buffs the war
-   recorded. See galaxy.md, "AI tech".
+   recorded. See galaxy.md, "AI tech". It also writes which units each army's
+   tech changed. See specs.md, "The tech file".
 2. `gw_play/referee_ai.js` walks the AI build trees, applies AI-mod descriptors
    from every card held, and writes the results into the config.
 3. `gw_play/referee_biomes.js` mounts the text-only server

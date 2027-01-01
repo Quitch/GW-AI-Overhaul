@@ -7,11 +7,6 @@ const path = require("node:path");
 const { REPO_ROOT } = require("../scripts/lib/amd-loader.js");
 
 const RUSH_ENTRIES = [
-  ["pa/ai/fabber_builds/fabber_orbital_builds.json", "Orbital Launcher - Rush"],
-  [
-    "pa/ai/fabber_builds/fabber_orbital_additional.json",
-    "Orbital Launcher - Rush - Commander",
-  ],
   [
     "pa/ai_penchant/fabber_builds/fabber_orbital_builds.json",
     "Orbital Launcher - Rush",
@@ -26,7 +21,7 @@ const RUSH_ENTRIES = [
   ],
 ];
 
-// shadowing.md, item 16.
+// TITANS AI fix 16: shadowing.md, "TITANS AI fixes belong to AI Bugfixes".
 describe("Orbital Launcher rush fabber counts", () => {
   for (const [relativePath, name] of RUSH_ENTRIES) {
     it(`${relativePath} leaves orbital fabbers out of every group`, () => {

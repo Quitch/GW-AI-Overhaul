@@ -38,14 +38,18 @@ const airFactory = loadCouiModule(
 // Each file with an AdvancedFighter build, by the descriptor type that
 // reaches its directory.
 const BUILD_FILES = [
-  ["factory", "../pa/ai/factory_builds/factory_air_builds_additional.json"],
+  [
+    "factory",
+    "fixtures/ai_bugfixes/pa/ai/factory_builds/factory_air_builds_additional.json",
+  ],
   [
     "factory",
     "../pa/ai_penchant/factory_builds/factory_air_builds_additional.json",
   ],
   ["fabber", "../pa/ai_tech/fabber_builds/gwaio_start_rapid.json"],
 ];
-const TEMPLATES = "../pa/ai/platoon_templates/platoon_templates.json";
+const TEMPLATES =
+  "fixtures/ai_bugfixes/pa/ai/platoon_templates/platoon_templates.json";
 
 function captured(source) {
   const mods = [];
