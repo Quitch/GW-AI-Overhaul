@@ -32,6 +32,7 @@
 - MLA units changed by an outdated mod can be built again, and AIs use them again
 - Penchant AIs' Avengers attack enemy orbital units while the AI also has a Helios
 - In Simplified Chinese, the AI personality Rush is now 快攻, so it no longer has the same name as Raider
+- Penchant AIs no longer use the Nyx or the Exiles Cape, both unarmed radar jammers, as fighters or scouts. They go along with land attacks as escorts, so they can wait longer at the base
 
 ## v7.14.0 - 2026-12-18
 
