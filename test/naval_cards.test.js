@@ -35,6 +35,7 @@ const BOMBARDMENT = "gwaio_enable_orbitalbombardment";
 const TSUNAMI = "gwaio_enable_tsunami";
 const NAVAL_START = "gwaio_start_naval";
 const WYRM = "gwaio_upgrade_wyrm";
+const SQUALL = "gwaio_upgrade_squall";
 const ADVANCED_TORPEDO = "gwaio_upgrade_advancedtorpedolauncher";
 const cardOf = (id) => byFile.get(id + ".js");
 
@@ -75,11 +76,13 @@ function holding(cardIds, units, removed = []) {
 }
 
 // An unlock card deals only to a player who lacks its units and a stat card
-// only to one who has them, so each card is asked about both.
+// only to one who has them, so each card is asked about both. Wyrm Upgrade Tech
+// grants the Squall.
 function bestChance(id, cardIds, removed) {
+  const granted = cardIds.includes(WYRM) ? [gwoUnit.squall] : [];
   return Math.max(
     ...[STARTER, EVERYTHING].map((units) =>
-      maxChance(cardOf(id), holding(cardIds, units, removed))
+      maxChance(cardOf(id), holding(cardIds, units.concat(granted), removed))
     )
   );
 }
@@ -154,7 +157,7 @@ describe("Orbital Bombardment Tech", () => {
     );
   });
 
-  it("and a flooding card are not dealt to different players", () => {
+  it("is not dealt once another player holds a flooding card, nor the reverse", () => {
     const chance = (id) => maxChance(cardOf(id), holding([], STARTER));
     assert.ok(chance(BOMBARDMENT) > 0);
     assert.ok(chance(TSUNAMI) > 0);
@@ -184,5 +187,12 @@ describe("Orbital Bombardment Tech", () => {
       (id) => bestChance(id, [BOMBARDMENT], removed) > 0
     );
     assert.deepEqual(offered, [ADVANCED_TORPEDO]);
+  });
+
+  it("and the Squall's, for a player whose Wyrms launch it", () => {
+    const offered = navalIds.filter(
+      (id) => bestChance(id, [BOMBARDMENT, WYRM], removedWith([WYRM])) > 0
+    );
+    assert.deepEqual(offered.sort(), [ADVANCED_TORPEDO, SQUALL].sort());
   });
 });

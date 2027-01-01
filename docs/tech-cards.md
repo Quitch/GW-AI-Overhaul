@@ -321,13 +321,20 @@ the card proportionately less, and does not withhold it outright.
 Orbital Bombardment Tech dries every planet, so its `dull` removes `gwoGroup.naval`.
 That closes each naval card that gates on a ship or a naval factory. Anti-Ship Ammo
 Tech and Torpedo Launcher Upgrade Tech gate on neither, so they test for the card
-themselves. `hasT2Access` does not count the two naval cards on
+themselves. So do the five fleet-wide techs: the `dull` leaves the Squall to a player
+with Wyrm Upgrade Tech, whose bombers launch it, and the Squall is in
+`gwoGroup.navalMobile`. `hasT2Access` does not count the two naval cards on
 `model.gwoCardsGrantingAdvancedTech` while it is held. `test/naval_cards.test.js`
 sweeps these rules, and checks that Tsunami Tech counts every naval card.
 
 The battle floods or dries its planets when any player in a co-op war holds the
 card, and water wins. So Orbital Bombardment Tech and the flooding cards test the
-whole war (`heldInWar`), and not the player's own hand.
+whole war (`heldInWar`), and not the player's own hand. That test runs when a hand is
+dealt. Two players can still come to hold both kinds of card: each is offered one in
+the same exploration, or a player joins later with the Naval Commander. The holder of
+Orbital Bombardment Tech then has no ships on planets with water, until they delete
+the card. The `dull` cannot test the war, because the host's cards are first applied
+while the war loads, before `model` exists.
 
 ### A deal that arrives late, or empty
 

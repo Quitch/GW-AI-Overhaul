@@ -17,7 +17,8 @@ define([
     getContext: gwoCard.getContext,
     deal: function (system, context, inventory) {
       return gwoCard.conditionalDeal(
-        gwoCard.hasUnit(inventory.units(), gwoGroup.navalMobile),
+        !inventory.hasCard("gwaio_enable_orbitalbombardment") &&
+          gwoCard.hasUnit(inventory.units(), gwoGroup.navalMobile),
         gwoCard.navalWeight(inventory, 70)
       );
     },
