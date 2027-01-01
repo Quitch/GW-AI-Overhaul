@@ -30,6 +30,7 @@
 - Penchant AIs send land units to another planet only once a planet that needs them has a teleporter
 - Penchant AI Commanders wait until their base is safe before they start an Advanced Metal Extractor, so they less often leave one part-built to explode
 - MLA units changed by an outdated mod can be built again, and AIs use them again
+- Penchant AIs' Avengers attack enemy orbital units while the AI also has a Helios
 
 ## v7.14.0 - 2026-12-18
 
