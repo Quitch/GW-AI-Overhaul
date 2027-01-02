@@ -701,6 +701,13 @@ These consequences surface elsewhere:
 - A cost of 25000 (because repair/reclaim).
 - Health matched to a Commander's.
 
+**The boss system's planets are hand-placed** (`faction/cluster_planets.js`). A
+planet that lists its metal gets no generated energy spots, so these list their own
+in `energy_spots`, about one for every 30 metal spots. A listed spot can appear
+where no fabber can build on it. Before you move one, have a fabber build on it in
+each of the planet's `randomBiomes`, at its own water height and flooded
+(`waterHeight` 50), and on `moon` for a glassed planet.
+
 ### Races
 
 A faction's race is the unit faction it fields. It is drawn per faction from the

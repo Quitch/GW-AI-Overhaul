@@ -33,6 +33,7 @@
 - Eradication Tech is no longer offered while you hold Sudden Death Tech, which overrides it
 - Wall Upgrade Tech increases the health of walls by 200%, up from 50%, and is offered less often
 - Orbital Launcher Upgrade Tech no longer unlocks the Orbital Factory and the Jig
+- In new wars Cluster's boss system has energy spots, where the Geothermal Plant can be built
 
 ### Bugfix
 
