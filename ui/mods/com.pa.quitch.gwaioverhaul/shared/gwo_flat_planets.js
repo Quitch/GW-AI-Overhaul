@@ -13,6 +13,7 @@ define([
   // In slab coordinates, so meaningless on the sphere that replaces it.
   var SLAB_PLANET_KEYS = [
     "metal_spots",
+    "energy_spots",
     "landing_zones",
     "planetCSG",
     "source",

@@ -184,6 +184,7 @@ describe("toSphere", () => {
     const planet = {
       generator: { shape: "flat", width: 2000, length: 2000 },
       metal_spots: [[0, 0, 0]],
+      energy_spots: [[0, 0, 0]],
       landing_zones: { list: [], rules: [] },
       planetCSG: [],
       source: {},
