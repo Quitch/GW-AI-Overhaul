@@ -638,10 +638,10 @@ fallback covers them.
 `ref.flatMaps`. Without it, `referee_config.js` turns each flat planet into a
 sphere of the same surface area, with a warning, and drops the keys that hold slab
 coordinates (`metal_spots`, `energy_spots`, `landing_zones`, `planetCSG`,
-`source`). A planet
-that lost its hand-placed metal gets generated metal instead. This works on the
-battle's copy of the system, so the war keeps its flat planets, and the galaxy
-map still shows the slab's sides.
+`source`). A planet that lost hand-placed metal or energy spots gets generated
+metal instead, because the engine generates energy spots only beside generated
+metal. This works on the battle's copy of the system, so the war keeps its flat
+planets, and the galaxy map still shows the slab's sides.
 
 ## Factions
 

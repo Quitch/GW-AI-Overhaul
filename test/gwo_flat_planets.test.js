@@ -214,9 +214,30 @@ describe("toSphere", () => {
     assert.equal(planet.generator.metalDensity, 70);
   });
 
+  it("gives generated metal to a slab that had only energy spots", () => {
+    const planet = {
+      generator: {
+        shape: "flat",
+        width: 2000,
+        length: 2000,
+        metalClusters: 0,
+        metalDensity: 0,
+      },
+      metal_spots: [],
+      energy_spots: [[0, 0, 0]],
+    };
+
+    flatPlanets.toSphere(planet);
+
+    assert.equal(planet.generator.metalClusters, 50);
+    assert.equal(planet.generator.metalDensity, 50);
+  });
+
   it("leaves a slab's metal alone when it had no hand-placed spots", () => {
     const planet = {
       generator: { shape: "flat", width: 2000, length: 2000, metalDensity: 0 },
+      metal_spots: [],
+      energy_spots: [],
     };
 
     flatPlanets.toSphere(planet);

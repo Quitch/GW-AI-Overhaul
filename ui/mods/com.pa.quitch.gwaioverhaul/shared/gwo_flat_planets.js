@@ -74,7 +74,8 @@ define([
     if (!isFlat(generator)) {
       return planet;
     }
-    var hadMetalSpots = _.has(planet, "metal_spots");
+    var hadSpots =
+      !_.isEmpty(planet.metal_spots) || !_.isEmpty(planet.energy_spots);
     generator.radius = Math.round(equivalentRadius(generator));
     _.forEach(SLAB_KEYS, function (key) {
       delete generator[key];
@@ -82,9 +83,9 @@ define([
     _.forEach(SLAB_PLANET_KEYS, function (key) {
       delete planet[key];
     });
-    // Hand-placed metal goes with the slab, and a generator set to none
-    // relied on it.
-    if (hadMetalSpots) {
+    // Hand-placed spots go with the slab, and a generator set to none relied on
+    // them. The engine generates energy spots only beside generated metal.
+    if (hadSpots) {
       _.forEach(["metalClusters", "metalDensity"], function (key) {
         if (typeof generator[key] !== "number" || generator[key] <= 0) {
           generator[key] = DEFAULT_METAL;
